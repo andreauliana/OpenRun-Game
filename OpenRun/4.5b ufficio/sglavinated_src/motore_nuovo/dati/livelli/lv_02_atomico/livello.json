@@ -1,0 +1,399 @@
+{
+  "id": "lv_02_atomico",
+  "versione": 1,
+  "licenza": "CC-BY-4.0",
+  "autore": "@livelli (disegno originale, nessun materiale Sega)",
+  "tema": "strada atomica anni '50: razzi di latta, UFO di stagno e colori pastello",
+  "stile": "sci-fi anni '50",
+  "parte_di_albero": true,
+  "variante_albero": "prova_B",
+  "lunghezza": {
+    "durata_stimata_s": 140
+  },
+  "segmenti": [
+    {"curva": 0.0, "collina": 0.0, "lunghezza": 180},
+    {"curva": 0.5, "collina": 0.15, "lunghezza": 70},
+    {"curva": -0.6, "collina": 0.0, "lunghezza": 90},
+    {"curva": 0.0, "collina": -0.1, "lunghezza": 120},
+    {"curva": 0.7, "collina": 0.1, "lunghezza": 60},
+    {"curva": -0.4, "collina": -0.15, "lunghezza": 100},
+    {"curva": 0.3, "collina": 0.0, "lunghezza": 110},
+    {"curva": 0.0, "collina": 0.2, "lunghezza": 80},
+    {"curva": -0.8, "collina": 0.0, "lunghezza": 70},
+    {"curva": 0.5, "collina": -0.1, "lunghezza": 90},
+    {"curva": 0.0, "collina": 0.1, "lunghezza": 130},
+    {"curva": -0.5, "collina": 0.0, "lunghezza": 100},
+    {"curva": 0.6, "collina": -0.2, "lunghezza": 60},
+    {"curva": 0.0, "collina": 0.15, "lunghezza": 90},
+    {"curva": -0.3, "collina": -0.1, "lunghezza": 120},
+    {"curva": 0.4, "collina": 0.0, "lunghezza": 80},
+    {"curva": 0.0, "collina": 0.0, "lunghezza": 100},
+    {"curva": -0.7, "collina": 0.1, "lunghezza": 70},
+    {"curva": 0.5, "collina": -0.15, "lunghezza": 90},
+    {"curva": 0.0, "collina": 0.0, "lunghezza": 110}
+  ],
+  "seme": 7731,
+  "tempo_limite_s": 125,
+  "checkpoint_ogni_segmenti": 275,
+  "difficolta": "facile",
+  "note_difficolta": "curve morbide, poche colline, rettilinei di respiro tra i gruppi di curve; traffico scarso",
+  "traffico": {
+    "densita": "bassa",
+    "veicoli_per_km": 6,
+    "tipi": [
+      {
+        "id": "berlina",
+        "percentuale": 60,
+        "descrizione": "auto civile anni '50"
+      },
+      {
+        "id": "furgoncino",
+        "percentuale": 25,
+        "descrizione": "furgone consegne atomico"
+      },
+      {
+        "id": "camioncino",
+        "percentuale": 15,
+        "descrizione": "piccolo camion da cantiere"
+      }
+    ]
+  },
+  "show": {
+    "durata_frame": 260,
+    "cooldown_frame": 24,
+    "guardia_avvio_frame": 250,
+    "intervallo_periodico_frame_stage0": 520,
+    "soglia_inattivita_frame": 500,
+    "ufo": {
+      "attivo": true,
+      "passaggio_ogni_frame": 850,
+      "frase": false,
+      "esclude_show_in_corso": true
+    },
+    "trigger_map": {
+      "crash": {
+        "personaggio": "Gesu'",
+        "tabella": "xtab",
+        "priorita": true,
+        "interrompe_gianni": true
+      },
+      "uscita_di_strada": {
+        "personaggio": "Gianni",
+        "tabella": "otab",
+        "cooldown_frame": 24,
+        "conta_errore": false
+      },
+      "periodico": {
+        "tabelle": [
+          "ph_tab",
+          "jtab"
+        ],
+        "intervallo_frame": 520,
+        "parlante_per_escalation": {
+          "0": "Gianni",
+          "1": "Gesu' 1 volta su 2",
+          "2": "Gesu' 3 volte su 4",
+          "3": "Gesu'"
+        }
+      },
+      "inattivita": {
+        "personaggio": "Gianni",
+        "tabella": "itab",
+        "soglia_frame": 500
+      }
+    }
+  },
+  "moduli_fx": {
+    "razzo_B": true,
+    "sollevamento_auto_alta_velocita": true
+  },
+  "scenario_richiesto": {
+    "nome": "scenario_atomico_02",
+    "elementi": [
+      "torri-razzo sullo sfondo",
+      "UFO di latta fermo in distanza",
+      "edifici a cupola",
+      "insegne a freccia",
+      "colori pastello"
+    ],
+    "oggetti_bordo_strada": [
+      "banconi drive-in",
+      "segnali atomici",
+      "panchine cromate"
+    ],
+    "palette_richiesta": [
+      "rosa pastello",
+      "menta",
+      "giallo burro",
+      "cromo"
+    ],
+    "note_per_scenografo": "max 16 colori per sprite; atmosfera atomic age, mai inquietante; nessun elemento Sega"
+  },
+  "cartelloni_sponsor": [
+    {
+      "segmento": 2,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 32,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 57,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 87,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 119,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 143,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 171,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 199,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 207,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 226,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 239,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 251,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 274,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 297,
+      "lato": "destro",
+      "sponsor_id": "erba_medica"
+    },
+    {
+      "segmento": 323,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 344,
+      "lato": "destro",
+      "sponsor_id": "green_box"
+    },
+    {
+      "segmento": 369,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 397,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 421,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 449,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 465,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 478,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 495,
+      "lato": "destro",
+      "sponsor_id": "slow_down"
+    },
+    {
+      "segmento": 518,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 545,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 565,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 583,
+      "lato": "sinistro",
+      "sponsor_id": "piston_high"
+    },
+    {
+      "segmento": 596,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 608,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 640,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 655,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 673,
+      "lato": "sinistro",
+      "sponsor_id": "slow_down"
+    },
+    {
+      "segmento": 701,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 728,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 744,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 766,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 783,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 814,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 831,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 847,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 867,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 886,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 907,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 924,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 952,
+      "lato": "sinistro",
+      "sponsor_id": "erba_medica"
+    },
+    {
+      "segmento": 967,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 983,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 999,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 1021,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 1041,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 1059,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 1075,
+      "lato": "destro",
+      "sponsor_id": "slow_down"
+    },
+    {
+      "segmento": 1092,
+      "lato": "sinistro",
+      "sponsor_id": "green_box"
+    }
+  ]
+}

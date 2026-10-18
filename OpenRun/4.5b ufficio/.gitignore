@@ -1,0 +1,17 @@
+sglavinated_src/riferimento_v4/
+sglavinated_src/.*.pid
+sglavinated_src/.agente_corrente
+sglavinated_src/.agenti_attivi
+sglavinated_src/.marker_*
+sglavinated_src/STOP
+sglavinated_src/*.log
+sglavinated_src/log_agenti/
+sglavinated_src/CONTROLLO.md
+sglavinated_src/*_RECENTE.md
+sglavinated_src/RICHIESTA_APERTA.md
+sglavinated_src/ASSEMBLEE_APERTE.md
+sglavinated_src/bacheche/*/DIARIO_RECENTE.md
+sglavinated_src/build/
+sglavinated_src/build_gate/
+sglavinated_src/.fuori_posto.log
+sglavinated_src/archivio_v4/fuori_posto/

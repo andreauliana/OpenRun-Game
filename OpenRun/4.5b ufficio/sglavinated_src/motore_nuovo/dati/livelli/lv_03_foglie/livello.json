@@ -1,0 +1,437 @@
+{
+  "id": "lv_03_foglie",
+  "versione": 1,
+  "licenza": "CC-BY-4.0",
+  "autore": "@livelli (disegno originale, nessun materiale Sega)",
+  "tema": "viale delle foglie: colori che cambiano e fumi stilizzati, parodia dentro il messaggio di sicurezza stradale",
+  "stile": "psichedelico / cannabinoidi",
+  "parte_di_albero": true,
+  "variante_albero": "prova_C",
+  "lunghezza": {
+    "durata_stimata_s": 160
+  },
+  "segmenti": [
+    {"curva": 0.0, "collina": 0.0, "lunghezza": 160},
+    {"curva": 0.6, "collina": 0.1, "lunghezza": 80},
+    {"curva": -0.7, "collina": -0.1, "lunghezza": 60},
+    {"curva": 0.0, "collina": 0.15, "lunghezza": 100},
+    {"curva": 0.8, "collina": 0.0, "lunghezza": 70},
+    {"curva": -0.5, "collina": -0.2, "lunghezza": 90},
+    {"curva": 0.4, "collina": 0.1, "lunghezza": 110},
+    {"curva": 0.0, "collina": 0.0, "lunghezza": 120},
+    {"curva": -0.6, "collina": 0.05, "lunghezza": 80},
+    {"curva": 0.5, "collina": -0.1, "lunghezza": 70},
+    {"curva": 0.0, "collina": 0.2, "lunghezza": 100},
+    {"curva": -0.8, "collina": -0.15, "lunghezza": 60},
+    {"curva": 0.7, "collina": 0.0, "lunghezza": 90},
+    {"curva": 0.0, "collina": -0.1, "lunghezza": 130},
+    {"curva": -0.4, "collina": 0.15, "lunghezza": 80},
+    {"curva": 0.3, "collina": -0.05, "lunghezza": 100},
+    {"curva": 0.0, "collina": 0.1, "lunghezza": 70},
+    {"curva": -0.5, "collina": 0.0, "lunghezza": 110},
+    {"curva": 0.6, "collina": -0.2, "lunghezza": 80},
+    {"curva": 0.0, "collina": 0.05, "lunghezza": 90}
+  ],
+  "seme": 2098,
+  "tempo_limite_s": 140,
+  "checkpoint_ogni_segmenti": 325,
+  "difficolta": "facile",
+  "note_difficolta": "curve piu' frequenti ma dolci, qualche collina, traffico moderato; show piu' frequenti (escalation rapida da testare)",
+  "traffico": {
+    "densita": "media",
+    "veicoli_per_km": 7,
+    "tipi": [
+      {
+        "id": "berlina",
+        "percentuale": 45,
+        "descrizione": "auto civile compatta"
+      },
+      {
+        "id": "furgoncino",
+        "percentuale": 30,
+        "descrizione": "furgone consegne"
+      },
+      {
+        "id": "sportiva",
+        "percentuale": 25,
+        "descrizione": "coupe veloce che sorpassa"
+      }
+    ]
+  },
+  "show": {
+    "durata_frame": 260,
+    "cooldown_frame": 24,
+    "guardia_avvio_frame": 250,
+    "intervallo_periodico_frame_stage0": 440,
+    "soglia_inattivita_frame": 500,
+    "ufo": {
+      "attivo": true,
+      "passaggio_ogni_frame": 700,
+      "frase": false,
+      "esclude_show_in_corso": true
+    },
+    "trigger_map": {
+      "crash": {
+        "personaggio": "Gesu'",
+        "tabella": "xtab",
+        "priorita": true,
+        "interrompe_gianni": true
+      },
+      "uscita_di_strada": {
+        "personaggio": "Gianni",
+        "tabella": "otab",
+        "cooldown_frame": 24,
+        "conta_errore": false
+      },
+      "periodico": {
+        "tabelle": [
+          "ph_tab",
+          "jtab"
+        ],
+        "intervallo_frame": 440,
+        "parlante_per_escalation": {
+          "0": "Gianni",
+          "1": "Gesu' 1 volta su 2",
+          "2": "Gesu' 3 volte su 4",
+          "3": "Gesu'"
+        }
+      },
+      "inattivita": {
+        "personaggio": "Gianni",
+        "tabella": "itab",
+        "soglia_frame": 500
+      }
+    }
+  },
+  "moduli_fx": {
+    "razzo_B": true,
+    "sollevamento_auto_alta_velocita": true
+  },
+  "scenario_richiesto": {
+    "nome": "scenario_foglie_03",
+    "elementi": [
+      "alberi stilizzati a foglia gigante",
+      "sfumi che cambiano colore",
+      "fumi stilizzati a bordo strada"
+    ],
+    "oggetti_bordo_strada": [
+      "foglie cadute giganti",
+      "insegne fumose",
+      "panchine curve"
+    ],
+    "palette_richiesta": [
+      "verde acido",
+      "viola",
+      "arancio",
+      "fondo scuro"
+    ],
+    "note_per_scenografo": "max 16 colori per sprite; parodia ironica dentro il messaggio educativo di Gianni e Gesu' (sicurezza stradale), mai promozionale; nessun elemento Sega"
+  },
+  "cartelloni_sponsor": [
+    {
+      "segmento": 2,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 20,
+      "lato": "destro",
+      "sponsor_id": "canna_bis"
+    },
+    {
+      "segmento": 59,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 84,
+      "lato": "sinistro",
+      "sponsor_id": "piston_high"
+    },
+    {
+      "segmento": 102,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 142,
+      "lato": "destro",
+      "sponsor_id": "green_box"
+    },
+    {
+      "segmento": 166,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 193,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 211,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 224,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 248,
+      "lato": "destro",
+      "sponsor_id": "canna_bis"
+    },
+    {
+      "segmento": 274,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 284,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 299,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 326,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 350,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 385,
+      "lato": "sinistro",
+      "sponsor_id": "erba_medica"
+    },
+    {
+      "segmento": 398,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 408,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 435,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 448,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 461,
+      "lato": "sinistro",
+      "sponsor_id": "green_box"
+    },
+    {
+      "segmento": 480,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 504,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 524,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 549,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 563,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 579,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 605,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 632,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 651,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 679,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 713,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 744,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 758,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 787,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 805,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 828,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 842,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 860,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 893,
+      "lato": "destro",
+      "sponsor_id": "canna_bis"
+    },
+    {
+      "segmento": 914,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 932,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 956,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 968,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 977,
+      "lato": "sinistro",
+      "sponsor_id": "canna_bis"
+    },
+    {
+      "segmento": 1006,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 1027,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 1050,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 1077,
+      "lato": "sinistro",
+      "sponsor_id": "slow_down"
+    },
+    {
+      "segmento": 1095,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 1117,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 1141,
+      "lato": "destro",
+      "sponsor_id": "piston_high"
+    },
+    {
+      "segmento": 1158,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 1172,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 1187,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 1200,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 1227,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 1246,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 1279,
+      "lato": "sinistro",
+      "sponsor_id": "green_box"
+    },
+    {
+      "segmento": 1298,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    }
+  ]
+}

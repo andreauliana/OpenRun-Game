@@ -1,0 +1,414 @@
+{
+  "id": "lv_01_neon",
+  "versione": 1,
+  "licenza": "CC-BY-4.0",
+  "autore": "@livelli (disegno originale, nessun materiale Sega)",
+  "tema": "autostrada di neon di notte: griglia di luce, skyline scuro e sole a righe all'orizzonte",
+  "stile": "synthwave / C-wave",
+  "parte_di_albero": true,
+  "variante_albero": "prova_A",
+  "lunghezza": {
+    "durata_stimata_s": 150
+  },
+  "segmenti": [
+    {"curva": 0.0, "collina": 0.0, "lunghezza": 200},
+    {"curva": 0.6, "collina": 0.1, "lunghezza": 80},
+    {"curva": -0.5, "collina": -0.1, "lunghezza": 60},
+    {"curva": 0.0, "collina": 0.0, "lunghezza": 150},
+    {"curva": 0.7, "collina": 0.2, "lunghezza": 70},
+    {"curva": -0.8, "collina": 0.0, "lunghezza": 50},
+    {"curva": 0.3, "collina": -0.15, "lunghezza": 100},
+    {"curva": 0.0, "collina": 0.1, "lunghezza": 120},
+    {"curva": -0.6, "collina": 0.0, "lunghezza": 80},
+    {"curva": 0.0, "collina": -0.2, "lunghezza": 100},
+    {"curva": 0.5, "collina": 0.0, "lunghezza": 90},
+    {"curva": -0.4, "collina": 0.1, "lunghezza": 70},
+    {"curva": 0.0, "collina": 0.0, "lunghezza": 130},
+    {"curva": 0.8, "collina": -0.1, "lunghezza": 60},
+    {"curva": -0.7, "collina": 0.15, "lunghezza": 80},
+    {"curva": 0.2, "collina": 0.0, "lunghezza": 100},
+    {"curva": 0.0, "collina": -0.15, "lunghezza": 110},
+    {"curva": -0.5, "collina": 0.2, "lunghezza": 60},
+    {"curva": 0.6, "collina": -0.05, "lunghezza": 90},
+    {"curva": 0.0, "collina": 0.0, "lunghezza": 80}
+  ],
+  "seme": 4211,
+  "tempo_limite_s": 130,
+  "checkpoint_ogni_segmenti": 300,
+  "difficolta": "facile",
+  "note_difficolta": "curve ampie e dolci, colline rare, rettilinei lunghi per respirare, traffico leggero; intensita' solo nelle curve",
+  "traffico": {
+    "densita": "bassa",
+    "veicoli_per_km": 5,
+    "tipi": [
+      {
+        "id": "berlina",
+        "percentuale": 50,
+        "descrizione": "auto civile compatta"
+      },
+      {
+        "id": "furgoncino",
+        "percentuale": 35,
+        "descrizione": "furgone consegne"
+      },
+      {
+        "id": "sportiva",
+        "percentuale": 15,
+        "descrizione": "coupe veloce che sorpassa"
+      }
+    ]
+  },
+  "show": {
+    "durata_frame": 260,
+    "cooldown_frame": 24,
+    "guardia_avvio_frame": 250,
+    "intervallo_periodico_frame_stage0": 480,
+    "soglia_inattivita_frame": 500,
+    "ufo": {
+      "attivo": true,
+      "passaggio_ogni_frame": 800,
+      "frase": false,
+      "esclude_show_in_corso": true
+    },
+    "trigger_map": {
+      "crash": {
+        "personaggio": "Gesu'",
+        "tabella": "xtab",
+        "priorita": true,
+        "interrompe_gianni": true
+      },
+      "uscita_di_strada": {
+        "personaggio": "Gianni",
+        "tabella": "otab",
+        "cooldown_frame": 24,
+        "conta_errore": false
+      },
+      "periodico": {
+        "tabelle": [
+          "ph_tab",
+          "jtab"
+        ],
+        "intervallo_frame": 480,
+        "parlante_per_escalation": {
+          "0": "Gianni",
+          "1": "Gesu' 1 volta su 2",
+          "2": "Gesu' 3 volte su 4",
+          "3": "Gesu'"
+        }
+      },
+      "inattivita": {
+        "personaggio": "Gianni",
+        "tabella": "itab",
+        "soglia_frame": 500
+      }
+    }
+  },
+  "moduli_fx": {
+    "razzo_B": true,
+    "sollevamento_auto_alta_velocita": true
+  },
+  "scenario_richiesto": {
+    "nome": "scenario_neon_01",
+    "elementi": [
+      "skyline notturno a griglia",
+      "insegne al neon inventate",
+      "griglia stradale luminosa",
+      "sole a righe",
+      "nebbia a gradienti"
+    ],
+    "oggetti_bordo_strada": [
+      "pali al neon",
+      "cassette stilizzate",
+      "panchine a silhouette"
+    ],
+    "palette_richiesta": [
+      "ciano",
+      "magenta",
+      "giallo acido",
+      "fondo scuro"
+    ],
+    "note_per_scenografo": "max 16 colori per sprite; atmosfera radio di notte; nessun elemento Sega"
+  },
+  "cartelloni_sponsor": [
+    {
+      "segmento": 0,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 26,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 41,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 63,
+      "lato": "sinistro",
+      "sponsor_id": "piston_high"
+    },
+    {
+      "segmento": 80,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 94,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 123,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 137,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 161,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 190,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 203,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 217,
+      "lato": "destro",
+      "sponsor_id": "green_box"
+    },
+    {
+      "segmento": 246,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 277,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 299,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 310,
+      "lato": "sinistro",
+      "sponsor_id": "erba_medica"
+    },
+    {
+      "segmento": 336,
+      "lato": "destro",
+      "sponsor_id": "green_box"
+    },
+    {
+      "segmento": 355,
+      "lato": "destro",
+      "sponsor_id": "green_box"
+    },
+    {
+      "segmento": 375,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 396,
+      "lato": "sinistro",
+      "sponsor_id": "erba_medica"
+    },
+    {
+      "segmento": 430,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 468,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 474,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 488,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 516,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 522,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 554,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 577,
+      "lato": "sinistro",
+      "sponsor_id": "slow_down"
+    },
+    {
+      "segmento": 600,
+      "lato": "destro",
+      "sponsor_id": "erba_medica"
+    },
+    {
+      "segmento": 628,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 641,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 666,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 684,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 710,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 740,
+      "lato": "sinistro",
+      "sponsor_id": "slow_down"
+    },
+    {
+      "segmento": 760,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 801,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 820,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 843,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 859,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 873,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 897,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 936,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 960,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 981,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 997,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 1014,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 1037,
+      "lato": "destro",
+      "sponsor_id": "piston_high"
+    },
+    {
+      "segmento": 1053,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 1075,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 1091,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 1118,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    },
+    {
+      "segmento": 1127,
+      "lato": "destro",
+      "sponsor_id": "slow_down"
+    },
+    {
+      "segmento": 1148,
+      "lato": "sinistro",
+      "sponsor_id": "piston_high"
+    },
+    {
+      "segmento": 1163,
+      "lato": "sinistro",
+      "sponsor_id": "brinis_udine"
+    },
+    {
+      "segmento": 1188,
+      "lato": "destro",
+      "sponsor_id": "curve_pericolose"
+    }
+  ]
+}

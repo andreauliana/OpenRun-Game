@@ -1,0 +1,277 @@
+// SPDX-License-Identifier: MIT
+#include "render/renderer.h"
+#include <algorithm>
+#include <cmath> // std::fmod per il wrap di zRel
+#include <utility> // std::move
+
+namespace sgl {
+namespace {
+constexpr f32 LANE_DASH_CYCLE = 800.0f;
+constexpr f32 LANE_DASH_LENGTH = 400.0f;
+constexpr f32 ROADSIDE_MARKER_SPACING = 600.0f;
+}
+
+Renderer::Renderer(Framebuffer& fb, const Palette& pal) : fb_(fb), pal_(pal) {
+    // Preallocato una volta: zero allocazioni per frame nel ciclo di gioco.
+    projs_.reserve(Road::DRAW_DIST);
+}
+
+i32 Renderer::aggiungiSponsorSprite(Sprite sprite) {
+    // Caricato una volta all'avvio: lo sprite resta di proprieta' del Renderer;
+    // SpriteInstance ne memorizza solo il puntatore (nessuna copia per frame).
+    sponsorSprites_.push_back(std::move(sprite));
+    return (i32)sponsorSprites_.size() - 1;
+}
+
+void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ) {
+    const auto& segs = road.segments();
+    if (segs.empty()) return;
+
+    projs_.clear();
+    road.project(playerX, playerZ, projs_);
+    if (projs_.empty()) return;
+
+    // playerX del frame: drawSprites riusa la stessa proiezione della strada.
+    lastPlayerX_ = playerX; // (riservato; drawSprites usa il centro strada proiettato)
+
+    // Cielo (parte superiore dello schermo) e terra (sotto l'orizzonte).
+    fb_.fillRect(0, 0, Framebuffer::WIDTH - 1, HORIZON_Y - 1, pal_[7]);   // cielo notturno
+    fb_.fillRect(0, HORIZON_Y, Framebuffer::WIDTH - 1, Framebuffer::HEIGHT - 1, pal_[8]); // erba
+
+    // Disegna i segmenti dal piu' LONTANO al piu' VICINO: projs_ e' ordinato
+    // vicino->lontano (i=0 e' il segmento piu' vicino), quindi si itera a ritroso.
+    // Il vicino, disegnato per ultimo, copre correttamente il lontano (painter).
+    for (size_t i = projs_.size() - 1; i > 0; --i) {
+        const auto& vicino = projs_[i - 1];
+        const auto& lontano = projs_[i];
+        // Salta se il segmento vicino non e' sotto il lontano (degenero/contigui).
+        if (lontano.screenY >= vicino.screenY) continue;
+        // Bande alternate ancorate ai segmenti del mondo, non allo schermo.
+        drawSegmentTrapezoid(vicino, lontano, ((vicino.index / BAND_SEGS) & 1) == 0);
+    }
+    drawRoadsideMarkers(playerZ);
+}
+
+void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
+                                    const Road::ProjectedSeg& next,
+                                    bool band) {
+    // cur = bordo VICINO (y maggiore), next = bordo LONTANO (y minore).
+    // Riferimento tecnico: bande alternate di colore per segmento come nei racer
+    // pseudo-3D (Lou's Pseudo 3d Page, Cannonball come riferimento di resa) — solo idea.
+    const i32 cy = (i32)cur.screenY;
+    const i32 ny = (i32)next.screenY;
+    const i32 dy = cy - ny;
+    if (dy <= 0) return;
+
+    // Mezza larghezza strada in px, coerente con Road::project (W/2 * scala * ROAD_HALF_WORLD).
+    const f32 hwNear = cur.scale  * Road::ROAD_HALF_WORLD * (Framebuffer::WIDTH / 2.0f);
+    const f32 hwFar  = next.scale * Road::ROAD_HALF_WORLD * (Framebuffer::WIDTH / 2.0f);
+
+    const u32 grass  = band ? pal_[8] : GRASS_ALT;
+    const u32 road   = band ? pal_[2] : pal_[3];
+    const u32 rumble = band ? pal_[5] : pal_[6]; // bianco / magenta neon
+    const u32 lane   = pal_[1];
+
+    for (i32 y = ny; y <= cy; ++y) {
+        // t = 0 sul bordo lontano (y = ny), 1 sul bordo vicino (y = cy).
+        const f32 t  = (f32)(y - ny) / (f32)dy;
+        const f32 cx = next.screenX + (cur.screenX - next.screenX) * t;
+        const f32 hw = hwFar + (hwNear - hwFar) * t;
+        const i32 lx = (i32)(cx - hw);
+        const i32 rx = (i32)(cx + hw);
+        // Rumble: larghezza proporzionale alla larghezza locale, quindi continua
+        // fra segmenti contigui (nessun gradino ai confini).
+        i32 rw = (i32)(hw * 0.14f);
+        if (rw < 1) rw = 1;
+
+        if (y >= HORIZON_Y) { // sopra l'orizzonte resta il cielo (le colline non cambiano il fondale)
+            fb_.hline(0, lx - 1, y, grass);
+            fb_.hline(rx + 1, Framebuffer::WIDTH - 1, y, grass);
+        }
+        fb_.hline(lx, rx, y, road);
+        fb_.hline(lx, lx + rw - 1, y, rumble);
+        fb_.hline(rx - rw + 1, rx, y, rumble);
+        const f32 invZ = (1.0f - t) / next.worldZ + t / cur.worldZ;
+        const f32 distance = invZ > 0.0f ? 1.0f / invZ : next.worldZ;
+        f32 dashPhase = std::fmod(distance, LANE_DASH_CYCLE);
+        if (dashPhase < 0.0f) dashPhase += LANE_DASH_CYCLE;
+        if (dashPhase < LANE_DASH_LENGTH) {
+            i32 lw = (i32)(hw * 0.02f);
+            if (lw < 1) lw = 1;
+            fb_.hline((i32)cx - lw, (i32)cx + lw, y, lane);
+        }
+    }
+}
+
+void Renderer::drawRoadsideMarkers(f32 playerZ) {
+    for (const Road::ProjectedSeg& p : projs_) {
+        f32 phase = std::fmod(playerZ + p.worldZ, ROADSIDE_MARKER_SPACING);
+        if (phase < 0.0f) phase += ROADSIDE_MARKER_SPACING;
+        if (phase >= 50.0f || p.screenY < HORIZON_Y ||
+            p.screenY >= (f32)Framebuffer::HEIGHT)
+            continue;
+
+        const f32 halfRoad = p.scale * Road::ROAD_HALF_WORLD * (Framebuffer::WIDTH / 2.0f);
+        const i32 height = std::clamp((i32)(p.scale * 300.0f * (Framebuffer::HEIGHT / 2.0f)), 2, 28);
+        const i32 width = std::clamp((i32)(p.scale * 35.0f * (Framebuffer::WIDTH / 2.0f)), 1, 4);
+        const i32 bottom = (i32)p.screenY;
+        for (i32 side : {-1, 1}) {
+            const i32 x = (i32)(p.screenX + side * (halfRoad + width * 2.0f));
+            const u32 color = side < 0 ? pal_[1] : pal_[14];
+            fb_.fillRect(x - width / 2, bottom - height, x + width / 2, bottom, color);
+            fb_.hline(x - width / 2, x + width / 2, bottom - height, pal_[5]);
+        }
+    }
+}
+
+void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f32 totalLen) {
+    if (projs_.empty()) return; // drawRoad deve girare prima (stessa proiezione)
+    // Ordina per distanza decrescente (dietro prima).
+    std::sort(sprites.begin(), sprites.end(),
+              [](const SpriteInstance& a, const SpriteInstance& b) {
+                  return a.worldZ > b.worldZ;
+              });
+    // projs_ e' ordinato per worldZ crescente (distanza relativa alla telecamera).
+    for (auto& s : sprites) {
+        // zRel con modulo totalLen: playerZ avvolge sul giro mentre worldZ e'
+        // assoluto, quindi vicino al punto di wrap gli sprite non spariscono né
+        // appaiono in anticipo.
+        f32 zRel = s.worldZ - playerZ;
+        if (totalLen > 0.0f) {
+            zRel = std::fmod(zRel, totalLen);
+            if (zRel < 0.0f) zRel += totalLen;
+        }
+        if (zRel <= 0.0f) continue; // dietro la telecamera
+        // Stessa proiezione della strada: s = depth/z, sx = W/2 + s*(worldX - camX)*W/2.
+        f32 scl = Road::DEPTH / zRel;
+        // Base verticale: screenY del primo segmento con worldZ >= zRel
+        // (lo sprite appoggia sulla carreggiata al suo punto di profondita').
+        // lower_bound su projs_ ordinato: O(log DRAW_DIST) invece di O(sprite x DRAW_DIST).
+        auto it = std::lower_bound(projs_.begin(), projs_.end(), zRel,
+            [](const Road::ProjectedSeg& p, f32 val) { return p.worldZ < val; });
+        f32 sy = (it != projs_.end()) ? it->screenY : -1.0f;
+        if (sy < 0.0f) continue; // oltre DRAW_DIST: fuori portata
+        // worldX e' laterale rispetto all'asse della strada: si parte dal centro strada
+        // proiettato a quella profondita' (it->screenX, che include curve e camera), cosi'
+        // cartelloni e oggetti seguono le curve invece di restare su una retta.
+        f32 sx = it->screenX + scl * s.worldX * (f32)Framebuffer::WIDTH / 2;
+        if (!s.sprite) {
+            const f32 projectionScale = scl * (f32)Framebuffer::WIDTH / 2;
+            const i32 w = std::max(4, (i32)(26.0f * projectionScale));
+            const i32 h = std::max(3, (i32)(18.0f * projectionScale));
+            const i32 cx = (i32)sx;
+            const i32 cy = (i32)sy;
+            fb_.fillRect(cx - w / 2, cy - h, cx + w / 2, cy, pal_[s.paletteBase]);
+            fb_.fillRect(cx - w / 4, cy - h + 1, cx + w / 4, cy - h / 2, pal_[10]);
+            fb_.fillRect(cx - w / 2, cy - 2, cx - w / 3, cy + 1, pal_[14]);
+            fb_.fillRect(cx + w / 3, cy - 2, cx + w / 2, cy + 1, pal_[14]);
+            continue;
+        }
+        // Scala in pixel: stessa proiezione della strada (scl * W/2 per unita' mondo)
+        // per le unita' mondo di un pixel sprite. Prima si passava scl da solo
+        // (~0.001 a distanza): w e h valevano 0 e nessuno sprite compariva mai.
+        drawSprite(s, sx, sy, scl * (f32)Framebuffer::WIDTH / 2 * SPRITE_WORLD_PX * s.scale);
+    }
+}
+
+void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32 scale) {
+    if (!s.sprite) return;
+    i32 w = (i32)(s.sprite->width * scale);
+    i32 h = (i32)(s.sprite->height * scale);
+    if (w <= 0 || h <= 0) return;
+    i32 x0 = (i32)screenX - w / 2;
+    i32 y0 = (i32)screenY - h;
+    const bool palettePropria = !s.sprite->palette.empty();
+    const i32 nPalette = (i32)s.sprite->palette.size();
+    // Ritaglio allo schermo: da vicino lo sprite puo' essere molto piu' grande del
+    // framebuffer, e senza ritaglio il ciclo scorrerebbe pixel invisibili.
+    const i32 syIni = y0 < 0 ? -y0 : 0;
+    const i32 syFin = (y0 + h > Framebuffer::HEIGHT) ? Framebuffer::HEIGHT - y0 : h;
+    const i32 sxIni = x0 < 0 ? -x0 : 0;
+    const i32 sxFin = (x0 + w > Framebuffer::WIDTH) ? Framebuffer::WIDTH - x0 : w;
+    for (i32 sy = syIni; sy < syFin; ++sy) {
+        i32 ty = (i32)((f32)sy / (f32)h * (f32)s.sprite->height);
+        for (i32 sx = sxIni; sx < sxFin; ++sx) {
+            i32 tx = (i32)((f32)sx / (f32)w * (f32)s.sprite->width);
+            u8 idx = s.sprite->pixels[ty * s.sprite->width + tx];
+            u32 col;
+            if (palettePropria) {
+                // Palette RGBA di proprietà dello sprite (colori dei cartelloni sponsor).
+                col = s.sprite->palette[idx % nPalette];
+            } else {
+                // Palette del motore: indice 0 = trasparente.
+                if (idx == 0) continue;
+                col = pal_[s.paletteBase + idx];
+            }
+            if ((col >> 24) == 0) continue; // trasparente (canale alpha nullo)
+            fb_.put(x0 + sx, y0 + sy, col);
+        }
+    }
+}
+
+void Renderer::drawPlayerCar(f32 speed, f32 offsetX, bool offroad, f32 rollAngle) {
+    // Auto del giocatore: sagoma sintetica (nessun asset Sega).
+    // Il corpo e' un rettangolo centrale, l'abitacolo una striscia diversa,
+    // l'ombra sotto. L'auto resta CENTRATA sullo schermo (cx=160): e' la
+    // strada che si sposta sotto di lei tramite camX=playerX in road.project(),
+    // come in OutRun. offsetX e' usato solo per un leggero accenno di
+    // sterzo visibile (inclinazione del corpo) senza spostare l'auto.
+    u32 body = offroad ? pal_[12] : pal_[9];
+    u32 cabin = pal_[10];
+    // La carrozzeria segue visibilmente la linea scelta, restando nel framebuffer.
+    i32 cx = 160 + (i32)(offsetX * 0.035f);
+    i32 cy = 200;
+    i32 w = 34, h = 18;
+    auto drawRotatedRect = [this, rollAngle](i32 centerX, i32 centerY, i32 rw, i32 rh, u32 color) {
+        const f32 c = std::cos(rollAngle);
+        const f32 s = std::sin(rollAngle);
+        const i32 extent = (rw + rh) / 2 + 1;
+        for (i32 y = centerY - extent; y <= centerY + extent; ++y) {
+            for (i32 x = centerX - extent; x <= centerX + extent; ++x) {
+                const f32 dx = (f32)(x - centerX);
+                const f32 dy = (f32)(y - centerY);
+                const f32 localX = c * dx + s * dy;
+                const f32 localY = -s * dx + c * dy;
+                if (std::abs(localX) <= rw / 2.0f && std::abs(localY) <= rh / 2.0f)
+                    fb_.put(x, y, color);
+            }
+        }
+    };
+    drawRotatedRect(cx, cy - h / 2, w, h, body);
+    drawRotatedRect(cx, cy - h / 2 - 4, w / 2, h / 2, cabin);
+    drawRotatedRect(cx - 13, cy - h / 2 + 5, 5, h - 3, pal_[14]);
+    drawRotatedRect(cx + 13, cy - h / 2 + 5, 5, h - 3, pal_[14]);
+    drawRotatedRect(cx, cy - 2, w - 4, 2, pal_[11]);
+    if (speed > 0.0f && !offroad) {
+        drawRotatedRect(cx - 10, cy - h / 2 + 2, 3, 2, 0xFFFFF4B0u);
+        drawRotatedRect(cx + 10, cy - h / 2 + 2, 3, 2, 0xFFFFF4B0u);
+    }
+    (void)speed; // riservato per animazione sospensione / salto
+}
+
+void Renderer::drawHud(f32 speedPct, i32 gear, bool offroad) {
+    // Pannello info in basso a sinistra: barra velocita, marcia, avviso offroad.
+    const i32 x0 = 8, y0 = 204, wBarMax = 120, hBar = 6;
+    f32 pct = speedPct < 0.0f ? 0.0f : (speedPct > 1.0f ? 1.0f : speedPct);
+    // Sfondo e bordo del pannello.
+    fb_.fillRect(x0 - 2, y0 - 2, x0 + wBarMax + 36, y0 + hBar + 16, pal_[4]);
+    fb_.fillRect(x0 - 1, y0 - 1, x0 + wBarMax + 35, y0 + hBar + 15, pal_[7]);
+    // Barra velocita: piena a 100%, gialla oltre l'85%.
+    if (pct > 0.0f)
+        fb_.fillRect(x0, y0, x0 + (i32)(pct * (f32)wBarMax) - 1, y0 + hBar - 1,
+                     pct > 0.85f ? pal_[11] : pal_[9]);
+    // Tacche 33% e 66%.
+    fb_.fillRect(x0 + wBarMax / 3, y0 - 2, x0 + wBarMax / 3, y0 + hBar + 1, pal_[15]);
+    fb_.fillRect(x0 + 2 * wBarMax / 3, y0 - 2, x0 + 2 * wBarMax / 3, y0 + hBar + 1, pal_[15]);
+    // Marcia: due quadratini, quelli raggiunti verdi.
+    const i32 gx = x0 + wBarMax + 8;
+    for (i32 g = 1; g <= 2; ++g) {
+        const u32 col = (gear >= g) ? pal_[13] : pal_[15];
+        fb_.fillRect(gx + (g - 1) * 10, y0, gx + (g - 1) * 10 + 7, y0 + 7, col);
+    }
+    // Avviso fuoristrada: rosso fisso quando offroad.
+    if (offroad)
+        fb_.fillRect(gx + 20, y0, gx + 27, y0 + 7, pal_[12]);
+}
+
+} // namespace sgl
