@@ -261,9 +261,17 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
         // restituisce l'argomento esattamente. Fast-path (stesso schema del giro
         // 34 lv_02 in drawSprites); zVicino hoistato fuori dal ciclo. Stesso zr,
         // stessi oggetti in terraOrdine_, resa e replay IDENTICI.
+        // V48 W2 (29/11, Turno 1, Pi 400): `tempoS_ * 0.22f` e' costante del frame
+        // (tempoS_ non cambia durante drawRoad), ma veniva ricalcolato per ogni
+        // oggetto a terra del livello (4041 in lv_03) nel ramo motoscafo. Hoistato
+        // una volta fuori dal ciclo con gli STESSI operandi e lo STESSO ordine in
+        // `std::sin(faseMoto + o.fase)`: stesso float, stessa corsa, stessi oggetti
+        // in terraOrdine_, resa e replay IDENTICI. Nessuna costante di gameplay
+        // toccata; drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+        const f32 faseMoto = tempoS_ * 0.22f;
         for (const SpriteInstance& o : *oggettiTerra_) {
             // Il motoscafo naviga avanti e indietro lungo il suo tratto di mare.
-            const f32 corsa = o.anima == 2 ? 5000.0f * std::sin(tempoS_ * 0.22f + o.fase) : 0.0f;
+            const f32 corsa = o.anima == 2 ? 5000.0f * std::sin(faseMoto + o.fase) : 0.0f;
             const f32 zRelMondo = o.worldZ + corsa - playerZ;
             f32 zr;
             if (zRelMondo >= 0.0f && zRelMondo < giro_) {
@@ -607,6 +615,14 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
     // stesso ordine -> stessi float, resa e replay IDENTICI.
     constexpr f32 FASCIA_TERRENO = 9000.0f;
     const f32 giroMenoFascia = giro_ - FASCIA_TERRENO;
+    // V48 W2 (29/11, Pi 400): le due soglie della fascia d'ombra del portale
+    // CHECKPOINT dipendono solo da giro_ (costante del frame), non dalla riga y
+    // del trapezio. Prima venivano ricalcolate (`giro_ - 900.0f` e
+    // `giro_ - 250.0f`) a ogni riga nel ramo d'ombra. Hoistate qui una volta per
+    // trapezio con gli STESSI operandi e lo STESSO ordine -> stessi float,
+    // stessa fascia, resa e replay IDENTICI. drawPlayerCar/pose/D20 intoccate.
+    const f32 giroMeno900 = giro_ - 900.0f;
+    const f32 giroMeno250 = giro_ - 250.0f;
     // V9 ∞ (24/11, lv_02_atomico giro 36): la condizione di attivazione del
     // mix di tema e' invariante per tutto il trapezio (temaOltreAttivo_ e giro_
     // non cambiano durante drawRoad). Hoistata fuori dal loop per riga: stesso
@@ -990,7 +1006,7 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
         // all'ingresso del trapezio. Riutilizzala: evita una call a bivioAttivo()
         // per riga; stessa condizione, resa e replay IDENTICI.
         if (checkLineaAttiva && y < Framebuffer::HEIGHT &&
-            zAvanti >= giro_ - 900.0f && zAvanti < giro_ - 250.0f) {
+            zAvanti >= giroMeno900 && zAvanti < giroMeno250) {
             // V9 ∞ (20/11, lv_01_neon giro 25): il centro proiettato del ramo 0
             // (cN/cF) e' lo stesso centroNear[0]/centroFar[0] calcolato una volta
             // per trapezio all'inizio della funzione. Ricalcolarlo qui a ogni
@@ -1022,6 +1038,13 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
         const f32 cF = centroFar[0];
         const f32 xLn = cN - hwNear * GALLERIA_LARGHEZZA, xRn = cN + hwNear * GALLERIA_LARGHEZZA;
         const f32 xLf = cF - hwFar * GALLERIA_LARGHEZZA, xRf = cF + hwFar * GALLERIA_LARGHEZZA;
+        // V48 W2 (29/11, Pi 400): xLf-xLn e xRf-xRn dipendono solo dal trapezio
+        // (bordi parete vicino/lontano, costanti nel ciclo delle righe y), ma
+        // venivano ricalcolati a ogni riga della galleria. Hoistati una volta per
+        // trapezio con gli STESSI operandi e lo STESSO ordine -> stessi float di
+        // xl/xr, stessi bordi parete/soffitto, resa e replay IDENTICI.
+        const f32 xLDelta = xLf - xLn;
+        const f32 xRDelta = xRf - xRn;
         const f32 ceilN = cur.screenY - GALLERIA_ALTEZZA * cur.scale * 112.0f;
         const f32 ceilF = next.screenY - GALLERIA_ALTEZZA * next.scale * 112.0f;
         const i32 y0 = std::max(0, (i32)ceilN);
@@ -1033,13 +1056,21 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
         // Andrea 08/11 sera: zona un po' decadente. Una piccola parte di neon e
         // plafoniere e' rotta (spenta) o sfarfalla; lo stato dipende dal pezzo
         // (sempre lo stesso a ogni passaggio), lo sfarfallio dal tempo.
+        // V48 W2 (29/11, Pi 400): la fase di sfarfallio `(u32)(tempoS_*18.0f)`
+        // dipende solo da tempoS_ (costante del frame), ma veniva ricalcolata
+        // dentro statoLuce a ogni chiamata (3 volte per trapezio: lampada piu'
+        // neon sinistro/destro; ~1200 trapezi/frame in lv_02/lv_05). Calcolata
+        // una volta qui e riusata con gli STESSI operandi e lo STESSO ordine ->
+        // stesso u32, stesso hash, stessi stati delle luci, resa e replay
+        // IDENTICI. drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+        const u32 faseSfarfallio = (u32)(tempoS_ * 18.0f);
         auto statoLuce = [&](i32 pezzo, u32 seme) -> bool {
             u32 h = (u32)pezzo * 2654435761u ^ seme;
             h ^= h >> 13; h *= 0x5bd1e995u; h ^= h >> 15;
             const u32 r = h % 100u;
             if (r < 9u) return false;                       // rotta
             if (r < 19u) {                                  // difettosa: sfarfalla
-                u32 f = (u32)(tempoS_ * 18.0f) * 0x9E3779B9u ^ h;
+                u32 f = faseSfarfallio * 0x9E3779B9u ^ h;
                 f ^= f >> 16;
                 return (f % 5u) != 0u && ((f >> 4) % 7u) != 0u;
             }
@@ -1293,7 +1324,7 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                 // ricalcolato a ogni riga del soffitto. Stessi operandi e stesso
                 // ordine -> stesso float, resa e replay IDENTICI.
                 const f32 t = ceilF > ceilN ? ((f32)y - ceilN) / ceilDelta : 1.0f;
-                const f32 xl = xLn + (xLf - xLn) * t, xr = xRn + (xRf - xRn) * t;
+                const f32 xl = xLn + xLDelta * t, xr = xRn + xRDelta * t; // V48 W2: delta parete precalcolato
                 soffittoRiga(xl, xr, t, y);
                 parete(xLn, xl, xLn, xLf, y);
                 parete(xr, xRn + 1.0f, xRn, xRf, y);
@@ -1533,9 +1564,16 @@ void Renderer::drawPortale(const Road::ProjectedSeg& p, u8 tipo, f32 coperto) {
         fb_.fillRect(x0, t2, x1, t2 + std::max(1, sp / 2), 0xFF22222Cu);
         fb_.hline(x0, x1, t1 + sp, tema_.rumbleAlt);
         const i32 r = std::clamp((i32)(pxUnita * 110.0f), 1, 7);
+        // V48 W2 (29/11, Pi 400): la fase dei lampi `(i32)(tempoS_*8.0f)` dipende
+        // solo da tempoS_ (costante del frame), non da k: prima veniva ricalcolata
+        // a ogni lampada della trave del portale (7 per portale, in tutti e 6 i
+        // livelli). Hoistata una volta fuori dal ciclo con gli STESSI operandi e lo
+        // STESSO ordine in `(k + faseLampi) % 4`: stessa condizione, stesse lampade
+        // accese, resa e replay IDENTICI. drawPlayerCar/pose/D20 intoccate.
+        const i32 faseLampi = (i32)(tempoS_ * 8.0f);
         for (i32 k = 1; k < 8; ++k) {
             const i32 lx = x0 + (x1 - x0) * k / 8;
-            drawLampada(lx, t1 + sp / 2, r, tema_.rumbleAlt, ((k + (i32)(tempoS_ * 8.0f)) % 4) == 0);
+            drawLampada(lx, t1 + sp / 2, r, tema_.rumbleAlt, ((k + faseLampi) % 4) == 0);
         }
         drawLampada(x0, cima - r, r + 1, 0xFFFF3030u, lampo);
         drawLampada(x1, cima - r, r + 1, 0xFFFF3030u, lampo);
@@ -2015,6 +2053,22 @@ void Renderer::drawLuceGalleria(i32 cx, i32 cy, i32 w, bool accesa) {
     const bool usaPalettaSprite = !s->palette.empty();
     const u32* palS = usaPalettaSprite ? s->palette.data() : nullptr;
     const size_t palSN = s->palette.size();
+    const i32 palBaseLuce = s->paletteBase;
+    // V48 W2 (29/11, Pi 400): il modulo `idx % palSN` della palette propria e'
+    // invariante per tutta la lampada (palS/palSN costanti della chiamata), ma
+    // veniva rifatto a ogni pixel di ogni lampada (decine di lampade per trapezio
+    // in lv_02/lv_05). Lo sposto in una LUT da 256 voci, ricalcolata solo quando
+    // cambia la palette (stesso puntatore, stesso numero di colori): ogni voce
+    // contiene ESATTAMENTE `palS[i % palSN]`, quindi la lettura `luceLut[idx]`
+    // da' lo stesso colore di prima per ogni texel. Stessi pixel, resa e replay
+    // IDENTICI. drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+    if (usaPalettaSprite) {
+        if (lucePalLutPal_ != palS || lucePalLutNPal_ != (i32)palSN) {
+            lucePalLutPal_ = palS;
+            lucePalLutNPal_ = (i32)palSN;
+            for (i32 i = 0; i < 256; ++i) lucePalLut_[i] = palS[(size_t)i % palSN];
+        }
+    }
     // V48 W2 (28/11, Turno 1): l'indice di texel `x * s->width / w` era una
     // moltiplicazione e una divisione intere per ogni pixel di ogni lampada
     // (decine di lampade per trapezio in galleria). s->width e w sono costanti
@@ -2038,7 +2092,7 @@ void Renderer::drawLuceGalleria(i32 cx, i32 cy, i32 w, bool accesa) {
             const u8 idx = src[numQ];
             numR += s->width;
             while (numR >= w) { numR -= w; ++numQ; }
-            const u32 c = usaPalettaSprite ? palS[idx % palSN] : (idx ? pal_[s->paletteBase + idx] : 0u);
+            const u32 c = usaPalettaSprite ? lucePalLut_[idx] : (idx ? pal_[palBaseLuce + idx] : 0u);
             // V48 W2 (28/11): LUT bit-identica a lerpColore(c, 0xFF101018u, 0.6f).
             if ((c >> 24) != 0) riga[px] = accesa ? c : vetroSpento(c); // rotta: vetro spento
         }
@@ -3623,9 +3677,17 @@ void Renderer::drawTitolo(i32 x, i32 y, const char* testo, u32 colore, i32 scala
             const i32 x0 = cx + (rientro + FONT_TITOLO_X0) * scala;
             for (i32 r = 0; r < FONT_TITOLO_H; ++r) {
                 if (!righe[r]) continue;
+                // V48 W2 (29/11 08:39): `y + r*scala + d` dipende solo da r (y,
+                // scala e d sono costanti della chiamata/passo), non dalla colonna
+                // k. Prima veniva ricalcolata a ogni pixel acceso della riga del
+                // carattere (16 colonne x 2 passi); ora calcolata una volta per
+                // riga. Stessi operandi e stesso ordine -> stesso py0, stessi
+                // argomenti di ombraTesto/fillRect, stessi pixel, resa e replay
+                // IDENTICI. drawPlayerCar/pose/D20 intoccate.
+                const i32 pyRiga = y + r * scala + d;
                 for (i32 k = 0; k < 16; ++k)
                     if (righe[r] & (0x8000u >> k)) {
-                        const i32 px0 = x0 + k * scala + d, py0 = y + r * scala + d;
+                        const i32 px0 = x0 + k * scala + d, py0 = pyRiga;
                         if (passo == 0) ombraTesto(fb_, px0, py0, px0 + scala - 1, py0 + scala - 1);
                         else fb_.fillRect(px0, py0, px0 + scala - 1, py0 + scala - 1, col);
                     }

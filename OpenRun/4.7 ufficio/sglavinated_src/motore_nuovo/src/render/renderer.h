@@ -544,6 +544,14 @@ private:
     const u32* skylineLutPal_ = nullptr;
     i32 skylineLutBase_ = -1;
     i32 skylineLutNPal_ = -1;
+    // V48 W2 (29/11, Pi 400): LUT colore-indice per la lampada della galleria
+    // (drawLuceGalleria). `idx % palSN` (palette propria) veniva rifatto a ogni
+    // pixel di ogni lampada (decine di lampade per trapezio in lv_02/lv_05).
+    // LUT da 256 voci, ricalcolata solo al cambio di palette: stessi colori,
+    // resa e replay IDENTICI. drawPlayerCar/pose/D20 intoccate.
+    u32 lucePalLut_[256]{};
+    const u32* lucePalLutPal_ = nullptr;
+    i32 lucePalLutNPal_ = -1;
     void drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32 scale);
     void drawSkyline(const Sprite& s, f32 visibile = 1.0f); // visibile < 1: sfuma nel cielo
     // Crossfade dello skyline durante la transizione di tema: t = 0 disegna solo
