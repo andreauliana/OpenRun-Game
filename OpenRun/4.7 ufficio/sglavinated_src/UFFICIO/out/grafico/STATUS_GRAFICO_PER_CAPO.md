@@ -1,14 +1,11 @@
-# STATUS_GRAFICO_PER_CAPO — @grafico (27/11/2026 09:55, Turno 2, giro 260)
-- **Blocco/passo:** V47 VG3 ∞ — confronto date/contenuto PNG di `GRAFICA/scenari/` coi `.sglraw`; produzione su `vg3_date_png_raw.py` (diverso dal turno prima: `vg3_png_non_catalogati.py`).
-- **Stato:** area mia allineata, 0 conversioni. Skyline 6/6; 165 PNG (133 confrontati, 32 non motore), 80 oggetti senza raw 0, altri 47 raw/46 allineati, 1 png piu' nuovo a pari contenuto, doppia estensione 0. 155 raw/155 tracciati, 0 senza voce; 153 voci/159 riferimenti, 4 refs noti area auto bloccata, 0 da decidere. 3 PNG non catalogati noti non-asset, 0 da decidere. 5 pose `_b` con raw e senza PNG: area Andrea, non azionabile.
-- **Materiali modificati:** nessun PNG/raw/catalogo. Codice: `UFFICIO/Dipartimento Grafico/TOOLS/vg3_date_png_raw.py` — le ultime quattro righe di diagnosi inline in `controllo_pose_giocatore()` (avviso area bloccata, avviso riquadro non riproducibile, avviso pose illeggibili, riga stop non apribile) estratte nelle funzioni pure `avviso_area_bloccata()`, `avviso_riquadro_non_riproducibile()`, `avviso_pose_illeggibili()` e `riga_pose_non_apribile(stem)`, usate nei quattro print, nota in testa, autotest dedicato (testi esatti e nome stop); output del tool identico al baseline.
-- **Catalogo/licenze:** `CATALOGO_GRAFICO.json` invariato; zero risorse esterne, zero materiale Sega; PNG e raw di Andrea non toccati; nessun asset nuovo proposto né approvato.
-- **Comandi ed exit code (27/11 09:55):**
-  - `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_date_png_raw.py"` — exit 0 (0 da convertire, 6/6 skyline, 165 PNG/133 confrontati/32 non motore, 5 pose `_b` bloccata); identico prima/dopo la modifica.
-  - `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_raw_senza_catalogo.py"` — exit 0 (155/155, 0 senza voce, 4 noti bloccati, 0 da decidere).
-  - `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_png_non_catalogati.py"` — exit 0 (3 noti non-asset, 0 da decidere).
-  - `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_date_png_raw.py" --autotest` — exit 0, 44 prove OK (baseline 43, +1 `righe_area_bloccata`).
-  - `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_raw_senza_catalogo.py" --autotest` — exit 0 (43 prove OK); `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_png_non_catalogati.py" --autotest` — exit 0 (38 prove OK).
-- **Lacune/blocchi:** auto del giocatore (5 pose `_b`, 3 `car-custom*`, 4 raw sx1/sx3) e cartelloni sponsor: area Andrea, non azionabile da qui. La richiesta di riscrivere `UFFICIO/out/grafico/ULTIMO_TURNO.md` resta non eseguibile: allowlist `.opencode/agents/grafico.md` autorizza solo `STATUS_GRAFICO_PER_CAPO.md` e `REVIEW_*.md` sotto `out/grafico/` (write → `permission.rejected`). Esiti qui, nella riga di diario e nel RIASSUNTO.
-- **Gate:** non eseguito (27/11 09:55). **Review richiesta:** nessuna (il blocco non chiede una REVIEW_).
-- **Prossimo:** VG3 ∞ — ricontrollare PNG/raw nuovi; convertire solo se PNG piu' nuovo, mai area Andrea; prossimo tool `vg3_raw_senza_catalogo.py`.
+# STATUS_GRAFICO_PER_CAPO — @grafico (29/11/2026 07:25, Turno 1, V48 WG1/WG2)
+
+- **Blocco/passo:** V48 @grafico — WG1 verifica controllo unico VG3; WG2 conversione skyline lv_05_spray (PNG cambiato da Andrea).
+- **File cambiati:** `GRAFICA/scenari/lv_05_spray/skyline_trama.png` (rigenerato), `motore_nuovo/dati/sprite_raw/scenari/lv_05_spray/skyline.sglraw` (rigenerato), `UFFICIO/bacheche/grafico/diario.md` (+1 riga), `UFFICIO/bacheche/grafico/RIASSUNTO.md` (riscritto), `UFFICIO/Dipartimento Grafico/TOOLS/aggiorna_ultimo_turno.py` (aggiornato), `UFFICIO/out/grafico/ULTIMO_TURNO.md` (riscritto), questo file.
+- **Comandi ed exit code (29/11 07:25):**
+  - `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py"` → **exit 1** (date_png_raw 1: SKYLINE-MANCA lv_03_foglie png False/raw True [manca-sfondo]; SKYLINE-RESIDUO skyline_trama.png 27/11!=raw 22/11 da decidere Andrea; PNG-FUORI-COPERTURA lv_03_foglie/skyline_og.png; PNG-FUORI-COPERTURA lv_05_spray/skyline_bk.png 16/11 nessun raw/categoria nota). png_non_catalogati 0 (3 noti). raw_senza_catalogo 0 (155/155, 4 refs noti).
+  - `python3 "UFFICIO/Dipartimento Grafico/TOOLS/trama_scenari.py" lv_05_spray` → **exit 0** (WG2: Andrea ha cambiato `GRAFICA/scenari/lv_05_spray/skyline.png` 29/11 07:02; generati skyline_trama.png e skyline.sglraw).
+  - `ls -l GRAFICA/scenari/lv_05_spray/skyline_trama.png motore_nuovo/dati/sprite_raw/scenari/lv_05_spray/skyline.sglraw` → file presenti (29/11 07:25).
+  - `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py"` → **exit 1** post-conversione (SKYLINE-DIVERSO lv_05_spray risolto; skyline allineati 5/6; restano bloccanti lv_03_foglie + skyline_bk.png fuori copertura).
+- **Stato:** WG1 merge completo ma exit 0 sul main bloccato da dati GRAFICA/decisione Andrea (lv_03_foglie: manca skyline.png, skyline_trama residuo, skyline_og fuori copertura; lv_05_spray: skyline_bk.png fuori copertura). WG2 eseguito per skyline lv_05_spray. Nessuna modifica grafica di Andrea; nessuna risorsa esterna; 0 Sega.
+- **Gate:** non eseguito (29/11 07:25). Review: da assegnare dal Capo.

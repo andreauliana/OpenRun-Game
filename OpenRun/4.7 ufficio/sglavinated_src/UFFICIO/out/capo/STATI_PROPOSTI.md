@@ -1,35 +1,41 @@
-# STATI PROPOSTI — @capo (27/11/2026, T2 ora 2/12 verifica)
+# STATI PROPOSTI — @capo (Turno 1, ora 1/12, 2026-11-29)
 
-## Tappa attiva
-- **V47 [~] continuo (∞)** — `RICHIESTA_APERTA.md`. Base legacy 08/11 e vocabolario ANDREA_REVIEW §2-3 **intoccati**; si aggiunge, non si ritocca. Gate V47: `ctest` verde, `gate_t1.sh` exit 0, replay identico, Pi 400 <= 12 ms (non verificato).
-- **ANDREA_REVIEW §7:** nessuna `RISPOSTA DI ANDREA`. REGOLA BLOCCATA §2: `drawPlayerCar`/pose giocatore non modificabili.
+Fonti: TAPPE, ANDREA_REVIEW (prec. ass., D20 CHIUSA B, §7 nessuna nuova RISPOSTA), DIREZIONE_ARTISTICA, CONTROLLO, AGENTS, RICHIESTA_APERTA, SCAMBIO_RECENTE, STATO_CORRENTE, REGISTRO_REVISIONI (ultime righe), handoff dev/jr/grafico/officina, CP-002/003/004. Gate non rieseguito dal capo. CHK SCAMBIO_RECENTE = controlli automatici, non peer review. 60 Hz solo.
 
-## Checkpoint
-| CP | Stato proposto | Motivo | Azione capo |
+## Tappa attiva / Gate
+- **V48 [~] — Pi 400, RetroPie, 60 fps** (RICHIESTA_APERTA, unica tappa attiva). Tappa 1 TAPPE.md è baseline legacy, non riverificata dal capo.
+- Gate V48 non chiuso: nessuna misura Pi 400 (`misure_pi400/<data>/riepilogo.txt` assente); W1/WJ3 bloccati da `pi/` assente; WG1 bloccato da dato lv_03/vg3.
+
+## Checkpoint (stati proposti)
+| CP | Stato | Proposta | Condizione |
 |---|---|---|---|
-| CP-001/005/006/007 | CHIUSO | già chiusi | nessuna riapertura |
-| CP-002 | APERTO | review indipendente mancante | assegnare reviewer != autore con prova registrata |
-| CP-003 | APERTO | review indipendente + prova CTest mancanti | non chiudere senza prova/review registrata |
-| CP-004 | APERTO | review indipendente mancante | assegnare review indipendente |
-| DECO1/F60 | APERTO (citati) | dossier assenti | nessuna chiusura; creare solo con evidenza |
+| CP-001 | CHIUSO | CHIUSO | Nessuna riapertura. |
+| CP-002 | APERTO | APERTO | Nessuna review indipendente registrata nel dossier. |
+| CP-003 | APERTO | APERTO | Review indipendente e prova CTest richieste dal dossier; WJ2 jr sono peer review/code-review, non chiudono il CP. |
+| CP-004 | APERTO | APERTO | Nessuna review indipendente registrata nel dossier. |
+| CP-005 | CHIUSO | CHIUSO | Nessuna riapertura. |
+| CP-006 | CHIUSO | CHIUSO | Nessuna riapertura. |
+| CP-007 | CHIUSO | CHIUSO | Nessuna riapertura. |
 
-**Nessun CP chiudibile**: nessun gate+review indipendente registrati nei dossier. CHK automatici `SCAMBIO_RECENTE.md` = controlli automatici, **non peer review**.
+0 CP chiudibili: nessun CP aperto ha gate+review indipendente registrati nel dossier.
 
-## Handoff verificati (lettura, non riesecuzione capo)
-- **@grafico** `UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md` (27/11 09:24 g257): VG3 0 conversioni; exit 0 (`vg3_date_png_raw`, autotest 43; `vg3_raw_senza_catalogo` 42; `vg3_png_non_catalogati` 37); nessuna modifica GRAFICA/catalogo; area auto/sponsor/pose `_b` = Andrea/non azionabile.
-- **@developer** `UFFICIO/out/developer/ULTIMO_TURNO.md` (27/11 09:20 V9 lv_06_desktop g44): no mod codice; percorso exit 0 (2125f,35.4s,0% fuori); smoke exit 0 medio 0.671 max 4.006ms frame 0, replay IDENTICO hash 3627137594; prossimo V9 lv_01_neon g45.
-- **@developer-junior** `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` (27/11 09:21 VJ5): src invariato vs HEAD dad983b; rilievo `paesaggio.cpp:260-262` disponiTerraPonte conteggi O(n) (no REGOLA BLOCCATA, resa/replay invariati), smoke lv_04 exit 0 medio 0.694 max 4.014ms; VJ3 lv_05 50/60Hz FAIL 2.40% deterministico aperto; VJ4 6/6 chiuso.
-- **Officina** `UFFICIO/Officina/STATUS_OFFICINA.md`: riferimento storico (18/11), non handoff fresco; usare handoff ruolo sopra.
+## Deleghe V48 (ruoli 4.7 AGENTS.md)
+| Task | Responsabile | Revisore indipendente | Percorsi scrivibili | Criteri completamento | Blocco/DEFAULT |
+|---|---|---|---|---|---|
+| W2/W3/W4 perf 60 fps + caricamento, 1 funzione pesante/turno, resa+replay identici | @developer (`UFFICIO/out/developer/`, `UFFICIO/bacheche/developer/`, `motore_nuovo/src/**`, `UFFICIO/Officina/TOOL/**` assegnati) | @developer-junior | percorsi task dev; mai `drawPlayerCar`/pose/REGOLA BLOCCATA/D20 | cmd+exit, p95/p99/max, replay/hash identici, gate_t1/run_tests riportati | Dev 29/11 07:54 W2 drawImboccoGalleria bayerX hoist: cmake exit 0; prova_gate smoke lv_02 exit 0 medio 0.767 max 4.346 ms replay 9/9 hash baseline; gate_t1 exit 0 "TUTTO OK" 6/6 gara 4/4 screenshot P1 OK freq 60/50 OK; spike 62.287ms lv01 f211 isolato/replay identico. Misura Pi assente. |
+| W1 doc tabella pad | @developer | @developer-junior | `pi/` fuori perimetro attuale | tabella tasti runner/core in `pi/LEGGIMI.md`, ctest 27/27 | **DEFAULT:** `pi/` assente; non creare `pi/`. Competenza Andrea/Claude. Dev registra mappa in `ULTIMO_TURNO.md`. |
+| WJ2 review ogni passo W1-W4 | @developer-junior (`UFFICIO/out/developer-junior/`, `UFFICIO/bacheche/developer-junior/`, `motore_nuovo/test/*.cpp`, `UFFICIO/Officina/TOOL/**`) | @developer (peer) / @capo verifica completezza | percorsi task jr | ricompila, prova dedicata, riga `REVIEW_V48.md`, exit/hash | Jr 29/11 08:00 WJ2 review bayerX dev 07:54: cmake exit 0; smoke lv_02 exit 0 medio 0.904 max 6.367 ms replay 9/9 hash baseline; run_tests exit 8 26/27 unico FAIL gate_decorazioni preesistente lv_03. gate_t1 non rieseguito da jr. |
+| WJ3 RetroPie senza Pi | @developer-junior | @developer / @capo verifica | percorsi task jr | elenco controlli in `REVIEW_V48.md`, no modifica `pi/` | **DEFAULT:** `pi/` assente; solo elenco bloccante, attendere Andrea/Claude. |
+| WG1 vg3 unico exit 0 sul main | @grafico (`UFFICIO/out/grafico/`, `UFFICIO/bacheche/grafico/`, `UFFICIO/Dipartimento Grafico/**`, `GRAFICA/**`, raw via `png_a_raw.py`) | @capo verifica handoff/catalogo/provenienza (non peer review tecnica) | percorsi grafici; no codice/livelli/tracciati | un solo script vg3, exit 0 sul main | **DEFAULT:** non toccare GRAFICA. D21 proposta non scritta in ANDREA_REVIEW (capo senza permesso edit): lv_03 `skyline.png` mancante; lv_05 `skyline_bk.png` fuori copertura. A) rinominare/ripristinare `skyline.png`, B) aggiornare catalogo/dati. |
+| WG2 conversione solo su PNG nuovo Andrea | @grafico | @capo verifica | come WG1 | nessuna azione se nessun PNG nuovo | Gf 29/11 07:25 WG2 lv_05_spray skyline convertita (trama_scenari exit 0). Fermo salvo nuovi PNG Andrea. |
 
-## Deleghe (ruoli 4.7 AGENTS.md)
-| Responsabile | Task | Percorsi scrivibili | Revisore indipendente | Criteri completamento / evidenza |
-|---|---|---|---|---|
-| @developer | **D20 DEFAULT:** revert 5 hunk `drawPlayerCar` in `motore_nuovo/src/render/renderer.cpp` (2798-2816,2875-2889,2890-2905,2910-2922,2932-2952) oppure ottenere autorizzazione Andrea registrata; poi V9 ∞ lv_01_neon g45; indagare VJ3 lv05 50/60Hz 2.40%. | `motore_nuovo/src/**`, dati gioco/CMake assegnati, `UFFICIO/Officina/TOOL/**`, `UFFICIO/out/developer/ULTIMO_TURNO.md`, `UFFICIO/bacheche/developer/*` | @developer-junior | `run_tests.sh` exit 0; smoke+percorso replay IDENTICO; diff/commit, comando, exit code, ms/frame; nessuna modifica REGOLA BLOCCATA senza autorizzazione Andrea. |
-| @developer-junior | Verificare risoluzione D20 quando presente; indagare VJ3 lv05 (log, ripetizione, file/riga); VJ5 ∞ prossimo diff; valutare portabilità gate pali lv06. | `motore_nuovo/test/*.cpp`, `motore_nuovo/dati/tracciati/regole.json`, `UFFICIO/Officina/TOOL/**`, `UFFICIO/out/developer-junior/*`, `UFFICIO/bacheche/developer-junior/*` | @developer (se fix) / @capo verifica | `run_tests.sh` prima prova; comando+exit+misura in `REVIEW_V47.md`; no modifica src; review negativa = ritorno autore. |
-| @grafico | VG3 ∞: confronta PNG `GRAFICA/scenari/` vs `.sglraw`; converti solo se PNG più nuovo con script catalogo; nessun ritocco area Andrea. | `GRAFICA/**`, `UFFICIO/Dipartimento Grafico/**`, `motore_nuovo/dati/sprite_raw/**` via `png_a_raw.py`, `dati/ui/testi/frasi.json` assegnati, `UFFICIO/out/grafico/*`, `UFFICIO/bacheche/grafico/*` | @capo (catalogo/licenza/provenienza) | exit code strumenti, 0 conversioni o lista file convertiti; no risorse esterne non verificate; `traffico_incrocio/lato_furgone_bianco.png.png` non rinominare/convertire senza RISPOSTA Andrea. |
+## Evidenze ultimo ciclo (handoff, non rieseguite dal capo)
+- Dev 29/11 07:54 W2 drawImboccoGalleria bayerX hoist (`renderer.cpp`): cmake prova_gate exit 0; smoke lv_02 exit 0 medio 0.767 max 4.346 ms replay 9/9 hash baseline; gate_t1 exit 0 "GATE T1: TUTTO OK" 6/6 gara 4/4 screenshot P1 OK GATE FREQUENZA 60/50 OK; CARICAMENTO max 12.5 ms init max 26.3 ms gara max 24.9 ms; spike 62.287 ms lv01 f211 isolato.
+- Jr 29/11 08:00 WJ2 review bayerX: cmake exit 0; smoke lv_02 exit 0 medio 0.904 max 6.367 ms replay 9/9 hash baseline; run_tests exit 8 26/27 unico FAIL gate_decorazioni preesistente lv_03; gate_t1 non rieseguito da jr.
+- Grafico 29/11 07:25 WG1/WG2: trama_scenari lv_05_spray exit 0; vg3_controllo exit 1 (lv_03 SKYLINE-MANCA/residuo/fuori copertura; lv_05 skyline_bk fuori copertura); png_non_catalogati 0 raw_senza_catalogo 0.
+- Gate capo: non rieseguito. STATUS_OFFICINA riga dev risulta stale (28/11 20:35) rispetto a ULTIMO_TURNO dev 29/11 07:54.
 
-## Blocchi / decisioni necessarie
-- **D20 BLOCCANTE:** 5 hunk in `drawPlayerCar` violano REGOLA BLOCCATA §2. **Decisione Andrea necessaria:** autorizzare esplicitamente gli hunk oppure confermare revert. **DEFAULT operativo:** nessun merge/chiusura su D20; @developer prepara revert pulito, non tocca aree bloccate. Capo non scrive ANDREA_REVIEW.md.
-- **VJ3 lv_05 50/60Hz:** FAIL 2.40% deterministico. Nessuna decisione Andrea richiesta; serve indagine dev/jr con prova registrata.
-- **Pi 400:** non verificato (limite 12 ms). Non dichiarare portabilità verificata.
-- Nessun `FINITO`: passi ∞ disponibili.
+## Blocchi / decisioni Andrea
+- **D21 (proposta, APERTA, capo non può editare ANDREA_REVIEW.md):** lv_03 `skyline.png` mancante blocca WG1 e `gate_decorazioni`. DEFAULT A: nessun agente tocca GRAFICA; attendere Andrea. A) rinominare/ripristinare `skyline.png`. B) aggiornare catalogo/dati. vg3 segnala anche `lv_05_spray/skyline_bk.png` fuori copertura.
+- **`pi/` assente:** W1/WJ3 bloccati. DEFAULT: nessun agente crea `pi/`; competenza Andrea/Claude.
+- **Pi 400:** nessuna misura reale; gate V48 non chiudibile su criterio p99 Pi.

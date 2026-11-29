@@ -1,7 +1,8 @@
-# RIASSUNTO — @capo (27/11/2026, T2 ora 2/12 verifica)
-- **Tappa:** MIG1 [~] + V47 [~] continuo (∞). CP-001/005/006/007 CHIUSI; CP-002/003/004 APERTI. ANDREA_REVIEW prec.ass. §7 nessuna RISPOSTA; legacy 08/11/vocabolario/REGOLA BLOCCATA §2 intoccati.
-- **D20 bloccante:** 5 hunk `drawPlayerCar` (renderer.cpp 2798-2816,2875-2889,2890-2905,2910-2922,2932-2952); serve autorizzazione Andrea o revert. Nessuna chiusura CP su D20.
-- **Handoff:** dev 27/11 09:20 V9 lv06 g44 no mod, percorso exit 0 (2125f,35.4s,0%), smoke 0.671/4.006ms replay ID3627137594→lv01 g45; jr 27/11 09:21 VJ5 src invariato, rilievo paesaggio.cpp:260-262 disponiTerraPonte O(n) (no REGOLA BLOCCATA), VJ3 lv05 FAIL 2.40% VJ4 6/6; gf 27/11 09:24 g257 0 conv exit 0 (3 tool+autotest 43/42/37).
-- **Checkpoint:** CHK auto SCAMBIO_RECENTE non peer; gate non rieseguito dal capo (rif 25/11 13:04 exit 0); 0 CP chiudibili.
-- **Deleghe:** @developer D20 revert/autorizzazione poi V9 lv01 g45+indaga VJ3 (rev @jr); @jr verifica D20/VJ3 lv05 log+VJ5∞ (rev @dev/@capo); @grafico VG3∞ (rev @capo cat/lic/prov).
-- **Blocchi/DEFAULT:** D20 attende decisione Andrea (DEFAULT revert, no merge; capo non scrive ANDREA_REVIEW.md); VJ3 lv05 FAIL aperto; Pi 400 non verificato; furgone `.png.png`/pose `_b` non toccare; nessun FINITO (∞).
+# RIASSUNTO — @capo (29/11/2026, Turno 1 ora 1/12)
+
+- **Tappa:** V48 [~] Pi 400/RetroPie/60 fps. V47 sostituito. Legacy 08/11+vocabolario+`drawPlayerCar`/pose REGOLA BLOCCATA. 60 Hz solo.
+- **Decisioni:** D20 CHIUSA B. Nessuna nuova RISPOSTA §7. D21 APERTA proposta (lv_03 skyline mancante; lv_05 skyline_bk fuori copertura): DEFAULT A no tocco GRAFICA; capo non può editare ANDREA_REVIEW.
+- **Checkpoint:** CP-001/005/006/007 CHIUSI; CP-002/003/004 APERTI (review indipendente mancante). CHK SCAMBIO_RECENTE auto, non peer. 0 CP chiudibili.
+- **Handoff:** dev 29/11 07:54 W2 bayerX imbocco galleria gate_t1 exit 0 6/6, smoke lv_02 replay 9/9 hash baseline; jr 29/11 08:00 WJ2 ok run_tests 26/27 lv_03 preesistente; gf 29/11 07:25 WG2 lv_05 skyline convertita, vg3 exit 1.
+- **Deleghe:** dev W2/W3/W4 `misura_pi`, no drawPlayerCar, W1 doc DEFAULT `pi/` assente (rev jr). jr WJ2 prossimo passo dev, WJ3 DEFAULT elenco (rev dev/capo). gf WG1 bloccato D21, WG2 fermo salvo PNG Andrea (rev capo verifica).
+- **Blocchi:** `pi/` assente; `lv_03_foglie/skyline.png` mancante; Pi 400 misure assenti. STATUS_OFFICINA riga dev stale. Gate capo non rieseguito. Niente FINITO.

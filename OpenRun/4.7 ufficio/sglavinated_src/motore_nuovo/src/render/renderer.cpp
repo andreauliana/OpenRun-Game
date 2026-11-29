@@ -5,6 +5,7 @@
 #include "render/font_titolo.h"
 #include <cstdio>
 #include <algorithm>
+#include <array> // LUT ombra checkpoint (V48 W2)
 #include <cmath> // std::fmod per il wrap di zRel
 #include <utility> // std::move
 
@@ -18,6 +19,86 @@ constexpr f32 LINEA_ARRIVO_PROF = 600.0f; // traguardo: 3 file di scacchi da 200
 constexpr f32 ROADSIDE_MARKER_SPACING = 600.0f;
 // Trama ordinata Bayer 4x4 (regole palette/dithering 29/10): riva del ponte.
 constexpr u8 BAYER4[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
+
+// V48 W2 (28/11, Pi 400): ombra del portale CHECKPOINT sul terreno, riga ~914:
+// `lerpColore(c, 0xFF000000u, 0.55f)` per pixel nella banda d'ombra. Gli operandi
+// sono fissi (a = nero in tutti i canali, t = 0.55f): ogni canale d'uscita
+// dipende SOLO dal canale corrispondente di c, con la stessa formula
+// mix(x, 0, t) = (i32)(x + (0 - x) * t) & 0xFF. Una LUT di 256 voci costruita
+// chiamando lerpColore con lo stesso operando e lo stesso t, nello stesso ordine,
+// restituisce bit per bit lo stesso u32 (stessi float, stessa cast). Costruita una
+// volta (static const, zero lavoro per frame), elimina 3 mul float + 3 cast +
+// overhead di lambda per pixel. Stessi pixel, resa e replay IDENTICI; la auto del
+// giocatore e D20 restano intoccati.
+inline u32 ombraCheckpoint(u32 c) {
+    static const std::array<u8, 256> lut = [] {
+        std::array<u8, 256> t{};
+        for (i32 i = 0; i < 256; ++i)
+            t[(size_t)i] = (u8)(Renderer::lerpColore((u32)i, 0xFF000000u, 0.55f) & 0xFFu);
+        return t;
+    }();
+    return 0xFF000000u
+         | ((u32)lut[(c >> 16) & 0xFFu] << 16)
+         | ((u32)lut[(c >> 8) & 0xFFu] << 8)
+         |  (u32)lut[c & 0xFFu];
+}
+
+// V48 W2 (28/11, Pi 400): bande di sporco nel paesaggio della galleria
+// (~riga 2019/2040): `lerpColore(c, nero, 0.25f)` e `... 0.2f` hanno operandi
+// fissi (a = nero in tutti i canali, t costante): ogni canale d'uscita dipende
+// SOLO dal canale corrispondente di c, con mix(x,0,t)=(i32)(x - x*t)&0xFF.
+// LUT da 256 voci costruite una volta (static const) chiamando lerpColore con
+// lo stesso operando e lo stesso t, nello stesso ordine -> u32 bit-identico.
+// Tolti 3 mul float + 3 cast + overhead lambda per pixel. Stessi pixel, resa e
+// replay IDENTICI; auto del giocatore e D20 intoccati.
+inline u32 sporcoCemento(u32 c) {
+    static const std::array<u8, 256> lut = [] {
+        std::array<u8, 256> t{};
+        for (i32 i = 0; i < 256; ++i)
+            t[(size_t)i] = (u8)(Renderer::lerpColore((u32)i, 0xFF000000u, 0.25f) & 0xFFu);
+        return t;
+    }();
+    return 0xFF000000u
+         | ((u32)lut[(c >> 16) & 0xFFu] << 16)
+         | ((u32)lut[(c >> 8) & 0xFFu] << 8)
+         |  (u32)lut[c & 0xFFu];
+}
+inline u32 sporcoRoccia(u32 c) {
+    static const std::array<u8, 256> lut = [] {
+        std::array<u8, 256> t{};
+        for (i32 i = 0; i < 256; ++i)
+            t[(size_t)i] = (u8)(Renderer::lerpColore((u32)i, 0xFF000000u, 0.2f) & 0xFFu);
+        return t;
+    }();
+    return 0xFF000000u
+         | ((u32)lut[(c >> 16) & 0xFFu] << 16)
+         | ((u32)lut[(c >> 8) & 0xFFu] << 8)
+         |  (u32)lut[c & 0xFFu];
+}
+
+// V48 W2 (28/11, Pi 400): vetro spento della plafoniera della galleria,
+// `lerpColore(c, 0xFF101018u, 0.6f)` per pixel in drawLuceGalleria. Gli operandi
+// sono fissi (a = 0xFF101018u in tutti i canali, t = 0.6f): ogni canale d'uscita
+// dipende SOLO dal canale corrispondente di c. La tabella a 3 canali e' costruita
+// una volta (static const) chiamando lerpColore con gli STESSI operandi, lo
+// STESSO t e lo STESSO ordine -> u32 bit per bit identico. Tre lookup al posto
+// di 3 mul float + 3 cast + overhead di lambda per pixel; stessi pixel, resa e
+// replay IDENTICI; auto del giocatore e D20 intoccati.
+inline u32 vetroSpento(u32 c) {
+    static const std::array<std::array<u8, 256>, 3> lut = [] {
+        std::array<std::array<u8, 256>, 3> t{};
+        for (i32 i = 0; i < 256; ++i) {
+            t[0][(size_t)i] = (u8)((Renderer::lerpColore((u32)i << 16, 0xFF101018u, 0.6f) >> 16) & 0xFFu);
+            t[1][(size_t)i] = (u8)((Renderer::lerpColore((u32)i << 8,  0xFF101018u, 0.6f) >> 8)  & 0xFFu);
+            t[2][(size_t)i] = (u8)((u32)Renderer::lerpColore((u32)i,       0xFF101018u, 0.6f)        & 0xFFu);
+        }
+        return t;
+    }();
+    return 0xFF000000u
+         | ((u32)lut[0][(c >> 16) & 0xFFu] << 16)
+         | ((u32)lut[1][(c >> 8) & 0xFFu] << 8)
+         |  (u32)lut[2][c & 0xFFu];
+}
 }
 
 Renderer::Renderer(Framebuffer& fb, const Palette& pal) : fb_(fb), pal_(pal) {
@@ -224,40 +305,51 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
         }
         // Oggetti a terra in questa fetta: sopra il loro terreno, sotto la
         // strada piu' vicina (disegnata dopo).
-        // V9 ∞ (25/11, lv_04_cromo giro 38): a, b e le loro combinazioni
-        // dipendono solo da lontano/vicino (la fetta corrente), non dall'oggetto
-        // a terra: prima venivano ricalcolati (2 divisioni + un confronto + una
-        // sottrazione) per ogni oggetto dentro il while (2696 oggetti in lv_04).
-        // Calcolati una volta per fetta; stessi operandi e stesso ordine in `t`,
-        // resa e replay IDENTICI.
-        const f32 a = 1.0f / lontano.worldZ, b = 1.0f / vicino.worldZ;
-        const bool bGtA = b > a;
-        const f32 bMinusA = b - a;
-        // V9 ∞ (25/11, lv_01_neon giro 38): i termini dell'interpolazione
-        // verticale/orizzontale dell'oggetto a terra dipendono solo dalla fetta
-        // lontano/vicino, non dall'oggetto. Prima `lontano.acquaY`,
-        // (vicino.acquaY - lontano.acquaY), `lontano.screenX` e
-        // (vicino.screenX - lontano.screenX) venivano ricalcolati (4 letture di
-        // membro + 2 sottrazioni) per ogni oggetto nel while. Calcolati una
-        // volta per fetta, con gli stessi operandi e lo stesso ordine in
-        // `base`/`cx`: stessi float, resa e replay IDENTICI (completa il giro 38
-        // lv_04, che aveva hoistato solo a/b/bGtA/bMinusA).
-        const f32 acquaYFar = lontano.acquaY;
-        const f32 acquaYDelta = vicino.acquaY - lontano.acquaY;
-        const f32 screenXFar = lontano.screenX;
-        const f32 screenXDelta = vicino.screenX - lontano.screenX;
-        const f32 zVicino = vicino.worldZ;
-        while (prossimoTerra < terraOrdine_.size() && terraOrdine_[prossimoTerra].first >= zVicino) {
-            const f32 zr = terraOrdine_[prossimoTerra].first;
-            const SpriteInstance& o = *terraOrdine_[prossimoTerra].second;
-            ++prossimoTerra;
-            const f32 t = bGtA ? std::clamp((1.0f / zr - a) / bMinusA, 0.0f, 1.0f) : 1.0f;
-            const f32 base = acquaYFar + acquaYDelta * t;
-            const f32 cx = screenXFar + screenXDelta * t;
-            const f32 scl = Road::DEPTH / zr;
-            if (base < (f32)orizzonte_ - 1.0f) continue;
-            drawOggettoTerra(o, cx, base, scl);
-        }
+        // V48 W2 (28/11, lv_04_cromo): a, b e le loro combinazioni, insieme ai
+        // termini di interpolazione di acquaY/screenX, servono SOLO se c'e'
+        // ancora un oggetto a terra da disegnare in questa fetta. Prima venivano
+        // calcolati per ogni trapezio (~1200/frame) anche quando il while qui
+        // sotto era gia' vuoto (oggetti esauriti, o nessun oggetto visibile):
+        // due divisioni float + letture/sottrazioni sprecate. Rinviandoli dietro
+        // lo stesso guard del while (condizione identica, valori identici quando
+        // usati) non cambia nessun pixel: resa e replay IDENTICI.
+        if (prossimoTerra < terraOrdine_.size() &&
+            terraOrdine_[prossimoTerra].first >= vicino.worldZ) {
+            // V9 ∞ (25/11, lv_04_cromo giro 38): a, b e le loro combinazioni
+            // dipendono solo da lontano/vicino (la fetta corrente), non dall'oggetto
+            // a terra: prima venivano ricalcolati (2 divisioni + un confronto + una
+            // sottrazione) per ogni oggetto dentro il while (2696 oggetti in lv_04).
+            // Calcolati una volta per fetta; stessi operandi e stesso ordine in `t`,
+            // resa e replay IDENTICI.
+            const f32 a = 1.0f / lontano.worldZ, b = 1.0f / vicino.worldZ;
+            const bool bGtA = b > a;
+            const f32 bMinusA = b - a;
+            // V9 ∞ (25/11, lv_01_neon giro 38): i termini dell'interpolazione
+            // verticale/orizzontale dell'oggetto a terra dipendono solo dalla fetta
+            // lontano/vicino, non dall'oggetto. Prima `lontano.acquaY`,
+            // (vicino.acquaY - lontano.acquaY), `lontano.screenX` e
+            // (vicino.screenX - lontano.screenX) venivano ricalcolati (4 letture di
+            // membro + 2 sottrazioni) per ogni oggetto nel while. Calcolati una
+            // volta per fetta, con gli stessi operandi e lo stesso ordine in
+            // `base`/`cx`: stessi float, resa e replay IDENTICI (completa il giro 38
+            // lv_04, che aveva hoistato solo a/b/bGtA/bMinusA).
+            const f32 acquaYFar = lontano.acquaY;
+            const f32 acquaYDelta = vicino.acquaY - lontano.acquaY;
+            const f32 screenXFar = lontano.screenX;
+            const f32 screenXDelta = vicino.screenX - lontano.screenX;
+            const f32 zVicino = vicino.worldZ;
+            while (prossimoTerra < terraOrdine_.size() && terraOrdine_[prossimoTerra].first >= zVicino) {
+                const f32 zr = terraOrdine_[prossimoTerra].first;
+                const SpriteInstance& o = *terraOrdine_[prossimoTerra].second;
+                ++prossimoTerra;
+                const f32 t = bGtA ? std::clamp((1.0f / zr - a) / bMinusA, 0.0f, 1.0f) : 1.0f;
+                const f32 base = acquaYFar + acquaYDelta * t;
+                const f32 cx = screenXFar + screenXDelta * t;
+                const f32 scl = Road::DEPTH / zr;
+                if (base < (f32)orizzonte_ - 1.0f) continue;
+                drawOggettoTerra(o, cx, base, scl);
+            }
+        } // V48 W2: fine del guard "oggetti a terra pending"
         if (!confine) continue;
         // Andrea 07/11 sera: all'uscita dal ponte comparivano rettangoli neri.
         // Erano pile di tratti nascosti dietro la cresta della discesa: il
@@ -872,7 +964,16 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                             // V9 ∞ (24/11, lv_05_spray giro 35): zAvanti >= 0 e xw = fabs >= 0,
                             // quindi (zAvanti + xw*1.2f) >= 0 e fmod con divisore 800 > 0
                             // restituisce sempre [0,800): guard negativo morto, stesso valore.
-                            const f32 v = std::fmod(zAvanti + xw * 1.2f, 800.0f);
+                            // V48 W2 (28/11, Turno 1): come per dashPhase (riga 745), la
+                            // mezzeria dell'incrocio (824) e le strisce (853), il fmod
+                            // veniva ancora chiamato a ogni pixel della zebratura del
+                            // bivio. Per l'argomento gia' in [0,800) std::fmod restituisce
+                            // l'argomento esattamente (trunc(arg/800)=0 -> arg - 0*800):
+                            // il ramo rapido evita una divisione float per pixel, lascia
+                            // identici operandi e ordine -> stesso v, stessi pixel, resa e
+                            // replay IDENTICI. drawPlayerCar/pose/D20 intoccati.
+                            const f32 vArg = zAvanti + xw * 1.2f;
+                            const f32 v = vArg < 800.0f ? vArg : std::fmod(vArg, 800.0f);
                             if (v < 220.0f) col = 0xFFE4E4E8u;
                         }
                         rigaZeb[x] = col;
@@ -900,7 +1001,8 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
             const i32 sx0 = std::max(0, (i32)(c - hw * 1.30f)), sx1 = std::min(Framebuffer::WIDTH - 1, (i32)(c + hw * 1.30f));
             u32* riga = fb_.data() + (size_t)y * Framebuffer::WIDTH;
             for (i32 x = sx0; x <= sx1; ++x)
-                if (((x + y) & 1) == 0) riga[x] = lerpColore(riga[x], 0xFF000000u, 0.55f);
+                // V48 W2 (28/11): LUT byte-identica al vecchio lerpColore a operandi fissi.
+                if (((x + y) & 1) == 0) riga[x] = ombraCheckpoint(riga[x]);
         }
     }
     // Galleria (PERC1 D4, rifatta da Claude 08/11): la sezione della galleria a
@@ -909,8 +1011,15 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
     // l'anello: soffitto sopra, pareti ai lati. Dal lontano al vicino, come la
     // strada: le sezioni vicine coprono quelle lontane e la strada resta visibile.
     if (galleria && rami == 1) {
-        const f32 cN = cur.screenX + cur.carr.centro[0] * pxNear;
-        const f32 cF = next.screenX + next.carr.centro[0] * pxFar;
+        // V48 W2 (28/11, Turno 3): centro proiettato del ramo 0 (cN/cF) e'
+        // esattamente centroNear[0]/centroFar[0], calcolati una volta per trapezio
+        // all'ingresso della funzione con le STESSE espressioni/operandi/ordine
+        // (`cur.screenX + cur.carr.centro[0]*pxNear` e
+        //  `next.screenX + next.carr.centro[0]*pxFar`). Riusarli evita 2 mul + 2 add
+        // per trapezio nel tubo: stessi float, stessi bordi parete/soffitto, resa e
+        // replay IDENTICI (come gia' fatto per l'ombra del portale piu' sopra).
+        const f32 cN = centroNear[0];
+        const f32 cF = centroFar[0];
         const f32 xLn = cN - hwNear * GALLERIA_LARGHEZZA, xRn = cN + hwNear * GALLERIA_LARGHEZZA;
         const f32 xLf = cF - hwFar * GALLERIA_LARGHEZZA, xRf = cF + hwFar * GALLERIA_LARGHEZZA;
         const f32 ceilN = cur.screenY - GALLERIA_ALTEZZA * cur.scale * 112.0f;
@@ -1121,8 +1230,11 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                 // valori, resa e replay IDENTICI.
                 const u8 bayerVal = bayerRiga[x & 3];
                 // Alone del neon sul cemento: mezza luce a trama sotto e sopra il tubo.
+                // V48 W2 (28/11): lerpColore(c, neonColore, 0.35f) via LUT per
+                // canale (stesso u32, resa e replay IDENTICI, niente 3 mul float
+                // per pixel dell'alone).
                 if (trattoNeonOn && dvNeon < aloneSpess && bayerVal < 8)
-                    c = lerpColore(c, neonColore, 0.35f);
+                    c = lerpAloneGalleria(c, neonColore);
                 if (grafLatoOk && v > 0.03f && v < 0.97f) {
                     // Sul muro di destra chi legge ha davanti il fondo alla sua
                     // sinistra: la scritta comincia dal lontano.
@@ -1131,7 +1243,9 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                     if (g) c = lerpColore(g, 0xFF000000u, std::min(0.7f, buio * 0.8f));
                 }
                 const f32 gLuce = giornoN + giornoDelta * t;
-                if ((f32)bayerVal < gLuce * 12.0f) c = lerpColore(c, cieloChiaro, 0.30f);
+                // V48 W2 (28/11): lerpColore(c, cieloChiaro, 0.30f) via LUT per canale
+                // (stesso u32, resa e replay IDENTICI, niente 3 mul float per pixel).
+                if ((f32)bayerVal < gLuce * 12.0f) c = lerpLuceGalleria(c, cieloChiaro);
                 riga[x] = c; // V9 ∞ lv_06 giro 31: scrittura diretta (bounds gia' noti)
             }
             // V9 ∞ (23/11, lv_05_spray giro 31): segnaTubo(x,x,y) veniva chiamato
@@ -1164,7 +1278,8 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
             const f32 sogliaLuceG = g * 12.0f;
             for (i32 x = a0; x <= b0; ++x) {
                 u32 c = texGalleria((i32)(((f32)x - xl) / larg * 48.0f) + 100, texV, buio);
-                if ((f32)bayerRiga[x & 3] < sogliaLuceG) c = lerpColore(c, cieloChiaro, 0.30f);
+                // V48 W2 (28/11): stessa LUT della parete, stessi pixel.
+                if ((f32)bayerRiga[x & 3] < sogliaLuceG) c = lerpLuceGalleria(c, cieloChiaro);
                 rigaSoff[x] = c; // V9 ∞ lv_06 giro 31: scrittura diretta (bounds gia' noti)
             }
             segnaTubo(a0, b0, y);
@@ -1834,6 +1949,50 @@ u32 Renderer::texGalleria(i32 u, i32 v, f32 buio) const {
     return texGalleriaLut_[((size_t)ty * (size_t)texGalleriaW_ + (size_t)tx) * TEX_GALLERIA_LIVELLI + (size_t)(base + (su ? 1 : 0))];
 }
 
+u32 Renderer::lerpLuceGalleria(u32 c, u32 cielo) const {
+    // V48 W2 (28/11): la luce esterna della galleria e' `lerpColore(c, cielo, 0.30f)`
+    // con cielo costante per la tappa. Ogni canale di `c` e' in [0,255]: una tabella
+    // per canale, costruita chiamando lerpColore con lo stesso operando e lo stesso
+    // t, restituisce esattamente lo stesso u32 (stessi float, stesso ordine).
+    // Risparmia 3 moltiplicazioni float + 3 cast + overhead di lambda per pixel
+    // su pareti/soffitto (decine di migliaia di pixel al frame nelle gallerie).
+    if (!lutLuceGalleriaOk_ || lutLuceGalleriaColore_ != cielo) {
+        lutLuceGalleriaColore_ = cielo;
+        for (i32 i = 0; i < 256; ++i) {
+            lutLuceGalleria_[0][i] = (lerpColore((u32)i << 16, cielo, 0.30f) >> 16) & 0xFFu;
+            lutLuceGalleria_[1][i] = (lerpColore((u32)i << 8, cielo, 0.30f) >> 8) & 0xFFu;
+            lutLuceGalleria_[2][i] = (u32)lerpColore((u32)i, cielo, 0.30f) & 0xFFu;
+        }
+        lutLuceGalleriaOk_ = true;
+    }
+    return 0xFF000000u |
+           (lutLuceGalleria_[0][(c >> 16) & 0xFFu] << 16) |
+           (lutLuceGalleria_[1][(c >> 8) & 0xFFu] << 8) |
+           (lutLuceGalleria_[2][c & 0xFFu]);
+}
+
+u32 Renderer::lerpAloneGalleria(u32 c, u32 neon) const {
+    // V48 W2 (28/11): l'alone del neon e' `lerpColore(c, neon, 0.35f)` con
+    // neon costante per trapezio (neonSx/neonDx, 2 soli valori per tema).
+    // Ogni canale di `c` e' in [0,255]: la tabella per canale, costruita
+    // chiamando lerpColore con lo stesso operando e lo stesso t, restituisce
+    // esattamente lo stesso u32 (stessi float, stesso ordine). Risparmia
+    // 3 mul float + 3 cast + overhead di lambda per pixel dell'alone.
+    if (!lutAloneGalleriaOk_ || lutAloneGalleriaColore_ != neon) {
+        lutAloneGalleriaColore_ = neon;
+        for (i32 i = 0; i < 256; ++i) {
+            lutAloneGalleria_[0][i] = (lerpColore((u32)i << 16, neon, 0.35f) >> 16) & 0xFFu;
+            lutAloneGalleria_[1][i] = (lerpColore((u32)i << 8, neon, 0.35f) >> 8) & 0xFFu;
+            lutAloneGalleria_[2][i] = (u32)lerpColore((u32)i, neon, 0.35f) & 0xFFu;
+        }
+        lutAloneGalleriaOk_ = true;
+    }
+    return 0xFF000000u |
+           (lutAloneGalleria_[0][(c >> 16) & 0xFFu] << 16) |
+           (lutAloneGalleria_[1][(c >> 8) & 0xFFu] << 8) |
+           (lutAloneGalleria_[2][c & 0xFFu]);
+}
+
 void Renderer::drawLuceGalleria(i32 cx, i32 cy, i32 w, bool accesa) {
     const Sprite* s = oggettoSprite(galleriaLuce_);
     if (!s || s->width <= 0) {
@@ -1856,16 +2015,32 @@ void Renderer::drawLuceGalleria(i32 cx, i32 cy, i32 w, bool accesa) {
     const bool usaPalettaSprite = !s->palette.empty();
     const u32* palS = usaPalettaSprite ? s->palette.data() : nullptr;
     const size_t palSN = s->palette.size();
+    // V48 W2 (28/11, Turno 1): l'indice di texel `x * s->width / w` era una
+    // moltiplicazione e una divisione intere per ogni pixel di ogni lampada
+    // (decine di lampade per trapezio in galleria). s->width e w sono costanti
+    // della chiamata e x = px - x0 cresce di 1 a ogni passo: il numeratore
+    // cresce esattamente di s->width.
+    // V48 W2 (28/11, Turno 2): invece di rifare la divisione intera `num / w` a
+    // ogni pixel, mantengo quoziente e resto di quella STESSA divisione sullo
+    // STESSO numeratore (num = numQ*w + numR, numR in [0,w)). A ogni passo il
+    // numeratore cresce di s->width: `numR += s->width; while (numR >= w)
+    // { numR -= w; ++numQ; }` dà esattamente il quoziente e il resto del nuovo
+    // numeratore (operandi non negativi, troncamento verso zero identico).
+    // Stesso idx, stessi pixel, resa e replay IDENTICI (drawPlayerCar intoccata).
+    const i32 numIniziale = (xA - x0) * s->width; // numeratore al primo pixel della riga
     for (i32 py = yA; py <= yB; ++py) {
         const i32 y = py - y0;
         const i32 ty = y * s->height / h;
         u32* riga = fb_.data() + (size_t)py * Framebuffer::WIDTH;
         const u8* src = s->pixels.data() + (size_t)ty * s->width;
+        i32 numQ = numIniziale / w, numR = numIniziale % w;
         for (i32 px = xA; px <= xB; ++px) {
-            const i32 x = px - x0;
-            const u8 idx = src[x * s->width / w];
+            const u8 idx = src[numQ];
+            numR += s->width;
+            while (numR >= w) { numR -= w; ++numQ; }
             const u32 c = usaPalettaSprite ? palS[idx % palSN] : (idx ? pal_[s->paletteBase + idx] : 0u);
-            if ((c >> 24) != 0) riga[px] = accesa ? c : lerpColore(c, 0xFF101018u, 0.6f); // rotta: vetro spento
+            // V48 W2 (28/11): LUT bit-identica a lerpColore(c, 0xFF101018u, 0.6f).
+            if ((c >> 24) != 0) riga[px] = accesa ? c : vetroSpento(c); // rotta: vetro spento
         }
     }
 }
@@ -1912,6 +2087,55 @@ void Renderer::drawImboccoGalleria(const Road::ProjectedSeg& p, f32 coperto) {
     const f32 sogliaFV = std::max(20.0f, 1.0f / pxY);
     const f32 sogliaFU = std::max(20.0f, 1.0f / pxUnita);
     const f32 rimNeon = std::max(1.0f, rim * 0.35f);
+    // V48 W2 (28/11, Turno 3d): la soglia della fascia d'erba in cima alla
+    // collina, `max(1.0f, 180.0f*pxY)`, dipende solo da pxY (costante di tutta
+    // la chiamata) ma veniva ricalcolata a ogni pixel della collina. Stessi
+    // operandi e stesso ordine -> stesso float, resa e replay IDENTICI.
+    const f32 sogliaErba = std::max(1.0f, 180.0f * pxY);
+    // V48 W2 (28/11, Turno 3): `wv = (p.screenY - y) / max(0.01f, pxY)` dipende
+    // SOLO da y (p.screenY e pxY sono costanti di tutta la chiamata), ma veniva
+    // ricalcolato dentro il doppio ciclo colonna x / riga y, cioe' una
+    // sottrazione e una divisione float per pixel del fronte/collina. Lo
+    // precalcolo una volta per riga in un array sullo stack (nessuna
+    // allocazione): STESSA espressione, STESSI operandi e STESSO ordine ->
+    // stesso float, stessi r2/c e scelte di colore, resa e replay IDENTICI.
+    // V48 W2 (28/11, Turno 3b): anche corso/fv, strato, mv, fvMasso e la soglia
+    // della trama sporco dipendono SOLO da `wv` (riga y), ma venivano ricalcolati
+    // per ogni colonna x del fronte/collina (fino a ~300 volte per riga). Li
+    // calcolo qui una volta per riga con le STESSE espressioni, operandi e
+    // ordine: stessi interi/float, stessi r2/c e scelte di colore, resa e replay
+    // IDENTICI. drawPlayerCar/pose intoccate (REGOLA BLOCCATA / D20).
+    struct RigaGalleria {
+        f32 wv, fv, fvMasso, sogliaSporco;
+        f32 fvMassoR2; // V48 W2 Turno 2: (fvMasso-0.5)^2 * 1.8, dipende solo da wv (riga)
+        i32 corso, mv, strato;
+        u32 mvHash; // V48 W2 Turno 2: (u32)(mv*19349663), dipende solo da wv (riga)
+        bool bordoBoccaRiga; // V48 W2: `(f32)y < bocca && bocca - (f32)y < rim`
+    };
+    const f32 denominatoreWv = std::max(0.01f, pxY);
+    RigaGalleria righe[Framebuffer::HEIGHT];
+    for (i32 yy = 0; yy < Framebuffer::HEIGHT; ++yy) {
+        RigaGalleria& r = righe[yy];
+        r.wv = (p.screenY - (f32)yy) / denominatoreWv;
+        r.corso = (i32)std::floor(r.wv / 300.0f);
+        r.fv = r.wv - (f32)r.corso * 300.0f;
+        r.fvMasso = std::fmod(r.wv, 700.0f) / 700.0f;
+        // V48 W2 (28/11, Turno 2): these two depend ONLY on the row (wv/fvMasso/mv),
+        // but were recomputed for every column pixel inside the massi branch.
+        // Same operands and same order -> same float/u32, same r2/hsh, same pixels,
+        // resa e replay IDENTICI. drawPlayerCar/pose intoccate (REGOLA BLOCCATA / D20).
+        r.fvMassoR2 = (r.fvMasso - 0.5f) * (r.fvMasso - 0.5f) * 1.8f;
+        r.mv = (i32)std::floor(r.wv / 700.0f);
+        r.mvHash = (u32)(r.mv * 19349663);
+        r.strato = (i32)(r.wv / 520.0f);
+        r.sogliaSporco = r.wv / 700.0f * 16.0f;
+        // V48 W2 (28/11, Turno 3f): la parte del test `bordoBocca` che riguarda
+        // la bocca dipende SOLO da y (`bocca` e `rim` sono costanti della
+        // chiamata), ma veniva rifatta a ogni pixel del fronte di cemento.
+        // Stessi operandi e stesso ordine -> stesso bool, stessi pixel, resa e
+        // replay IDENTICI. La parte `!inBocca` e' hoistata per colonna qui sotto.
+        r.bordoBoccaRiga = ((f32)yy < bocca) && (bocca - (f32)yy < rim);
+    }
     const i32 xa = std::max(0, (i32)(cx - collinaW)), xb = std::min(Framebuffer::WIDTH - 1, (i32)(cx + collinaW));
     for (i32 x = xa; x <= xb; ++x) {
         const f32 d = ((f32)x - cx) / collinaW;
@@ -1921,6 +2145,29 @@ void Renderer::drawImboccoGalleria(const Road::ProjectedSeg& p, f32 coperto) {
         const bool inFronte = (f32)x >= cx - fronteW && (f32)x <= cx + fronteW;
         const bool inBocca = (f32)x >= bx0 && (f32)x <= bx1;
         const f32 wu = ((f32)x - cx) / std::max(0.01f, pxUnita);           // unita' mondo
+        // V48 W2 (28/11): il giunto verticale del cemento e'
+        // `fmod(wu + (corso&1)*300 + 60000, 600)`. `wu` dipende SOLO dalla colonna
+        // x e `(corso&1)` ha solo due valori (0 oppure 300): i due fmod si calcolano
+        // una volta per colonna qui, invece di una volta per pixel (colonna x riga)
+        // dentro il fronte della galleria (decine di righe per colonna). Stessi
+        // operandi e lo STESSO ordine di somma del codice originale -> stesso `fu`,
+        // stessi pixel, resa e replay IDENTICI, drawPlayerCar intoccata (D20).
+        const f32 fuGiunto0 = std::fmod(wu + 0.0f + 60000.0f, 600.0f);
+        const f32 fuGiunto1 = std::fmod(wu + 300.0f + 60000.0f, 600.0f);
+        // V48 W2 (28/11, Turno 3): la quota orizzontale dei massi e'
+        // `fmod(wu + 90000, 900)/900`. Anch'essa dipende SOLO da `wu` (colonna x),
+        // ma veniva ricalcolata dentro il loop delle righe per ogni pixel che
+        // entrava nel ramo massi (~1 pixel su 7 sopra la soglia di strato). La
+        // calcolo una volta per colonna qui, con gli STESSI operandi e lo STESSO
+        // ordine di somma: stesso `fu`, stessi r2/c, resa e replay IDENTICI.
+        const f32 fuMasso = std::fmod(wu + 90000.0f, 900.0f) / 900.0f;
+        // V48 W2 (28/11, Turno 3d): `mu = (i32)floor(wu/900)` dipende SOLO da
+        // wu (colonna x) ma veniva ricalcolato per pixel nel ramo massi. Stessi
+        // operandi/ordine -> stesso indice, resa e replay IDENTICI.
+        const i32 muColonna = (i32)std::floor(wu / 900.0f);
+        // V48 W2 (28/11, Turno 2): (u32)(mu*73856093) dipende solo da wu (colonna)
+        // ma veniva rifatto per ogni pixel del ramo massi. Stessi operandi/ordine.
+        const u32 muHash = (u32)(muColonna * 73856093);
         // V9 ∞ (23/11, lv_02_atomico giro 33): dx0/dx1 (distanza dai bordi
         // della bocca) e pilastro dipendono solo da x, non da y. Prima venivano
         // ricalcolati a ogni riga del fronte di cemento (decine di y per x);
@@ -1928,6 +2175,11 @@ void Renderer::drawImboccoGalleria(const Road::ProjectedSeg& p, f32 coperto) {
         // stessi float/bool, resa e replay IDENTICI.
         const f32 dx0 = std::abs((f32)x - bx0), dx1 = std::abs((f32)x - bx1);
         const bool pilastro = std::abs((f32)x - (cx - fronteW)) < pil || std::abs((f32)x - (cx + fronteW)) < pil;
+        // V48 W2 (28/11, Turno 3f): il secondo termine di `bordoBocca`
+        // (`!inBocca && (dx0 < rim || dx1 < rim)`) dipende SOLO dalla colonna x,
+        // ma veniva rivalutato a ogni pixel del fronte. Hoistato qui con gli
+        // STESSI operandi/ordine: stesso bool, resa e replay IDENTICI.
+        const bool bordoColonna = !inBocca && (dx0 < rim || dx1 < rim);
         for (i32 y = top; y <= terra && y < Framebuffer::HEIGHT; ++y) {
             if (inBocca && (f32)y >= bocca) continue;           // bocca aperta
             // V9 ∞ (22/11, lv_04_cromo giro 29): BAYER4[y & 3] e' invariante per
@@ -1938,45 +2190,62 @@ void Renderer::drawImboccoGalleria(const Road::ProjectedSeg& p, f32 coperto) {
             // y in [top,terra) gia' in bounds: scrittura diretta nella riga invece di
             // fb_.put (due bounds-check per pixel). Stessi pixel, resa/replay IDENTICI.
             u32* riga = fb_.data() + (size_t)y * Framebuffer::WIDTH;
-            const f32 wv = (p.screenY - (f32)y) / std::max(0.01f, pxY);  // quota sopra la strada
+            const RigaGalleria& rg = righe[y];  // V48 W2: valori di riga precalcolati
+            const f32 wv = rg.wv;  // quota sopra la strada
+            // V48 W2 (29/11, Pi 400, Turno 1): l'indice della trama Bayer della
+            // colonna, `bayerRiga[x & 3]`, veniva ricalcolato fino a due volte per
+            // pixel nella collina (una volta per lo strato e, se wv < 600, di nuovo
+            // per lo sporco). E' invariante dentro il pixel: lo leggo una volta in
+            // `bayerX` e lo riuso in tutti i rami. Stesso u8 in ogni punto, stesse
+            // scelte di colore, resa e replay IDENTICI. drawPlayerCar/pose/D20
+            // intoccate.
+            const u8 bayerX = bayerRiga[x & 3];
             if (inFronte && (f32)y >= fronteTop) {
                 u32 c = cemento;
-                const bool sopraBocca = (f32)y < bocca;
-                const bool bordoBocca = (inBocca && sopraBocca && bocca - (f32)y < rim) ||
-                                        (!inBocca && (dx0 < rim || dx1 < rim));
+                // V48 W2 (28/11, Turno 3f): `bordoBocca` e' l'OR dei due termini
+                // qui sotto, ora precalcolati uno per riga (rg.bordoBoccaRiga) e
+                // uno per colonna (bordoColonna). I due termini restano mutualmente
+                // esclusivi (`inBocca` / `!inBocca`) e l'ordine dell'OR non cambia
+                // il risultato: stesso bool per pixel, resa e replay IDENTICI.
+                const bool bordoBocca = bordoColonna || (inBocca && rg.bordoBoccaRiga);
                 if (bordoBocca) {
                     c = cornice;
                     if (inBocca && bocca - (f32)y < rimNeon) c = neon; // neon sotto l'architrave (soglia hoistata giro38b)
                 } else {
-                    const i32 corso = (i32)std::floor(wv / 300.0f);
-                    const f32 fv = wv - (f32)corso * 300.0f;
-                    const f32 fu = std::fmod(wu + (corso & 1) * 300.0f + 60000.0f, 600.0f);
+                    const i32 corso = rg.corso; // V48 W2: dipende solo da wv (riga)
+                    const f32 fv = rg.fv;       // V48 W2: dipende solo da wv (riga)
+                    const f32 fu = (corso & 1) ? fuGiunto1 : fuGiunto0; // V48 W2: fmod hoistato per colonna (stesso valore)
                     if (fv < sogliaFV || fu < sogliaFU) c = giunto; // soglie hoistate giro38b
                     else if (pilastro) c = (f32)x < cx ? cornice : cementoScuro;
                     // Sporco: dal basso sale una fascia piu' scura a trama.
-                    if (c != giunto && wv < 700.0f && (f32)bayerRiga[x & 3] > wv / 700.0f * 16.0f)
-                        c = lerpColore(c, 0xFF000000u, 0.25f);
+                    if (c != giunto && wv < 700.0f && (f32)bayerX > rg.sogliaSporco)
+                        c = sporcoCemento(c); // V48 W2: LUT bit-identica a lerpColore(c, nero, 0.25f)
                 }
                 riga[x] = c;
                 continue;
             }
             const f32 prof = (f32)(y - top);
             u32 c;
-            if (prof < std::max(1.0f, 180.0f * pxY)) c = y == top ? erbaChiara : (bayerRiga[x & 3] < 10 ? tema_.erba : erbaScura);
+            if (prof < sogliaErba) c = y == top ? erbaChiara : (bayerX < 10 ? tema_.erba : erbaScura);
             else {
                 // Strati: fasce di roccia alternate (trama), piu' scure in basso.
-                const i32 strato = (i32)(wv / 520.0f);
+                const i32 strato = rg.strato; // V48 W2: dipende solo da wv (riga)
                 c = (strato & 1) ? rocciaA : rocciaB;
-                if (bayerRiga[x & 3] < 4) c = (strato & 1) ? rocciaB : rocciaA;
+                if (bayerX < 4) c = (strato & 1) ? rocciaB : rocciaA;
                 // Massi: macchie chiare in posizioni fisse nel mondo.
-                const i32 mu = (i32)std::floor(wu / 900.0f), mv = (i32)std::floor(wv / 700.0f);
-                const u32 hsh = (u32)(mu * 73856093) ^ (u32)(mv * 19349663);
+                // V48 W2 (28/11, Turno 2): hsh e' XOR di un termine solo-colonna e
+                // uno solo-riga, gia' precalcolati (muHash qui sopra, rg.mvHash nel
+                // precalcolo riga). Stessi operandi e stesso ordine di XOR -> stesso
+                // hsh, stesso (hsh%7u), stessi massi. Stesso r2: il termine in fv e'
+                // rg.fvMassoR2, calcolato una volta per riga con la stessa espressione.
+                // Resa e replay IDENTICI, drawPlayerCar/pose intoccate (D20).
+                const u32 hsh = muHash ^ rg.mvHash;
                 if ((hsh % 7u) == 0u) {
-                    const f32 fu = std::fmod(wu + 90000.0f, 900.0f) / 900.0f, fv = std::fmod(wv, 700.0f) / 700.0f;
-                    const f32 r2 = (fu - 0.5f) * (fu - 0.5f) + (fv - 0.5f) * (fv - 0.5f) * 1.8f;
+                    const f32 fu = fuMasso, fv = rg.fvMasso; // V48 W2: fmod di wu hoistato per colonna, fv di wv per riga
+                    const f32 r2 = (fu - 0.5f) * (fu - 0.5f) + rg.fvMassoR2;
                     if (r2 < 0.09f) c = fv > 0.55f ? masso : rocciaB;
                 }
-                if (wv < 600.0f && bayerRiga[x & 3] < 8) c = lerpColore(c, 0xFF000000u, 0.2f);
+                if (wv < 600.0f && bayerX < 8) c = sporcoRoccia(c); // V48 W2: LUT bit-identica a lerpColore(c, nero, 0.2f)
             }
             riga[x] = c;
         }
@@ -2081,9 +2350,19 @@ void Renderer::drawDetrito(i32 x, i32 y, i32 w, i32 h, f32 angolo, u32 colore) {
     const i32 px0c = std::max(0, x - r), px1c = std::min(Framebuffer::WIDTH - 1, x + r);
     for (i32 py = py0; py <= py1; ++py) {
         u32* riga = fb_.data() + (size_t)py * Framebuffer::WIDTH;
+        // V48 W2 (28/11, Turno 1): `dy = (f32)(py - y)` dipende solo dalla riga py
+        // (y e' costante di tutta la chiamata), quindi `si*dy` e `co*dy` sono
+        // invarianti per tutta la riga. Prima venivano ricalcolati (due
+        // moltiplicazioni float) a ogni pixel della bounding box ((w+h+3)^2 pixel
+        // per detrito). Li calcolo una volta per riga con gli STESSI operandi e lo
+        // STESSO ordine in `lx`/`ly`: stessi float, stessi confronti, stessi pixel,
+        // resa e replay IDENTICI. drawPlayerCar/pose intoccate (REGOLA BLOCCATA / D20).
+        const f32 dy = (f32)(py - y);
+        const f32 siDy = si * dy;
+        const f32 coDy = co * dy;
         for (i32 px = px0c; px <= px1c; ++px) {
-            const f32 dx = (f32)(px - x), dy = (f32)(py - y);
-            const f32 lx = co * dx + si * dy, ly = -si * dx + co * dy;
+            const f32 dx = (f32)(px - x);
+            const f32 lx = co * dx + siDy, ly = -si * dx + coDy;
             if (std::abs(lx) > hw2 || std::abs(ly) > hh2) continue;
             riga[px] = ly < topLy ? pal_[5] : colore;
         }
@@ -2152,9 +2431,18 @@ void Renderer::drawSkyline(const Sprite& s, f32 visibile) {
         skylineLutBase_ = palBase;
         skylineLutNPal_ = nPalette;
         const u32* const palRaw = pal_.dati();
-        for (i32 idx = 0; idx < 256; ++idx)
-            skylineLut_[idx] = spPal ? spPal[(size_t)idx % (size_t)nPalette]
-                                     : palRaw[(palBase + idx) & 255];
+        // V48 W2 (29/11, Pi 400): i colori con canale alpha nullo (e l'indice 0,
+        // gia' trasparente per definizione) vengono normalizzati a 0 nella LUT.
+        // Nel loop piu' caldo dello skyline (~320*h pixel/frame, presente in
+        // tutti e 6 i livelli) il test `(col >> 24) == 0` diventa `col == 0`:
+        // stessa decisione per ogni texel, stessi pixel scritti, resa e replay
+        // IDENTICI. Nessuna costante di gameplay toccata, auto del giocatore e
+        // REGOLA BLOCCATA/D20 intoccate.
+        for (i32 idx = 0; idx < 256; ++idx) {
+            const u32 c = spPal ? spPal[(size_t)idx % (size_t)nPalette]
+                                : palRaw[(palBase + idx) & 255];
+            skylineLut_[idx] = (idx == 0 || (c & 0xFF000000u) == 0) ? 0u : c;
+        }
     }
     const u32* const colLut = skylineLut_;
     // V9 ∞ (21/11, lv_06_desktop giro 26): la colonna sorgente della
@@ -2183,19 +2471,40 @@ void Renderer::drawSkyline(const Sprite& s, f32 visibile) {
     // una volta qui: stesso ramo, stessa lerpColore con gli stessi operandi e
     // lo stesso ordine -> stessi pixel, resa e replay IDENTICI.
     const bool skylinePieno = visibile >= 1.0f;
+    // V48 W2 (28/11): `skylinePieno` e' costante in tutto drawSkyline ma il
+    // ternario `skylinePieno ? col : lerpColore(...)` veniva rivalutato a ogni
+    // pixel opaco (~320*h per frame). Specializzo i due casi fuori dal ciclo piu'
+    // caldo: nel caso normale (skyline pieno) si scrive `col` diretto, senza
+    // chiamare lerpColore ne' fare il test. Stessi operandi/ordine, stessi pixel,
+    // resa e replay IDENTICI; drawPlayerCar intoccata (D20).
+    // V48 W2 (29/11, Turno 2): la LUT normalizzata del turno delle 07:10 manda
+    // a 0 sia l'indice 0 (trasparente per definizione) sia ogni colore con
+    // alpha nullo, quindi `col == 0` copre anche il vecchio test `idx == 0`
+    // che veniva rifatto a ogni pixel di entrambi i loop (~320*h pixel/frame,
+    // skyline presente in tutti e 6 i livelli). Rimosso il confronto ridondante:
+    // stessi texel trascurati, stessi pixel scritti, resa e replay IDENTICI.
     for (i32 sy = 0; sy < h; ++sy) {
         const i32 ty = (i32)((f32)sy / (f32)h * (f32)s.height);
         const u8* src = s.pixels.data() + (size_t)ty * (size_t)s.width;
         u32* dst = fb_.data() + (size_t)(y0 + sy) * (size_t)Framebuffer::WIDTH;
-        for (i32 x = 0; x < Framebuffer::WIDTH; ++x) {
-            // Parallasse in curva (DECO1 2e): skyline scorre orizzontalmente
-            // rispetto alla strada, con wrap sulla larghezza della fonte.
-            const i32 tx = skylineTx_[x]; // V9 ∞ giro 26: precalcolato per colonna
-            u8 idx = src[tx];
-            if (idx == 0) continue; // trasparente
-            const u32 col = colLut[idx]; // V9 ∞ lv_02 giro 26: lookup diretto (LUT)
-            if ((col >> 24) == 0) continue; // trasparente
-            dst[x] = skylinePieno ? col : lerpColore(dst[x], col, visibile); // dissolvenza nel cielo
+        if (skylinePieno) {
+            for (i32 x = 0; x < Framebuffer::WIDTH; ++x) {
+                // Parallasse in curva (DECO1 2e): skyline scorre orizzontalmente
+                // rispetto alla strada, con wrap sulla larghezza della fonte.
+                const i32 tx = skylineTx_[x]; // V9 ∞ giro 26: precalcolato per colonna
+                const u8 idx = src[tx];
+                const u32 col = colLut[idx]; // V9 ∞ lv_02 giro 26: lookup diretto (LUT)
+                if (col == 0) continue; // trasparente (idx==0 o alpha nullo)
+                dst[x] = col;
+            }
+        } else {
+            for (i32 x = 0; x < Framebuffer::WIDTH; ++x) {
+                const i32 tx = skylineTx_[x];
+                const u8 idx = src[tx];
+                const u32 col = colLut[idx];
+                if (col == 0) continue; // trasparente (idx==0 o alpha nullo)
+                dst[x] = lerpColore(dst[x], col, visibile); // dissolvenza nel cielo
+            }
         }
     }
 }
@@ -2426,10 +2735,23 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
     // colonna dopo si dimezzano le divisioni. txNext viene preso prima delle
     // correzioni `tx1<=tx0` e dello specchio, quindi tutti i tx0/tx1 restano gli
     // stessi: stessi texel campionati, resa e replay IDENTICI.
-    i32 txNext = (i32)((i64)sxIni * sw / w);
+    // W2 ∞ (28/11, Pi 400): il cast a 64 bit forzava una divisione a 64 bit per
+    // colonna/riga. sxIni e sw sono entrambi >= 0 e il prodotto e' limitato alle
+    // dimensioni schermo (<= 320 colonne) per la larghezza di uno sprite (pochi
+    // centinaia di pixel): sta sempre in i32. Stessa divisione intera (troncata
+    // verso zero, operandi non negativi) -> stessi indici, resa e replay IDENTICI;
+    // su ARM/Pi 400 la divisione a 32 bit e' molto piu' economica di quella a 64.
+    // V48 W2 (29/11, Pi 400): `sxIni * sw` non dipende dalla colonna c: prima
+    // veniva ricalcolato come parte di `(sxIni + c + 1) * sw` a ogni colonna.
+    // Lo calcolo una volta in `sxSwBase` e scrivo il numeratore come
+    // `sxSwBase + (c + 1) * sw`: stessa somma intera ( operandi non negativi e
+    // limitati a riga*larghezza sprite, senza overflow), stessa divisione intera
+    // troncata, stessi tx0/tx1 -> stessi texel, resa e replay IDENTICI.
+    const i32 sxSwBase = sxIni * sw;
+    i32 txNext = (i32)(sxSwBase / w);
     for (i32 c = 0; c < nCol; ++c) {
         i32 tx0 = txNext;
-        i32 tx1 = (i32)((i64)(sxIni + c + 1) * sw / w);
+        i32 tx1 = (i32)((sxSwBase + (c + 1) * sw) / w);
         txNext = tx1;
         if (tx1 <= tx0) tx1 = tx0 + 1;
         if (specchia) { const i32 t0 = sw - tx1; tx1 = sw - tx0; tx0 = t0; }
@@ -2437,7 +2759,12 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
         // record contiguo (tx0/tx1 mirrorati, texel centrale, flag area>1).
         // Stessi valori di prima, solo raggruppati per migliorare la localita'
         // di cache nel loop colonna qui sotto.
-        colCamp_[c] = { tx0, tx1, (tx0 + tx1) / 2, tx1 - tx0 > 1 };
+        // V48 W2 (29/11): `largh = tx1 - tx0` (dopo l'eventuale specchio, dove
+        // la differenza resta identica perche' e' la stessa sottrazione coi due
+        // estremi scambiati) veniva ricalcolato a ogni pixel trasparente nel ramo
+        // di ricerca del texel pieno. Calcolato una volta per colonna qui: stesso
+        // intero, stessi indici di ricerca, resa e replay IDENTICI.
+        colCamp_[c] = { tx0, tx1, (tx0 + tx1) / 2, tx1 - tx0, tx1 - tx0 > 1 };
     }
     i32 screenYRow = y0 + syIni;
     u32* riga = fb_.data() + (size_t)screenYRow * Framebuffer::WIDTH;
@@ -2451,12 +2778,15 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
     // riga (syFin-syIni+1 divisioni) e riutilizzandola come ty0 della riga dopo si
     // dimezzano le divisioni. tyNext viene preso prima della correzione `ty1<=ty0`,
     // quindi tutti i ty0/ty1 restano identici: stessi texel, resa e replay IDENTICI.
-    i32 tyNext = (i32)((i64)syIni * sh / h);
+    // W2 ∞ (28/11, Pi 400): come per le colonne, il prodotto sy*sh e' sempre >= 0
+    // e limitato alle righe schermo per l'altezza di uno sprite: sta in i32.
+    // Divisione a 32 bit invece che a 64 (piu' economica su ARM), stessi indici.
+    i32 tyNext = (i32)(syIni * sh / h);
     for (i32 sy = syIni; sy < syFin; ++sy, ++screenYRow, riga += Framebuffer::WIDTH,
              tuboRiga = clipTubo ? tuboRiga + Framebuffer::WIDTH : nullptr) {
         // Righe sorgente coperte da questo pixel schermo: [ty0, ty1).
         const i32 ty0 = tyNext;
-        i32 ty1 = (i32)((i64)(sy + 1) * sh / h);
+        i32 ty1 = (i32)((sy + 1) * sh / h);
         tyNext = ty1;
         if (ty1 <= ty0) ty1 = ty0 + 1;
         const i32 ty = (ty0 + ty1) / 2;
@@ -2490,6 +2820,13 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
         const ColCamp* pCol = colCamp_;
         for (i32 scrX = x0 + sxIni, scrEnd = scrX + nCol; scrX < scrEnd; ++scrX, ++pCol) {
             u32 col = colLut[rigaTex[pCol->txMid]]; // V9 ∞ lv_06_desktop: lookup diretto
+            // V48 W2 (29/11, Pi 400): `(col >> 24) == 0` dipende solo da `col`
+            // e veniva rivalutato fino a quattro volte per pixel (nel test del
+            // ramo di ricerca, nelle due condizioni dei cicli di ricerca e nel
+            // `continue` finale). Lo calcolo una volta in `trasp` e lo aggiorno
+            // solo quando `col` cambia dentro la ricerca: stesso valore in ogni
+            // punto, stessi rami, stessi texel, resa e replay IDENTICI.
+            bool trasp = (col >> 24) == 0;
             // V9 ∞ (20/11, lv_03_foglie giro 24): tx0/tx1 si leggono solo nel
             // ramo di ricerca del texel pieno (pixel trasparente di sprite
             // rimpicciolito); prima venivano caricati a ogni colonna anche col
@@ -2501,7 +2838,7 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
             // in uno sprite da 32) non spariscono a intermittenza quando la
             // larghezza a schermo cambia di frame in frame. Da vicino (area di
             // 1 texel) il risultato e' identico al campionamento semplice.
-            if ((col >> 24) == 0 && (pCol->cerca || cercaRiga)) { // V9 ∞ lv_05_spray: area colonna precalcolata
+            if (trasp && (pCol->cerca || cercaRiga)) { // V9 ∞ lv_05_spray: area colonna precalcolata
                 // V9 ∞ (19/11, lv_02_atomico giro 22): la riga sorgente parte da
                 // ty0 e avanza di sw a ogni ry, invece di ricalcolare ry*sw con
                 // una moltiplicazione a 64 bit per riga. Stessi indici campionati
@@ -2514,15 +2851,17 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
                 // Stesso ordine di texel (rx su [tx0,tx1), ry su [ty0,ty1)),
                 // stessi colori, stessa immagine e replay identico.
                 const i32 tx0 = pCol->tx0;
-                const i32 largh = pCol->tx1 - tx0; // V9 ∞ lv_03_foglie giro 24: una volta per colonna
+                const i32 largh = pCol->largh; // V48 W2 (29/11): precalcolato per colonna (identico a tx1-tx0)
                 const u8* pCerca = rigaCercaBase + tx0;
                 const u8* fineRiga = pCerca + largh; // V9 ∞ lv_03_foglie giro 24: avanza con pCerca
-                for (i32 ry = ty0; (col >> 24) == 0 && ry < ty1; ++ry, pCerca += sw, fineRiga += sw) {
-                    for (const u8* q = pCerca; (col >> 24) == 0 && q < fineRiga; ++q)
+                for (i32 ry = ty0; trasp && ry < ty1; ++ry, pCerca += sw, fineRiga += sw) {
+                    for (const u8* q = pCerca; trasp && q < fineRiga; ++q) {
                         col = colLut[*q]; // V9 ∞ lv_06_desktop: lookup diretto
+                        trasp = (col >> 24) == 0;
+                    }
                 }
             }
-            if ((col >> 24) == 0) continue; // trasparente (canale alpha nullo)
+            if (trasp) continue; // trasparente (canale alpha nullo)
             if (clipTubo && tuboRiga[scrX]) continue; // dietro la parete (V9 ∞ lv_05_spray)
             riga[scrX] = col; // V9 ∞ lv_03_foglie (bounds gia' garantiti dal clip)
         }
@@ -2980,13 +3319,42 @@ void Renderer::drawEffettiAuto(const EffettiAuto& fx, i32 cx, i32 cy, i32 w, i32
         const i32 yMaxC = std::min(Framebuffer::HEIGHT - 1, py + r);
         const i32 xMinC = std::max(0, px - r);
         const i32 xMaxC = std::min(Framebuffer::WIDTH - 1, px + r);
+        // V48 W2 (29/11, Pi 400, Turno 2): dopo il turno del 28/11 che aveva
+        // hoistato `dy*dy` per riga, anche `dx*dx` dipende solo dalla colonna xx
+        // (px e' costante della chiamata) ma veniva rifatto a ogni riga, cioe'
+        // (ny*nx) volte per sbuffo. Ora `dx2` si calcola una volta per colonna e
+        // `dy2` una volta per riga, in tabelle indicizzate dai due cicli; il test
+        // resta `dx2[ix] + dy2[iy] <= r2`, STESSI operandi e STESSO ordine della
+        // somma -> stesso intero, stessi pixel scritti, resa e replay IDENTICI.
+        // I raggi dei due chiamanti (sbuffi e atterraggio) sono <= 6, quindi
+        // nx/ny <= 13: la tabella da 32 voci e' sempre sufficiente; se un futuro
+        // chiamante la superasse, il fallback ricalcola come prima (stessi pixel).
+        // drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+        constexpr i32 CERCHIO_MAX = 32;
+        const i32 nx = xMaxC - xMinC + 1;
+        const i32 ny = yMaxC - yMinC + 1;
         u32* dataC = fb_.data();
+        if (nx > CERCHIO_MAX || ny > CERCHIO_MAX) {
+            for (i32 yy = yMinC; yy <= yMaxC; ++yy) {
+                u32* rigaC = dataC + yy * Framebuffer::WIDTH;
+                const i32 dy2 = (yy - py) * (yy - py);
+                for (i32 xx = xMinC; xx <= xMaxC; ++xx) {
+                    const i32 dx = xx - px;
+                    if (dx * dx + dy2 <= r2 && (!rado || ((xx + yy) & 1) == 0))
+                        rigaC[xx] = col;
+                }
+            }
+            return;
+        }
+        i32 dx2[CERCHIO_MAX], dy2[CERCHIO_MAX];
+        for (i32 ix = 0; ix < nx; ++ix) { const i32 dx = xMinC + ix - px; dx2[ix] = dx * dx; }
+        for (i32 iy = 0; iy < ny; ++iy) { const i32 dy = yMinC + iy - py; dy2[iy] = dy * dy; }
         for (i32 yy = yMinC; yy <= yMaxC; ++yy) {
             u32* rigaC = dataC + yy * Framebuffer::WIDTH;
-            const i32 dy = yy - py;
+            const i32 iy = yy - yMinC;
             for (i32 xx = xMinC; xx <= xMaxC; ++xx) {
-                const i32 dx = xx - px;
-                if (dx * dx + dy * dy <= r2 && (!rado || ((xx + yy) & 1) == 0))
+                const i32 ix = xx - xMinC;
+                if (dx2[ix] + dy2[iy] <= r2 && (!rado || ((xx + yy) & 1) == 0))
                     rigaC[xx] = col;
             }
         }
@@ -3007,9 +3375,17 @@ void Renderer::drawEffettiAuto(const EffettiAuto& fx, i32 cx, i32 cy, i32 w, i32
             const f32 p = std::fmod(t * (1.6f + casoFx(n * 3u + 2u)) + casoFx(n), 1.0f);
             if (casoFx(n * 11u + 5u) > a) continue;
             const f32 l0 = 60.0f + p * 160.0f, l1 = l0 + 10.0f + p * 18.0f;
+            // V48 W2 (28/11, Turno 1): `ang` e' costante per tutta la scia (dipende
+            // solo da n), ma cos(ang)/sin(ang) venivano ricalcolati a ogni passo
+            // del ciclo `l` (fino a ~160 passi x 12 scie = ~2000 coppie di trig
+            // per frame quando il sollevamento e' attivo). Calcolati una volta per
+            // scia con gli STESSI operandi e lo STESSO ordine: stessi float, stessi
+            // x/y, stessi pixel, resa e replay IDENTICI. drawPlayerCar/pose/REGOLA
+            // BLOCCATA/D20 intoccate (nessuna costante di gameplay toccata).
+            const f32 cosAng = std::cos(ang), sinAng = std::sin(ang);
             for (f32 l = l0; l < l1; l += 1.0f) {
-                const i32 x = 160 + (i32)(lato * l * std::cos(ang));
-                const i32 y = 118 + (i32)(l * std::sin(ang) * 0.75f);
+                const i32 x = 160 + (i32)(lato * l * cosAng);
+                const i32 y = 118 + (i32)(l * sinAng * 0.75f);
                 if (y < 120 || y >= Framebuffer::HEIGHT) continue;
                 if (x > cx - w / 2 - 4 && x < cx + w / 2 + 4 && y > cy - h - 4) continue;
                 if (p > 0.6f && ((x + y) & 1)) continue;
@@ -3147,11 +3523,19 @@ i32 Renderer::larghezzaTesto(const char* testo, i32 scala) {
 // Solo interi, uguale su ogni sistema.
 static void ombraTesto(Framebuffer& fb, i32 x0, i32 y0, i32 x1, i32 y1) {
     u32* d = fb.data();
-    for (i32 y = std::max(0, y0); y <= std::min(Framebuffer::HEIGHT - 1, y1); ++y)
-        for (i32 x = std::max(0, x0); x <= std::min(Framebuffer::WIDTH - 1, x1); ++x) {
-            const u32 c = d[y * Framebuffer::WIDTH + x];
-            d[y * Framebuffer::WIDTH + x] = 0xFF000000u | ((c >> 1) & 0x007F7F7Fu);
+    // V48 W2 (28/11): i clamp di x e l'indirizzo della riga `y*WIDTH` (prima
+    // ricalcolati due volte per ogni pixel dell'ombra) sono invarianti dentro
+    // una riga/chiamata. Calcolati una volta: stessi indici di pixel, stessi
+    // operandi/ordine nello scurimento a meta', resa e replay IDENTICI.
+    const i32 xa = std::max(0, x0), xb = std::min(Framebuffer::WIDTH - 1, x1);
+    const i32 ya = std::max(0, y0), yb = std::min(Framebuffer::HEIGHT - 1, y1);
+    for (i32 y = ya; y <= yb; ++y) {
+        u32* riga = d + (size_t)y * Framebuffer::WIDTH;
+        for (i32 x = xa; x <= xb; ++x) {
+            const u32 c = riga[x];
+            riga[x] = 0xFF000000u | ((c >> 1) & 0x007F7F7Fu);
         }
+    }
 }
 
 void Renderer::drawTesto(i32 x, i32 y, const char* testo, u32 colore, i32 scala, bool ombra) {
@@ -3163,12 +3547,20 @@ void Renderer::drawTesto(i32 x, i32 y, const char* testo, u32 colore, i32 scala,
             i32 cx = x;
             for (const char* c = testo; *c; ++c, cx += FONT_MINI_W) {
                 const u8* righe = fontMini(*c);
-                for (i32 r = 0; r < FONT_MINI_H; ++r)
+                for (i32 r = 0; r < FONT_MINI_H; ++r) {
+                    // V48 W2 (29/11 08:27): la riga `y + r + d` dipende solo da r
+                    // (e da y/d, costanti della chiamata), non dalla colonna k.
+                    // Prima veniva ricalcolata (due volte nel ramo ombra) a ogni
+                    // pixel della riga del carattere; ora calcolata una volta per
+                    // riga. Stessi operandi e stesso ordine -> stessi argomenti di
+                    // ombraTesto/fb_.put, stessi pixel, resa e replay IDENTICI.
+                    const i32 pyRiga = y + r + d;
                     for (i32 k = 0; k < 3; ++k)
                         if (righe[r] & (4u >> k)) {
-                            if (passo == 0) ombraTesto(fb_, cx + k + d, y + r + d, cx + k + d, y + r + d);
-                            else fb_.put(cx + k, y + r, col);
+                            if (passo == 0) ombraTesto(fb_, cx + k + d, pyRiga, cx + k + d, pyRiga);
+                            else fb_.put(cx + k, y + r, col); // d == 0 qui (passo == 1)
                         }
+                }
             }
         }
         return;
@@ -3182,13 +3574,21 @@ void Renderer::drawTesto(i32 x, i32 y, const char* testo, u32 colore, i32 scala,
             const i32 codice = (u8)*c;
             if (codice < 32 || codice > 126) continue;
             const u8* righe = FONT_HUD[codice - 32];
-            for (i32 r = 0; r < FONT_HUD_H; ++r)
+            for (i32 r = 0; r < FONT_HUD_H; ++r) {
+                // V48 W2 (29/11 08:27): `y + r*scala + d` dipende solo da r (y,
+                // scala e d sono costanti della chiamata), non dalla colonna k.
+                // Prima veniva ricalcolato a ogni pixel acceso della riga del
+                // carattere (FONT_HUD_W colonne x 2 passi); ora una volta per riga.
+                // Stessi operandi e stesso ordine -> stesso py0, stessi argomenti
+                // di ombraTesto/fillRect, stessi pixel, resa e replay IDENTICI.
+                const i32 pyRiga = y + r * scala + d;
                 for (i32 k = 0; k < FONT_HUD_W; ++k)
                     if (righe[r] & (1u << (FONT_HUD_W - 1 - k))) {
-                        const i32 px0 = cx + k * scala + d, py0 = y + r * scala + d;
+                        const i32 px0 = cx + k * scala + d, py0 = pyRiga;
                         if (passo == 0) ombraTesto(fb_, px0, py0, px0 + scala - 1, py0 + scala - 1);
                         else fb_.fillRect(px0, py0, px0 + scala - 1, py0 + scala - 1, col);
                     }
+            }
         }
     }
 }
@@ -3256,6 +3656,15 @@ void Renderer::drawHudDati(const HudDati& d) {
             const i32 accese = (i32)(pieno * (f32)n + 0.5f);
             const bool alMassimo = pieno > 0.92f;
             const i32 fondo = e.y + e.h - 1;
+            // V48 W2 (28/11, Turno 4): dentro la tacca i valori che dipendono
+            // solo dall'indice `i` della tacca (punta, zona limite, posizione
+            // sulla scala `t`, indice colore `c`, lampeggio del massimo) venivano
+            // ricalcolati per ogni pixel della tacca: `t` e' una divisione float
+            // per pixel e `(d.frame/3)%2` un modulo per pixel. Hoistati qui una
+            // volta per tacca, con le STESSE espressioni/operandi/ordine ->
+            // stessi float/u32, stessi pixel, resa e replay IDENTICI.
+            const f32 denomScala = (f32)std::max(1, limite - 1);
+            const bool lampeggioMassimo = (d.frame / 3) % 2 != 0;
             for (i32 i = 0; i < n; ++i) {
                 const i32 x = e.x + i * 3;
                 const i32 alto = e.h + (i * 3) / n; // 2, 3, 4 px
@@ -3264,17 +3673,26 @@ void Renderer::drawHudDati(const HudDati& d) {
                     continue;
                 }
                 fb_.fillRect(x + 1, fondo - alto + 2, x + 2, fondo + 1, 0xFF000000u); // ombra
+                // Valori della tacca (costanti per i suoi pixel): vedi sopra.
+                const bool punta = i == accese - 1 && !alMassimo;
+                const bool oltreLimite = i >= limite;
+                const f32 t = (f32)i / denomScala * 2.0f; // 0..2 lungo la scala
+                const i32 c = std::min(1, (i32)t);
+                const f32 frazione = t - (f32)c;
+                // V48 W2 (29/11, Turno 1): `frazione` dipende solo dalla tacca
+                // `i`, non dal pixel (y,k). Prima `/16.0f` veniva diviso a ogni
+                // pixel del contagiri; la soglia `frazione*16` e' calcolata una
+                // volta per tacca. Sia `*16` che `/16` sono scaling esatti per
+                // potenza di 2, quindi `frazione > (BAYER+0.5)/16` equivale a
+                // `(BAYER+0.5) < frazione*16` (confronto stretto identico):
+                // stessi colori, stessi pixel, resa e replay IDENTICI.
+                const f32 sogliaScala = frazione * 16.0f;
                 for (i32 y = fondo - alto + 1; y <= fondo; ++y)
                     for (i32 k = 0; k < 2; ++k) {
                         u32 col;
-                        if (i == accese - 1 && !alMassimo) col = 0xFFFFFFFFu; // punta
-                        else if (i >= limite) col = alMassimo && (d.frame / 3) % 2 ? 0xFFFFFFFFu : 0xFFE6FF32u;
-                        else {
-                            const f32 t = (f32)i / (f32)std::max(1, limite - 1) * 2.0f; // 0..2 lungo la scala
-                            const i32 c = std::min(1, (i32)t);
-                            const f32 s = ((f32)BAYER[y & 3][(x + k) & 3] + 0.5f) / 16.0f;
-                            col = (t - (f32)c) > s ? SCALA[c + 1] : SCALA[c];
-                        }
+                        if (punta) col = 0xFFFFFFFFu; // punta
+                        else if (oltreLimite) col = alMassimo && lampeggioMassimo ? 0xFFFFFFFFu : 0xFFE6FF32u;
+                        else col = ((f32)BAYER[y & 3][(x + k) & 3] + 0.5f) < sogliaScala ? SCALA[c + 1] : SCALA[c];
                         fb_.put(x + k, y, col);
                     }
             }

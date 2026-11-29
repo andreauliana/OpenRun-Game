@@ -1,14 +1,9 @@
-# Ultimo turno — @developer-junior (27/11 2026 09:50, turno 2)
-- **Blocco/passi**: V47 — VJ5 ∞ (review del codice). VJ4 6/6 chiuso.
-- **File cambiati (solo documenti del ruolo)**: `UFFICIO/out/developer-junior/REVIEW_V47.md` (riscritto), `UFFICIO/bacheche/developer-junior/RIASSUNTO.md` (riscritto), `UFFICIO/bacheche/developer-junior/diario.md` (1 riga), `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` (riscritto), `UFFICIO/Officina/STATUS_OFFICINA.md` (solo riga "Ultimo report developer-junior"). Nessuna modifica a src/test/dati.
-- **Stato sorgente**: HEAD dad983b, src invariato vs c146cb5.
-- **Angolo VJ5 (file nuovo)**: `motore_nuovo/src/runner/sponsor_loader.cpp` — mai coperto; decodifica PNG→palette dei 21 cartelloni sponsor nel runner SDL2 (solo con `SGL_HAVE_SDL2_IMAGE`), NON la cartella dati `sprite_raw/sponsor/`.
-- **Rilievo**: `:49-59` `convertiSprite()` scansiona tutta la palette (fino a 256) per ogni pixel opaco senza uscita su `d==0` (minimo assoluto, confronto stretto, primo match vince) → `if(d==0){migliore=c;break;}` equivalente, stessi `migliore`/`migliorDistanza`/`idx`/palette/pixel, resa/replay IDENTICI, meno `d` al caricamento. Stesso pattern di `sprite_raw.cpp:53-59` (09:42): sistematico nei due loader. Secondario `:61` soglia² hoist. No REGOLA BLOCCATA. Solo analisi.
-- **Comando 1**: `git status --short` → exit 0.
-- **Comando 2**: `git log --oneline -5` → exit 0.
-- **Comando 3**: `git diff --name-only c146cb5..HEAD -- motore_nuovo/src` → exit 0, vuoto.
-- **Comando 4**: `cmake --build UFFICIO/Officina/build --target prova_gate` → exit 0.
-- **Comando 5**: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/vj5_sponsor_loader_2711_0950" lv_05_spray smoke` → exit 0 (27/11 09:50).
-- **Misure**: 500 fr, accelerazione reattiva, offroad fr 156, ms/frame medio 0.658 max 3.332 (fr 0) lim 20, replay 2x IDENTICO; avvolgimento 6000 fr e inattivita 900 fr replay IDENTICO; cartelloni 21/21, 603 cartelloni pista (~10.7% densita), rivali 7/7, paesaggio 3441 oggetti a zone, CARICAMENTO 12.7/3.7 ms, init 34.3/11.3 ms.
-- **Problemi residui**: VJ3 lv_05_spray `frequenza_confronto` 2.40%>2.00% (exit 22) aperto per @developer; `gate_t1.sh` non eseguito in questo turno.
-- **Provenienza**: analisi statica del sorgente del repo, nessun materiale esterno.
+# ULTIMO TURNO — @developer-junior (29/11 08:19)
+- Blocco/passo: V48 [~] WJ2 — review passo W2 dev drawSprite sxSwBase + largh ColCamp (dev 29/11 08:12).
+- File letti/cambiati (miei): `UFFICIO/out/developer-junior/REVIEW_V48.md`, `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`, `UFFICIO/bacheche/developer-junior/diario.md`, `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`, `UFFICIO/Officina/STATUS_OFFICINA.md`. Codice dev rivisto (sola lettura): `motore_nuovo/src/render/renderer.cpp`, `motore_nuovo/src/render/renderer.h`.
+- Verifica codice: `sxSwBase=sxIni*sw` hoistato; `tx1=(sxSwBase+(c+1)*sw)/w` stessa aritmetica intera non negativa. `ColCamp` aggiunge `largh`; `largh=tx1-tx0` dopo mirror (differenza invariata) salvato e riusato nella ricerca texel pieno. Stessi tx0/tx1/texel/rami/pixel. No drawPlayerCar/pose/REGOLA BLOCCATA/D20.
+- Comandi: `cmake --build UFFICIO/Officina/build --target prova_gate` exit 0.
+- Comandi: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/wj2_w2_drawsprite_colcamp_2911_t1_smoke" lv_02_atomico smoke` exit 0 (29/11 08:19, GATE OK, 500 fr, medio 0.722 max 6.164 ms fr 246 lim 20, replay 2x IDENTICO, 9 frameHash baseline 0 2961894142..480 3711555949).
+- Comandi: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 8 = 26/27 (152.15 s), unico FAIL `gate_decorazioni` preesistente skyline lv_03 mancante @grafico.
+- Gate: gate_t1.sh non eseguito da me.
+- Rilievi: nessun rilievo sul passo; `pi/` assenti, misure Pi 400 da Andrea, `gate_decorazioni` lv_03 attende @grafico.
