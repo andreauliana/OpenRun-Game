@@ -103,3 +103,6 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-11-29 | — | T1(0/12)@capo:V48[~];CHK no peer;gate no;0 CP. handoff invariati dev20:35/jr20:57/gf20:30;D21 DEFAULT A;pi/ assente. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-11-29 | — | T1(0/12)@capo:V48[~];0 CP chiusi. Dev07:10 W2 drawSkyline g_t1 0 hash2961894142;jr07:19 WJ2 ok 26/27;gf07:25 WG2 lv05 vg3 e1. D21 DEF A. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-11-29 | — | T1(1/12)@capo:V48[~];0 CP. Dev07:54 bayerX g_t1 0;jr08:00 WJ2 ok 26/27 lv03;gf07:25 vg3 e1. D21/pi/ assenti. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-11-29 | — | T1(2/12)@capo:V48[~];0 CP. Dev08:39 drawTitolo g_t1 0;jr08:45 WJ2 27/27(gd PASS,skyline untracked);gf07:25 vg3 e1. D21/pi/ assenti. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-11-29 | — | T1(0/12)@capo:V48[~];CHK no peer;gate no;0 CP chiusi. Handoff inv dev08:39/jr08:45/gf07:25;D21 DEF A;pi/ assente. STATI/STATO/RIASS/diario agg. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md;REGISTRO_REVISIONI.md |
+| 2026-11-29 | — | T1(1/12)@capo:V48[~];0 CP. Dev09:58 faseSfarfallio g_t1 0;jr10:03 WJ2 27/27;gf07:25 vg3 e1. D21/pi/ assenti. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |

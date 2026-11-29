@@ -591,6 +591,15 @@ void Road::project(f32 playerX, f32 playerZ, std::vector<ProjectedSeg>& out, i32
         const i16 luciSeg = seg.luci;
         const i8 versoLuciSeg = seg.versoLuci;
         const u8 portaleSeg = seg.portale;
+        // V48 W2 (29/11, Turno 1, Pi 400): `quotaAcquaSeg - camY` dipende solo
+        // dal segmento (quotaAcquaSeg) e dalla telecamera del frame (camY),
+        // entrambi costanti nei 4 campioni del segmento. Prima veniva
+        // ricalcolato a ogni campione in `ps.acquaY` (~4x1200 sottrazioni
+        // float/frame in Road::project, che gira in tutti e 6 i livelli).
+        // Stessi operandi e stesso ordine -> stesso float, stessi acquaY
+        // proiettati, resa e replay IDENTICI. Nessuna costante di gameplay
+        // toccata; drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+        const f32 quotaAcquaMenoCam = quotaAcquaSeg - camY;
         for (i32 sample = 1; sample <= SAMPLES_PER_SEGMENT; ++sample) {
             const f32 t = tStart + unoMenoTStart *
                 ((f32)sample / (f32)SAMPLES_PER_SEGMENT);
@@ -627,7 +636,7 @@ void Road::project(f32 playerX, f32 playerZ, std::vector<ProjectedSeg>& out, i32
             ps.acqua = acquaSeg;
             ps.sospeso = sospesoSeg;
             ps.galleria = galleriaSeg;
-            ps.acquaY = orizzonte - s * (quotaAcquaSeg - camY) * 112.0f;
+            ps.acquaY = orizzonte - s * quotaAcquaMenoCam * 112.0f;
             ps.riva = rivaSeg;
             ps.luci = luciSeg;
             ps.versoLuci = versoLuciSeg;

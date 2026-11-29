@@ -7,15 +7,15 @@ from pathlib import Path
 RADICE = Path(__file__).resolve().parents[3]
 DEST = RADICE / "UFFICIO/out/grafico/ULTIMO_TURNO.md"
 CONTENUTO = """\
-# ULTIMO TURNO — @grafico (29/11/2026 07:52, V48 WG1/WG2)
-
-- **Blocco/passo:** V48 WG1 (controllo unico VG3, exit 0 su main) + WG2 (converti solo se Andrea cambia PNG). Passo: verifica stato, nessun PNG nuovo.
-- **File cambiati:** `UFFICIO/bacheche/grafico/diario.md` (append 1 riga), `UFFICIO/bacheche/grafico/RIASSUNTO.md` (riscritto), `UFFICIO/out/grafico/ULTIMO_TURNO.md` (riscritto).
-- **Comando:** `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py"` → **exit 1** (29/11 07:52, invariato).
-- **Esito vg3:** date_png_raw exit 1 (SKYLINE-MANCA `lv_03_foglie` png False/raw True [manca-sfondo]; SKYLINE-RESIDUO `skyline_trama.png` 27/11!=raw 22/11 da decidere Andrea; PNG-FUORI-COPERTURA `lv_03_foglie/skyline_og.png`, `lv_05_spray/skyline_bk.png` 16/11 nessun raw/categoria nota). png_non_catalogati exit 0 (3 noti). raw_senza_catalogo exit 0 (155/155, 4 refs noti).
-- **WG2:** nessun PNG nuovo di Andrea; nessuna conversione.
-- **Blocco:** WG1 exit 0 richiede decisione/asset Andrea su lv_03_foglie e skyline_bk fuori copertura; non tocco grafica Andrea.
-- **Gate:** non eseguito (29/11 07:52). Nessuna modifica GRAFICA/raw/catalogo/codice. 0 risorse esterne; 0 Sega.
+# ULTIMO_TURNO — @grafico (29/11/2026 09:41)
+- **Blocco/passo:** V48 WG1 (controllo unico) + WG2 (converti solo se Andrea cambia PNG) — verifica stato.
+- **File cambiati:** `UFFICIO/bacheche/grafico/diario.md` (append 1 riga), `UFFICIO/bacheche/grafico/RIASSUNTO.md` (riscritto), `UFFICIO/out/grafico/ULTIMO_TURNO.md` (riscritto via script), `UFFICIO/Dipartimento Grafico/TOOLS/aggiorna_ultimo_turno.py` (contenuto aggiornato).
+- **Comando:** `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py"` — exit 1 (29/11 09:41).
+- **Esito vg3:** date_png_raw exit 1 (skyline 6/6 allineati, 0 da rigenerare; PNG-FUORI-COPERTURA `GRAFICA/scenari/lv_03_foglie/skyline_og.png` e `GRAFICA/scenari/lv_05_spray/skyline_bk.png`, 16/11, nessun raw/categoria nota — decisione Andrea, non tocco). png_non_catalogati exit 0 (3 noti non-asset auto Andrea). raw_senza_catalogo exit 0 (155/155 tracciati, 4 refs raw mancanti noti auto Andrea).
+- **WG1:** unico `vg3_controllo.py` presente, triade vecchia/_tmp_*.py assenti; exit 0 main bloccato solo da PNG fuori copertura Andrea.
+- **WG2:** nessun PNG nuovo di Andrea rilevato; nessuna conversione.
+- **Modifiche GRAFICA/raw/catalogo/codice:** nessuna.
+- **Gate:** non eseguito (29/11 09:41). Zero risorse esterne, zero Sega.
 """
 
 if __name__ == "__main__":

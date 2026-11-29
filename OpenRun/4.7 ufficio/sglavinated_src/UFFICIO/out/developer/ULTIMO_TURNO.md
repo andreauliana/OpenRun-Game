@@ -1,9 +1,11 @@
-# Ultimo turno developer
-- Data/ora: 29/11/2026 08:27 (Turno 1).
-- Blocco e passo: V48 [~] W2 (Pi 400 sotto i 12 ms) — passo "alleggerisci una funzione pesante per turno"; W1 resta bloccato (`pi/` e `misure_pi400/` assenti, L2/R2 gia' identici in runner/core, `pi/LEGGIMI.md` fuori perimetro).
-- Funzione del turno: `Renderer::drawTesto` — `pyRiga` (`y + r + d` per il font mini, `y + r*scala + d` per il 5x7) calcolato una volta per riga invece che per ogni colonna del carattere; stessi argomenti a ombraTesto/fillRect, stessi pixel, resa e replay IDENTICI; `drawPlayerCar`/pose/REGOLA BLOCCATA/D20 intoccate.
-- File cambiati: `motore_nuovo/src/render/renderer.cpp`.
+# Ultimo turno developer (max 15 righe)
+- Data/ora: 29/11/2026 10:12, Turno 1.
+- Blocco: V48 [~] W2 (Pi 400 sotto i 12 ms). W1 resta bloccato: codice L2/R2 gia' commitato e identico in runner (`main.cpp` L318-319, L343-344) e core (`sglavinated_libretro.cpp` L107-108), `pi/` assente e fuori perimetro, `pi/LEGGIMI.md` non scrivibile dal developer; nessun riepilogo da Andrea.
+- Passo: una funzione per turno, `Renderer::drawPortale` (ponte/autostrada/checkpoint, tutti e 6 i livelli). Fase lampi `(i32)(tempoS_*8.0f)` hoistata dalle 7 lampade della trave a `faseLampi` una volta per portale.
+- File cambiati: `motore_nuovo/src/render/renderer.cpp` (solo il ciclo delle lampade in `drawPortale`).
+- Stessi operandi/ordine -> stessa condizione, stesse lampade accese, resa e replay IDENTICI; `drawPlayerCar`/pose/REGOLA BLOCCATA/D20 e costanti di gameplay intoccate.
 - Comando: `cmake --build UFFICIO/Officina/build --target prova_gate` — exit 0.
-- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v48_w2_drawtesto_pyriga_2911_0827" lv_02_atomico smoke` — exit 0, "GATE OK", 500 fr, medio 0.903 ms, max 13.223 ms (fr 175, limite 20), replay 2x IDENTICO, frameHash 9/9 IDENTICO al baseline.
-- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh` — exit 0, "GATE T1: TUTTO OK", GATE PERCORSO OK 6/6, gara 4/4 replay IDENTICO, GATE SCREENSHOT P1 OK; eseguito 29/11/2026 alle 08:27 in questo turno, log `UFFICIO/Officina/Test area/gate_t1.log`, 0 righe FALLITO, CARICAMENTO livello max 8.4 ms, init max 40.6 ms, gara max 17.5 ms, 0 righe fuori budget.
-- Non eseguiti in questo turno: run_tests.sh, misura p99, soak. Nessun documento nuovo oltre a diario, RIASSUNTO e questo file.
+- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v48_w2_portale_faselampi_2911_1012" lv_02_atomico smoke` — exit 0 "GATE OK" (frameHash 9/9 IDENTICO al baseline, replay 2x IDENTICO smoke+avvolgimento+inattivita, 0.594 medio / 2.734 max ms).
+- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh` — exit 0 "GATE T1: TUTTO OK", GATE PERCORSO OK 6/6, gara 4/4 replay IDENTICO, GATE SCREENSHOT P1 OK, GATE FREQUENZA 60/50 Hz OK (eseguito 29/11/2026 in questo turno, avvio 10:12; log `UFFICIO/Officina/Test area/gate_t1.log`, 0 FALLITO, 0 fuori budget, CARICAMENTO max 5.7 ms, init max 13.0 ms, gara max 14.6 ms).
+- Non eseguiti: run_tests.sh, misura p99, soak (in attesa di `misure_pi400/<data>/riepilogo.txt`).
+- Nessun documento nuovo; scritti solo diario (una riga), RIASSUNTO e questo file.
