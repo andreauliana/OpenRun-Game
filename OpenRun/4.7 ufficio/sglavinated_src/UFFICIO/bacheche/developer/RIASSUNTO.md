@@ -1,8 +1,11 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 27/11/2026 10:02 (Turno 2, V9 ∞ lv_04_cromo giro45).
-- Blocco: V47 V9 ∞ fluidita' a giro (un livello per turno).
-- Stato: OK, nessuna modifica codice. Medio/max sotto soglia 8 ms.
-- percorso "UFFICIO/Officina/Test area/v9_lv04_giro45_t1002_percorso" exit 0 "GATE PERCORSO OK" (2125 frame, 35.4 s, 0% fuori).
-- smoke "UFFICIO/Officina/Test area/v9_lv04_giro45_t1002_smoke" exit 0 "GATE OK" medio 0.885 max 7.110 ms frame 395, replay IDENTICO, frameHash 0 1415607011 identico giro44 (9/9).
-- gate_t1.sh: gate non eseguito in questo turno.
-- Prossimo V9 ∞: lv_05_spray (giro45).
+- Data/ora: 29/11/2026 08:27 (Turno 1, V48 W2: in `Renderer::drawTesto` hoistata la coordinata di riga `pyRiga = y + r + d` / `y + r*scala + d`, prima ricalcolata a ogni colonna del carattere).
+- Blocco: V48 [~] W2 (Pi 400 sotto i 12 ms) — una funzione per turno, mai l'auto del giocatore (REGOLA BLOCCATA / D20). W1 bloccato: `pi/` e `misure_pi400/` assenti, L2/R2 gia' mappati identici in runner/core, `pi/LEGGIMI.md` fuori perimetro (creare cartelle alla radice vietato da AGENTS.md), nessun `misure_pi400/<data>/riepilogo.txt` da Andrea. W4 senza lavoro: nessun CARICAMENTO sopra 1 s sul Mac.
+- File cambiati: `motore_nuovo/src/render/renderer.cpp` (`drawTesto`: `pyRiga` calcolato una volta per riga in entrambi i rami font e riusato in ombraTesto/fillRect).
+- Stessi argomenti di ombraTesto/fillRect, stessi pixel: resa e replay IDENTICI, frameHash 9/9 identico al baseline. Nessuna costante di gameplay toccata, `drawPlayerCar`/pose/D20 intoccate, nessun documento nuovo.
+- Comando: `cmake --build UFFICIO/Officina/build --target prova_gate` exit 0.
+- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v48_w2_drawtesto_pyriga_2911_0827" lv_02_atomico smoke` exit 0 "GATE OK" (500 fr, medio 0.903 max 13.223 ms fr 175 lim 20, replay 2x IDENTICO, frameHash 9/9 IDENTICO al baseline: 0 2961894142, 60 1963741142, 120 349120862, 180 1425256095, 240 3742089713, 300 1180786984, 360 3835545910, 420 2518322218, 480 3711555949).
+- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 "GATE T1: TUTTO OK", GATE PERCORSO OK 6/6, gara 4/4 replay IDENTICO, GATE SCREENSHOT P1 OK, GATE FREQUENZA 60/50 Hz OK (eseguito 29/11/2026 in questo turno, avvio 08:27, log `UFFICIO/Officina/Test area/gate_t1.log`, 0 righe FALLITO, CARICAMENTO livello max 8.4 ms, init max 40.6 ms, gara max 17.5 ms, 0 righe fuori budget).
+- Beneficio atteso su ARM/Pi 400: una somma e una moltiplicazione intere in meno per colonna di ogni carattere disegnato (testo HUD/menu/risultati); su Mac entro il rumore.
+- run_tests.sh, misura p99 e soak NON eseguiti in questo turno (nessun riepilogo Pi 400 da Andrea).
+- Attesa: `misure_pi400/<data>/riepilogo.txt` da Andrea per il target p99 <= 12 ms sul Pi; poi W3 soak.

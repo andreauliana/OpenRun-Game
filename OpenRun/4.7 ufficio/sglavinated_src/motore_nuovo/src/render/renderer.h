@@ -434,6 +434,23 @@ private:
     // Colore della trama della galleria in (u, v) (unita' texel, si ripete),
     // gia' tinta del tema e scurita di `buio` (0 = piena luce, 1 = nero).
     u32 texGalleria(i32 u, i32 v, f32 buio) const;
+    // V48 W2 (28/11): `lerpColore(c, cieloChiaro, 0.30f)` e' identico per tutti i
+    // pixel della galleria (cieloChiaro = tema_.cielo, t fissato). Tabella a 3 canali
+    // per valore di canale di `c`, costruita con gli STESSI conti di lerpColore:
+    // stessi u32 -> resa e replay IDENTICI, senza 3 mul float + 3 cast per pixel.
+    u32 lerpLuceGalleria(u32 c, u32 cielo) const;
+    mutable u32 lutLuceGalleria_[3][256] = {};
+    mutable u32 lutLuceGalleriaColore_ = 0;
+    mutable bool lutLuceGalleriaOk_ = false;
+    // V48 W2 (28/11): l'alone del neon sulla parete della galleria e'
+    // `lerpColore(c, neonColore, 0.35f)` con neonColore costante per trapezio
+    // (solo 2 valori per tema: neonSx tinto del tema, neonDx ciano fisso).
+    // Stessa LUT a 3 canali di lerpLuceGalleria, con t=0.35f: stessi u32,
+    // resa e replay IDENTICI, senza 3 mul float + 3 cast per pixel dell'alone.
+    u32 lerpAloneGalleria(u32 c, u32 neon) const;
+    mutable u32 lutAloneGalleria_[3][256] = {};
+    mutable u32 lutAloneGalleriaColore_ = 0;
+    mutable bool lutAloneGalleriaOk_ = false;
     // Tabella della trama della galleria (16/11, prestazioni): per ogni texel
     // il colore gia' tinto del tema e scurito nei 7 livelli di buio (0..6/6).
     // Stessi conti di prima fatti una volta per tappa invece che per pixel:
@@ -501,7 +518,7 @@ private:
     // quattro zone di memoria distanti. Li raccolgo in un'unica tabella di
     // record: un solo puntatore avanza e tutti i campi di una colonna stanno
     // nella stessa cache line. Stessi valori, stesso ordine, stessa immagine.
-    struct ColCamp { i32 tx0, tx1, txMid; bool cerca; };
+    struct ColCamp { i32 tx0, tx1, txMid, largh; bool cerca; };
     ColCamp colCamp_[Framebuffer::WIDTH];
     // V9 ∞ (21/11, lv_06_desktop giro 26): colonna sorgente dello skyline
     // (parallasse). `tx` dipende solo da x (skylineScrollX_ e' costante per

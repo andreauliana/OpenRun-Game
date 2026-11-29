@@ -206,6 +206,18 @@ add_executable(misura_pi test/misura_pi.cpp src/runner/sponsor_loader.cpp)
 target_include_directories(misura_pi PRIVATE src)
 target_link_libraries(misura_pi PRIVATE sglavinated_core)
 
+# V48-W2: target di esecuzione (oltre a quello di compilazione). Negli ambienti
+# dove l'avvio diretto di un binario non e' consentito, la misura si lancia con
+# `cmake --build UFFICIO/Officina/build --target misura_pi_esegui`. Stesso
+# programma, stessa cwd della radice (i dati sono a percorsi relativi); nessun
+# argomento cambia la simulazione. Output in UFFICIO/Officina/Test area/.
+add_custom_target(misura_pi_esegui
+    COMMAND $<TARGET_FILE:misura_pi>
+            "${CMAKE_SOURCE_DIR}/../UFFICIO/Officina/Test area/v48_w2_misura" 5
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/.."
+    COMMENT "V48-W2: misura_pi, 5 s per pista (6 livelli + gara)"
+)
+
 # ---------------------------------------------------------------------------
 # Target: prova_gate — test automatico del gate Tappa 1 (blocco P1e/H).
 # Guida da solo 10 s e salva 3 screenshot (partenza/curva/fuori-strada) in

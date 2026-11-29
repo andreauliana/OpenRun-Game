@@ -196,6 +196,12 @@ public:
     // zAbs: distanza dall'inizio della tappa (anche oltre la fine). lato: 0 = scelta
     // aperta (rami a -D e +D), -1/+1 = ramo scelto, ricentrato a 0 (l'altro curva via).
     Carreggiate carreggiate(f32 zAbs, i32 lato) const;
+    // V48 W2: come carreggiate, ma con l'indice del segmento gia' noto al
+    // chiamante (Road::project) quando zAbs e' strettamente dentro quel
+    // segmento: evita la divisione intera di indiceSegmento (~4800/frame).
+    // idxHint < 0 rientra esattamente nel percorso di carreggiate standard.
+    Carreggiate carreggiate(f32 zAbs, i32 lato, i32 idxHint) const;
+    f32 larghezzaAtIdx(i32 i) const;
 
     struct ProjectedSeg {
         i32 index;

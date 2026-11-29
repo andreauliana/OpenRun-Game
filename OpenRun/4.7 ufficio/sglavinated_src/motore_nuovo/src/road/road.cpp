@@ -423,14 +423,34 @@ f32 Road::larghezzaAt(f32 z) const {
     return i >= 0 ? segs_[i].larghezza : 1.0f;
 }
 
+f32 Road::larghezzaAtIdx(i32 i) const {
+    // V48 W2: stessa lettura di larghezzaAt, ma con l'indice gia' noto: niente
+    // indiceSegmento (divisione intera + eventuale fmod). Stesso segmento ->
+    // stesso float. Usato solo quando il chiamante garantisce che zAbs e'
+    // dentro il segmento idx.
+    return i >= 0 && i < (i32)segs_.size() ? segs_[(size_t)i].larghezza : 1.0f;
+}
+
 f32 Road::trafficoAt(f32 z) const {
     const i32 i = indiceSegmento(z);
     return i >= 0 ? segs_[i].traffico : 1.0f;
 }
 
 Road::Carreggiate Road::carreggiate(f32 zAbs, i32 lato) const {
+    // V48 W2: percorso standard, senza indice noto -> idxHint = -1.
+    return carreggiate(zAbs, lato, -1);
+}
+
+Road::Carreggiate Road::carreggiate(f32 zAbs, i32 lato, i32 idxHint) const {
     Carreggiate c;
     if (totalLen_ <= 0) return c;
+    // V48 W2: quando idxHint >= 0 il chiamante (Road::project) garantisce che
+    // zAbs e' dentro il segmento idxHint: stessa larghezza di larghezzaAt(zAbs)
+    // senza la divisione di indiceSegmento. Con idxHint < 0 si usa il percorso
+    // originale: stessi operandi, stessa resa e replay IDENTICI.
+    const auto larghezzaQui = [&]() {
+        return idxHint >= 0 ? larghezzaAtIdx(idxHint) : larghezzaAt(zAbs);
+    };
     // V9 ∞ (23/11, lv_04_cromo giro 33): inizio/blocco del bivio servono solo
     // quando il bivio e' attivo. Prima venivano calcolati (bivioBloccoZ()
     // richiama a sua volta bivioInizioZ()) a ogni chiamata, ma carreggiate e'
@@ -442,12 +462,12 @@ Road::Carreggiate Road::carreggiate(f32 zAbs, i32 lato) const {
     // Fuori dal bivio: una carreggiata, larga quanto il segmento (piu' corsie).
     // Oltre la fine della tappa (zAbs >= giro) il ramo scelto resta largo 1.
     if (!bivio_) {
-        c.fattore = zAbs < (f32)totalLen_ ? larghezzaAt(zAbs) : 1.0f;
+        c.fattore = zAbs < (f32)totalLen_ ? larghezzaQui() : 1.0f;
         return c;
     }
     const f32 inizio = bivioInizioZ(), blocco = bivioBloccoZ();
     if (zAbs <= inizio) {
-        c.fattore = zAbs < (f32)totalLen_ ? larghezzaAt(zAbs) : 1.0f;
+        c.fattore = zAbs < (f32)totalLen_ ? larghezzaQui() : 1.0f;
         return c;
     }
     const f32 apertura = zAbs >= blocco ? 1.0f : raccordo((zAbs - inizio) / (blocco - inizio));
@@ -593,7 +613,17 @@ void Road::project(f32 playerX, f32 playerZ, std::vector<ProjectedSeg>& out, i32
             ps.scale = s;
             ps.screenX = 160.0f + s * (x - playerX) * 160.0f;
             ps.screenY = orizzonte - s * (curY - camY) * 112.0f;
-            ps.carr = carreggiate(z0 + z, latoBivio);
+            // V48 W2 (28/11, Pi 400): `idx` e' il segmento del campione. Ai
+            // campioni 1..3, zAbs = z0 + z e' strettamente dentro il segmento
+            // idx (SEG_LEN = 200, passo = 50 esatto), quindi indiceSegmento
+            // darebbe idx: passiamo l'indice per evitare la divisione intera
+            // (~3 di 4 campioni x ~1200 segmenti/frame). Al campione 4, zAbs
+            // cade esattamente sul confine col segmento idx+1 (ambiguo per
+            // arrotondamento): li' si lascia il percorso originale con fmod,
+            // identico a prima. Stessi valori, stessi pixel, replay IDENTICO.
+            ps.carr = (sample < SAMPLES_PER_SEGMENT)
+                          ? carreggiate(z0 + z, latoBivio, idx)
+                          : carreggiate(z0 + z, latoBivio);
             ps.acqua = acquaSeg;
             ps.sospeso = sospesoSeg;
             ps.galleria = galleriaSeg;

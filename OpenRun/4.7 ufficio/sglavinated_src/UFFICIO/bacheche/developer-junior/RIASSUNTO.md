@@ -1,10 +1,8 @@
-# RIASSUNTO — @developer-junior (27/11 09:50, turno 2)
-- **Ruolo**: review/collaudo, test/diagnosi, fix minimi solo su perimetri autorizzati (no src permanente).
-- **VJ4 completato 6/6**: soak lv_01-lv_06 tutti exit 0, replay 2x IDENTICO, max<=20.665ms (src c146cb5).
-- **VJ5 (09:50)**: src invariato vs c146cb5 (HEAD dad983b, status/log/diff exit 0 vuoto). File NUOVO, mai coperto (`runner/sponsor_loader.cpp`, decodifica PNG→palette dei 21 cartelloni nel runner, NON la cartella dati `sprite_raw/sponsor/`): rilievo `:49-59` `convertiSprite()` scansiona tutta la palette (fino a 256) per ogni pixel opaco con `d=dr²+dg²+db²` e confronto stretto, senza uscita su `d==0` (minimo assoluto, primo match vince) → `if(d==0){migliore=c;break;}` equivalente, stessi pixel/palette, resa/replay IDENTICI, meno `d` al caricamento (V8); stesso pattern di `render/sprite_raw.cpp:53-59` (09:42) → sistematico nei due loader. Secondario `:61` soglia² hoist. No REGOLA BLOCCATA. Solo analisi, nessuna modifica a src.
-- **Prova 09:50**: ricompila prova_gate exit 0; `prova_gate .../vj5_sponsor_loader_2711_0950 lv_05_spray smoke` exit 0 GATE OK (500 fr, medio 0.658 max 3.332 ms fr 0 lim 20, replay 2x IDENTICO, offroad f156; avvolgimento 6000 fr e inattivita 900 fr replay IDENTICO; cartelloni 21/21, 603 cartelloni pista ~10.7%, rivali 7/7, paesaggio 3441 oggetti a zone, CARICAMENTO 12.7/3.7 ms, init 34.3/11.3 ms).
-- **VJ5 (09:42, riportato)**: `render/sprite_raw.cpp:53-59` `d==0` early-exit + `:60` soglia² hoist.
-- **VJ5 (09:33/09:21/09:12/09:04, riportati)**: `road.cpp:316` doppio modulo; `paesaggio.cpp:260-262` predicato `largo` O(n); `salvataggi.cpp:145-147` return inusato + `carattereValido()` tabella; `mixer.cpp:281-285` coefficienti hoist.
-- **VJ3 aperto**: lv_05_spray `frequenza_confronto` 2.40%>2.00% FALLITO (exit 22) per @developer; altri 5/6 OK.
-- **Prossimo ∞**: VJ5 su file diverso da sponsor_loader.cpp (rimanenti: palette.cpp [fill(0) ridondante :34], disegno_show, show, frasi, testi_frasi, libretro, replay [pulito], runner/main, player bloccato). Prima di prove ricompila prova_gate.
-- **Vincoli**: RICHIESTA/SCAMBIO non scritti; comandi singoli; REGOLA BLOCCATA; gate_t1.sh non eseguito.
+# RIASSUNTO — @developer-junior (29/11 08:19, turno 1)
+- Ruolo: review/collaudo/test; no src permanente; REGOLA BLOCCATA auto giocatore (drawPlayerCar/pose/D20 intoccate).
+- V48 [~]: WJ1 fatto (28/11 09:45). WJ3 fatto (28/11 10:00). WJ2 in corso (review passi W1-W4).
+- WJ2 29/11 08:19: review W2 dev drawSprite sxSwBase+largh ColCamp (renderer.cpp:2744-2767,2854; renderer.h:521, dev 29/11 08:12) — hoist `sxIni*sw`, `tx1` via somma, `ColCamp.largh` post-mirror riusato in ricerca; stessi tx/texel/pixel. No REGOLA BLOCCATA/D20. Dettaglio in `UFFICIO/out/developer-junior/REVIEW_V48.md`.
+- Prove 29/11 08:19: `cmake --build UFFICIO/Officina/build --target prova_gate` exit 0; prova_gate smoke `wj2_w2_drawsprite_colcamp_2911_t1_smoke` lv_02_atomico exit 0 (GATE OK, medio 0.722 max 6.164 ms fr 246, replay 2x IDENTICO, 9 frameHash baseline). `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 8 = 26/27 (152.15 s), unico FAIL `gate_decorazioni` preesistente skyline lv_03 mancante @grafico.
+- Gate: gate_t1.sh non eseguito da me in questo turno.
+- Bloccanti/attese: misure Pi 400 da Andrea; `pi/` assente; `gate_decorazioni` su lv_03 (@grafico).
+- Prossimo: WJ2 sui prossimi passi dev W1-W4; prova dedicata + run_tests.sh dopo ogni passo.
