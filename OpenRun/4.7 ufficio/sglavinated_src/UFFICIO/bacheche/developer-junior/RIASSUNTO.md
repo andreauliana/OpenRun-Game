@@ -1,10 +1,10 @@
-# RIASSUNTO — @developer-junior (27/11 09:50, turno 2)
-- **Ruolo**: review/collaudo, test/diagnosi, fix minimi solo su perimetri autorizzati (no src permanente).
-- **VJ4 completato 6/6**: soak lv_01-lv_06 tutti exit 0, replay 2x IDENTICO, max<=20.665ms (src c146cb5).
-- **VJ5 (09:50)**: src invariato vs c146cb5 (HEAD dad983b, status/log/diff exit 0 vuoto). File NUOVO, mai coperto (`runner/sponsor_loader.cpp`, decodifica PNG→palette dei 21 cartelloni nel runner, NON la cartella dati `sprite_raw/sponsor/`): rilievo `:49-59` `convertiSprite()` scansiona tutta la palette (fino a 256) per ogni pixel opaco con `d=dr²+dg²+db²` e confronto stretto, senza uscita su `d==0` (minimo assoluto, primo match vince) → `if(d==0){migliore=c;break;}` equivalente, stessi pixel/palette, resa/replay IDENTICI, meno `d` al caricamento (V8); stesso pattern di `render/sprite_raw.cpp:53-59` (09:42) → sistematico nei due loader. Secondario `:61` soglia² hoist. No REGOLA BLOCCATA. Solo analisi, nessuna modifica a src.
-- **Prova 09:50**: ricompila prova_gate exit 0; `prova_gate .../vj5_sponsor_loader_2711_0950 lv_05_spray smoke` exit 0 GATE OK (500 fr, medio 0.658 max 3.332 ms fr 0 lim 20, replay 2x IDENTICO, offroad f156; avvolgimento 6000 fr e inattivita 900 fr replay IDENTICO; cartelloni 21/21, 603 cartelloni pista ~10.7%, rivali 7/7, paesaggio 3441 oggetti a zone, CARICAMENTO 12.7/3.7 ms, init 34.3/11.3 ms).
-- **VJ5 (09:42, riportato)**: `render/sprite_raw.cpp:53-59` `d==0` early-exit + `:60` soglia² hoist.
-- **VJ5 (09:33/09:21/09:12/09:04, riportati)**: `road.cpp:316` doppio modulo; `paesaggio.cpp:260-262` predicato `largo` O(n); `salvataggi.cpp:145-147` return inusato + `carattereValido()` tabella; `mixer.cpp:281-285` coefficienti hoist.
-- **VJ3 aperto**: lv_05_spray `frequenza_confronto` 2.40%>2.00% FALLITO (exit 22) per @developer; altri 5/6 OK.
-- **Prossimo ∞**: VJ5 su file diverso da sponsor_loader.cpp (rimanenti: palette.cpp [fill(0) ridondante :34], disegno_show, show, frasi, testi_frasi, libretro, replay [pulito], runner/main, player bloccato). Prima di prove ricompila prova_gate.
-- **Vincoli**: RICHIESTA/SCAMBIO non scritti; comandi singoli; REGOLA BLOCCATA; gate_t1.sh non eseguito.
+# RIASSUNTO — @developer-junior (30/11 12:13, turno 3)
+- Ruolo: review/collaudo/test; no src permanente; REGOLA BLOCCATA auto giocatore intoccata (D20).
+- WJ1: tabulato 7 righe in REVIEW_V48 (da `v48_w2_misura/misura.txt` 28/11, 60 Hz): p99 max lv_02 2.44 ms = 15% budget, 0% frame oltre soglia. Riesecuzione `misura_pi` ANCORA negata (1 tentativo 30/11 12:13, permission denied, nessun exit code; anche `date` negato).
+- WJ2 12:13: review passo dev 12:06 in `drawLuceGalleria` (renderer.cpp:2139-2170): `numQ/RIniziale` hoistati fuori dal ciclo py (operandi invarianti) e `tyNum` avanzato di s->height per riga al posto di `y*s->height/h` (stesso numeratore, stessa div troncata, h>=1); nessun salto di incremento; resa/replay IDENTICI. POSITIVA, nessun nuovo rilievo.
+- Verifiche 12:13: cmake prova_gate exit 0; prova_gate lv_02 smoke exit 0 (medio 0.594 max 2.633 ms, replay IDENTICO, 9 frameHash baseline); prova_gate lv_02 gara exit 0 (4 gare baseline, replay IDENTICO); run_tests.sh exit 0 = 27/27 (130.54 s).
+- gate_t1.sh non eseguito da me in questo turno (dev riporta exit 0 12:06).
+- RILIEVO APERTO (CP-008, 11:52): `drawRoad` resti modulo, giunto `0->nSeg-1` non corretto (`idxAtteso=nSeg-1`). 5/6 livelli con piloni/pile/luci slittati in coda di giro. Il diff corrente NON lo corregge: servono fix del dev e nuova review che copra il giunto.
+- WJ3: fatto 28/11 (core libretro compila; `pi/` e `misure_pi400/` assenti, script non verificabili).
+- Bloccanti: misure Pi 400 da Andrea; shell nega `misura_pi` e `date` (ls/grep/git/cmake/prova_gate/run_tests.sh OK).
+- Prossimo: il dev corregge CP-008 al giunto, poi nuova review con prova che copra il wrap; quando la shell permette `misura_pi`, rieseguire 6 livelli+gara.

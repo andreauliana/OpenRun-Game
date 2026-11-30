@@ -1767,6 +1767,9 @@ void Game::aggiornaTraffico(f32 dt) {
     // improvvisa) e dopo il veicolo piu' avanti.
     const f32 vista = (f32)((Road::DRAW_DIST + 2) * Road::SEG_LEN);
     f32 zLibero = road_.playerZ + vista;
+    // V48 W2: la tappa del giocatore e' costante del frame: una sola lettura
+    // di tappaId_/indiceTappa invece di una per ogni veicolo di traffico.
+    const i32 tappaGiocatoreTraffico = indiceTappa(tappaId_);
     for (const Veicolo& v : traffico_)
         if (v.attivo) zLibero = std::max(zLibero, v.z + TRAFFICO_DISTANZA_MIN / road_.trafficoAt(v.z));
     for (Veicolo& v : traffico_) {
@@ -1799,10 +1802,9 @@ void Game::aggiornaTraffico(f32 dt) {
         // piu' auto il traffico non deve tamponare un rivale lento (curva o KO):
         // si accoda invece di attraversarlo.
         {
-            const i32 tappaGiocatore = indiceTappa(tappaId_);
             for (const Rivale& r : rivali_) {
                 if (r.tempoArrivoS >= 0.0f) continue;
-                if (!(r.passoPercorso < r.nPercorso && r.percorso[r.passoPercorso] == tappaGiocatore)) continue;
+                if (!(r.passoPercorso < r.nPercorso && r.percorso[r.passoPercorso] == tappaGiocatoreTraffico)) continue;
                 if (std::abs(r.x - v.x) > 300.0f) continue;
                 const f32 dz = r.progressoTappa - v.z;
                 if (dz > 0.0f && dz < TRAFFICO_CODA) passo = std::min(passo, r.passo);
@@ -1854,7 +1856,15 @@ void Game::aggiornaRivali() {
     const f32 giro = (f32)road_.totalLength();
     const f32 dt = 1.0f / (f32)frequenzaHz_;
     const f32 avvicinaBase = 1.0f - std::exp(-dt / RIVALE_ACCEL_TAU_S);
-    const bool spunto = tempoTotaleS() < SPUNTO_FINO_S;
+    // V48 W2 (30/11, Pi 400): tempoTotaleS() e' una divisione (frameGara_ /
+    // frequenzaHz_) il cui valore non cambia dentro il frame (frameGara_ viene
+    // incrementato in Game::update dopo aggiornaGuida/aggiornaRivali). Prima
+    // veniva chiamata una volta qui e una per ognuno degli 8 rivali piu' una per
+    // ogni sprite rivale aggiunto (oltre 10 divisioni/frame in tutti e 6 i
+    // livelli). La calcolo una volta e riutilizzo lo STESSO float in ogni punto:
+    // stessi rami di partenza, stessi segnalini, resa e replay IDENTICI.
+    const f32 tGaraFrame = tempoTotaleS();
+    const bool spunto = tGaraFrame < SPUNTO_FINO_S;
     const bool fermi = inPartenza(); // griglia: tutti fermi fino allo START
     const f32 velocitaGiocatore = passoGiocatore_ / dt; // unita' al secondo
     const f32 puntaGiocatore = player_.maxSpeed() * ROAD_SCROLL_SCALE * (1.0f + ROAD_SCROLL_SPEED_BOOST);
@@ -1863,6 +1873,18 @@ void Game::aggiornaRivali() {
     spritesFonte_.clear();
     for (Rivale& r : rivali_) r.disegnatoOra = false;
     const i32 tappaGiocatore = indiceTappa(tappaId_);
+    // V48 W2 (30/11, Pi 400): bivioAttivo() e bivioInizioZ() dipendono solo da
+    // bivio_/totalLen_ del tracciato, invarianti per tutto aggiornaRivali. Prima
+    // venivano richiamati per ogni coppia rivale/veicolo di traffico nel controllo
+    // "ramo diverso" (8 rivali x decine di veicoli) e di nuovo per ogni rivale nel
+    // controllo "nel bivio": bivioInizioZ() rifaceva la sottrazione
+    // totalLen_ - BIVIO_SEG*SEG_LEN a ogni chiamata. Li leggo una volta qui e
+    // riutilizzo gli STESSI bool/float con gli STESSI operatori e lo STESSO ordine
+    // nei due confronti: stessi rami, stessi passi dei rivali, resa e replay
+    // IDENTICI. drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate, nessuna
+    // costante di gameplay toccata.
+    const bool bivioAttivoFrame = road_.bivioAttivo();
+    const f32 bivioInizioFrame = road_.bivioInizioZ();
     // Tappa oltre la check line sul ramo scelto dal giocatore (-1 prima della scelta).
     i32 tappaDopo = -1;
     if (latoBivio_ != 0 && !corsaSingola_)
@@ -1889,7 +1911,7 @@ void Game::aggiornaRivali() {
         // spunto (riflessi, pattinamento, motore seduto). Prima si avvicinavano
         // alla punta con un esponenziale e chi teneva il gas a fondo li passava
         // tutti in un secondo e mezzo.
-        const f32 tGara = tempoTotaleS();
+        const f32 tGara = tGaraFrame; // V48 W2: stessa divisione, calcolata una volta per frame
         const bool lancioRivale = partenzaAbilitata_ && spunto;
         f32 passoLancio = 1.0e9f;
         if (lancioRivale) {
@@ -1932,7 +1954,18 @@ void Game::aggiornaRivali() {
         const f32 zLocale = r.progressoTappa; // dentro la tappa (la strada del giocatore)
         // Rallenta in curva in base alla curvatura del segmento (piu' curva = piu' lento),
         // attenuato dalla bravura: i rivali piu' bravi soffrono meno la curva.
-        const f32 curvaQui = std::abs(road_.curvaAt(zLocale));
+        // V48 W2 (30/11, Pi 400): `road_.curvaAt(zLocale)` dipende solo da
+        // zLocale (costante del rivale in questo frame) e dal tracciato, che non
+        // cambia durante aggiornaRivali. Prima veniva ricalcolato fino a tre
+        // volte per rivale (qui, nello sbaglio in curva e nel blocco errori in
+        // curva): ogni chiamata fa indiceSegmento (divisione intera + eventuale
+        // fmod), otto rivali per frame in tutti e 6 i livelli. Hoistato una
+        // volta qui con gli STESSI operandi e lo STESSO ordine: stesso float in
+        // ogni uso, stessi rami, stessi obiettivi/passo dei rivali, resa e replay
+        // IDENTICI. drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate, nessuna
+        // costante di gameplay toccata.
+        const f32 curvaForte = road_.curvaAt(zLocale);
+        const f32 curvaQui = std::abs(curvaForte);
         const f32 lentaCurva = 1.0f - std::clamp(curvaQui * RIVALE_CURVA_SCALE * r.bravura,
                                                   0.0f, RIVALE_CURVA_SLOW_MAX);
         // Elastico solo lontano dal giocatore: vicino ognuno va del suo ritmo
@@ -2037,7 +2070,7 @@ void Game::aggiornaRivali() {
                 if (!v.attivo) continue;
                 const f32 dz = v.z - zLocale;
                 if (dz <= 0.0f || dz > RIVALE_SCHIVA_DIST) continue;
-                if (road_.bivioAttivo() && v.z >= road_.bivioInizioZ() && v.ramo != r.ramo) continue;
+                if (bivioAttivoFrame && v.z >= bivioInizioFrame && v.ramo != r.ramo) continue; // V48 W2: getters hoistati
                 const f32 dx = xMondo - v.x;
                 if (std::abs(dx) >= RIVALE_SCHIVA_LATERALE) continue;
                 schiva = true;
@@ -2086,7 +2119,7 @@ void Game::aggiornaRivali() {
         } else if (r.carattere == RIV_CAR_SBAGLIA_CURVA) {
             // Ogni tanto sbaglia in curva (deterministico, da ritmoFase).
             if (curvaQui > 0.00045f && std::sin(r.ritmoFase * 1.7f + (f32)i * 2.1f) > 0.72f) {
-                const f32 latoSbaglio = road_.curvaAt(zLocale) > 0.0f ? -1.0f : 1.0f;
+                const f32 latoSbaglio = curvaForte > 0.0f ? -1.0f : 1.0f;
                 r.xObiettivo = std::clamp(r.xObiettivo + latoSbaglio * 220.0f, -RIVALE_X_MAX, RIVALE_X_MAX);
                 r.passo *= 0.97f;
             }
@@ -2094,7 +2127,6 @@ void Game::aggiornaRivali() {
         // Errori in curva (Andrea 18/11), deterministici: dado dal seme, dal
         // rivale e da dove comincia la curva.
         {
-            const f32 curvaForte = road_.curvaAt(zLocale);
             if (!r.inCurvaForte && curvaQui >= RIVALE_CURVA_FORTE && !fermi && r.incidenteS <= 0.0f && r.koS <= 0.0f) {
                 r.inCurvaForte = true;
                 const u32 dado = (seed_ * 2246822519u ^ (u32)(i + 1) * 3266489917u ^ (u32)(i64)(zLocale / 1000.0f) * 668265263u) % 1000u;
@@ -2133,7 +2165,7 @@ void Game::aggiornaRivali() {
             continue;
         }
         // Le auto sono solide: chi arriva da dietro non attraversa il giocatore.
-        const bool nelBivio = road_.bivioAttivo() && zLocale >= road_.bivioInizioZ();
+        const bool nelBivio = bivioAttivoFrame && zLocale >= bivioInizioFrame; // V48 W2: getters hoistati
         if (!nelBivio && distacco <= Game::URTO_Z_MIN && r.progresso > mio + Game::URTO_Z_MIN &&
             std::abs(dxGiocatore) < URTO_LARGHEZZA && !arrivo_) {
             r.progresso = mio + Game::URTO_Z_MIN;
@@ -3128,9 +3160,17 @@ void Game::render() {
     const f32 vista = (f32)((Road::DRAW_DIST + 2) * Road::SEG_LEN);
     if (!folla_.empty() && (arrivo_ || road_.playerZ > (f32)road_.totalLength() - vista - FOLLA_PRIMA)) {
         const f32 t = (f32)clock_.frame / (f32)frequenzaHz_;
+        // V48 W2 (30/11, Pi 400): la fase del pubblico e' sempre >= 0 (t, k e
+        // ritmo non negativi), quindi std::fmod(fase, 1.0f) restituisce
+        // esattamente `fase - std::floor(fase)`: stessa frazione in [0,1),
+        // stessi sprite scelti, resa e replay IDENTICI. Evita una divisione
+        // float a persona (~120 persone/frame all'arrivo, in tutti i livelli).
+        // drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate, nessuna costante
+        // di gameplay toccata.
         for (size_t k = 0; k < folla_.size(); ++k) {
             const f32 ritmo = (arrivo_ ? 3.0f : 1.4f) + 0.5f * (f32)(k % 3);
-            const bool su = std::fmod(t * ritmo + 0.37f * (f32)k, 1.0f) < 0.5f;
+            const f32 fase = t * ritmo + 0.37f * (f32)k;
+            const bool su = (fase - std::floor(fase)) < 0.5f;
             folla_[k].sprite = &spriteFolla_[((k / 2 + k) % 2) * 2 + (su ? 1 : 0)];
         }
         aggiungiVisibili(folla_);
@@ -3140,13 +3180,19 @@ void Game::render() {
     if (!supporto_.empty() && !arrivo_ && road_.playerZ < SUPPORTO_VISTA_Z) {
         const f32 t = (f32)clock_.frame / (f32)frequenzaHz_;
         const f32 dalVia = partenzaT_ >= 0.0f ? partenzaT_ - PARTENZA_VIA_S : 1e9f;
+        // V48 W2 (30/11, Pi 400): stessa identita' del pubblico: in entrambi i
+        // rami la fase e' >= 0, quindi il resto modulo 1 e' `fase - floor(fase)`.
+        // Stessi sprite di supporto scelti, resa e replay IDENTICI.
         for (size_t k = 0; k < supporto_.size(); ++k) {
             const i32 gruppo = (i32)((k / 2 + k) % 2) * 3;
             i32 posa = 0;
-            if (dalVia >= 0.0f && dalVia < SUPPORTO_ESULTA_S)
-                posa = std::fmod(dalVia * (2.4f + 0.3f * (f32)(k % 3)) + 0.29f * (f32)k, 1.0f) < 0.55f ? 2 : 0;
-            else
-                posa = std::fmod(t / (1.6f + 0.35f * (f32)(k % 4)) + 0.41f * (f32)k, 1.0f) < 0.5f ? 1 : 0;
+            if (dalVia >= 0.0f && dalVia < SUPPORTO_ESULTA_S) {
+                const f32 fase = dalVia * (2.4f + 0.3f * (f32)(k % 3)) + 0.29f * (f32)k;
+                posa = (fase - std::floor(fase)) < 0.55f ? 2 : 0;
+            } else {
+                const f32 fase = t / (1.6f + 0.35f * (f32)(k % 4)) + 0.41f * (f32)k;
+                posa = (fase - std::floor(fase)) < 0.5f ? 1 : 0;
+            }
             supporto_[k].sprite = &spriteSupporto_[(size_t)(gruppo + posa)];
         }
         aggiungiVisibili(supporto_);
@@ -3973,6 +4019,19 @@ void Game::aggiornaIncroci(f32 dt) {
             a.x = -(f32)a.verso * (bordo + 800.0f + 6000.0f * (f32)(k / 2) + (f32)rndIncrocio_.next(1500)); // flusso continuo
         }
     }
+    // V48 W2 (30/11, Pi 400): `metaLung` dipende solo dallo sprite corrente
+    // dell'auto (scelto prima del ciclo o al suo riavvio), non dal confronto fra
+    // due auto. Prima veniva richiamato una volta per auto piu' una per ogni coppia
+    // nel controllo "in coda" (6 auto x 7 chiamate/frame negli incroci di citta'):
+    // ogni chiamata fa una lookup in `incrocioSprites_` e legge la larghezza dello
+    // sprite. Lo calcolo una volta per auto e riutilizzo lo stesso float in tutti
+    // i punti; quando un'auto esce e cambia sprite aggiorno la sola voce sua,
+    // dove il codice originale rileggeva lo sprite. Stessi operandi e stesso
+    // ordine in `davanti/dietro` e in `minimo`, stesse auto e stessa resa, replay
+    // IDENTICO. Nessuna costante di gameplay toccata; auto del giocatore, pose,
+    // REGOLA BLOCCATA e D20 intoccate.
+    f32 lunghezzaAuto[AUTO_INCROCIO];
+    for (i32 k = 0; k < AUTO_INCROCIO; ++k) lunghezzaAuto[k] = metaLung(autoIncrocio_[k]);
     // Semaforo sempre verde (Andrea 08/11): le auto di lato passano come pazze.
     // Aspettano solo il traffico normale (che non sa schivarle). Giocatore e
     // rivali possono prenderle in pieno; il giocatore sollevato alla punta ci
@@ -3988,7 +4047,7 @@ void Game::aggiornaIncroci(f32 dt) {
     };
     for (i32 k = 0; k < AUTO_INCROCIO; ++k) {
         AutoIncrocio& a = autoIncrocio_[k];
-        const f32 L = metaLung(a);
+        const f32 L = lunghezzaAuto[k];
         const f32 davanti = (f32)a.verso * a.x + L;  // muso, nel verso di marcia
         const f32 dietro = (f32)a.verso * a.x - L;
         f32 nuovaX = a.x + (f32)a.verso * a.passo * dt;
@@ -4027,7 +4086,7 @@ void Game::aggiornaIncroci(f32 dt) {
             const AutoIncrocio& b = autoIncrocio_[j];
             if (j == k || b.verso != a.verso) continue;
             const f32 gap = (f32)a.verso * (b.x - nuovaX);
-            const f32 minimo = L + metaLung(b) + 250.0f;
+            const f32 minimo = L + lunghezzaAuto[j] + 250.0f;
             if (gap > 0.0f && gap < minimo && (f32)a.verso * (b.x - a.x) > 0.0f) nuovaX = b.x - (f32)a.verso * minimo;
         }
         // Avanzare solo: un'auto non torna mai indietro.
@@ -4040,6 +4099,7 @@ void Game::aggiornaIncroci(f32 dt) {
                 if (j != k && autoIncrocio_[j].verso == a.verso)
                     coda = std::min(coda, (f32)a.verso * autoIncrocio_[j].x - 2.0f * L - 1200.0f);
             a.sprite = (i32)rndIncrocio_.next((u32)ren_.nIncrocioSprites());
+            lunghezzaAuto[k] = metaLung(a); // stesso sprite letto dal codice originale piu' avanti
             a.passo = punta * (0.30f + 0.02f * (f32)rndIncrocio_.next(6));
             a.x = (f32)a.verso * (coda - (f32)rndIncrocio_.next(1800));
             a.colpita = false;
@@ -4048,12 +4108,22 @@ void Game::aggiornaIncroci(f32 dt) {
         // Rivali che arrivano mentre passa: botta, il rivale rallenta molto.
         if (tappaGiocatore >= 0) {
             const f32 zL = zc + zCorsiaIncrocio(a.verso);
+            // V48 W2 (30/11, Pi 400): `larghezzaAt(zL)` dipende solo da zL
+            // (costante dell'auto nel frame) e dal tracciato (invariante), ma
+            // veniva richiamata per ognuno degli 8 rivali nel controllo di
+            // collisione: ogni chiamata fa indiceSegmento (divisione intera ed
+            // eventuale fmod). La leggo una volta per auto ed riutilizzo lo
+            // stesso float con gli STESSI operandi e lo STESSO ordine in
+            // `rv.x * larghezzaZ`: stessi confronti, stessi rivali colpiti,
+            // resa e replay IDENTICI. Nessuna costante di gameplay toccata;
+            // auto del giocatore, pose, REGOLA BLOCCATA e D20 intoccate.
+            const f32 larghezzaZ = road_.larghezzaAt(zL);
             for (i32 r = 0; r < RIVALI; ++r) {
                 Rivale& rv = rivali_[r];
                 if ((a.rivaliColpiti >> r) & 1u) continue;
                 if (rv.tempoArrivoS >= 0.0f || rv.passoPercorso >= rv.nPercorso || rv.percorso[rv.passoPercorso] != tappaGiocatore) continue;
                 if (std::fabs(zL - rv.progressoTappa) > 350.0f) continue;
-                if (std::fabs(a.x - rv.x * road_.larghezzaAt(zL)) > L + 0.5f * URTO_LARGHEZZA) continue;
+                if (std::fabs(a.x - rv.x * larghezzaZ) > L + 0.5f * URTO_LARGHEZZA) continue;
                 a.rivaliColpiti |= (u8)(1u << r);
                 // Preso in pieno forte: incidente (Andrea 18/11); piano: botta.
                 if (rv.passo >= RIVALE_INCIDENTE_V * punta && rv.incidenteS <= 0.0f) incidenteRivale(rv);

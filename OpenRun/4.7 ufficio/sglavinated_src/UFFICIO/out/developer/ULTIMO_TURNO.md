@@ -1,11 +1,8 @@
-# ULTIMO_TURNO developer (max 15 righe)
-- Data/ora: 27/11/2026 10:02
-- Blocco/passo: V47 V9 ∞ fluidita' a giro — lv_04_cromo (giro45)
-- File cambiati: nessuna modifica a codice/test/dati (solo misure; file generati in Test area)
-- Comando: `UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v9_lv04_giro45_t1002_percorso" lv_04_cromo percorso`
-- Exit code: 0 — "GATE PERCORSO OK" (2125 frame, 35.4 s, 0% fuori)
-- Comando: `UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v9_lv04_giro45_t1002_smoke" lv_04_cromo smoke`
-- Exit code: 0 — "GATE OK" medio 0.885 max 7.110 ms frame 395, replay IDENTICO, frameHash 0 1415607011 identico giro44 (9/9)
-- gate_t1.sh: gate non eseguito in questo turno.
-- Esito: sotto soglia 8 ms, nessun alleggerimento necessario.
-- Prossimo: V9 ∞ lv_05_spray (giro45).
+# Ultimo turno developer — 30/11/2026 12:06 (Turno 3)
+- Blocco/passo: V48 [~] W2 (Pi 400 sotto i 12 ms) — in `Renderer::drawLuceGalleria` (plafoniere delle gallerie, lv_02/lv_05) `numIniziale / w` e `numIniziale % w`, invarianti per tutta la chiamata, venivano rifatti a ogni riga; `ty = y * s->height / h` era una divisione intera per riga. Ora i due valori iniziali sono hoistati fuori dal ciclo e il numeratore di ty avanza di `s->height` con la STESSA divisione troncata: stessi numQ/numR, stesso ty, stessi texel, resa e replay IDENTICI (frameHash 9/9 uguale al baseline lv_02). W1 resta bloccato (`pi/` e `misure_pi400/` assenti, L2/R2 gia' mappati, `pi/LEGGIMI.md` fuori perimetro).
+- File cambiati: `motore_nuovo/src/render/renderer.cpp` (solo `drawLuceGalleria`). `drawPlayerCar`/pose/REGOLA BLOCCATA/D20 intoccate; nessuna costante di gameplay toccata.
+- Comando: `cmake --build UFFICIO/Officina/build --target prova_gate` — exit 0.
+- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/dev_20261130_1206_luce_galleria_smoke" lv_02_atomico smoke` — exit 0, "GATE OK", 500 fr, medio 0.597 max 2.655 ms, replay 2x IDENTICO, frameHash 9/9 IDENTICO al baseline lv_02.
+- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh` — exit 0, "GATE T1: TUTTO OK", eseguito 30/11/2026 12:06 in questo turno: GATE PERCORSO OK 6/6, gara 4/4 replay IDENTICO (SS 137.2 s 2/8, SD 153.7 s 6/8, DS 152.2 s 2/8, DD 135.5 s 1/8 = baseline), SCREENSHOT P1 OK.
+- Misure: 0 righe FALLITO, CARICAMENTO livello max 6.6 ms (lv_05), init max 13.3 ms (lv_05), smoke max 3.868 ms (lv_01); log `UFFICIO/Officina/Test area/gate_t1.log`.
+- Non eseguiti: misura p99 su Pi, `run_tests.sh`, soak. Nessuna review chiesta dal blocco.

@@ -23,11 +23,22 @@ f32 soglia(i32 x, i32 y) {
 
 // Scala di colore per altezza (0 = base, 1 = cima): 4 neon sci-fi pieni,
 // tra uno e l'altro una trama Bayer al posto della sfumatura.
-u32 coloreAltezza(f32 k, f32 s) {
+struct FasciaAltezza { u32 basso, alto; f32 soglia; };
+
+// V48 W2 (30/11, Pi 400): clamp, prodotto per 3, cast e min dipendono solo da
+// k, che e' costante per tutta la riga di una barra. Li calcolo una volta per
+// riga in disegna() e richiedo solo la soglia Bayer del pixel. Stessi due colori
+// SCALA[], stessa soglia p-i, stesso confronto `>`: pixel e replay IDENTICI.
+FasciaAltezza fasciaAltezza(f32 k) {
     static constexpr u32 SCALA[4] = {0xFF00E6FFu, 0xFF963CFFu, 0xFFFF28B4u, 0xFFE6FF32u};
     const f32 p = std::clamp(k, 0.0f, 1.0f) * 3.0f;
     const i32 i = std::min(2, (i32)p);
-    return (p - (f32)i) > s ? SCALA[i + 1] : SCALA[i];
+    return {SCALA[i], SCALA[i + 1], p - (f32)i};
+}
+
+u32 coloreAltezza(f32 k, f32 s) {
+    const FasciaAltezza f = fasciaAltezza(k);
+    return f.soglia > s ? f.alto : f.basso;
 }
 } // namespace
 
@@ -81,13 +92,24 @@ void Visualizzatore::aggiorna(const InfoMusica& m, f32 dt) {
 }
 
 void Visualizzatore::disegna(Framebuffer& fb, i32 x0, i32 yBase) const {
+    // V48 W2 (30/11, Pi 400): battito_ non cambia durante disegna(); il confronto
+    // e il colore del primo tempo venivano rifatti a ogni pixel della linea di
+    // base. Stesso bool e stesso u32 per tutto il disegno, stessa resa/replay.
+    const bool battitoPieno = battito_ > 0.5f;
+    const u32 colBattito = coloreAltezza(0.0f, 1.0f);
     for (i32 b = 0; b < BARRE; ++b) {
         const i32 x = x0 + b * PASSO;
         const i32 h = std::min(ALTEZZA_MAX, (i32)(barra_[b] * (f32)ALTEZZA_MAX + 0.5f));
         for (i32 r = 0; r < h; ++r) {
             const i32 y = yBase - r;
             const f32 k = (f32)r / (f32)(ALTEZZA_MAX - 1);
-            for (i32 px = x; px < x + LARGHEZZA; ++px) fb.put(px, y, coloreAltezza(k, soglia(px, y)));
+            // V48 W2 (30/11, Pi 400): k dipende solo dalla riga r, non dal pixel
+            // px della barra (LARGHEZZA=3). clamp/mul/cast/min e la scelta dei
+            // due colori venivano rifatti tre volte per riga; ora una sola.
+            // Stessa soglia Bayer per px, stesso confronto e stesso colore.
+            const FasciaAltezza fascia = fasciaAltezza(k);
+            for (i32 px = x; px < x + LARGHEZZA; ++px)
+                fb.put(px, y, fascia.soglia > soglia(px, y) ? fascia.alto : fascia.basso);
         }
         // Cappello: 1 px bianco sopra la barra (con 1 px d'aria quando e' staccato).
         const i32 hp = std::min(ALTEZZA_MAX, (i32)(picco_[b] * (f32)ALTEZZA_MAX + 0.5f));
@@ -96,8 +118,8 @@ void Visualizzatore::disegna(Framebuffer& fb, i32 x0, i32 yBase) const {
         // tappe): 2 px a puntini, piena sul primo tempo della battuta.
         for (i32 y = yBase + 3; y <= yBase + 4; ++y)
             for (i32 px = x; px < x + LARGHEZZA + (b < BARRE - 1 ? 1 : 0); ++px)
-                if (((px + y) & 1) == 0 || battito_ > 0.5f)
-                    fb.put(px, y, battito_ > 0.5f ? coloreAltezza(0.0f, 1.0f) : 0xFF6A6A80u);
+                if (((px + y) & 1) == 0 || battitoPieno)
+                    fb.put(px, y, battitoPieno ? colBattito : 0xFF6A6A80u);
     }
 }
 
