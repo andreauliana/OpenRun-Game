@@ -3,7 +3,7 @@
 | Campo | Valore |
 |---|---|
 | Stato | APERTO — in attesa di review indipendente e prova CTest |
-| Aperto / ultima attività | 2026-10-18 / 2026-10-18 |
+| Aperto / ultima attività | 2026-10-18 / 2026-11-28 |
 | Ambito e criteri di completamento | Centralizzare l'handoff tecnico per il Capo; verificare target CMake, wrapper di test, output Officina e allowlist; ottenere una peer review e una prova CTest valida |
 | Responsabile | Aggiornamento operativo 4.6 |
 | Revisore indipendente | Da assegnare dal Capo; deve essere diverso dall'autore |
@@ -56,3 +56,8 @@ Non copiare output estesi: i log restano nella posizione operativa e sono colleg
 ## Eventi
 
 - 2026-10-18 — aperto dopo l'aggiornamento dello status Officina, dei wrapper CMake/test e delle allowlist; revisore e prova CTest restano da assegnare/eseguire.
+- 2026-11-28 — V48 WJ2: jr 19:15 review fmod dev 19:04 ok (smoke lv_02 exit 0 replay 9/9 hash 2961894142, run_tests 26/27 gate_decorazioni preesistente lv_03). Review indipendente CP ancora da assegnare.
+- 2026-11-28 — V48 WJ2: jr 20:24 review drawLuceGalleria dev 20:20 ok (smoke lv_02 exit 0 replay 9/9 hash 2961894142; run_tests exit 8 26/27 gate_decorazioni preesistente lv_03). gate_t1 dev exit 0 20:20. Review indipendente CP ancora da assegnare.
+- 2026-11-28 — V48 WJ2: jr 20:57 review drawLuceGalleria div dev 20:51 ok (smoke lv_02 exit 0 replay 9/9 hash 2961894142; run_tests timeout 120s x2, 26/27 verificati, gate_decorazioni preesistente lv_03). Dev 20:35 drawDetrito gate_t1 exit 0 20:35. Review indipendente CP ancora da assegnare.
+- 2026-11-29 — V48 WJ2: jr 07:19 review drawSkyline LUT alpha dev 07:10 ok (smoke lv_02 exit 0 replay 9/9 hash 2961894142; run_tests exit 8 26/27, gate_decorazioni preesistente lv_03). gate_t1 dev exit 0 07:10. Review indipendente CP ancora da assegnare.
+- 2026-11-29 — V48 WJ2: jr 08:45 review drawTitolo pyRiga dev 08:39 ok (smoke lv_02 exit 0 replay 9/9 hash 2961894142; run_tests exit 0 27/27, gate_decorazioni PASS, lv_03 skyline.png untracked in worktree). gate_t1 dev exit 0 08:39. Review indipendente CP ancora da assegnare.

@@ -83,8 +83,11 @@ std::string trovaRadiceDati(const char* percorsoContenuto) {
     return {};
 }
 
-// RetroPad -> sgl::Pad. I tasti seguono la posizione del runner SDL2:
-// tasto in basso (RetroPad B) = acceleratore (Pad::A), tasto a destra = Pad::B.
+// RetroPad -> sgl::Pad. Mappa W1, identica al runner SDL2 (pad SNES/PS1 su
+// RetroPie): croce = sterzo e menu; tasto in basso (RetroPad B = SNES B /
+// PS1 Croce) = gas (Pad::A); tasto a destra (RetroPad A = SNES A / PS1
+// Cerchio) = freno (Pad::B); R2 = gas; L2 e Giu' = freno (Pad::Down);
+// Start = pausa, Select = menu. L'uscita e' Hotkey+Start del frontend.
 sgl::Pad leggiPad() {
     using sgl::Pad;
     sgl::Pad pad;
@@ -95,8 +98,8 @@ sgl::Pad leggiPad() {
         { RETRO_DEVICE_ID_JOYPAD_DOWN,   Pad::Down },
         { RETRO_DEVICE_ID_JOYPAD_LEFT,   Pad::Left },
         { RETRO_DEVICE_ID_JOYPAD_RIGHT,  Pad::Right },
-        { RETRO_DEVICE_ID_JOYPAD_B,      Pad::A },     // accelera
-        { RETRO_DEVICE_ID_JOYPAD_A,      Pad::B },     // razzo
+        { RETRO_DEVICE_ID_JOYPAD_B,      Pad::A },     // SNES B / PS1 Croce: accelera
+        { RETRO_DEVICE_ID_JOYPAD_A,      Pad::B },     // SNES A / PS1 Cerchio: freno
         { RETRO_DEVICE_ID_JOYPAD_Y,      Pad::X },
         { RETRO_DEVICE_ID_JOYPAD_X,      Pad::Y },
         { RETRO_DEVICE_ID_JOYPAD_START,  Pad::Start },

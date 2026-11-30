@@ -1,8 +1,11 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 27/11/2026 10:02 (Turno 2, V9 ∞ lv_04_cromo giro45).
-- Blocco: V47 V9 ∞ fluidita' a giro (un livello per turno).
-- Stato: OK, nessuna modifica codice. Medio/max sotto soglia 8 ms.
-- percorso "UFFICIO/Officina/Test area/v9_lv04_giro45_t1002_percorso" exit 0 "GATE PERCORSO OK" (2125 frame, 35.4 s, 0% fuori).
-- smoke "UFFICIO/Officina/Test area/v9_lv04_giro45_t1002_smoke" exit 0 "GATE OK" medio 0.885 max 7.110 ms frame 395, replay IDENTICO, frameHash 0 1415607011 identico giro44 (9/9).
-- gate_t1.sh: gate non eseguito in questo turno.
-- Prossimo V9 ∞: lv_05_spray (giro45).
+- Data/ora: 30/11/2026 12:06 (Turno 3, V48 W2: due divisioni intere eliminate per riga in `Renderer::drawLuceGalleria`).
+- Blocco: V48 [~] W2 (Pi 400 sotto i 12 ms), una funzione pesante per turno, mai l'auto del giocatore (REGOLA BLOCCATA / D20). W1 bloccato: `pi/` e `misure_pi400/` assenti, L2/R2 gia' mappati nel runner (L318-319), `pi/LEGGIMI.md` fuori perimetro.
+- Funzione del turno: `Renderer::drawLuceGalleria` (`motore_nuovo/src/render/renderer.cpp`), plafoniere delle gallerie di lv_02/lv_05 (chiamata da `drawSegmentTrapezoid`).
+- Modifica: `numIniziale / w` e `numIniziale % w`, invarianti per tutta la chiamata, hoistati fuori dal ciclo delle righe; `ty = y * s->height / h` ora avanza col numeratore `tyNum += s->height` e la STESSA divisione intera troncata. Stessi numQ/numR iniziali, stesso ty, stessi texel, resa e replay IDENTICI.
+- File cambiato: `motore_nuovo/src/render/renderer.cpp` (solo `drawLuceGalleria`). Nessuna costante di gameplay toccata.
+- Comando: `cmake --build UFFICIO/Officina/build --target prova_gate` exit 0.
+- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/dev_20261130_1206_luce_galleria_smoke" lv_02_atomico smoke` exit 0 "GATE OK" (500 fr, medio 0.597 max 2.655 ms, replay 2x IDENTICO smoke+avvolgimento+inattivita, frameHash 9/9 IDENTICO al baseline lv_02).
+- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 "GATE T1: TUTTO OK", eseguito 30/11/2026 12:06 in questo turno, GATE PERCORSO OK 6/6, gara 4/4 replay IDENTICO (SS/SD/DS/DD come baseline), SCREENSHOT P1 OK, FREQUENZA OK.
+- Misure gate: 0 righe FALLITO, CARICAMENTO livello max 6.6 ms (lv_05), init max 13.3 ms (lv_05), smoke max 3.868 ms (lv_01); log `UFFICIO/Officina/Test area/gate_t1.log`.
+- Non eseguiti in questo turno: misura p99 su Pi (Andrea), `run_tests.sh`, soak. Nessuna review chiesta dal blocco.

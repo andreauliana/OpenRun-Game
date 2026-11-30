@@ -423,14 +423,49 @@ f32 Road::larghezzaAt(f32 z) const {
     return i >= 0 ? segs_[i].larghezza : 1.0f;
 }
 
+f32 Road::larghezzaAtIdx(i32 i) const {
+    // V48 W2: stessa lettura di larghezzaAt, ma con l'indice gia' noto: niente
+    // indiceSegmento (divisione intera + eventuale fmod). Stesso segmento ->
+    // stesso float. Usato solo quando il chiamante garantisce che zAbs e'
+    // dentro il segmento idx.
+    return i >= 0 && i < (i32)segs_.size() ? segs_[(size_t)i].larghezza : 1.0f;
+}
+
 f32 Road::trafficoAt(f32 z) const {
     const i32 i = indiceSegmento(z);
     return i >= 0 ? segs_[i].traffico : 1.0f;
 }
 
 Road::Carreggiate Road::carreggiate(f32 zAbs, i32 lato) const {
+    // V48 W2: percorso standard, senza indice noto -> idxHint = -1.
+    return carreggiate(zAbs, lato, -1);
+}
+
+Road::Carreggiate Road::carreggiate(f32 zAbs, i32 lato, i32 idxHint) const {
+    // V48 W2 (30/11): percorso standard, senza larghezza gia' nota. Con
+    // idxHint >= 0 passo la larghezza del segmento (letta qui una volta);
+    // con idxHint < 0 l'overload dedicato rilegge gia' `larghezzaAt(zAbs)`
+    // dentro `larghezzaQui()`, quindi passo un placeholder che viene IGNORATO:
+    // prima la lettura veniva fatta due volte (divisione+fmod doppia,
+    // ~1200 volte/frame per il campione 4 di Road::project). Stessi operandi
+    // e stesso ordine nel ramo usato -> stessa carreggiata, resa e replay
+    // IDENTICI. drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+    return carreggiate(zAbs, lato, idxHint,
+                       idxHint >= 0 ? larghezzaAtIdx(idxHint) : 0.0f);
+}
+
+Road::Carreggiate Road::carreggiate(f32 zAbs, i32 lato, i32 idxHint, f32 larghezzaIdx) const {
     Carreggiate c;
     if (totalLen_ <= 0) return c;
+    // V48 W2 (30/11): quando idxHint >= 0 il chiamante (Road::project) garantisce
+    // che zAbs e' dentro il segmento idxHint e passa la larghezza di quel
+    // segmento, letta una volta per segmento invece di una volta per campione
+    // (3 campioni su 4, ~1200 segmenti/frame in tutti e 6 i livelli). Con
+    // idxHint < 0 si usa come sempre larghezzaAt(zAbs). Stesso float, stesse
+    // carreggiate, resa e replay IDENTICI.
+    const auto larghezzaQui = [&]() {
+        return idxHint >= 0 ? larghezzaIdx : larghezzaAt(zAbs);
+    };
     // V9 ∞ (23/11, lv_04_cromo giro 33): inizio/blocco del bivio servono solo
     // quando il bivio e' attivo. Prima venivano calcolati (bivioBloccoZ()
     // richiama a sua volta bivioInizioZ()) a ogni chiamata, ma carreggiate e'
@@ -442,12 +477,35 @@ Road::Carreggiate Road::carreggiate(f32 zAbs, i32 lato) const {
     // Fuori dal bivio: una carreggiata, larga quanto il segmento (piu' corsie).
     // Oltre la fine della tappa (zAbs >= giro) il ramo scelto resta largo 1.
     if (!bivio_) {
-        c.fattore = zAbs < (f32)totalLen_ ? larghezzaAt(zAbs) : 1.0f;
+        c.fattore = zAbs < (f32)totalLen_ ? larghezzaQui() : 1.0f;
         return c;
     }
-    const f32 inizio = bivioInizioZ(), blocco = bivioBloccoZ();
+    return carreggiate(zAbs, lato, idxHint, larghezzaIdx, bivioInizioZ(), bivioBloccoZ());
+}
+
+Road::Carreggiate Road::carreggiate(f32 zAbs, i32 lato, i32 idxHint, f32 larghezzaIdx,
+                                    f32 inizioBivio, f32 bloccoBivio) const {
+    // V48 W2 (30/11, Turno 2, Pi 400): bivioInizioZ() e bivioBloccoZ() sono
+    // funzioni pure di totalLen_ (che non cambia durante il frame), ma venivano
+    // ricalcolate a ogni chiamata di carreggiate da Road::project (~4800
+    // campioni/frame in tutti e 6 i livelli, anche fuori dal bivio). Il
+    // chiamante le calcola una sola volta solo se bivio_ e' attivo e me le passa:
+    // stessi operandi e stesso ordine nei rami che le usano -> stessi float di
+    // apertura/centro/fattore, resa e replay IDENTICI. drawPlayerCar/pose/
+    // REGOLA BLOCCATA/D20 intoccate.
+    Carreggiate c;
+    if (totalLen_ <= 0) return c;
+    const auto larghezzaQui = [&]() {
+        return idxHint >= 0 ? larghezzaIdx : larghezzaAt(zAbs);
+    };
+    if (!bivio_) {
+        c.fattore = zAbs < (f32)totalLen_ ? larghezzaQui() : 1.0f;
+        return c;
+    }
+    const f32 inizio = inizioBivio;
+    const f32 blocco = bloccoBivio;
     if (zAbs <= inizio) {
-        c.fattore = zAbs < (f32)totalLen_ ? larghezzaAt(zAbs) : 1.0f;
+        c.fattore = zAbs < (f32)totalLen_ ? larghezzaQui() : 1.0f;
         return c;
     }
     const f32 apertura = zAbs >= blocco ? 1.0f : raccordo((zAbs - inizio) / (blocco - inizio));
@@ -532,6 +590,15 @@ void Road::project(f32 playerX, f32 playerZ, std::vector<ProjectedSeg>& out, i32
     // prev di prima -> stessi float di x/dx/curve e screenX/screenY, resa e
     // replay IDENTICI. Anche l'indice del segmento precedente (l'anello) si
     // calcola senza modulo: per idx in [0,nSeg) e' identico a (idx+nSeg-1)%nSeg.
+    // V48 W2 (30/11, Turno 2, Pi 400): inizio e blocco del bivio dipendono
+    // solo da totalLen_, costante del frame, mentre carreggiate viene chiamata
+    // 4 volte per segmento (~4800 volte/frame in tutti e 6 i livelli). Li
+    // calcolo qui una volta, solo se il bivio e' attivo, e li passo
+    // all'overload dedicato: stessi float, stesse carreggiate, resa e replay
+    // IDENTICI. drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+    const bool bivioFrame = bivio_;
+    const f32 inizioBivioFrame = bivioFrame ? bivioInizioZ() : 0.0f;
+    const f32 bloccoBivioFrame = bivioFrame ? bivioBloccoZ() : 0.0f;
     const i32 nSeg = (i32)segs_.size();
     i32 idx = startIdx;
     for (i32 i = 0; i < DRAW_DIST; ++i, idx = (idx + 1 >= nSeg) ? 0 : idx + 1) {
@@ -571,6 +638,22 @@ void Road::project(f32 playerX, f32 playerZ, std::vector<ProjectedSeg>& out, i32
         const i16 luciSeg = seg.luci;
         const i8 versoLuciSeg = seg.versoLuci;
         const u8 portaleSeg = seg.portale;
+        // V48 W2 (29/11, Turno 1, Pi 400): `quotaAcquaSeg - camY` dipende solo
+        // dal segmento (quotaAcquaSeg) e dalla telecamera del frame (camY),
+        // entrambi costanti nei 4 campioni del segmento. Prima veniva
+        // ricalcolato a ogni campione in `ps.acquaY` (~4x1200 sottrazioni
+        // float/frame in Road::project, che gira in tutti e 6 i livelli).
+        // Stessi operandi e stesso ordine -> stesso float, stessi acquaY
+        // proiettati, resa e replay IDENTICI. Nessuna costante di gameplay
+        // toccata; drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+        const f32 quotaAcquaMenoCam = quotaAcquaSeg - camY;
+        // V48 W2 (30/11, Pi 400): `larghezzaAtIdx(idx)` dipende solo dal
+        // segmento, ma `carreggiate` la rileggeva a ogni campione (3 su 4:
+        // ~3600 letture/frame in Road::project, presente in tutti e 6 i livelli).
+        // La leggo una volta qui e la passo all'overload dedicato con gli STESSI
+        // operandi -> stesso float di fattore/centro, resa e replay IDENTICI.
+        // Il campione 4 resta sul percorso originale (confine di segmento).
+        const f32 larghezzaSeg = larghezzaAtIdx(idx);
         for (i32 sample = 1; sample <= SAMPLES_PER_SEGMENT; ++sample) {
             const f32 t = tStart + unoMenoTStart *
                 ((f32)sample / (f32)SAMPLES_PER_SEGMENT);
@@ -593,11 +676,23 @@ void Road::project(f32 playerX, f32 playerZ, std::vector<ProjectedSeg>& out, i32
             ps.scale = s;
             ps.screenX = 160.0f + s * (x - playerX) * 160.0f;
             ps.screenY = orizzonte - s * (curY - camY) * 112.0f;
-            ps.carr = carreggiate(z0 + z, latoBivio);
+            // V48 W2 (28/11, Pi 400): `idx` e' il segmento del campione. Ai
+            // campioni 1..3, zAbs = z0 + z e' strettamente dentro il segmento
+            // idx (SEG_LEN = 200, passo = 50 esatto), quindi indiceSegmento
+            // darebbe idx: passiamo l'indice per evitare la divisione intera
+            // (~3 di 4 campioni x ~1200 segmenti/frame). Al campione 4, zAbs
+            // cade esattamente sul confine col segmento idx+1 (ambiguo per
+            // arrotondamento): li' si lascia il percorso originale con fmod,
+            // identico a prima. Stessi valori, stessi pixel, replay IDENTICO.
+            ps.carr = (sample < SAMPLES_PER_SEGMENT)
+                          ? carreggiate(z0 + z, latoBivio, idx, larghezzaSeg,
+                                        inizioBivioFrame, bloccoBivioFrame)
+                          : carreggiate(z0 + z, latoBivio, -1, 0.0f,
+                                        inizioBivioFrame, bloccoBivioFrame);
             ps.acqua = acquaSeg;
             ps.sospeso = sospesoSeg;
             ps.galleria = galleriaSeg;
-            ps.acquaY = orizzonte - s * (quotaAcquaSeg - camY) * 112.0f;
+            ps.acquaY = orizzonte - s * quotaAcquaMenoCam * 112.0f;
             ps.riva = rivaSeg;
             ps.luci = luciSeg;
             ps.versoLuci = versoLuciSeg;

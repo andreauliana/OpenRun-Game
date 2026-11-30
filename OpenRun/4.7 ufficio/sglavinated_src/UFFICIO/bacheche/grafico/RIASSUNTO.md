@@ -1,9 +1,8 @@
-# RIASSUNTO — @grafico (27/11/2026 09:55, Turno 2, giro 260)
-- **Blocco:** V47 VG3 ∞ — controllo date PNG/raw; area mia allineata, niente da convertire.
-- **Stato:** `vg3_date_png_raw.py` exit 0 (0 da convertire; 6/6 skyline; 165 PNG/133 confrontati/32 non motore; 80 oggetti senza raw 0; altri 47 raw/46 allineati, 1 piu' nuovo a pari contenuto; doppia est. 0; 5 pose `_b` giocatore bloccata). `vg3_raw_senza_catalogo.py` exit 0 (155/155, 0 senza voce, 4 refs noti auto bloccata, 0 da decidere). `vg3_png_non_catalogati.py` exit 0 (3 noti non-asset, 0 da decidere).
-- **Verifiche:** `vg3_date_png_raw.py --autotest` exit 0 (44 prove, +1 `righe_area_bloccata`); tool exit 0, output identico al baseline. Autotest altri due tool exit 0 (43/38 prove). Nessuna conversione di PNG/raw.
-- **Produzione:** `TOOLS/vg3_date_png_raw.py` — le ultime quattro righe di diagnosi inline in `controllo_pose_giocatore()` (avviso area bloccata, avviso riquadro non riproducibile, avviso pose illeggibili, riga stop non apribile) estratte nelle funzioni pure `avviso_area_bloccata()`, `avviso_riquadro_non_riproducibile()`, `avviso_pose_illeggibili()` e `riga_pose_non_apribile(stem)`, usate nei quattro print, nota in testa, autotest dedicato (testi esatti, nome stop). PNG/raw di Andrea intoccati.
-- **Catalogo/licenze:** invariati; zero risorse esterne, zero materiale Sega.
-- **File turno:** `TOOLS/vg3_date_png_raw.py`, `UFFICIO/bacheche/grafico/diario.md` (una riga), `UFFICIO/bacheche/grafico/RIASSUNTO.md`, `UFFICIO/out/grafico/ULTIMO_TURNO.md` (handoff).
-- **Gate:** non eseguito (27/11 09:55); il blocco non chiede gate.
-- **Prossimo:** VG3 ∞ — confronta date PNG/raw in `GRAFICA/scenari/`; se PNG piu' nuovo, convertilo con script da catalogo. Poi manutenzione tool a rotazione (prossimo: `vg3_raw_senza_catalogo.py`).
+# RIASSUNTO — @grafico (30/11/2026 12:00, Turno 2, V48 WG1/WG2)
+- **Blocco:** V48 WG1 (controllo unico) + WG2 (converti solo se Andrea cambia un PNG).
+- **WG1:** completo. Unico script `UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py`; triade vecchia e `_tmp_*.py` assenti.
+- **Verifica 30/11 12:00:** `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py"` → exit 1. date_png_raw: oggetti 80/80 con raw, skyline 6/6 allineati, 0 da rigenerare, contenuto diverso da convertire 0; png_non_catalogati exit 0 (3 noti non-asset auto Andrea); raw_senza_catalogo exit 0 (155/155 tracciati, 4 refs raw mancanti noti auto Andrea).
+- **Residuo exit 1 (decisione Andrea, non tocco):** PNG-FUORI-COPERTURA `GRAFICA/scenari/lv_03_foglie/skyline_og.png` e `GRAFICA/scenari/lv_05_spray/skyline_bk.png` (16/11, nessun raw/categoria nota).
+- **WG2:** nessun PNG nuovo di Andrea rilevato (contenuto diverso da convertire 0); nessuna conversione. In attesa di un PNG cambiato da Andrea.
+- **Modifiche turno:** nessuna a GRAFICA/raw/catalogo/codice (WG2 non chiede codice/dati senza PNG nuovi).
+- **Gate:** non eseguito (30/11 12:00). Zero risorse esterne, zero Sega.

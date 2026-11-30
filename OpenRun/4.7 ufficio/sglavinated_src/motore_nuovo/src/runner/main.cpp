@@ -333,6 +333,15 @@ u64 leggiPadHeld(const Uint8* kb, const Controller& c, f32& axisLX, f32& axisLY)
         jb(0, Pad::A); jb(1, Pad::B); jb(2, Pad::X); jb(3, Pad::Y);
         jb(2, Pad::A);
         jb(8, Pad::Select); jb(9, Pad::Start);
+        // W1: grilletti L2/R2 dei pad visti da SDL come joystick generico (es.
+        // PS1/PS2 via adattatore): stessa mappa del ramo GameController e del
+        // core libretro — R2 = gas (Pad::A), L2 = freno (Pad::Down, come Giu').
+        // Con lo schema PS a 6 assi L2/R2 sono gli assi 4/5 (0..32767); soglia
+        // uguale a quella del ramo GameController per non leggere rumore.
+        const int na = SDL_JoystickNumAxes(c.joy);
+        auto ja = [&](int i) { return na > i ? SDL_JoystickGetAxis(c.joy, i) : 0; };
+        if (ja(5) > 16000) held |= Pad::A;
+        if (ja(4) > 16000) held |= Pad::Down;
         if (SDL_JoystickNumHats(c.joy) > 0) {
             const Uint8 h = SDL_JoystickGetHat(c.joy, 0);
             if (h & SDL_HAT_UP)    held |= Pad::Up;
