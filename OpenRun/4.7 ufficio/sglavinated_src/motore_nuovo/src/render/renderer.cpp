@@ -302,7 +302,6 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
     // l'indice salta si ricalcolano con `%`, quindi il valore e' sempre
     // esattamente `lontano.index % modulo`. Stessi booleani, resa e replay
     // IDENTICI. drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
-    const i32 nSeg = (i32)segs.size();
     i32 restoPilone = (i32)projs_.back().index % PILONE_OGNI_SEG;
     i32 restoPila = (i32)projs_.back().index % PILA_OGNI_SEG;
     i32 restoLuci = (i32)projs_.back().index % LUCI_OGNI_SEG;
@@ -313,8 +312,10 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
         const auto& lontano = projs_[i];
         const i32 idxL = (i32)lontano.index;
         if (idxL != idxLontanoPrec) {
-            const i32 idxAtteso = idxLontanoPrec > 0 ? idxLontanoPrec - 1 : nSeg - 1;
-            if (idxL == idxAtteso) {
+            // Giunto di fine tappa (0 -> nSeg-1): (0-1) mod m vale (nSeg-1) % m
+            // solo se nSeg e' multiplo di m, quindi li' si ricalcola col `%`
+            // (rilievo WJ2 30/11: piloni e luci spostati in lv_01/02/03/04/06).
+            if (idxLontanoPrec > 0 && idxL == idxLontanoPrec - 1) {
                 if (--restoPilone < 0) restoPilone += PILONE_OGNI_SEG;
                 if (--restoPila < 0) restoPila += PILA_OGNI_SEG;
                 if (--restoLuci < 0) restoLuci += LUCI_OGNI_SEG;
