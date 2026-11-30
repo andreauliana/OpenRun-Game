@@ -62,6 +62,8 @@ Nuovo blocco: `## BLOCCO <NOME> — @ruolo ...`, righe `| Compito |`, `| Vincoli
 
 **Riferimento di guida:** chi tocca guida, rivali, urti o tempi controlla la sezione "Riferimento di guida" in fondo a `REGOLE_AUTO_GIOCATORE.md`. Si ottimizza la velocita' del codice, non la sensazione di guida.
 
+**Cartella `pi/` (Claude 30/11):** esiste, ma sta fuori da `sglavinated_src/`: `OpenRun/4.7 ufficio/pi/` (da qui `../pi/`), con `LEGGIMI.md`, `compila_e_installa.sh`, `compila_core_retroarch.sh`, `misura_pi400.sh`. Non si crea un'altra `pi/` e non si modificano quegli script. W1: la tabella dei tasti va in `UFFICIO/out/developer/ULTIMO_TURNO.md`; in `pi/LEGGIMI.md` la copia Claude. WJ3: se `../pi/` non e' leggibile, una riga in `REVIEW_V48.md` e si passa avanti.
+
 **Paletti a bordo strada: chiusi.** Oggi non ci sono al bivio, sul ponte, in galleria e agli incroci, e vanno bene cosi'. Non si ritoccano piu'. La prova `pali` e' tarata su lv_01: su lv_06 esce 27 per la soglia, non per un errore del gioco; non usarla sugli altri livelli.
 
 ### @developer
