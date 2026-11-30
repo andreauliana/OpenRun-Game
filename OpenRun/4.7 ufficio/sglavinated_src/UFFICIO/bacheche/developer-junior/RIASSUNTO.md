@@ -1,8 +1,10 @@
-# RIASSUNTO — @developer-junior (29/11 10:18, turno 1)
-- Ruolo: review/collaudo/test; no src permanente; REGOLA BLOCCATA auto giocatore (drawPlayerCar/pose/D20 intoccate).
-- V48 [~]: WJ1 fatto (28/11 09:45). WJ3 fatto (28/11 10:00). WJ2 in corso (review passi W1-W4).
-- WJ2 29/11 10:18: review W2 dev drawPortale faseLampi hoist (renderer.cpp, dev 29/11 10:12) — `faseLampi=(i32)(tempoS_*8.0f)` hoistato fuori loop 7 lampade trave, stessa condizione `(k+faseLampi)%4==0`, stessi operandi/ordine/i32, stesse lampade. No REGOLA BLOCCATA/D20. Dettaglio in `UFFICIO/out/developer-junior/REVIEW_V48.md`.
-- Prove 29/11 10:18: `cmake --build UFFICIO/Officina/build --target prova_gate` exit 0; prova_gate smoke `wj2_w2_portale_faselampi_2911_t1_smoke` lv_02_atomico exit 0 (GATE OK, medio 0.589 max 2.657 ms fr 0 lim 20, replay 2x IDENTICO, 9 frameHash baseline). `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 = 27/27 (129.67 s).
-- Gate: gate_t1.sh non eseguito da me in questo turno.
-- Bloccanti/attese: misure Pi 400 da Andrea; `pi/` assenti.
-- Prossimo: WJ2 sui prossimi passi dev W1-W4; prova dedicata + run_tests.sh dopo ogni passo.
+# RIASSUNTO — @developer-junior (30/11 12:13, turno 3)
+- Ruolo: review/collaudo/test; no src permanente; REGOLA BLOCCATA auto giocatore intoccata (D20).
+- WJ1: tabulato 7 righe in REVIEW_V48 (da `v48_w2_misura/misura.txt` 28/11, 60 Hz): p99 max lv_02 2.44 ms = 15% budget, 0% frame oltre soglia. Riesecuzione `misura_pi` ANCORA negata (1 tentativo 30/11 12:13, permission denied, nessun exit code; anche `date` negato).
+- WJ2 12:13: review passo dev 12:06 in `drawLuceGalleria` (renderer.cpp:2139-2170): `numQ/RIniziale` hoistati fuori dal ciclo py (operandi invarianti) e `tyNum` avanzato di s->height per riga al posto di `y*s->height/h` (stesso numeratore, stessa div troncata, h>=1); nessun salto di incremento; resa/replay IDENTICI. POSITIVA, nessun nuovo rilievo.
+- Verifiche 12:13: cmake prova_gate exit 0; prova_gate lv_02 smoke exit 0 (medio 0.594 max 2.633 ms, replay IDENTICO, 9 frameHash baseline); prova_gate lv_02 gara exit 0 (4 gare baseline, replay IDENTICO); run_tests.sh exit 0 = 27/27 (130.54 s).
+- gate_t1.sh non eseguito da me in questo turno (dev riporta exit 0 12:06).
+- RILIEVO APERTO (CP-008, 11:52): `drawRoad` resti modulo, giunto `0->nSeg-1` non corretto (`idxAtteso=nSeg-1`). 5/6 livelli con piloni/pile/luci slittati in coda di giro. Il diff corrente NON lo corregge: servono fix del dev e nuova review che copra il giunto.
+- WJ3: fatto 28/11 (core libretro compila; `pi/` e `misure_pi400/` assenti, script non verificabili).
+- Bloccanti: misure Pi 400 da Andrea; shell nega `misura_pi` e `date` (ls/grep/git/cmake/prova_gate/run_tests.sh OK).
+- Prossimo: il dev corregge CP-008 al giunto, poi nuova review con prova che copra il wrap; quando la shell permette `misura_pi`, rieseguire 6 livelli+gara.

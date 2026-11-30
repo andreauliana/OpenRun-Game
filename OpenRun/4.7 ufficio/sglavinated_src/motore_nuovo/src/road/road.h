@@ -201,6 +201,16 @@ public:
     // segmento: evita la divisione intera di indiceSegmento (~4800/frame).
     // idxHint < 0 rientra esattamente nel percorso di carreggiate standard.
     Carreggiate carreggiate(f32 zAbs, i32 lato, i32 idxHint) const;
+    // V48 W2 (30/11): come sopra, ma con la larghezza del segmento idxHint
+    // gia' letta dal chiamante (Road::project la legge una volta per segmento
+    // invece di una volta per campione). Stesso float, stesse carreggiate.
+    Carreggiate carreggiate(f32 zAbs, i32 lato, i32 idxHint, f32 larghezzaIdx) const;
+    // V48 W2 (30/11, Turno 2): come sopra, ma con inizio/blocco del bivio
+    // gia' calcolati dal chiamante (Road::project li calcola una volta per
+    // frame invece di ~4800 volte). Stessi operandi e stesso ordine nei rami
+    // che li usano -> stesse carreggiate, resa e replay IDENTICI.
+    Carreggiate carreggiate(f32 zAbs, i32 lato, i32 idxHint, f32 larghezzaIdx,
+                            f32 inizioBivio, f32 bloccoBivio) const;
     f32 larghezzaAtIdx(i32 i) const;
 
     struct ProjectedSeg {

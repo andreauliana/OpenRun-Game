@@ -1,11 +1,8 @@
-# Ultimo turno developer (max 15 righe)
-- Data/ora: 29/11/2026 10:12, Turno 1.
-- Blocco: V48 [~] W2 (Pi 400 sotto i 12 ms). W1 resta bloccato: codice L2/R2 gia' commitato e identico in runner (`main.cpp` L318-319, L343-344) e core (`sglavinated_libretro.cpp` L107-108), `pi/` assente e fuori perimetro, `pi/LEGGIMI.md` non scrivibile dal developer; nessun riepilogo da Andrea.
-- Passo: una funzione per turno, `Renderer::drawPortale` (ponte/autostrada/checkpoint, tutti e 6 i livelli). Fase lampi `(i32)(tempoS_*8.0f)` hoistata dalle 7 lampade della trave a `faseLampi` una volta per portale.
-- File cambiati: `motore_nuovo/src/render/renderer.cpp` (solo il ciclo delle lampade in `drawPortale`).
-- Stessi operandi/ordine -> stessa condizione, stesse lampade accese, resa e replay IDENTICI; `drawPlayerCar`/pose/REGOLA BLOCCATA/D20 e costanti di gameplay intoccate.
+# Ultimo turno developer — 30/11/2026 12:06 (Turno 3)
+- Blocco/passo: V48 [~] W2 (Pi 400 sotto i 12 ms) — in `Renderer::drawLuceGalleria` (plafoniere delle gallerie, lv_02/lv_05) `numIniziale / w` e `numIniziale % w`, invarianti per tutta la chiamata, venivano rifatti a ogni riga; `ty = y * s->height / h` era una divisione intera per riga. Ora i due valori iniziali sono hoistati fuori dal ciclo e il numeratore di ty avanza di `s->height` con la STESSA divisione troncata: stessi numQ/numR, stesso ty, stessi texel, resa e replay IDENTICI (frameHash 9/9 uguale al baseline lv_02). W1 resta bloccato (`pi/` e `misure_pi400/` assenti, L2/R2 gia' mappati, `pi/LEGGIMI.md` fuori perimetro).
+- File cambiati: `motore_nuovo/src/render/renderer.cpp` (solo `drawLuceGalleria`). `drawPlayerCar`/pose/REGOLA BLOCCATA/D20 intoccate; nessuna costante di gameplay toccata.
 - Comando: `cmake --build UFFICIO/Officina/build --target prova_gate` — exit 0.
-- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v48_w2_portale_faselampi_2911_1012" lv_02_atomico smoke` — exit 0 "GATE OK" (frameHash 9/9 IDENTICO al baseline, replay 2x IDENTICO smoke+avvolgimento+inattivita, 0.594 medio / 2.734 max ms).
-- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh` — exit 0 "GATE T1: TUTTO OK", GATE PERCORSO OK 6/6, gara 4/4 replay IDENTICO, GATE SCREENSHOT P1 OK, GATE FREQUENZA 60/50 Hz OK (eseguito 29/11/2026 in questo turno, avvio 10:12; log `UFFICIO/Officina/Test area/gate_t1.log`, 0 FALLITO, 0 fuori budget, CARICAMENTO max 5.7 ms, init max 13.0 ms, gara max 14.6 ms).
-- Non eseguiti: run_tests.sh, misura p99, soak (in attesa di `misure_pi400/<data>/riepilogo.txt`).
-- Nessun documento nuovo; scritti solo diario (una riga), RIASSUNTO e questo file.
+- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/dev_20261130_1206_luce_galleria_smoke" lv_02_atomico smoke` — exit 0, "GATE OK", 500 fr, medio 0.597 max 2.655 ms, replay 2x IDENTICO, frameHash 9/9 IDENTICO al baseline lv_02.
+- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh` — exit 0, "GATE T1: TUTTO OK", eseguito 30/11/2026 12:06 in questo turno: GATE PERCORSO OK 6/6, gara 4/4 replay IDENTICO (SS 137.2 s 2/8, SD 153.7 s 6/8, DS 152.2 s 2/8, DD 135.5 s 1/8 = baseline), SCREENSHOT P1 OK.
+- Misure: 0 righe FALLITO, CARICAMENTO livello max 6.6 ms (lv_05), init max 13.3 ms (lv_05), smoke max 3.868 ms (lv_01); log `UFFICIO/Officina/Test area/gate_t1.log`.
+- Non eseguiti: misura p99 su Pi, `run_tests.sh`, soak. Nessuna review chiesta dal blocco.
