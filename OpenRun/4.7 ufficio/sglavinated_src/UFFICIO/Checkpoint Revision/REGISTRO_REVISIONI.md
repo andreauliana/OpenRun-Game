@@ -106,3 +106,9 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-11-29 | — | T1(2/12)@capo:V48[~];0 CP. Dev08:39 drawTitolo g_t1 0;jr08:45 WJ2 27/27(gd PASS,skyline untracked);gf07:25 vg3 e1. D21/pi/ assenti. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-11-29 | — | T1(0/12)@capo:V48[~];CHK no peer;gate no;0 CP chiusi. Handoff inv dev08:39/jr08:45/gf07:25;D21 DEF A;pi/ assente. STATI/STATO/RIASS/diario agg. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md;REGISTRO_REVISIONI.md |
 | 2026-11-29 | — | T1(1/12)@capo:V48[~];0 CP. Dev09:58 faseSfarfallio g_t1 0;jr10:03 WJ2 27/27;gf07:25 vg3 e1. D21/pi/ assenti. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-11-29 | — | T1(2/12)@capo verifica:V48[~];CHK no peer;gate no;0 CP chiudibili. Handoff inv dev09:58/jr10:03/gf07:25;D21 DEF A;pi/ assente. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-11-30 | — | T1(0/12)@capo:V48[~];0 CP chiudibili;CHK no peer;gate no. Dev08:25 W2 passoLuce g_t1 0;jr08:40 WJ2 27/27;gf08:44 vg3 e1. D21/pi/ assenti. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-11-30 | — | T1(1/12)@capo:V48[~];0 CP chiusi;CHK no peer;gate no. Dev08:25/jr08:40/gf08:44 inv;D21 DEF A;pi/ assenti. Deleghe conf. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-11-30 | — | T2(2/12)@capo:V48[~];0 CP;CHK no peer;gate no. Dev10:14 W2 rivali g_t1 0;jr10:23 WJ2 27/27;gf10:29 vg3 e1. D21/pi/ assenti. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-11-30 | — | T2(3/12)@capo:V48[~];0 CP;CHK no peer;gate no. Handoff inv dev10:14/jr10:23/gf10:29. D21 DEF A;pi/ assente. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-11-30 | CP-008 | T3(4/12)@capo:dev11:46 resti modulo,jr11:52 WJ2 NEGATIVA giunto lap 5lv nSeg%mod!=0 slitta 20/8/2;correz dev+review jr. | BLOCCATO (V48 [~]) | CP-008-v48-w2-resti-modulo-lap.md |

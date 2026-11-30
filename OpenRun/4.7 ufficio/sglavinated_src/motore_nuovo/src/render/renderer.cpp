@@ -293,10 +293,38 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
         copertura_[k] = cop;
         cop = std::min(cop, projs_[k].screenY);
     }
+    // V48 W2 (30/11, Turno 2, Pi 400): i tre `%` su lontano.index
+    // (PILONE_OGNI_SEG, PILA_OGNI_SEG, LUCI_OGNI_SEG) venivano calcolati a ogni
+    // confine di segmento (~300/frame in tutti e 6 i livelli) con tre divisioni
+    // intere, costose su ARM. projs_ e' ordinata vicino->lontano e l'indice
+    // avanza di uno ogni 4 campioni: andando a ritroso resta uguale o cala di
+    // uno (con wrap). I tre resti si portano avanti per sottrazione; se
+    // l'indice salta si ricalcolano con `%`, quindi il valore e' sempre
+    // esattamente `lontano.index % modulo`. Stessi booleani, resa e replay
+    // IDENTICI. drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+    const i32 nSeg = (i32)segs.size();
+    i32 restoPilone = (i32)projs_.back().index % PILONE_OGNI_SEG;
+    i32 restoPila = (i32)projs_.back().index % PILA_OGNI_SEG;
+    i32 restoLuci = (i32)projs_.back().index % LUCI_OGNI_SEG;
+    i32 idxLontanoPrec = (i32)projs_.back().index;
     size_t prossimoTerra = 0;
     for (size_t i = projs_.size() - 1; i > 0; --i) {
         const auto& vicino = projs_[i - 1];
         const auto& lontano = projs_[i];
+        const i32 idxL = (i32)lontano.index;
+        if (idxL != idxLontanoPrec) {
+            const i32 idxAtteso = idxLontanoPrec > 0 ? idxLontanoPrec - 1 : nSeg - 1;
+            if (idxL == idxAtteso) {
+                if (--restoPilone < 0) restoPilone += PILONE_OGNI_SEG;
+                if (--restoPila < 0) restoPila += PILA_OGNI_SEG;
+                if (--restoLuci < 0) restoLuci += LUCI_OGNI_SEG;
+            } else {
+                restoPilone = idxL % PILONE_OGNI_SEG;
+                restoPila = idxL % PILA_OGNI_SEG;
+                restoLuci = idxL % LUCI_OGNI_SEG;
+            }
+            idxLontanoPrec = idxL;
+        }
         const bool confine = lontano.index != vicino.index;
         // Salta se il segmento vicino non e' sotto il lontano (degenero/contigui).
         const bool banda = ((vicino.index / BAND_SEGS) & 1) == 0;
@@ -368,14 +396,14 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
         const bool visibile = vicino.screenY <= coperto + 1.0f;
         // Piloni del ponte: al confine fra due segmenti, ogni PILONE_OGNI_SEG,
         // dai bordi dell'impalcato giu' fino all'acqua.
-        if (vicino.acqua && lontano.acqua && (lontano.index % PILONE_OGNI_SEG) == 0) {
+        if (vicino.acqua && lontano.acqua && restoPilone == 0) {
             if (visibile) drawPilone(vicino);
         }
         // Rampe del ponte: pile del viadotto fino al terreno basso.
         else if (visibile && vicino.worldZ < VIADOTTO_VISTA_Z && vicino.sospeso && lontano.sospeso && !lontano.acqua &&
-                 (lontano.index % PILA_OGNI_SEG) == 0)
+                 restoPila == 0)
             drawPila(vicino);
-        if (visibile && lontano.luci >= 0 && (lontano.index % LUCI_OGNI_SEG) == 0 && !vicino.carr.doppia)
+        if (visibile && lontano.luci >= 0 && restoLuci == 0 && !vicino.carr.doppia)
             drawLuciTerra(vicino);
         // V9 ∞ (20/11, lv_01_neon giro 24): road.segments() e' un getter inline
         // che ritorna una const reference; qui veniva richiamato a ogni segmento
@@ -1399,21 +1427,46 @@ void Renderer::drawOggettoTerra(const SpriteInstance& o, f32 cx, f32 base, f32 s
     // dinamici). Movimenti lenti e piccoli, orologio logico (deterministico).
     const f32 pxMondo = scl * (f32)Framebuffer::WIDTH / 2;   // pixel per unita' mondo
     const f32 t = tempoS_;
+    // V48 W2 (30/11 11:15, Pi 400): i prodotti `t * <costante>` dipendono solo
+    // da tempoS_, che e' costante per tutto il frame (avanzaTempo e' l'unico
+    // punto che lo modifica); prima venivano rifatti per ogni oggetto a terra
+    // disegnato (centinaia per frame in lv_03/lv_04). Li calcolo una volta per
+    // valore di t e li riuso con gli STESSI operandi e lo STESSO ordine nelle
+    // espressioni `fase + o.fase`: stessi float passati a sin/cast, stessi
+    // movimenti di barche/gabbiani/faro, resa e replay IDENTICI.
+    struct FasiOggetti {
+        f32 t;
+        f32 ondaX, ondaY, salta, altOnda;
+        f32 gabbianoX, gabbianoY, ali, faro, faroLamp;
+    };
+    static FasiOggetti fasi{};
+    if (fasi.t != t) {
+        fasi.t = t;
+        fasi.ondaX = t * 0.13f;
+        fasi.ondaY = t * 1.5f;
+        fasi.salta = t * 4.0f;
+        fasi.altOnda = t * 2.1f;
+        fasi.gabbianoX = t * 0.45f;
+        fasi.gabbianoY = t * 0.9f;
+        fasi.ali = t * 7.0f;
+        fasi.faro = t * 1.8f;
+        fasi.faroLamp = t * 20.0f;
+    }
     f32 x = o.worldX, dy = 0.0f;
     switch (o.anima) {
-    case 1: x += 700.0f * std::sin(t * 0.13f + o.fase); dy = 70.0f * std::sin(t * 1.5f + o.fase); break;
-    case 2: dy = 40.0f * std::sin(t * 4.0f + o.fase); break;
-    case 3: dy = 50.0f * std::sin(t * 2.1f + o.fase); break;
+    case 1: x += 700.0f * std::sin(fasi.ondaX + o.fase); dy = 70.0f * std::sin(fasi.ondaY + o.fase); break;
+    case 2: dy = 40.0f * std::sin(fasi.salta + o.fase); break;
+    case 3: dy = 50.0f * std::sin(fasi.altOnda + o.fase); break;
     default: break;
     }
     const f32 sx = cx + x * pxMondo;
     const f32 sy = base + dy * pxMondo;
     if (o.anima == 5) {
         // Gabbiano: una V che sbatte le ali, gira in tondo sopra l'acqua.
-        const f32 gx = sx + 1800.0f * pxMondo * std::sin(t * 0.45f + o.fase);
-        const f32 gy = base - (o.scale + 300.0f * std::sin(t * 0.9f + o.fase * 2.0f)) * pxMondo;
+        const f32 gx = sx + 1800.0f * pxMondo * std::sin(fasi.gabbianoX + o.fase);
+        const f32 gy = base - (o.scale + 300.0f * std::sin(fasi.gabbianoY + o.fase * 2.0f)) * pxMondo;
         const i32 a = std::clamp((i32)(260.0f * pxMondo), 2, 16);
-        const bool su = ((i32)(t * 7.0f + o.fase * 3.0f) & 1) != 0;
+        const bool su = ((i32)(fasi.ali + o.fase * 3.0f) & 1) != 0;
         const i32 X = (i32)gx, Y = (i32)gy;
         if (Y < 0) return;
         // V9 ∞ (25/11, lv_03_foglie giro 38b): `a / 2` e `a >= 6` dipendono
@@ -1462,7 +1515,7 @@ void Renderer::drawOggettoTerra(const SpriteInstance& o, f32 cx, f32 base, f32 s
         // Faro: la lanterna pulsa e il fascio ruota (si allunga a destra e a sinistra).
         const f32 sc = pxMondo * SPRITE_WORLD_PX * o.scale;
         const i32 lx = (i32)sx, ly = (i32)(sy - (f32)o.sprite->height * sc + 11.0f * sc);
-        const f32 giro = std::sin(t * 1.8f + o.fase);
+        const f32 giro = std::sin(fasi.faro + o.fase);
         // V9 ∞ (26/11, lv_03_foglie giro 38c): std::abs(giro) veniva calcolato
         // due volte (len e drawLampada); dipende solo da giro (costante del frame).
         // Hoistato in absGiro: stesso float, stessi rami/pixel, replay IDENTICO.
@@ -1473,7 +1526,9 @@ void Renderer::drawOggettoTerra(const SpriteInstance& o, f32 cx, f32 base, f32 s
         // da `t` (= tempoS_, costante del frame), non da k: prima veniva
         // ricalcolato (mul + cast) a ogni passo del fascio. Hoistato una volta
         // fuori dal loop: stesso i32, stessi k scritti, resa e replay IDENTICI.
-        const i32 t20 = (i32)(t * 20.0f);
+        // V48 W2 (30/11 11:15): ora il prodotto e' il `fasi.faroLamp` calcolato
+        // una volta per frame (stesso t, stesso ordine) e riusato qui.
+        const i32 t20 = (i32)fasi.faroLamp;
         for (i32 k = 0; k < len; ++k)
             if (((k + t20) % 3) != 0) fb_.put(lx + dir * k, ly + (k * 1) / 12 - 0, 0xFFFFE89Au);
         drawLampada(lx, ly, std::max(1, (i32)(4.0f * sc)), 0xFFFFD84Au, absGiro > 0.3f);
@@ -2082,15 +2137,41 @@ void Renderer::drawLuceGalleria(i32 cx, i32 cy, i32 w, bool accesa) {
     // numeratore (operandi non negativi, troncamento verso zero identico).
     // Stesso idx, stessi pixel, resa e replay IDENTICI (drawPlayerCar intoccata).
     const i32 numIniziale = (xA - x0) * s->width; // numeratore al primo pixel della riga
+    // V48 W2 (30/11, Turno 3, Pi 400): `numIniziale` e `w` sono costanti di tutta
+    // drawLuceGalleria, quindi quoziente e resto iniziali del campionamento in x
+    // venivano ricalcolati (due divisioni intere) a OGNI riga della lampada.
+    // Hoistati qui una volta fuori dal ciclo: stessi operandi e stessa divisione
+    // intera troncata -> stessi numQ/numR di partenza per ogni riga, stessi texel,
+    // resa e replay IDENTICI. drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+    const i32 numQIniziale = numIniziale / w;
+    const i32 numRIniziale = numIniziale % w;
+    // V48 W2 (30/11, Pi 400): a ogni pixel il numeratore cresce sempre dello
+    // STESSO `s->width`, ma il vecchio codice faceva `numR += s->width` e poi
+    // tanti `numR -= w; ++numQ` quante le volte che il resto superava w (fino a
+    // ~16 sottrazioni per pixel con w=2). Poiche' numR e' sempre in [0,w) e
+    // s->width >= 0, `s->width = passoQ*w + passoR` con passoR in [0,w):
+    // `numQ += passoQ; numR += passoR; while (numR >= w) ...` produce ESATTAMENTE
+    // lo stesso quoziente e lo stesso resto della vecchia sequenza, quindi lo
+    // stesso idx di texel per ogni pixel. Stessi colori, resa e replay IDENTICI;
+    // drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+    const i32 passoQ = s->width / w;
+    const i32 passoR = s->width % w;
+    // V48 W2 (30/11, Turno 3, Pi 400): il numeratore `y * s->height` della riga
+    // sorgente cresce esattamente di `s->height` a ogni riga schermo (y = py-y0
+    // avanza di 1). Lo porto avanti per somma e faccio la STESSA divisione intera
+    // troncata sullo STESSO numeratore: stesso ty, stessa riga di texel, resa e
+    // replay IDENTICI. Evita una divisione intera per riga di ogni lampada.
+    i32 tyNum = (yA - y0) * s->height; // numeratore alla prima riga disegnata
     for (i32 py = yA; py <= yB; ++py) {
-        const i32 y = py - y0;
-        const i32 ty = y * s->height / h;
+        const i32 ty = tyNum / h;
+        tyNum += s->height;
         u32* riga = fb_.data() + (size_t)py * Framebuffer::WIDTH;
         const u8* src = s->pixels.data() + (size_t)ty * s->width;
-        i32 numQ = numIniziale / w, numR = numIniziale % w;
+        i32 numQ = numQIniziale, numR = numRIniziale;
         for (i32 px = xA; px <= xB; ++px) {
             const u8 idx = src[numQ];
-            numR += s->width;
+            numQ += passoQ;
+            numR += passoR;
             while (numR >= w) { numR -= w; ++numQ; }
             const u32 c = usaPalettaSprite ? lucePalLut_[idx] : (idx ? pal_[palBaseLuce + idx] : 0u);
             // V48 W2 (28/11): LUT bit-identica a lerpColore(c, 0xFF101018u, 0.6f).
@@ -2803,9 +2884,18 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
     // troncata, stessi tx0/tx1 -> stessi texel, resa e replay IDENTICI.
     const i32 sxSwBase = sxIni * sw;
     i32 txNext = (i32)(sxSwBase / w);
+    // V48 W2 (30/11, Pi 400): il numeratore della colonna c+1,
+    // `sxSwBase + (c+1)*sw`, si ottiene sommando `sw` al numeratore della
+    // colonna c: stessa somma intera (operandi non negativi e limitati a
+    // riga*larghezza sprite, senza overflow), stessa divisione intera
+    // troncata, stessi tx0/tx1 -> stessi texel, resa e replay IDENTICI.
+    // Evita una many i32 per colonna nel loop piu' caldo di drawSprite
+    // (fino a 320 colonne per sprite, decine di sprite/frame).
+    i32 sxSwProssimo = sxSwBase + sw;
     for (i32 c = 0; c < nCol; ++c) {
         i32 tx0 = txNext;
-        i32 tx1 = (i32)((sxSwBase + (c + 1) * sw) / w);
+        i32 tx1 = (i32)(sxSwProssimo / w);
+        sxSwProssimo += sw;
         txNext = tx1;
         if (tx1 <= tx0) tx1 = tx0 + 1;
         if (specchia) { const i32 t0 = sw - tx1; tx1 = sw - tx0; tx0 = t0; }
@@ -2835,12 +2925,19 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
     // W2 ∞ (28/11, Pi 400): come per le colonne, il prodotto sy*sh e' sempre >= 0
     // e limitato alle righe schermo per l'altezza di uno sprite: sta in i32.
     // Divisione a 32 bit invece che a 64 (piu' economica su ARM), stessi indici.
-    i32 tyNext = (i32)(syIni * sh / h);
+    // V48 W2 (30/11, Pi 400): come per le colonne, il numeratore
+    // `(sy+1)*sh` si ottiene sommando `sh` al numeratore `sy*sh` della riga
+    // precedente: stessa somma intera, stessa divisione intera troncata,
+    // stessi ty0/ty1 -> stessi texel, resa e replay IDENTICI. Evita una
+    // many i32 per riga di ogni sprite disegnato.
+    i32 sySh = syIni * sh;
+    i32 tyNext = (i32)(sySh / h);
     for (i32 sy = syIni; sy < syFin; ++sy, ++screenYRow, riga += Framebuffer::WIDTH,
              tuboRiga = clipTubo ? tuboRiga + Framebuffer::WIDTH : nullptr) {
         // Righe sorgente coperte da questo pixel schermo: [ty0, ty1).
         const i32 ty0 = tyNext;
-        i32 ty1 = (i32)((sy + 1) * sh / h);
+        sySh += sh;
+        i32 ty1 = (i32)(sySh / h);
         tyNext = ty1;
         if (ty1 <= ty0) ty1 = ty0 + 1;
         const i32 ty = (ty0 + ty1) / 2;
