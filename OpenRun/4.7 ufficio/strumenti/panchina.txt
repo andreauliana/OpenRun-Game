@@ -3,3 +3,6 @@ opencode/hy4-flash-free
 opencode/mimo-v2.6-flash-free
 opencode/iceman-free
 opencode/big-pickle
+opencode/beam-free
+opencode/seaglass-alpha-free
+opencode/tidepool-alpha-free
