@@ -308,8 +308,8 @@ u64 leggiPadHeld(const Uint8* kb, const Controller& c, f32& axisLX, f32& axisLY)
         btn(SDL_CONTROLLER_BUTTON_DPAD_DOWN, Pad::Down);
         btn(SDL_CONTROLLER_BUTTON_DPAD_LEFT, Pad::Left);
         btn(SDL_CONTROLLER_BUTTON_DPAD_RIGHT, Pad::Right);
-        btn(SDL_CONTROLLER_BUTTON_A, Pad::A);
-        btn(SDL_CONTROLLER_BUTTON_B, Pad::B);
+        btn(SDL_CONTROLLER_BUTTON_B, Pad::A);   // gas: SNES B / PS Cross (+ R2)
+        btn(SDL_CONTROLLER_BUTTON_A, Pad::B);   // brake: SNES A / PS Circle (+ L2, + Giu')
         btn(SDL_CONTROLLER_BUTTON_X, Pad::X);
         btn(SDL_CONTROLLER_BUTTON_Y, Pad::Y);
         btn(SDL_CONTROLLER_BUTTON_START, Pad::Start);
@@ -327,11 +327,11 @@ u64 leggiPadHeld(const Uint8* kb, const Controller& c, f32& axisLX, f32& axisLY)
         // cloni; la croce arriva dagli assi (sopra) o dal primo hat.
         const int nb = SDL_JoystickNumButtons(c.joy);
         auto jb = [&](int i, u64 bit) { if (nb > i && SDL_JoystickGetButton(c.joy, i)) held |= bit; };
-        // Cloni SNES piu' diffusi: 0 = X, 1 = A, 2 = B, 3 = Y. Accelera il tasto
-        // in basso (B del SNES, 2) come il tasto 0; il tasto a destra (A, 1) e'
-        // l'azione B del gioco. Stesso schema del core libretro (RetroPad B = gas).
+        // Cloni SNES piu' diffusi: 0 = X, 1 = A, 2 = B, 3 = Y (tipico). Mappa come
+        // spec W1 / core libretro: gas = B del SNES (tasto 2, e anche tasto 0 su alcuni
+        // cloni) => Pad::A; brake = A del SNES (tasto 1) => Pad::B; + R2/L2/Giu' sotto.
         jb(0, Pad::A); jb(1, Pad::B); jb(2, Pad::X); jb(3, Pad::Y);
-        jb(2, Pad::A);
+        jb(2, Pad::A); // SNES B = gas (alcuni cloni lo riportano anche qui)
         jb(8, Pad::Select); jb(9, Pad::Start);
         // W1: grilletti L2/R2 dei pad visti da SDL come joystick generico (es.
         // PS1/PS2 via adattatore): stessa mappa del ramo GameController e del

@@ -422,7 +422,18 @@ private:
     void segnaTubo(i32 x0, i32 x1, i32 y) {
         if (!dentroGalleria_ || y < 0 || y >= Framebuffer::HEIGHT) return;
         x0 = std::max(0, x0); x1 = std::min(Framebuffer::WIDTH - 1, x1);
-        for (i32 x = x0; x <= x1; ++x) tubo_[(size_t)y * Framebuffer::WIDTH + (size_t)x] = 1;
+        // V48 W2 (02/12, Turno 2, Pi 400): la riga di tubo_ veniva marcata con un
+        // ciclo scalare byte per byte (fino a WIDTH scritture per riga, due volte
+        // per trapezio dentro la galleria, lv_02 e lv_05). std::fill scrive
+        // esattamente gli stessi byte 1 nello stesso intervallo [x0,x1], ma il
+        // compilatore puo' vettorizzarlo (memset-like) su Mac ARM e su Pi 400.
+        // Il guard x0 > x1 preserva il caso di intervallo vuoto dopo il clamp
+        // (prima il ciclo non scriveva nulla; std::fill con first>last e' UB).
+        // Stessi byte in tubo_, stessi pixel di clip, resa e replay IDENTICI;
+        // drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+        if (x0 > x1) return;
+        u8* riga = tubo_.data() + (size_t)y * Framebuffer::WIDTH;
+        std::fill(riga + x0, riga + x1 + 1, (u8)1);
     }
     bool inTubo(i32 x, i32 y) const {
         return dentroGalleria_ && x >= 0 && y >= 0 && x < Framebuffer::WIDTH && y < Framebuffer::HEIGHT &&
@@ -525,6 +536,13 @@ private:
     // tutto drawSkyline), quindi viene calcolato una volta per colonna e
     // riusato su ogni riga: stessi indici, stessa immagine, replay identico.
     i32 skylineTx_[Framebuffer::WIDTH];
+    // V48 W2 (02/12, Pi 400): la tabella qui sopra dipende solo da
+    // (skylineScrollX_, larghezza dello skyline). Sui rettilinei lo scroll non
+    // cambia: si ricostruisce solo quando uno dei due operandi cambia. Stessa
+    // tabella, stessi tx, resa e replay identici.
+    bool skylineTxValida_ = false;
+    f32 skylineTxScroll_ = 0.0f;
+    i32 skylineTxLarghezza_ = -1;
     // V9 ∞ (20/11, lv_06_desktop giro 24): LUT colore-indice da 256 voci,
     // ricalcolata solo quando cambia la configurazione della palette (puntatore
     // palette propria, offset paletteBase, numero colori). Rimuove dal loop piu'

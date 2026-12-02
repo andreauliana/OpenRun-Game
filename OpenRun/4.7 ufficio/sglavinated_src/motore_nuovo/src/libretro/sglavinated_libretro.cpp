@@ -87,7 +87,7 @@ std::string trovaRadiceDati(const char* percorsoContenuto) {
 // RetroPie): croce = sterzo e menu; tasto in basso (RetroPad B = SNES B /
 // PS1 Croce) = gas (Pad::A); tasto a destra (RetroPad A = SNES A / PS1
 // Cerchio) = freno (Pad::B); R2 = gas; L2 e Giu' = freno (Pad::Down);
-// Start = pausa, Select = menu. L'uscita e' Hotkey+Start del frontend.
+// Start = pausa, Select = menu; Select+Start = esci (anche Hotkey+Start del frontend).
 sgl::Pad leggiPad() {
     using sgl::Pad;
     sgl::Pad pad;
@@ -267,11 +267,16 @@ RETRO_API void retro_run(void) {
     if (input_poll_cb) input_poll_cb();
     const sgl::Pad pad = leggiPad();
     g_game->setInput(pad);
-
+    
+    // W1: Select+Start = esci (come runner). Frontend shutdown se disponibile.
+    const sgl::u64 selStart = sgl::Pad::Select | sgl::Pad::Start;
+    if ((pad.held & selStart) == selStart) {
+        if (env_cb) env_cb(RETRO_ENVIRONMENT_SHUTDOWN, nullptr);
+    }
     // Start+B: prossimo brano radio (come nel runner), solo al fronte.
     const sgl::u64 startB = sgl::Pad::Start | sgl::Pad::B;
     if ((pad.held & startB) == startB && (pad.pressed & startB) != 0) g_game->nextBranoRadio();
-
+    
     g_game->update();
     g_game->render();
 

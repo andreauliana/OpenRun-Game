@@ -1,11 +1,7 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 30/11/2026 12:06 (Turno 3, V48 W2: due divisioni intere eliminate per riga in `Renderer::drawLuceGalleria`).
-- Blocco: V48 [~] W2 (Pi 400 sotto i 12 ms), una funzione pesante per turno, mai l'auto del giocatore (REGOLA BLOCCATA / D20). W1 bloccato: `pi/` e `misure_pi400/` assenti, L2/R2 gia' mappati nel runner (L318-319), `pi/LEGGIMI.md` fuori perimetro.
-- Funzione del turno: `Renderer::drawLuceGalleria` (`motore_nuovo/src/render/renderer.cpp`), plafoniere delle gallerie di lv_02/lv_05 (chiamata da `drawSegmentTrapezoid`).
-- Modifica: `numIniziale / w` e `numIniziale % w`, invarianti per tutta la chiamata, hoistati fuori dal ciclo delle righe; `ty = y * s->height / h` ora avanza col numeratore `tyNum += s->height` e la STESSA divisione intera troncata. Stessi numQ/numR iniziali, stesso ty, stessi texel, resa e replay IDENTICI.
-- File cambiato: `motore_nuovo/src/render/renderer.cpp` (solo `drawLuceGalleria`). Nessuna costante di gameplay toccata.
-- Comando: `cmake --build UFFICIO/Officina/build --target prova_gate` exit 0.
-- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/dev_20261130_1206_luce_galleria_smoke" lv_02_atomico smoke` exit 0 "GATE OK" (500 fr, medio 0.597 max 2.655 ms, replay 2x IDENTICO smoke+avvolgimento+inattivita, frameHash 9/9 IDENTICO al baseline lv_02).
-- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 "GATE T1: TUTTO OK", eseguito 30/11/2026 12:06 in questo turno, GATE PERCORSO OK 6/6, gara 4/4 replay IDENTICO (SS/SD/DS/DD come baseline), SCREENSHOT P1 OK, FREQUENZA OK.
-- Misure gate: 0 righe FALLITO, CARICAMENTO livello max 6.6 ms (lv_05), init max 13.3 ms (lv_05), smoke max 3.868 ms (lv_01); log `UFFICIO/Officina/Test area/gate_t1.log`.
-- Non eseguiti in questo turno: misura p99 su Pi (Andrea), `run_tests.sh`, soak. Nessuna review chiesta dal blocco.
+- Data/ora: 02/12/2026 13:30 (Turno 4, V48).
+- W1 verificato (11:49): mappa pad runner/core allineata; tabella in `UFFICIO/out/developer/ULTIMO_TURNO.md`. W3 soak 6/6 <16.7 ms (10:57). W4 init <1 s (10:57).
+- W2 (Pi 400 <12 ms): attende `misure_pi400/<data>/riepilogo.txt` da Andrea (`../pi/` fuori perimetro). Turno 4: tentato `misura_pi` Mac baseline ma shell ha restituito "Permission denied: shell" (2 tentativi); nessun codice/test/dati modificato.
+- Ultimo passo W2 produttivo 13:05: `Renderer::drawSegmentTrapezoid` split-prato usa `!clipTerraGalleria` (output-identico, replay IDENTICO); smoke+screen exit 0.
+- gate_t1.sh non eseguito; run_tests.sh non eseguito in questo turno.
+- REGOLA BLOCCATA/D20, `drawPlayerCar`/pose/AUTO_GIOCATORE_*/SOLLEVAMENTO_*/SALTO_*/inclinazione curva, `giocatore_pose/`, `sprite_raw/giocatore/pose/` intoccati. `GRAFICA/`, `../pi/`, `RICHIESTA.md`, `SCAMBIO.md` non toccati.

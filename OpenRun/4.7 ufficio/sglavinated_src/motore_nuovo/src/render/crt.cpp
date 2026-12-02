@@ -21,10 +21,18 @@ constexpr u32 RIGA_SCURA[5] = { 255, 255, 150, 140, 130 };
 // 0xAARRGGBB risultante e' bit per bit identico. Su ARM/Pi 400 tiene l/c/r in
 // tre registri e tre accumulatore indipendenti (piu' ILP, meno dipendenze) invece
 // di tre catene isolate; su Mac entro il rumore. Ultima colonna invariata.
-inline u32 canali3(u32 l, u32 c, u32 r) {
-    const u32 sr = ((l >> 16) & 0xFF) + 2u * ((c >> 16) & 0xFF) + ((r >> 16) & 0xFF);
-    const u32 sg = ((l >> 8)  & 0xFF) + 2u * ((c >> 8)  & 0xFF) + ((r >> 8)  & 0xFF);
-    const u32 sb =  (l        & 0xFF) + 2u *  (c        & 0xFF) +  (r        & 0xFF);
+// V48 W2 (02/12, Pi 400): i canali di l/c/r arrivano gia' estratti. Nel loop
+// precedente ogni pixel veniva estratto TRE volte (una come r, una come c e una
+// come l dell'iterazione dopo): 9 shift + 9 maschere per pixel. Ora si estrae una
+// sola volta per pixel (3 shift + 3 maschere) e i valori si portano avanti come
+// l/c. Gli interi estratti sono gli stessi (stessa maschera 0xFF, stesso shift),
+// la somma resta scritta nello STESSO ordine (a + 2*b + c, prima addizione poi
+// seconda) e il (somma*5)>>4 con clamp e' invariato: colore bit per bit identico,
+// frame identico. drawPlayerCar/pose/REGOLA BLOCCATA/D20 non c'entrano (solo CRT).
+inline u32 canali3Da(u32 lr, u32 lg, u32 lb, u32 cr, u32 cg, u32 cb, u32 rr, u32 rg, u32 rb) {
+    const u32 sr = lr + 2u * cr + rr;
+    const u32 sg = lg + 2u * cg + rg;
+    const u32 sb = lb + 2u * cb + rb;
     const u32 vr = (sr * LUCE_NUM) >> LUCE_DEN_SHIFT;
     const u32 vg = (sg * LUCE_NUM) >> LUCE_DEN_SHIFT;
     const u32 vb = (sb * LUCE_NUM) >> LUCE_DEN_SHIFT;
@@ -42,27 +50,30 @@ void crtSbava(const u32* src, u32* dst, i32 w, i32 h) {
     for (i32 y = 0; y < h; ++y) {
         const u32* s = src + (size_t)y * w;
         u32* d = dst + (size_t)y * w;
-        u32 l = s[0];
+        // V48 W2 (02/12): canali di l = s[0] e c = s[0] estratti una sola volta.
+        const u32 l0 = s[0];
+        u32 lr = (l0 >> 16) & 0xFFu, lg = (l0 >> 8) & 0xFFu, lb = l0 & 0xFFu;
+        u32 cr = lr, cg = lg, cb = lb;
         // V48 W2 (28/11): il pixel centrale `c` di un x e' esattamente il vicino
         // destro `r` dell'x precedente (s[x+1]). Rileggerlo a ogni pixel costava
         // due letture di s per pixel nel loop piu' caldo (w*h pixel/frame). Ora
         // `c` si porta avanti come `r` della iterazione precedente: una sola
         // lettura di s per pixel. Stessi l/c/r per ogni x, stessi canali, output
         // byte-identico; ultima colonna invariata.
-        u32 c = s[0];
         // Per x in [0, w-2] il vicino destro esiste sempre: nessun branch.
         for (i32 x = 0; x + 1 < w; ++x) {
             const u32 r = s[x + 1];
-            d[x] = canali3(l, c, r);
-            l = c;
-            c = r;
+            const u32 rr = (r >> 16) & 0xFFu, rg = (r >> 8) & 0xFFu, rb = r & 0xFFu;
+            d[x] = canali3Da(lr, lg, lb, cr, cg, cb, rr, rg, rb);
+            lr = cr; lg = cg; lb = cb;
+            cr = rr; cg = rg; cb = rb;
         }
         // Ultima colonna: come nel codice originale il vicino destro e' il pixel
-        // stesso (x + 1 < w e' falso), quindi r = c. Qui `c` e' il `r` dell'ultima
-        // iterazione, cioe' s[w-1] (per w==1 e' s[0] iniciale): lo stesso pixel
-        // che il codice originale rileggeva con s[x].
+        // stesso (x + 1 < w e' falso), quindi r = c. Qui cr/cg/cb sono il pixel
+        // s[w-1] (per w==1 sono s[0], lo stesso pixel che il codice originale
+        // rileggeva con s[x]).
         const i32 x = w - 1;
-        d[x] = canali3(l, c, c);
+        d[x] = canali3Da(lr, lg, lb, cr, cg, cb, cr, cg, cb);
     }
 }
 

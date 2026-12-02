@@ -1,8 +1,9 @@
-# Ultimo turno developer — 30/11/2026 12:06 (Turno 3)
-- Blocco/passo: V48 [~] W2 (Pi 400 sotto i 12 ms) — in `Renderer::drawLuceGalleria` (plafoniere delle gallerie, lv_02/lv_05) `numIniziale / w` e `numIniziale % w`, invarianti per tutta la chiamata, venivano rifatti a ogni riga; `ty = y * s->height / h` era una divisione intera per riga. Ora i due valori iniziali sono hoistati fuori dal ciclo e il numeratore di ty avanza di `s->height` con la STESSA divisione troncata: stessi numQ/numR, stesso ty, stessi texel, resa e replay IDENTICI (frameHash 9/9 uguale al baseline lv_02). W1 resta bloccato (`pi/` e `misure_pi400/` assenti, L2/R2 gia' mappati, `pi/LEGGIMI.md` fuori perimetro).
-- File cambiati: `motore_nuovo/src/render/renderer.cpp` (solo `drawLuceGalleria`). `drawPlayerCar`/pose/REGOLA BLOCCATA/D20 intoccate; nessuna costante di gameplay toccata.
-- Comando: `cmake --build UFFICIO/Officina/build --target prova_gate` — exit 0.
-- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/dev_20261130_1206_luce_galleria_smoke" lv_02_atomico smoke` — exit 0, "GATE OK", 500 fr, medio 0.597 max 2.655 ms, replay 2x IDENTICO, frameHash 9/9 IDENTICO al baseline lv_02.
-- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh` — exit 0, "GATE T1: TUTTO OK", eseguito 30/11/2026 12:06 in questo turno: GATE PERCORSO OK 6/6, gara 4/4 replay IDENTICO (SS 137.2 s 2/8, SD 153.7 s 6/8, DS 152.2 s 2/8, DD 135.5 s 1/8 = baseline), SCREENSHOT P1 OK.
-- Misure: 0 righe FALLITO, CARICAMENTO livello max 6.6 ms (lv_05), init max 13.3 ms (lv_05), smoke max 3.868 ms (lv_01); log `UFFICIO/Officina/Test area/gate_t1.log`.
-- Non eseguiti: misura p99 su Pi, `run_tests.sh`, soak. Nessuna review chiesta dal blocco.
+# ULTIMO_TURNO developer (max 15 righe)
+- Data/ora: 02/12/2026 13:30 — Turno 4, V48 W2 (Pi 400 sotto 12 ms).
+- Blocco/passo: W2 baseline Mac; nessun passo produttivo completato perche' lo strumento shell ha negato l'esecuzione.
+- File cambiati: `UFFICIO/bacheche/developer/diario.md` (+1 riga); `UFFICIO/bacheche/developer/RIASSUNTO.md`; `UFFICIO/Officina/STATUS_OFFICINA.md` (riga sviluppatore); `UFFICIO/out/developer/ULTIMO_TURNO.md`.
+- Comando tentato (esatto, 2 volte): `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/w2_misura_mac_0212" 5` → esito: strumento shell "Permission denied: shell"; exit code non disponibile.
+- gate non eseguito. run_tests.sh non eseguito.
+- Stato W1/W3/W4: W1 pad mappa verificata (11:49, ctest 27/27); W3 soak 6/6 <16.7 ms (10:57); W4 init <1 s (10:57).
+- W2: attende `misure_pi400/<data>/riepilogo.txt` da Andrea; fallback Mac non peggiorato.
+- Vincoli: nessun codice/test/dati modificato; REGOLA BLOCCATA/D20, `drawPlayerCar`/pose/AUTO_GIOCATORE_*/SOLLEVAMENTO_*/SALTO_*/inclinazione curva intoccati. `GRAFICA/`, `../pi/`, `RICHIESTA.md`, `SCAMBIO.md` non toccati.
