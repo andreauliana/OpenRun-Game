@@ -4335,6 +4335,69 @@ bool verificaCrt() {
     if (crtMaschera(2, 2, 0).size() != 4u) { std::printf("crt: VIOLAZIONE scala 0\n"); ++errori; }
     if (!crtMaschera(0, 5, 2).empty()) { std::printf("crt: VIOLAZIONE w=0\n"); ++errori; }
 
+    // WJ2 02/12: equivalenza bit a bit della sbavatura rispetto all'algoritmo
+    // pre-edit (crt.cpp, passo V48 W2 02/12 08:29: canali estratti una volta per
+    // pixel con `canali3Da` invece di tre volte dentro `canali3`). Qui sotto la
+    // copia letterale del vecchio codice (stessa maschera, stesso ordine di
+    // somma a+2*b+c, stesso (somma*5)>>4 con clamp, stessa gestione dell'ultima
+    // colonna) confrontata pixel per pixel su dati pseudo-casuali con seme fisso:
+    // qualsiasi divergenza di aritmetica o di indice esce come violazione.
+    {
+        auto canali3Rif = [](u32 l, u32 c, u32 r) -> u32 {
+            const u32 sr = ((l >> 16) & 0xFF) + 2u * ((c >> 16) & 0xFF) + ((r >> 16) & 0xFF);
+            const u32 sg = ((l >> 8)  & 0xFF) + 2u * ((c >> 8)  & 0xFF) + ((r >> 8)  & 0xFF);
+            const u32 sb =  (l        & 0xFF) + 2u *  (c        & 0xFF) +  (r        & 0xFF);
+            const u32 vr = (sr * 5u) >> 4;
+            const u32 vg = (sg * 5u) >> 4;
+            const u32 vb = (sb * 5u) >> 4;
+            return 0xFF000000u
+                 | ((vr > 255 ? 255u : vr) << 16)
+                 | ((vg > 255 ? 255u : vg) << 8)
+                 |  (vb > 255 ? 255u : vb);
+        };
+        auto sbavaRif = [&](const u32* src, u32* dst, i32 w, i32 h) {
+            if (w <= 0 || h <= 0) return;
+            for (i32 y = 0; y < h; ++y) {
+                const u32* s = src + (size_t)y * w;
+                u32* d = dst + (size_t)y * w;
+                u32 l = s[0];
+                u32 c = s[0];
+                for (i32 x = 0; x + 1 < w; ++x) {
+                    const u32 r = s[x + 1];
+                    d[x] = canali3Rif(l, c, r);
+                    l = c;
+                    c = r;
+                }
+                const i32 x = w - 1;
+                d[x] = canali3Rif(l, c, c);
+            }
+        };
+        u32 rng = 0x20261202u; // seme fisso: run ripetibili
+        auto casuale = [&]() -> u32 {
+            rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5;
+            return rng;
+        };
+        i32 confronti = 0, divari = 0;
+        for (i32 w = 1; w <= 70; ++w) {
+            const i32 h = 1 + (w % 5);
+            std::vector<u32> src((size_t)w * h), rif((size_t)w * h), cur((size_t)w * h);
+            for (auto& p : src) p = casuale();
+            sbavaRif(src.data(), rif.data(), w, h);
+            crtSbava(src.data(), cur.data(), w, h);
+            for (size_t i = 0; i < src.size(); ++i) {
+                ++confronti;
+                if (rif[i] != cur[i]) {
+                    if (divari < 3)
+                        std::printf("crt: VIOLAZIONE equiv w=%d i=%zu rif=0x%08X cur=0x%08X\n",
+                                    (int)w, i, rif[i], cur[i]);
+                    ++divari;
+                }
+            }
+        }
+        if (divari) { std::printf("crt: VIOLAZIONE equiv pre-edit: %d/%d pixel\n", divari, confronti); ++errori; }
+        else std::printf("crt: equiv pre-edit OK (%d pixel, seme fisso)\n", confronti);
+    }
+
     std::printf("crt: %d errori\n", (int)errori);
     return errori == 0;
 }

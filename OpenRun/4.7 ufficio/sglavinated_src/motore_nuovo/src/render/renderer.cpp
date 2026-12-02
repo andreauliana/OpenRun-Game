@@ -310,22 +310,6 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
     for (size_t i = projs_.size() - 1; i > 0; --i) {
         const auto& vicino = projs_[i - 1];
         const auto& lontano = projs_[i];
-        const i32 idxL = (i32)lontano.index;
-        if (idxL != idxLontanoPrec) {
-            // Giunto di fine tappa (0 -> nSeg-1): (0-1) mod m vale (nSeg-1) % m
-            // solo se nSeg e' multiplo di m, quindi li' si ricalcola col `%`
-            // (rilievo WJ2 30/11: piloni e luci spostati in lv_01/02/03/04/06).
-            if (idxLontanoPrec > 0 && idxL == idxLontanoPrec - 1) {
-                if (--restoPilone < 0) restoPilone += PILONE_OGNI_SEG;
-                if (--restoPila < 0) restoPila += PILA_OGNI_SEG;
-                if (--restoLuci < 0) restoLuci += LUCI_OGNI_SEG;
-            } else {
-                restoPilone = idxL % PILONE_OGNI_SEG;
-                restoPila = idxL % PILA_OGNI_SEG;
-                restoLuci = idxL % LUCI_OGNI_SEG;
-            }
-            idxLontanoPrec = idxL;
-        }
         const bool confine = lontano.index != vicino.index;
         // Salta se il segmento vicino non e' sotto il lontano (degenero/contigui).
         const bool banda = ((vicino.index / BAND_SEGS) & 1) == 0;
@@ -388,6 +372,27 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
             }
         } // V48 W2: fine del guard "oggetti a terra pending"
         if (!confine) continue;
+        const i32 idxL = (i32)lontano.index;
+        if (idxL != idxLontanoPrec) {
+            // Giunto di fine tappa (0 -> nSeg-1): (0-1) mod m vale (nSeg-1) % m
+            // solo se nSeg e' multiplo di m, quindi li' si ricalcola col `%`
+            // (rilievo WJ2 30/11: piloni e luci spostati in lv_01/02/03/04/06).
+            // V48 W2 (01/12, Pi 400): aggiornamento spostato qui, al confine
+            // reale: i resti servono solo per piloni/pile/luci, e su campioni non
+            // di confine (~75%) il lavoro era sprecato. Se l'indice salta si usa
+            // il `%` (stesso valore), quindi stessa resa e replay IDENTICI.
+            // drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+            if (idxLontanoPrec > 0 && idxL == idxLontanoPrec - 1) {
+                if (--restoPilone < 0) restoPilone += PILONE_OGNI_SEG;
+                if (--restoPila < 0) restoPila += PILA_OGNI_SEG;
+                if (--restoLuci < 0) restoLuci += LUCI_OGNI_SEG;
+            } else {
+                restoPilone = idxL % PILONE_OGNI_SEG;
+                restoPila = idxL % PILA_OGNI_SEG;
+                restoLuci = idxL % LUCI_OGNI_SEG;
+            }
+            idxLontanoPrec = idxL;
+        }
         // Andrea 07/11 sera: all'uscita dal ponte comparivano rettangoli neri.
         // Erano pile di tratti nascosti dietro la cresta della discesa: il
         // pittore dal lontano al vicino non le copriva. Una struttura si
@@ -705,11 +710,22 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
         // Calcolato una volta subito dopo distI e riuso' in tutti i punti,
         // stessi operandi e stesso ordine -> stessi float, stessa resa.
         const f32 zAvanti = playerZ + distI;
-        const f32 dIncS = calcolaIncrocio ? roadCorr_->incrocioD(zAvanti) : 1e9f;
-        const f32 dInc = std::fabs(dIncS);
-        const bool incStrada = dInc < Road::INCROCIO_MEZZA;
-        const bool incMarc = !incStrada && dInc < incMarcFine;
-        const bool incStrisce = dInc >= inizioStrisce && dInc < fineStrisce;
+        // V48 W2 (02/12, Pi 400): calcolaIncrocio e' invariante per trapezio
+        // (false fuori citta'/galleria/bivio/sospeso o senza incroci). Quando
+        // false, il vecchio codice produceva sempre dIncS=1e9f, dInc=1e9f,
+        // incStrada/incMarc/incStrisce=false: stessi valori e stessi rami, ma
+        // con incrocioD+fabs+4 confronti per riga sprecati. Si calcola solo
+        // dove serve; resa e replay IDENTICI. drawPlayerCar/pose/REGOLA
+        // BLOCCATA/D20 intoccate.
+        f32 dIncS = 1e9f, dInc = 1e9f;
+        bool incStrada = false, incMarc = false, incStrisce = false;
+        if (calcolaIncrocio) {
+            dIncS = roadCorr_->incrocioD(zAvanti);
+            dInc = std::fabs(dIncS);
+            incStrada = dInc < Road::INCROCIO_MEZZA;
+            incMarc = !incStrada && dInc < incMarcFine;
+            incStrisce = dInc >= inizioStrisce && dInc < fineStrisce;
+        }
         // Oltre il checkpoint (fine della tappa, bivio gia' scelto) terreno e
         // cordoli sono gia' della tappa scelta (Andrea 11/11: il cambio di
         // colori come confine sulla strada, non una dissolvenza generica).
@@ -724,11 +740,52 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
         u32 grass = grassQui;
         if (misto >= 1.0f) grass = grassNuovoTema;
         const u32 rumble = (oltre && !sospeso) ? rumbleOltre : rumbleQui; // V9 ∞ giro 38: selezione hoistata
+        f32 bx0[2] = {0.0f, 0.0f}, bx1[2] = {0.0f, 0.0f};
+        // V9 ∞ (20/11, lv_03_foglie giro 25): a bivio aperto il centro
+        // proiettato di ogni ramo (c = cF + (cN-cF)*t) veniva calcolato due
+        // volte per riga: qui per bx0/bx1 e di nuovo nel ciclo sottostante per
+        // cx/lx/rx. Stessi operandi e stesso ordine -> lo salvo in cxRiga[] e
+        // lo riuso sotto. Stessi float, lx/rx e cx identici, resa e replay
+        // IDENTICI.
+        // V48 W2 (02/12, Turno 2, Pi 400): lo stesso cx del ramo singolo serve
+        // anche al prato spezzato qui sotto (che salta la fascia della
+        // carreggiata): calcolato qui una volta per riga, il ciclo rami lo
+        // riusa senza rifare mul/add. Stessa espressione, stessi operandi e
+        // stesso ordine del vecchio `cFar + centroDelta[r] * t`.
+        f32 cxRiga[2] = {0.0f, 0.0f};
+        if (bivioAperto) {
+            for (i32 r = 0; r < 2; ++r) {
+                const f32 cF = centroFar[r]; // V9 ∞ lv_04_cromo giro 24: precalcolato
+                const f32 c = cF + centroDelta[r] * t; // V9 ∞ lv_06 giro 25: delta precalcolato
+                cxRiga[r] = c;
+                bx0[r] = c - hw;
+                bx1[r] = c + hw;
+            }
+        } else {
+            cxRiga[0] = centroFar[0] + centroDelta[0] * t; // V9 ∞ lv_06 giro 25
+        }
         if (y >= orizzonte_ && terraLaterale) {
             // Dentro la galleria il terreno oltre l'uscita si vede solo nella
             // bocca (Andrea 11/11: faceva una riga chiara sulle pareti).
             const i32 tx0 = terraClipX0;
             const i32 tx1 = terraClipX1;
+            // V48 W2 (02/12, Turno 2, Pi 400): il prato veniva dipinto a tutta
+            // larghezza (~320 px per riga di ogni trapezio, la scrittura piu'
+            // ripetuta del render) e poi la carreggiata lo ricopriva subito dopo
+            // con `fb_.hline(lx, rx, y, road)`. A ramo singolo il centro della
+            // carreggiata e' esattamente `centroFar[0] + centroDelta[0]*t`, gli
+            // STESSI operandi e lo STESSO ordine del `cx` del ciclo rami qui
+            // sotto, quindi lx/rx sono gli stessi: si dipinge il prato solo a
+            // sinistra e a destra della fascia [lx,rx], che la strada (e i suoi
+            // cordoli/strisce, tutti dentro la banda) riscrive comunque. Stessi
+            // pixel, resa e replay IDENTICI. Solo con la riga intera senza clip
+            // di galleria (tx0=0, tx1=WIDTH-1): li' `hline` non puo' scambiare
+            // gli estremi e il prato resta esattamente fuori dalla carreggiata.
+            i32 carrLx = 0, carrRx = -1;
+            if (!bivioAperto) {
+                carrLx = (i32)(cxRiga[0] - hw);
+                carrRx = (i32)(cxRiga[0] + hw);
+            }
             if (tx1 < tx0) {}
             else if (incStrada) fb_.hline(tx0, tx1, y, road);
             else if (incMarc) {
@@ -751,8 +808,28 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                 // riga: stessi indici Bayer, resa e replay IDENTICI.
                 const f32 sogliaBayer = misto * 16.0f;
                 const u8* bayerRigaMisto = BAYER4[y & 3];
-                for (i32 x = tx0; x <= tx1; ++x)
-                    riga[x] = (f32)bayerRigaMisto[x & 3] + 0.5f < sogliaBayer ? grassNuovoTema : grassQui;
+                // V48 W2 (02/12, Pi 400): nella fascia di cambio tema, a ramo
+                // singolo e senza clip galleria, la carreggiata [carrLx,carrRx]
+                // viene riscritta subito dopo da hline road (riga 891): il blend
+                // Bayer su quei pixel e' sovrascritto. Come il caso prato pieno
+                // (sotto), si blendano solo i lati; stessi pixel finali, resa e
+                // replay IDENTICI. drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+                if (carrRx >= carrLx && !clipTerraGalleria) {
+                    const i32 lxPrato = std::min(tx1, carrLx - 1);
+                    const i32 rxPrato = std::max(tx0, carrRx + 1);
+                    for (i32 x = tx0; x <= lxPrato; ++x)
+                        riga[x] = (f32)bayerRigaMisto[x & 3] + 0.5f < sogliaBayer ? grassNuovoTema : grassQui;
+                    for (i32 x = rxPrato; x <= tx1; ++x)
+                        riga[x] = (f32)bayerRigaMisto[x & 3] + 0.5f < sogliaBayer ? grassNuovoTema : grassQui;
+                } else {
+                    for (i32 x = tx0; x <= tx1; ++x)
+                        riga[x] = (f32)bayerRigaMisto[x & 3] + 0.5f < sogliaBayer ? grassNuovoTema : grassQui;
+                }
+            } else if (carrRx >= carrLx && !clipTerraGalleria) {
+                // Prato solo ai lati della carreggiata (vedi sopra): la fascia
+                // [lx,rx] viene riscritta dalla strada nella stessa riga.
+                fb_.hline(tx0, std::min(tx1, carrLx - 1), y, grass);
+                fb_.hline(std::max(tx0, carrRx + 1), tx1, y, grass);
             } else fb_.hline(tx0, tx1, y, grass);
         }
         // Strada allargata (fattore > 1, una sola carreggiata): rumble e strisce
@@ -804,23 +881,6 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
         if (checkLineaAttiva && zAvanti >= giro_ &&
             zAvanti < giro_ + Road::CHECK_PROF)
             filaCheck = (i32)((zAvanti - giro_) * 2.0f / Road::CHECK_PROF);
-        f32 bx0[2] = {0.0f, 0.0f}, bx1[2] = {0.0f, 0.0f};
-        // V9 ∞ (20/11, lv_03_foglie giro 25): a bivio aperto il centro
-        // proiettato di ogni ramo (c = cF + (cN-cF)*t) veniva calcolato due
-        // volte per riga: qui per bx0/bx1 e di nuovo nel ciclo sottostante per
-        // cx/lx/rx. Stessi operandi e stesso ordine -> lo salvo in cxRiga[] e
-        // lo riuso sotto, eliminando 2 mul + 2 add per ramo/riga nel bivio.
-        // Fuori bivio il ciclo calcola cx come prima. Stessi float, lx/rx e cx
-        // identici, resa e replay IDENTICI.
-        f32 cxRiga[2] = {0.0f, 0.0f};
-        if (bivioAperto)
-            for (i32 r = 0; r < 2; ++r) {
-                const f32 cF = centroFar[r]; // V9 ∞ lv_04_cromo giro 24: precalcolato
-                const f32 c = cF + centroDelta[r] * t; // V9 ∞ lv_06 giro 25: delta precalcolato
-                cxRiga[r] = c;
-                bx0[r] = c - hw;
-                bx1[r] = c + hw;
-            }
         // V9 ∞ (24/11, lv_03_foglie giro 37): pxW dipende da hw/fattore (per riga),
         // non da r: nel bivio veniva ricalcolato per ramo. Hoistato fuori dal loop
         // sui rami, stesso valore, resa e replay IDENTICI.
@@ -828,8 +888,9 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                             ? hw / std::max(0.01f, Road::ROAD_HALF_WORLD * fattore)
                             : 0.0f;
         for (i32 r = 0; r < rami; ++r) {
-            const f32 cFar = centroFar[r]; // V9 ∞ lv_04_cromo giro 24: precalcolato
-            const f32 cx = bivioAperto ? cxRiga[r] : cFar + centroDelta[r] * t; // V9 ∞ lv_06 giro 25
+            // V48 W2 (02/12, Turno 2): cx gia' calcolato per la riga (bivio e
+            // ramo singolo), stesso valore di prima.
+            const f32 cx = cxRiga[r];
             const i32 lx = (i32)(cx - hw);
             const i32 rx = (i32)(cx + hw);
             if (rx < 0 || lx >= Framebuffer::WIDTH) continue; // ramo fuori schermo
@@ -2173,7 +2234,16 @@ void Renderer::drawLuceGalleria(i32 cx, i32 cy, i32 w, bool accesa) {
             const u8 idx = src[numQ];
             numQ += passoQ;
             numR += passoR;
-            while (numR >= w) { numR -= w; ++numQ; }
+            // V48 W2 (02/12, Turno 2, Pi 400): numR e' sempre in [0,w) e passoR
+            // = s->width % w e' in [0,w), quindi numR+passoR < 2*w: il vecchio
+            // `while (numR >= w) { ... }` non poteva mai eseguire piu' di UNA
+            // sottrazione. Un `if` fa esattamente la stessa singola correzione
+            // (quoziente e resto identici per ogni pixel), senza il test di
+            // rientro del ciclo nel loop piu' caldo della lampada di galleria
+            // (decine di lampade per trapezio in lv_02/lv_05). Stessi idx di
+            // texel, stessi pixel, resa e replay IDENTICI; drawPlayerCar/pose/
+            // REGOLA BLOCCATA/D20 intoccate.
+            if (numR >= w) { numR -= w; ++numQ; }
             const u32 c = usaPalettaSprite ? lucePalLut_[idx] : (idx ? pal_[palBaseLuce + idx] : 0u);
             // V48 W2 (28/11): LUT bit-identica a lerpColore(c, 0xFF101018u, 0.6f).
             if ((c >> 24) != 0) riga[px] = accesa ? c : vetroSpento(c); // rotta: vetro spento
@@ -2397,6 +2467,13 @@ void Renderer::drawImboccoGalleria(const Road::ProjectedSeg& p, f32 coperto) {
 }
 
 void Renderer::drawRoadsideMarkers(f32 playerZ) {
+    // V48 W2 (02/12, Pi 400): nPaliAbbattuti_ e' invariante per tutto il draw
+    // (impostato prima del render, non cambia nel frame). Quando e' 0 (caso
+    // comune: nessun paletto abbattuto) si salta la ricerca lineare sui pali
+    // abbattuti per ogni lato di ogni paletto visibile. Stesso esito: con 0
+    // pali abbattuti il vecchio ciclo non iterava mai e abbattuto restava false.
+    // Resa e replay IDENTICI.
+    const bool haPaliAbbattuti = nPaliAbbattuti_ > 0;
     for (const Road::ProjectedSeg& p : projs_) {
         // V9 ∞ (24/11, lv_04_cromo giro 34): i controlli invarianti sul segmento
         // (fuori schermo, bivio, ponte, galleria) non dipendono da `phase` e
@@ -2437,7 +2514,16 @@ void Renderer::drawRoadsideMarkers(f32 playerZ) {
         const f32 destra = std::max(p.carr.centro[0], p.carr.centro[1]) * pxUnita;
         const i32 height = std::clamp((i32)(p.scale * 300.0f * (Framebuffer::HEIGHT / 2.0f)), 2, 28);
         const i32 width = std::clamp((i32)(p.scale * 35.0f * (Framebuffer::WIDTH / 2.0f)), 1, 4);
+        // V48 W2: `width / 2` dipende solo da width (costante di segmento) ma
+        // veniva ricalcolato a ogni uso (linee fillRect/hline e bordo galleria).
+        // Hoistato una volta per segmento; width >= 1 -> width/2 == (width)>>1
+        // troncamento verso zero come prima; stesse x, resa e replay IDENTICI.
+        const i32 halfWidth = width / 2;
         const i32 bottom = (i32)p.screenY;
+        // `bottom - height` dipende solo da bottom/height (costanti di segmento)
+        // ma veniva ricalcolato a ogni uso (clip, linee, bordo, pixel-per-pixel).
+        // Hoistato una volta per segmento; stessa aritmetica intera, resa/replay IDENTICI.
+        const i32 top = bottom - height;
         // V9 ∞ (25/11, lv_04_cromo giro38b): `halfRoad + width * 2.0f` non
         // dipende dal lato: prima veniva ricalcolato due volte (una per lato).
         // Calcolato una volta per segmento, stessi operandi e stesso ordine ->
@@ -2447,27 +2533,35 @@ void Renderer::drawRoadsideMarkers(f32 playerZ) {
         // bocca (Andrea 11/11: prima facevano una riga bianca sulle pareti).
         const bool oltreBocca = dentroGalleria_ && p.worldZ >= clipGalleriaZ_;
         for (i32 side : {-1, 1}) {
-            bool abbattuto = false; // Andrea 18/11: il paletto abbattuto vola via, qui non c'e' piu'
-            for (i32 k = 0; k < nPaliAbbattuti_ && !abbattuto; ++k)
-                abbattuto = paliAbbattutiLato_[k] == side && std::fabs(zAss - paliAbbattutiZ_[k]) < 100.0f;
-            if (abbattuto) continue;
+            if (haPaliAbbattuti) {
+                bool abbattuto = false; // Andrea 18/11: il paletto abbattuto vola via, qui non c'e' piu'
+                for (i32 k = 0; k < nPaliAbbattuti_ && !abbattuto; ++k)
+                    abbattuto = paliAbbattutiLato_[k] == side && std::fabs(zAss - paliAbbattutiZ_[k]) < 100.0f;
+                if (abbattuto) continue;
+            }
             const i32 x = (i32)(p.screenX + (side < 0 ? sinistra : destra) + side * palettoOffset);
-            if (oltreBocca && (!clipGalleria_ || x - width / 2 < clipGx0_ || x + width / 2 > clipGx1_ ||
-                               bottom - height < clipGy0_)) continue;
+            // V48 W2: `x - halfWidth`/`x + halfWidth` sono invarianti per lato
+            // (x e halfWidth costanti) ma ricalcolati nel clip, nel loop
+            // pixel-per-pixel e nelle linee fillRect/hline. Hoistati una volta;
+            // stessa aritmetica intera, resa e replay IDENTICI.
+            const i32 x0 = x - halfWidth;
+            const i32 x1 = x + halfWidth;
+            if (oltreBocca && (!clipGalleria_ || x0 < clipGx0_ || x1 > clipGx1_ ||
+                               top < clipGy0_)) continue;
             const u32 color = side < 0 ? pal_[1] : pal_[14];
             if (oltreBocca) { // pixel per pixel: niente sopra le pareti
                 // V9 ∞ (26/11, lv_06_desktop giro39): il colore del paletto dipende
                 // solo da py (punta = pal_[5], corpo = color), non da px; hoistato
                 // per riga. Stessi pixel, resa e replay IDENTICI.
-                for (i32 py = bottom - height; py <= bottom; ++py) {
-                    const u32 colPy = (py == bottom - height) ? pal_[5] : color;
-                    for (i32 px = x - width / 2; px <= x + width / 2; ++px)
+                for (i32 py = top; py <= bottom; ++py) {
+                    const u32 colPy = (py == top) ? pal_[5] : color;
+                    for (i32 px = x0; px <= x1; ++px)
                         if (!inTubo(px, py)) fb_.put(px, py, colPy);
                 }
                 continue;
             }
-            fb_.fillRect(x - width / 2, bottom - height, x + width / 2, bottom, color);
-            fb_.hline(x - width / 2, x + width / 2, bottom - height, pal_[5]);
+            fb_.fillRect(x0, top, x1, bottom, color);
+            fb_.hline(x0, x1, top, pal_[5]);
         }
     }
 }
@@ -2595,11 +2689,22 @@ void Renderer::drawSkyline(const Sprite& s, f32 visibile) {
     // cast/il wrap negativo identici per i valori fuori range. Stesso tx,
     // stessi indici di texel, resa e replay IDENTICI.
     const f32 larghezzaSkyline = (f32)s.width;
-    for (i32 x = 0; x < Framebuffer::WIDTH; ++x) {
-        const f32 txf = ((f32)x + skylineScrollX_) / (f32)Framebuffer::WIDTH * larghezzaSkyline;
-        i32 tx = (txf >= 0.0f && txf < larghezzaSkyline) ? (i32)txf : (i32)std::fmod(txf, larghezzaSkyline);
-        if (tx < 0) tx += (i32)s.width;
-        skylineTx_[x] = tx;
+    // V48 W2 (02/12, Pi 400): la tabella delle colonne dipende solo da
+    // (skylineScrollX_, s.width). Sui rettilinei lo scroll resta fermo e la
+    // tabella era comunque ricalcolata ogni frame (320 divisioni float, piu'
+    // il `fmod` per le colonne fuori range): ora si ricostruisce solo quando
+    // uno dei due operandi cambia. Stessa tabella, stessi tx, resa e replay
+    // IDENTICI; drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+    if (!skylineTxValida_ || skylineTxScroll_ != skylineScrollX_ || skylineTxLarghezza_ != s.width) {
+        skylineTxValida_ = true;
+        skylineTxScroll_ = skylineScrollX_;
+        skylineTxLarghezza_ = s.width;
+        for (i32 x = 0; x < Framebuffer::WIDTH; ++x) {
+            const f32 txf = ((f32)x + skylineScrollX_) / (f32)Framebuffer::WIDTH * larghezzaSkyline;
+            i32 tx = (txf >= 0.0f && txf < larghezzaSkyline) ? (i32)txf : (i32)std::fmod(txf, larghezzaSkyline);
+            if (tx < 0) tx += (i32)s.width;
+            skylineTx_[x] = tx;
+        }
     }
     // V9 ∞ (25/11, lv_03_foglie giro 38): `visibile >= 1.0f` e' costante in
     // tutto drawSkyline (parametro), ma veniva rivalutato a ogni pixel opaco
@@ -2624,14 +2729,20 @@ void Renderer::drawSkyline(const Sprite& s, f32 visibile) {
         const u8* src = s.pixels.data() + (size_t)ty * (size_t)s.width;
         u32* dst = fb_.data() + (size_t)(y0 + sy) * (size_t)Framebuffer::WIDTH;
         if (skylinePieno) {
+            // V48 W2 (02/12, Pi 400): il salto `if (col == 0) continue;` era un
+            // salto condizionale per ognuno dei ~320*h pixel di skyline (presente
+            // in tutti e 6 i livelli) su dati con trasparenze irregolari, quindi
+            // con previsione del ramo incerta. `dst[x] = col ? col : dst[x]`
+            // seleziona senza salto: per col != 0 scrive esattamente lo stesso
+            // colore di prima, per col == 0 riscrive il valore che dst[x] aveva
+            // gia' (nessun cambiamento visibile). Stessi pixel, resa e replay
+            // IDENTICI; drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
             for (i32 x = 0; x < Framebuffer::WIDTH; ++x) {
                 // Parallasse in curva (DECO1 2e): skyline scorre orizzontalmente
                 // rispetto alla strada, con wrap sulla larghezza della fonte.
                 const i32 tx = skylineTx_[x]; // V9 ∞ giro 26: precalcolato per colonna
-                const u8 idx = src[tx];
-                const u32 col = colLut[idx]; // V9 ∞ lv_02 giro 26: lookup diretto (LUT)
-                if (col == 0) continue; // trasparente (idx==0 o alpha nullo)
-                dst[x] = col;
+                const u32 col = colLut[src[tx]]; // V9 ∞ lv_02 giro 26: lookup diretto (LUT)
+                dst[x] = col ? col : dst[x]; // trasparente (idx==0 o alpha nullo): resta com'e'
             }
         } else {
             for (i32 x = 0; x < Framebuffer::WIDTH; ++x) {
@@ -2717,10 +2828,14 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
     // esattamente (fmod e' esatto); saltando il passo si risparmiano una
     // chiamata a fmod per sprite, su tutti gli sprite del livello (lv_02 ne ha
     // 3586) a ogni frame. Stesso z, stessa resa e replay IDENTICI.
+    // V48 W2 (02/12, Pi 400): `totalLen > 0.0f` e' invariante nel ciclo (parametro
+    // by-value, mai scritto): hoistato una volta per evitare il confronto a ogni
+    // sprite (migliaia/frame). Stessa condizione, stesso z, resa e replay IDENTICI.
+    const bool wrapAttivo = totalLen > 0.0f;
     i32 nVis = 0;
     for (i32 i = 0; i < (i32)nSprite; ++i) {
         f32 z = sprites[i].worldZ - playerZ;
-        if (totalLen > 0.0f && (z < 0.0f || z >= totalLen)) {
+        if (wrapAttivo && (z < 0.0f || z >= totalLen)) {
             z = std::fmod(z, totalLen);
             if (z < 0.0f) z += totalLen;
         }
@@ -2729,6 +2844,15 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
     std::sort(spriteOrd_.begin(), spriteOrd_.begin() + nVis,
               [](const auto& a, const auto& b) { return a.first > b.first; });
     // projs_ e' ordinato per worldZ crescente (distanza relativa alla telecamera).
+    // V48 W2 (02/12, Pi 400): spriteOrd_ e' ordinato per z decrescente, quindi il
+    // lower_bound su projs_ (primo segmento con worldZ >= zRel) scorre solo
+    // all'indietro mentre si passa da uno sprite al successivo. Prima veniva
+    // rifatta una ricerca binaria O(log DRAW_DIST) per ogni sprite disegnato
+    // (centinaia per frame); un cursore che arretra finche' projs_[cursore-1]
+    // .worldZ >= zRel trova lo stesso primo indice (worldZ crescente, lower_bound
+    // al primo >= zRel, uguaglianze comprese) con lavoro ammortizzato O(1).
+    // Stessi segmenti, stesse screenY, resa e replay IDENTICI.
+    size_t segCursor = projs_.size();
     i32 nSegnalini = 0;
     for (i32 k = 0; k < nVis; ++k) {
         const auto& o = spriteOrd_[k];
@@ -2744,15 +2868,14 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
         const f32 proj = scl * (f32)Framebuffer::WIDTH * 0.5f;
         // Base verticale: screenY del primo segmento con worldZ >= zRel
         // (lo sprite appoggia sulla carreggiata al suo punto di profondita').
-        // lower_bound su projs_ ordinato: O(log DRAW_DIST) invece di O(sprite x DRAW_DIST).
-        auto it = std::lower_bound(projs_.begin(), projs_.end(), zRel,
-            [](const Road::ProjectedSeg& p, f32 val) { return p.worldZ < val; });
-        f32 sy = (it != projs_.end()) ? it->screenY : -1.0f;
+        while (segCursor > 0 && projs_[segCursor - 1].worldZ >= zRel) --segCursor;
+        f32 sy = (segCursor < projs_.size()) ? projs_[segCursor].screenY : -1.0f;
         if (sy < 0.0f) continue; // oltre DRAW_DIST: fuori portata
         // worldX e' laterale rispetto all'asse della strada: si parte dal centro strada
-        // proiettato a quella profondita' (it->screenX, che include curve e camera), cosi'
-        // cartelloni e oggetti seguono le curve invece di restare su una retta.
-        f32 sx = it->screenX + proj * s.worldX;
+        // proiettato a quella profondita' (projs_[segCursor].screenX, che include curve e
+        // camera), cosi' cartelloni e oggetti seguono le curve invece di restare su una
+        // retta.
+        f32 sx = projs_[segCursor].screenX + proj * s.worldX;
         if (!s.sprite) {
             const i32 w = std::max(4, (i32)(26.0f * proj));
             const i32 h = std::max(3, (i32)(18.0f * proj));
