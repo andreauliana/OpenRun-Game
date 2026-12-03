@@ -273,12 +273,15 @@ bool inizializzaSDL() {
 struct Controller {
     SDL_GameController* pad = nullptr;
     SDL_Joystick* joy = nullptr;
+    bool retrolink = false; // Retrolink SNES: tasti frontali letti dai numeri grezzi (sotto)
 
     void apri() {
         if (pad || joy) return;
         for (int i = 0; i < SDL_NumJoysticks(); ++i) {
             if (SDL_IsGameController(i) && (pad = SDL_GameControllerOpen(i))) {
-                SDL_Log("pad: %s", SDL_GameControllerName(pad));
+                const char* nome = SDL_GameControllerName(pad);
+                retrolink = nome && std::strstr(nome, "Retrolink") != nullptr;
+                SDL_Log("pad: %s%s", nome ? nome : "?", retrolink ? " (tasti SNES dai numeri grezzi)" : "");
                 return;
             }
         }
@@ -290,6 +293,7 @@ struct Controller {
         if (joy) SDL_JoystickClose(joy);
         pad = nullptr;
         joy = nullptr;
+        retrolink = false;
     }
 };
 
@@ -316,11 +320,23 @@ u64 leggiPadHeld(const Uint8* kb, const Controller& c, f32& axisLX, f32& axisLY)
         btn(SDL_CONTROLLER_BUTTON_DPAD_DOWN, Pad::Down);
         btn(SDL_CONTROLLER_BUTTON_DPAD_LEFT, Pad::Left);
         btn(SDL_CONTROLLER_BUTTON_DPAD_RIGHT, Pad::Right);
-        // Mappa standard (RICHIESTA W1, uguale al core libretro), per posizione:
-        btn(SDL_CONTROLLER_BUTTON_A, Pad::A);   // in basso = gas: SNES B / PS Croce / Xbox A (+ R, R2)
-        btn(SDL_CONTROLLER_BUTTON_B, Pad::B);   // a destra = freno: SNES A / PS Cerchio / Xbox B (+ L, L2, Giu')
-        btn(SDL_CONTROLLER_BUTTON_X, Pad::X);
-        btn(SDL_CONTROLLER_BUTTON_Y, Pad::Y);
+        if (c.retrolink) {
+            // Retrolink SNES Controller (pad di Andrea, 03/12): la mappatura SDL non
+            // corrisponde alle etichette (con SDL "a" il tasto X accelerava). Prova sul
+            // Pi: grezzo 1 = B, grezzo 2 = X; A e Y sono 0 e 3. B = gas; A e Y = freno.
+            SDL_Joystick* j = SDL_GameControllerGetJoystick(c.pad);
+            const int nb = j ? SDL_JoystickNumButtons(j) : 0;
+            auto rb = [&](int i) { return nb > i && SDL_JoystickGetButton(j, i) != 0; };
+            if (rb(1)) held |= Pad::A;           // B = gas
+            if (rb(0) || rb(3)) held |= Pad::B;  // A (e Y) = freno
+            if (rb(2)) held |= Pad::X;           // X: nessuna azione in gara
+        } else {
+            // Mappa standard (RICHIESTA W1, uguale al core libretro), per posizione:
+            btn(SDL_CONTROLLER_BUTTON_A, Pad::A);   // in basso = gas: SNES B / PS Croce / Xbox A (+ R, R2)
+            btn(SDL_CONTROLLER_BUTTON_B, Pad::B);   // a destra = freno: SNES A / PS Cerchio / Xbox B (+ L, L2, Giu')
+            btn(SDL_CONTROLLER_BUTTON_X, Pad::X);
+            btn(SDL_CONTROLLER_BUTTON_Y, Pad::Y);
+        }
         btn(SDL_CONTROLLER_BUTTON_START, Pad::Start);
         btn(SDL_CONTROLLER_BUTTON_BACK, Pad::Select);
         // Dorsali (i pad SNES hanno solo L e R): destro = gas, sinistro = freno.
@@ -428,11 +444,19 @@ int main(int argc, char** argv) {
 
     Uint32 winFlags = SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI;
     if (opz.fullscreen) winFlags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+    // A schermo intero la finestra nasce gia' grande quanto lo schermo: con la
+    // SDL2 2.0.10 di RetroPie (Pi, senza desktop) FULLSCREEN_DESKTOP da solo non
+    // la ingrandiva e il gioco restava 640x448 al centro.
+    i32 finW = sgl::Framebuffer::WIDTH * WINDOW_SCALE;
+    i32 finH = sgl::Framebuffer::HEIGHT * WINDOW_SCALE;
+    SDL_DisplayMode desktop{};
+    if (opz.fullscreen && SDL_GetDesktopDisplayMode(0, &desktop) == 0 && desktop.w > 0 && desktop.h > 0) {
+        finW = desktop.w;
+        finH = desktop.h;
+    }
     SDL_Window* win = SDL_CreateWindow("Sglavinated — motore nuovo (prototipo)",
                                        SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                                       sgl::Framebuffer::WIDTH * WINDOW_SCALE,
-                                       sgl::Framebuffer::HEIGHT * WINDOW_SCALE,
-                                       winFlags);
+                                       finW, finH, winFlags);
     if (!win) { SDL_Log("finestra fallita: %s", SDL_GetError()); return 1; }
     if (opz.fullscreen) SDL_ShowCursor(SDL_DISABLE);
 
@@ -446,6 +470,13 @@ int main(int argc, char** argv) {
     SDL_GetRendererInfo(sdlRen, &renInfo);
     const bool vsync = (renInfo.flags & SDL_RENDERER_PRESENTVSYNC) != 0;
     SDL_Log("renderer: %s, vsync %s", renInfo.name, vsync ? "si" : "no");
+    {
+        int fw = 0, fh = 0, ow = 0, oh = 0;
+        SDL_GetWindowSize(win, &fw, &fh);
+        SDL_GetRendererOutputSize(sdlRen, &ow, &oh);
+        SDL_Log("video: driver %s, schermo %dx%d, finestra %dx%d, immagine %dx%d",
+                SDL_GetCurrentVideoDriver(), desktop.w, desktop.h, fw, fh, ow, oh);
+    }
     if (opz.misura) {
         SDL_DisplayMode modo{};
         if (SDL_GetCurrentDisplayMode(SDL_GetWindowDisplayIndex(win), &modo) == 0)
