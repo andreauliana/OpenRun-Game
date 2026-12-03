@@ -140,10 +140,10 @@ rm -f "$PORTS/Sglavinated Really Open.sh"   # nome vecchio, sostituito da OpenRu
     cat <<'EOF'
 cd "$SRC" || exit 1
 # Risoluzione: mentre si gioca si usa quella preferita dal monitor collegato (la prima
-# della sua lista) a 60 Hz; sopra 2560x1600 si prende il modo piu' grande fino a
-# 2560x1600 con le stesse proporzioni (meno lavoro per il Pi). Serve quando il Pi e'
-# impostato su un altro formato: per esempio 1680x720 su un monitor 16:10 resta in
-# una fascia al centro.
+# della sua lista) a 60 Hz; sopra 1920x1200 si prende il modo piu' grande fino a
+# 1920x1200 con le stesse proporzioni (meno lavoro per il Pi), e il preferito solo se
+# non ce n'e'. Serve quando il Pi e' impostato su un altro formato: per esempio
+# 1680x720 su un monitor 16:10 resta in una fascia al centro.
 # Uscendo dal gioco il Pi torna com'era. Un modo scelto nel menu di avvio di RetroPie
 # vale piu' di questo.
 modo=""
@@ -156,7 +156,7 @@ if [ -z "${SDL_VIDEO_KMSDRM_MODEID:-}${SDL_VIDEO_KMSDRM_MODELINE:-}" ]; then
         while read -r m; do
             case "$m" in ""|*[!0-9x]*|x*|*x|*x*x*) continue ;; esac   # salta 1920x1080i e simili
             w="${m%%x*}"; h="${m#*x}"
-            [ $((w * h)) -le $((2560 * 1600)) ] || continue
+            [ $((w * h)) -le $((1920 * 1200)) ] || continue
             d=$((w * ph - h * pw))
             [ "${d#-}" -le $((h * pw / 33)) ] || continue   # stesse proporzioni (+-3%)
             modo="$m"; break
