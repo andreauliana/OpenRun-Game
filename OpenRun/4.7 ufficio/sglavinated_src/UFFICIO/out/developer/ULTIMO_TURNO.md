@@ -1,10 +1,12 @@
-# Ultimo turno developer — Turno 1, 03/12/2026 08:57
-- Blocco V48 W2 Pi 400 <12 ms: passo output-identico (una funzione; Pi 400 in attesa `misure_pi400/<data>/riepilogo.txt` da Andrea, `../pi/` fuori perimetro; `misura_pi` permission denied; fallback p99 Mac senza peggiorare).
-- Passo: `Renderer::drawTerraSospesa` ramo `spiaggia`, `motore_nuovo/src/render/renderer.cpp`. Precomputa colore finale u32 in `spiaggiaPx[4]` (al posto di `bayerCelle[4]` bool + select): cella = STESSA espressione `(f32)bayerRigaSpiaggia[x&3]+0.5f < sogliaBayerSfuma`, `? prato : sabbia` per cella; per pixel `riga[x] = spiaggiaPx[x&3]`, una lettura, niente branch. STESSO u32 per x, stessi operandi, stesso ordine, stessi pixel. Nessuna costante gameplay; REGOLA BLOCCATA/D20 intoccata.
-- File produzione cambiati: `motore_nuovo/src/render/renderer.cpp` (solo questo). Diario/RIASSUNTO/ULTIMO_TURNO/STATUS amministrativi. Nessun altro file; `GRAFICA/`, `../pi/`, `RICHIESTA.md`, `SCAMBIO.md`, `REGOLE_AUTO_GIOCATORE.md`, `giocatore_pose/`, `sprite_raw/giocatore/pose/` non toccati.
-- Build: `cmake --build UFFICIO/Officina/build --target prova_gate` exit 0.
-- Byte-identita': screenshot lv_03 pre `UFFICIO/Officina/Test area/w2_spiaggia_base_0312` e post `UFFICIO/Officina/Test area/w2_spiaggia_new_0312` `lv_03_foglie screenshot` exit 0 `GATE SCREENSHOT P1 OK`; `git diff --no-index base new` exit 0 no output (3/3 ppm byte-identici).
-- Prova singola: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/w2_spiaggia_smoke_0312" lv_03_foglie smoke` exit 0 GATE OK replay 2x IDENTICO; ms/frame medio=0.670 max=2.917 (limite 20); CARICAMENTO livello 4.4-5.4 ms init 10.1-12.4 ms.
-- Gate (eseguito in questo turno 03/12/2026 08:57): `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 `GATE T1: TUTTO OK` 6/6 `GATE PERCORSO OK` gara 4/4 replay IDENTICO `GATE SCREENSHOT P1 OK`.
-- CTest (eseguito in questo turno 03/12/2026 08:57): `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 ctest 27/27 (141.91 s).
-- Misure smoke gate: ms/frame medio ~0.58-0.71 max ~2.85-4.26 (limite 20); replay 2x IDENTICO 6/6; log `UFFICIO/Officina/Test area/gate_t1.log`.
+Blocco V48 W2 (Pi 400 60fps, output-identico; W1 pad resta chiuso, W3/W4 verificati).
+Passo 2 produttivo: `Renderer::drawRoadsideMarkers`, palette hoist output-identico.
+File cambiati produzione: `motore_nuovo/src/render/renderer.cpp` (`pal_[1]`/`pal_[14]`/`pal_[5]` -> `palSxPaletto`/`palDxPaletto`/`palPuntaPaletto`, 1 hoist + 3 usi; stessi u32/pixel/replay).
+Consegna doc: `UFFICIO/bacheche/developer/diario.md` (1 riga), `UFFICIO/bacheche/developer/RIASSUNTO.md`, `UFFICIO/out/developer/ULTIMO_TURNO.md`.
+Verifica 03/12/2026 09:59:
+`cmake --build UFFICIO/Officina/build --target prova_gate` exit 0.
+`./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/w2_pali_base_0312" lv_01_neon screenshot` exit 0 `GATE SCREENSHOT P1 OK`.
+`./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/w2_pali_new_0312" lv_01_neon screenshot` exit 0 `GATE SCREENSHOT P1 OK`.
+`git diff --no-index "UFFICIO/Officina/Test area/w2_pali_base_0312" "UFFICIO/Officina/Test area/w2_pali_new_0312"` exit 0 output vuoto (screenshot byte-identici).
+`sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 `GATE T1: TUTTO OK` 6/6 `GATE PERCORSO OK`, gara 4/4 replay IDENTICO, `GATE SCREENSHOT P1 OK`.
+Gate eseguito in questo turno. `misura_pi` non lanciato; `misure_pi400/<data>/riepilogo.txt` assente; `../pi/` fuori perimetro.
+Limiti rispettati: no costanti gameplay; no `drawPlayerCar`/pose/REGOLA BLOCCATA/D20; no `GRAFICA/`; no `RICHIESTA.md`/`SCAMBIO.md`; no nuovi .md.
