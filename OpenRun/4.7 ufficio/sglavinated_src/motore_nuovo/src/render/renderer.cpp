@@ -2931,6 +2931,12 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
     // Stessi segmenti, stesse screenY, resa e replay IDENTICI.
     size_t segCursor = projs_.size();
     i32 nSegnalini = 0;
+    // V48 W2 (Pi 400): `pal_` e' una reference const (Palette), non viene toccata
+    // disegnando; `pal_[10]`/`pal_[14]` sono invarianti nel ciclo. Hoistati una
+    // volta per evitare 2 letture per sprite segnaposto. Stessi colori u32,
+    // stessi pixel, resa e replay IDENTICI.
+    const u32 palSegno = pal_[10];
+    const u32 palRuota = pal_[14];
     for (i32 k = 0; k < nVis; ++k) {
         const auto& o = spriteOrd_[k];
         const auto& s = sprites[o.second];
@@ -2959,9 +2965,9 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
             const i32 cx = (i32)sx;
             const i32 cy = (i32)sy;
             fb_.fillRect(cx - w / 2, cy - h, cx + w / 2, cy, pal_[s.paletteBase]);
-            fb_.fillRect(cx - w / 4, cy - h + 1, cx + w / 4, cy - h / 2, pal_[10]);
-            fb_.fillRect(cx - w / 2, cy - 2, cx - w / 3, cy + 1, pal_[14]);
-            fb_.fillRect(cx + w / 3, cy - 2, cx + w / 2, cy + 1, pal_[14]);
+            fb_.fillRect(cx - w / 4, cy - h + 1, cx + w / 4, cy - h / 2, palSegno);
+            fb_.fillRect(cx - w / 2, cy - 2, cx - w / 3, cy + 1, palRuota);
+            fb_.fillRect(cx + w / 3, cy - 2, cx + w / 2, cy + 1, palRuota);
             if (s.segnalino && nSegnalini < SEGNALINI_MAX) segnalini_[nSegnalini++] = {cx, cy - h, h, s.segnalino};
             continue;
         }

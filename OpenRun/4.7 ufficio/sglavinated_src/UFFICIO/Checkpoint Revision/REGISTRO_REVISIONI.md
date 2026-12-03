@@ -127,3 +127,4 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-03 | — | T1(0/12)@capo V48[~] 0CP: fonti lette;CHK5-7 auto no peer;gate no. Dev13:30 shell neg/jr13:11 POS/gf12:55 vg3 e0. D21 A;Pi ass. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-03 | — | T1(0/12)@capo agg: V48[~] 0CP. Dev07:50 terra g_t1 0 ctest27/27;jr08:04 WJ2 POS ctest27/27;gf08:11 vg3 e0. D21 A;Pi ass. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-03 | — | T1(1/12)@capo V48[~] 0CP: CHK auto no peer;gate no. Inv dev07:50/jr08:04/gf08:11;D21 DEF A;Pi ass. STATI/STATO/REG/RIASS/diario agg. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-03 | — | T2(3/12)@capo V48[~] 0CP: dev10:25 drawSprites g_t1 e0 6/6 gara4/4;jr10:34 WJ2 POS ctest27/27 traf e0;gf10:45 vg3 e0. D21 A;Pi ass. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
