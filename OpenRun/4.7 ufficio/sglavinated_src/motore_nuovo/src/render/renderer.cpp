@@ -2601,6 +2601,14 @@ void Renderer::drawRoadsideMarkers(f32 playerZ) {
         // Dentro la galleria, i paletti oltre l'uscita si vedono solo nella
         // bocca (Andrea 11/11: prima facevano una riga bianca sulle pareti).
         const bool oltreBocca = dentroGalleria_ && p.worldZ >= clipGalleriaZ_;
+        // V48 W2 (03/12, Pi 400): colori paletto invarianti per tutto il
+        // segmento (`pal_` non viene toccata disegnando): pal_[1]/pal_[14]/
+        // pal_[5] erano riletti per ogni lato, per riga e per linea. Hoistati
+        // una volta; stessi colori u32, stessi pixel, resa e replay IDENTICI;
+        // drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+        const u32 palSxPaletto = pal_[1];
+        const u32 palDxPaletto = pal_[14];
+        const u32 palPuntaPaletto = pal_[5];
         for (i32 side : {-1, 1}) {
             if (haPaliAbbattuti) {
                 bool abbattuto = false; // Andrea 18/11: il paletto abbattuto vola via, qui non c'e' piu'
@@ -2617,20 +2625,20 @@ void Renderer::drawRoadsideMarkers(f32 playerZ) {
             const i32 x1 = x + halfWidth;
             if (oltreBocca && (!clipGalleria_ || x0 < clipGx0_ || x1 > clipGx1_ ||
                                top < clipGy0_)) continue;
-            const u32 color = side < 0 ? pal_[1] : pal_[14];
+            const u32 color = side < 0 ? palSxPaletto : palDxPaletto;
             if (oltreBocca) { // pixel per pixel: niente sopra le pareti
                 // V9 ∞ (26/11, lv_06_desktop giro39): il colore del paletto dipende
-                // solo da py (punta = pal_[5], corpo = color), non da px; hoistato
+                // solo da py (punta = palPuntaPaletto, corpo = color), non da px; hoistato
                 // per riga. Stessi pixel, resa e replay IDENTICI.
                 for (i32 py = top; py <= bottom; ++py) {
-                    const u32 colPy = (py == top) ? pal_[5] : color;
+                    const u32 colPy = (py == top) ? palPuntaPaletto : color;
                     for (i32 px = x0; px <= x1; ++px)
                         if (!inTubo(px, py)) fb_.put(px, py, colPy);
                 }
                 continue;
             }
             fb_.fillRect(x0, top, x1, bottom, color);
-            fb_.hline(x0, x1, top, pal_[5]);
+            fb_.hline(x0, x1, top, palPuntaPaletto);
         }
     }
 }
