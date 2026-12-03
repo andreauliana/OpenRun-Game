@@ -1916,13 +1916,20 @@ void Renderer::drawPannelloFreccia(i32 x0, i32 y0, i32 x1, i32 y1, i32 verso, u3
     const i32 bx = cx - verso * m, by = cy + m;  // coda in basso, verso il centro
     const u32 bianco = 0xFFF4F4F4u;
     const i32 passi = std::max(1, std::abs(px - bx));
+    // V48 W2 (Pi 400): sp/2, (sp-1)/2, px-bx, py-by e px-verso*punta sono
+    // invarianti; prima ricalcolati per k e per i fillRect della punta. Hoistati
+    // con gli STESSI operandi e lo STESSO ordine: stessi interi, stessi pixel,
+    // resa e replay IDENTICI. drawPlayerCar/pose/D20 intoccate.
+    const i32 sp2 = sp / 2, sp1 = (sp - 1) / 2;
+    const i32 dxPx = px - bx, dyPy = py - by;
+    const i32 puntaX = px - verso * punta;
     for (i32 k = 0; k <= passi; ++k) {
-        const i32 x = bx + (px - bx) * k / passi, y = by + (py - by) * k / passi;
-        fb_.fillRect(x - sp / 2, y - sp / 2, x + (sp - 1) / 2, y + (sp - 1) / 2, bianco);
+        const i32 x = bx + dxPx * k / passi, y = by + dyPy * k / passi;
+        fb_.fillRect(x - sp2, y - sp2, x + sp1, y + sp1, bianco);
     }
     // Punta a L: un braccio orizzontale verso il centro e uno verticale in basso.
-    fb_.fillRect(std::min(px, px - verso * punta), py - sp / 2, std::max(px, px - verso * punta), py + (sp - 1) / 2, bianco);
-    fb_.fillRect(px - sp / 2, py, px + (sp - 1) / 2, py + punta, bianco);
+    fb_.fillRect(std::min(px, puntaX), py - sp2, std::max(px, puntaX), py + sp1, bianco);
+    fb_.fillRect(px - sp2, py, px + sp1, py + punta, bianco);
 }
 
 void Renderer::drawCuspideBivio(const Road::ProjectedSeg& p, f32 coperto) {
@@ -1958,8 +1965,13 @@ void Renderer::drawCuspideBivio(const Road::ProjectedSeg& p, f32 coperto) {
     for (i32 yy = yLo; yy <= yHi; ++yy) {
         const i32 dyCuscino = terra - yy;
         u32* rigaCuscino = fb_.data() + (size_t)yy * Framebuffer::WIDTH;
-        for (i32 x = xLo; x <= xHi; ++x) {
-            const i32 d = (x - cx + cw) + dyCuscino;
+        // V48 W2 (Pi 400): `x - cx + cw` (e `dyCuscino`) sono invarianti per
+        // riga; la d `dyCuscino + (x - cx + cw)` per pixel ora si porta avanti
+        // per somma +1 a ogni colonna invece di rifare due add per pixel.
+        // Stessa sequenza di interi, stesso `d`, stesso `d / passo`, stessi
+        // pixel, resa e replay IDENTICI. Nessuna costante di gameplay; cuspide
+        // bivio, auto del giocatore/REGOLA BLOCCATA/D20 intoccate.
+        for (i32 x = xLo, d = dyCuscino - cx + cw + xLo; x <= xHi; ++x, ++d) {
             rigaCuscino[x] = ((d / passo) & 1) ? 0xFF141414u : 0xFFFFC820u;
         }
     }

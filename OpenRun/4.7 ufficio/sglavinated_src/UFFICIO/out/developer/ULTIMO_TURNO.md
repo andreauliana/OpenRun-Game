@@ -1,9 +1,11 @@
-# ULTIMO TURNO developer — 03/12/2026 10:50 Turno 2
-- Blocco V48 W2 (Pi 400 <12 ms, resa/replay identici). Passo: `Renderer::drawPilone` hoist invarianti interi `w/2`→`w2`, `std::max(0,w/4)`→`luceW`, `w>=4`→`filo`, riusati per torri e trave; stessa aritmetica, stessi pixel.
-- File cambiati: `motore_nuovo/src/render/renderer.cpp` (drawPilone). Nessuna costante gameplay; drawPlayerCar/pose/D20 intoccate; nessun file .md nuovo; GRAFICA non toccato.
-- Comando: `cmake --build UFFICIO/Officina/build --target prova_gate` exit 0.
-- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/w2_pilone_base_0312" lv_01_neon screenshot` exit 0 `GATE SCREENSHOT P1 OK` (pre-edit baseline).
-- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/w2_pilone_new_0312" lv_01_neon screenshot` exit 0 `GATE SCREENSHOT P1 OK`.
-- Comando: `git diff --no-index "UFFICIO/Officina/Test area/w2_pilone_base_0312" "UFFICIO/Officina/Test area/w2_pilone_new_0312"` exit 0 output vuoto (byte-identico).
-- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 `GATE T1: TUTTO OK`, 6/6 `GATE PERCORSO OK`, gara 4/4 replay IDENTICO, `GATE SCREENSHOT P1 OK`, ms/frame max <5.5 (limite 20).
-- W2 Pi 400 resta in attesa `misure_pi400/<data>/riepilogo.txt` (Andrea; `../pi/` fuori perimetro); fallback Mac p99 non peggiorato.
+# ULTIMO TURNO developer (max 15 righe)
+- Data/ora: 03/12/2026 11:34. Turno 2. Blocco V48 W2 (Pi 400 <12 ms) — @developer. Un passo output-identico.
+- Blocco/passo: W2, `Renderer::drawCuspideBivio` (cuspide spartitraffico bivio). Fallback p99 Mac senza peggiorare; W2 Pi 400 in attesa `misure_pi400/<data>/riepilogo.txt` (Andrea; `../pi/` fuori perimetro; `misura_pi` non lanciato).
+- Cuscino a strisce per-pixel: `d = (x - cx + cw) + dyCuscino` per pixel; `x - cx + cw` invariante per riga. Ora `d` portata avanti per +1 a ogni colonna (`for (i32 x = xLo, d = dyCuscino - cx + cw + xLo; x <= xHi; ++x, ++d)`), stesso `d`, stesso `d / passo`, stessi pixel. Aritmetica intera e ordine invariati.
+- File cambiati: `motore_nuovo/src/render/renderer.cpp` (1 hoist in `Renderer::drawCuspideBivio`, loop interno cuscino); documenti di fine turno `UFFICIO/bacheche/developer/diario.md`, `UFFICIO/bacheche/developer/RIASSUNTO.md`, `UFFICIO/out/developer/ULTIMO_TURNO.md`.
+- Nessuna costante gameplay; REGOLA BLOCCATA/D20, `drawPlayerCar`, `risolviPosa`, `AUTO_GIOCATORE_*`, `SOLLEVAMENTO_*`, `SALTO_*`, inclinazione curva, `giocatore_pose/`, `sprite_raw/giocatore/pose/`, `REGOLE_AUTO_GIOCATORE.md`, `GRAFICA/`, `RICHIESTA.md`, `SCAMBIO.md`, `UFFICIO/Checkpoint Revision/`, `archivio_v4/` intoccati. Niente nuovi test/doc.
+- Comando: `cmake --build UFFICIO/Officina/build --target prova_gate`. Exit code: 0.
+- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh`. Exit code: 0. `GATE T1: TUTTO OK`; 6/6 `GATE PERCORSO OK`; `GATE GARA OK` gara 4/4 replay IDENTICO; `GATE SCREENSHOT P1 OK`; `GATE ACCELERAZIONE/RIBALTAMENTO/STERZO/CURVE CONTINUE/FREQUENZA OK`.
+- Misure smoke: ms/frame max lv_01 3.335, lv_02 2.837, lv_03 2.795, lv_04 2.770, lv_05 2.828, lv_06 2.919 (limite 20); medio ~0.575-0.629; replay 2x IDENTICO 6/6; CARICAMENTO <16 ms; log `UFFICIO/Officina/Test area/gate_t1.log`.
+- Comando: `sh UFFICIO/Officina/TOOL/run_tests.sh`. Exit code: 0. ctest 27/27 (130.47 s). Log build `UFFICIO/Officina/build/`.
+- Resa e replay IDENTICI; `GATE SCREENSHOT P1 OK`; percorso/gara invariati. Nessun problema residuo noto. W2 Pi 400 sospeso in attesa misure Andrea.
