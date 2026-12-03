@@ -1,6 +1,6 @@
-# STATI PROPOSTI — @capo (Turno 1, ora 0/12, 2026-12-03)
+# STATI PROPOSTI — @capo (Turno 1, ora 0/12, 2026-12-03 verifica)
 
-Fonti: TAPPE.md, ANDREA_REVIEW.md (prec. ass., D20 CHIUSA B, §7 nessuna aperta, nessuna RISPOSTA nuova), DIREZIONE_ARTISTICA.md, CONTROLLO.md, AGENTS.md, RICHIESTA_APERTA.md, SCAMBIO_RECENTE.md, STATO_CORRENTE.md, REGISTRO_REVISIONI.md, handoff dev/jr/grafico. CHK SCAMBIO_RECENTE 5-7 = controlli automatici, non peer review. Gate non rieseguito dal capo.
+Fonti: TAPPE.md, ANDREA_REVIEW.md (prec. ass., D20 CHIUSA B, §7 nessuna aperta, nessuna RISPOSTA nuova), DIREZIONE_ARTISTICA.md, CONTROLLO.md, AGENTS.md, RICHIESTA_APERTA.md, SCAMBIO_RECENTE.md, STATO_CORRENTE.md, REGISTRO_REVISIONI.md, handoff dev/jr/grafico. CHK5-7 SCAMBIO_RECENTE = controlli automatici, non peer review. Gate non rieseguito dal capo.
 
 ## Tappa attiva / Gate
 - **V48 [~] — Pi 400, RetroPie, 60 fps** (RICHIESTA_APERTA). V47 sostituito, lavoro resta. Legacy 08/11/vocabolario/drawPlayerCar/pose REGOLA BLOCCATA.
@@ -30,8 +30,8 @@ Fonti: TAPPE.md, ANDREA_REVIEW.md (prec. ass., D20 CHIUSA B, §7 nessuna aperta,
 | Monitoraggio CP/stato, niente chiusura senza prova | @capo | — (non revisore tecnico) | `UFFICIO/Checkpoint Revision/*`, `UFFICIO/out/capo/STATI_PROPOSTI.md`, `UFFICIO/bacheche/capo/*` | registro append-only; STATO+REGISTRO+STATI coerenti; CP chiusi solo con gate/review/decisione registrati. |
 
 ## Verifiche registrate (handoff, non rieseguite dal capo)
-- Dev 03/12 11:34: W2 `Renderer::drawCuspideBivio`, hoist `d` per-pixel output-identico (`renderer.cpp`). `cmake --build ... prova_gate` exit 0; `gate_t1.sh` exit 0 GATE T1 TUTTO OK 6/6, gara 4/4 replay IDENTICO, P1 OK, ACCEL/RIBALT/STERZO/CURVE/FREQUENZA OK; smoke max 3.335ms lv01 (<20). `run_tests.sh` exit 0 ctest 27/27 130.47s. Replay/resa IDENTICI.
-- Jr 03/12 11:19: WJ2 POSITIVO su `Renderer::drawPannelloFreccia` hoist invarianti (output-identico per costruzione; byte-identità OLD-vs-NEW non fatta da jr, `git stash` negato sola lettura). `run_tests.sh` exit 0 ctest 27/27 132.41s; `prova_gate ... lv_01_neon screenshot` exit 0 GATE SCREENSHOT P1 OK. Nessun rilievo bloccante.
+- Dev 03/12 11:34: W2 `Renderer::drawCuspideBivio`, hoist `d` per-pixel output-identico (`renderer.cpp`). `cmake --build ... prova_gate` exit 0; `gate_t1.sh` exit 0 GATE T1 TUTTO OK 6/6, gara 4/4 replay IDENTICO, P1 OK, ACCEL/RIBALT/STERZO/CURVE/FREQUENZA OK; smoke max 3.335ms lv01 (<20). `run_tests.sh` exit 0 ctest 27/27 130.47s.
+- Jr 03/12 11:19: WJ2 POSITIVO su `Renderer::drawPannelloFreccia` hoist invarianti (output-identico per costruzione; byte-identità OLD-vs-NEW non fatta da jr, `git stash` negato sola lettura). `run_tests.sh` exit 0 ctest 27/27 132.41s; `prova_gate ... lv_01_neon screenshot` exit 0 GATE SCREENSHOT P1 OK.
 - Gf 03/12 11:50: `vg3_controllo.py` exit 0; skyline 6/6; oggetti 80/80; 0 conversioni; WG2 fermo. ULTIMO_TURNO grafico scrittura negata (handoff in STATUS).
 
 ## Blocchi / decisioni Andrea (DEFAULT, proseguire)
@@ -39,3 +39,4 @@ Fonti: TAPPE.md, ANDREA_REVIEW.md (prec. ass., D20 CHIUSA B, §7 nessuna aperta,
 - **Pi 400 misure assenti:** gate V48 p99 non chiudibile. **DEFAULT:** no-regressione Mac, attendere `misure_pi400/<data>/riepilogo.txt`.
 - **`../pi/` fuori sglavinated_src:** non leggibile/modificabile da qui. **DEFAULT:** non creare/modificare `pi/` in sglavinated_src; usare `../pi/` solo se leggibile.
 - **STATUS_OFFICINA riga dev stantia (10:25) vs handoff 11:34:** non bloccante. **DEFAULT:** fare fede a ULTIMO_TURNO dev; dev aggiorni STATUS_OFFICINA al prossimo turno.
+- **CP-002/003/004 APERTI:** nessuna review indipendente/chiusura registrata. **DEFAULT:** restano APERTI finché non arrivano evidenze.
