@@ -88,11 +88,13 @@ echo "    Versione: $(git -C "$DEST" log -1 --format='%h del %cd' --date=short)"
 # 3. Compilazione
 echo
 echo "3/5 Compilo il gioco (5-15 minuti la prima volta, poi meno)"
-cmake -S "$MOTORE" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release >/dev/null \
+# Forma "cd build && cmake sorgente" e "-- -j2": vanno anche con cmake vecchi (< 3.13).
+mkdir -p "$BUILD" || errore "non riesco a creare $BUILD."
+(cd "$BUILD" && cmake "$MOTORE" -DCMAKE_BUILD_TYPE=Release >/dev/null) \
     || errore "cmake non e' riuscito a preparare la compilazione." \
               "Se dice che manca SDL2: sudo apt-get install libsdl2-dev"
 # -j2: due processi soli, per non scaldare troppo il Pi 400.
-cmake --build "$BUILD" --target sglavinated_runner -j2 \
+cmake --build "$BUILD" --target sglavinated_runner -- -j2 \
     || errore "la compilazione si e' fermata (vedi le righe sopra)." \
               "Se e' finita la memoria, rilancia la riga: riparte da dove era arrivato."
 [ -x "$BUILD/sglavinated_runner" ] || errore "manca $BUILD/sglavinated_runner dopo la compilazione."
