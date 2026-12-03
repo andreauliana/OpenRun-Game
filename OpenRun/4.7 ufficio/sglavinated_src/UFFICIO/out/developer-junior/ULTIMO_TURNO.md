@@ -1,9 +1,14 @@
-# ULTIMO_TURNO — @developer-junior (02/12/2026 13:11, turno 3)
-- Blocco/passo: V48 WJ2 — review passo @developer 02/12 13:05 (W2 output-identico, `Renderer::drawSegmentTrapezoid` split-prato misto/pieno ramo singolo).
-- Verifica: diff/lettura confermano `clipTerraGalleria = dentroGalleria_ && next.worldZ >= clipGalleriaZ_` hoistato (linee 677-679); `!clipTerraGalleria` implica `tx0==0,tx1==WIDTH-1` (stesso caso del vecchio guard); con clip galleria piena la carreggiata e' riscritta da road hline, stessi pixel finali.
-- File cambiati da me: `UFFICIO/out/developer-junior/REVIEW_V48.md`, `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`, `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`, `UFFICIO/bacheche/developer-junior/diario.md` (+1 riga), `UFFICIO/Officina/STATUS_OFFICINA.md` (riga developer-junior). Nessun codice/test/dati prodotto.
-- Comandi ed exit code:
-  - `sh UFFICIO/Officina/TOOL/run_tests.sh` — exit 0, ctest 27/27, 129.58 s
-  - `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/wj2_w2_clipterra_0212_1311" lv_02_atomico smoke` — exit 0, GATE OK 500 fr medio 0.596 ms max 2.814 ms replay 2x IDENTICO, wrap 2 IDENTICO, inattivita IDENTICO
-- `gate_t1.sh`: gate non eseguito da me in questo turno.
-- Esito review: **POSITIVO**, nessun rilievo bloccante. No drawPlayerCar/pose/REGOLA BLOCCATA/D20/src/CFG/pi/GRAFICA/sponsor. Modifiche altrui nel working tree lasciate intatte.
+# Ultimo turno developer-junior — Turno 1, 03/12/2026 08:04
+- Blocco V48 WJ2: review W2 @developer 03/12 07:39 + 07:50.
+- Passo revisionato: `Renderer::drawSegmentTrapezoid` misto Bayer + `Renderer::drawTerraSospesa` spiaggia precalcolano `bayerCelle[4]`; output-identico, stessa espressione/stessi operandi/stesso bool, no costanti gameplay.
+- Verdetto: POSITIVO, nessun rilievo bloccante; nota non bloccante: `UFFICIO/out/developer/ULTIMO_TURNO.md` 07:50 nomina solo `drawTerraSospesa`, ma diff/diario @developer 07:39 includono `drawSegmentTrapezoid`.
+- Diff revisionato: `git diff -- motore_nuovo/src/render/renderer.cpp` exit 0; `git status` letto; no production code touched by me.
+- File cambiati da me: `UFFICIO/out/developer-junior/REVIEW_V48.md`, `UFFICIO/bacheche/developer-junior/diario.md`, `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`, `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`, `UFFICIO/Officina/STATUS_OFFICINA.md` (solo riga `Ultimo report developer-junior`).
+- Comando: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0; ctest 27/27; 136.38 s.
+- Comando: `UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/wj2_w2_terra_0312_0804" lv_03_foglie smoke` exit 0; GATE OK; 500 fr; medio 0.661 ms; max 3.436 ms; replay 2x IDENTICO; wrap/inattivita IDENTICI.
+- Ricerca `FALLITO` su `UFFICIO/Officina/Test area/gate_t1.log`: nessun match; log @developer senza FALLITO.
+- `gate_t1.sh` gate non eseguito da me in questo turno; prova @developer 03/12 07:50 `gate_t1.sh` exit 0 GATE T1 TUTTO OK 6/6 + gara 4/4 + screenshot P1.
+- Non eseguito: produzione/Pi hardware; no Pi400; no `../pi/`; no sponsor; no GRAFICA; no RICHIESTA.md/SCAMBIO.md; no checkpoint.
+- REGOLA BLOCCATA/D20 intoccata: no `drawPlayerCar`, `risolviPosa`, `AUTO_GIOCATORE_*`, `SOLLEVAMENTO_*`, `SALTO_*`, inclinazione curva, `giocatore_pose/`, `sprite_raw/giocatore/pose/`.
+- Problemi residui: W2 Pi 400 resta in attesa `misure_pi400/<data>/riepilogo.txt` di Andrea; nessuna prova hardware Pi/Pad; diff altrui non toccato.
+- Provenienza: diff `motore_nuovo/src/render/renderer.cpp` @developer 03/12; regole ANDREA_REVIEW/DIREZIONE_ARTISTICA/AGENTS/RICHIESTA_APERTA; nessun materiale esterno nuovo.

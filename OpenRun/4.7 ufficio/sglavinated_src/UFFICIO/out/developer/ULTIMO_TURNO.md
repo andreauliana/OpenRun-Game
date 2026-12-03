@@ -1,9 +1,10 @@
-# ULTIMO_TURNO developer (max 15 righe)
-- Data/ora: 02/12/2026 13:30 — Turno 4, V48 W2 (Pi 400 sotto 12 ms).
-- Blocco/passo: W2 baseline Mac; nessun passo produttivo completato perche' lo strumento shell ha negato l'esecuzione.
-- File cambiati: `UFFICIO/bacheche/developer/diario.md` (+1 riga); `UFFICIO/bacheche/developer/RIASSUNTO.md`; `UFFICIO/Officina/STATUS_OFFICINA.md` (riga sviluppatore); `UFFICIO/out/developer/ULTIMO_TURNO.md`.
-- Comando tentato (esatto, 2 volte): `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/w2_misura_mac_0212" 5` → esito: strumento shell "Permission denied: shell"; exit code non disponibile.
-- gate non eseguito. run_tests.sh non eseguito.
-- Stato W1/W3/W4: W1 pad mappa verificata (11:49, ctest 27/27); W3 soak 6/6 <16.7 ms (10:57); W4 init <1 s (10:57).
-- W2: attende `misure_pi400/<data>/riepilogo.txt` da Andrea; fallback Mac non peggiorato.
-- Vincoli: nessun codice/test/dati modificato; REGOLA BLOCCATA/D20, `drawPlayerCar`/pose/AUTO_GIOCATORE_*/SOLLEVAMENTO_*/SALTO_*/inclinazione curva intoccati. `GRAFICA/`, `../pi/`, `RICHIESTA.md`, `SCAMBIO.md` non toccati.
+# Ultimo turno developer — Turno 1, 03/12/2026 07:50
+- Blocco V48 W2 Pi 400 <12 ms: passo output-identico (una funzione pesanta, fallback p99 Mac senza peggiorare; Pi 400 in attesa `misure_pi400/<data>/riepilogo.txt` da Andrea, `../pi/` fuori perimetro; `misura_pi` permission denied).
+- Passo: `Renderer::drawTerraSospesa` ramo `spiaggia`, `motore_nuovo/src/render/renderer.cpp`. `(f32)bayerRigaSpiaggia[x&3]+0.5f < sogliaBayerSfuma` (4 classi, operandi costanti per riga) precalcolato in `bayerCelle[4]`; per-pixel una sola lettura. STESSA espressione, stessi operandi, stessi pixel. Nessuna costante gameplay; REGOLA BLOCCATA/D20 intoccate.
+- File produzione cambiati: `motore_nuovo/src/render/renderer.cpp` (solo questo). Diario/RIASSUNTO/ULTIMO_TURNO amministrativi. Nessun altro file; `GRAFICA/`, `../pi/`, `RICHIESTA.md`, `SCAMBIO.md`, `REGOLE_AUTO_GIOCATORE.md`, `giocatore_pose/`, `sprite_raw/giocatore/pose/` non toccati.
+- Build: `cmake --build UFFICIO/Officina/build --target prova_gate` exit 0.
+- Byte-identita': screenshot lv_03 pre `...w2_terra_baseline_0312` e post `...w2_terra_after_0312` `lv_03_foglie screenshot` exit 0 `GATE SCREENSHOT P1 OK`; `git diff --no-index base after` exit 0 no output.
+- Gate (eseguito in questo turno 03/12/2026 07:50): `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 `GATE T1: TUTTO OK` 6/6 `GATE PERCORSO OK` gara 4/4 replay IDENTICO `GATE SCREENSHOT P1 OK`.
+- CTest (eseguito in questo turno 03/12/2026 07:50): `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 27/27 (135.02 s).
+- Misure (gate, output-identico): smoke ms/frame medio 0.600-0.658 max ~2.8-3.2 (limite 20); CARICAMENTO livello ~4-6 ms init ~9-14 ms; replay 2x IDENTICO su 6/6.
+- Log: `UFFICIO/Officina/Test area/gate_t1.log`; output screenshot `UFFICIO/Officina/Test area/w2_terra_baseline_0312`, `UFFICIO/Officina/Test area/w2_terra_after_0312`, `UFFICIO/Officina/Test area/screenshot_p1`.
