@@ -111,16 +111,19 @@ cd "$SRC" || exit 1
 exec "$BUILD/sglavinated_runner" --fullscreen --data "$SRC" >/dev/shm/openrun.log 2>&1
 EOF
 chmod +x "$LANCIATORE" || errore "non riesco a rendere eseguibile $LANCIATORE."
+# Comando corto per giocare dal terminale, senza passare da EmulationStation
+# (utile senza controller): ~/openrun
+ln -sf "$LANCIATORE" "$HOME/openrun" || echo "    Avviso: non riesco a creare ~/openrun (si gioca lo stesso da Ports)."
 
 # 5. Come si gioca
 cat <<'EOF'
 
 5/5 Fatto: OpenRun e' nel menu Ports.
 
-COME SI GIOCA
-  1. Torna a EmulationStation: scrivi  emulationstation  e premi Invio
+COME SI GIOCA (la tastiera funziona subito, non c'e' niente da configurare)
+  Subito, da questo terminale:  ~/openrun   (Esc per uscire e tornare qui)
+  Oppure dal menu: scrivi  emulationstation  e scegli Ports > OpenRun
      (se eri collegato con ssh: sul Pi Start > Quit > Restart EmulationStation).
-  2. Scegli Ports > OpenRun.
 
 COMANDI            PAD                                  TASTIERA
   Sterzare         stick sinistro o croce               frecce sinistra/destra
@@ -132,8 +135,8 @@ COMANDI            PAD                                  TASTIERA
   USCIRE           Select + Start insieme               Esc
   (se A e B sembrano invertiti dipende dal pad: grilletti e stick vanno sempre)
 
-Uscendo dal gioco torni da solo a EmulationStation.
-Aggiornare: rilancia la stessa riga curl. Togliere: rm ~/RetroPie/roms/ports/OpenRun.sh
+Uscendo dal gioco torni dove eri (terminale o EmulationStation).
+Aggiornare: rilancia la stessa riga curl. Togliere: rm ~/RetroPie/roms/ports/OpenRun.sh ~/openrun
 Se lo schermo resta nero: cat /dev/shm/openrun.log
 EOF
 }
