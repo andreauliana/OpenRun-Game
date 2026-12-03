@@ -153,13 +153,15 @@ if [ -z "${SDL_VIDEO_KMSDRM_MODEID:-}${SDL_VIDEO_KMSDRM_MODELINE:-}" ]; then
         pref="$(head -n 1 "$c/modes" 2>/dev/null)"
         case "$pref" in [1-9]*x[1-9]*) ;; *) continue ;; esac
         pw="${pref%%x*}"; ph="${pref#*x}"; ph="${ph%%[!0-9]*}"
+        area=0
         while read -r m; do
             case "$m" in ""|*[!0-9x]*|x*|*x|*x*x*) continue ;; esac   # salta 1920x1080i e simili
             w="${m%%x*}"; h="${m#*x}"
             [ $((w * h)) -le $((1920 * 1200)) ] || continue
+            [ $((w * h)) -gt "$area" ] || continue
             d=$((w * ph - h * pw))
             [ "${d#-}" -le $((h * pw / 33)) ] || continue   # stesse proporzioni (+-3%)
-            modo="$m"; break
+            modo="$m"; area=$((w * h))
         done < "$c/modes"
         # nessun modo piu' piccolo con le stesse proporzioni: resta il preferito
         case "$pref" in *[!0-9x]*) ;; *) [ -n "$modo" ] || modo="$pref" ;; esac
