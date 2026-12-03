@@ -28,6 +28,35 @@ errore() {
     exit 1
 }
 
+# Aggiunge il sistema "Ports" a un es_systems.cfg di EmulationStation se manca.
+# RetroPie lo crea solo quando si installa il primo port dal suo menu: senza,
+# EmulationStation non mostra Ports anche se il file OpenRun.sh c'e'.
+# Si aggiunge solo il blocco "ports" (lo stesso che scrive RetroPie-Setup);
+# il file originale resta copiato accanto come .prima-di-openrun.
+aggiungi_ports_a_es() {
+    local conf="$1" sudo_cmd="$2"
+    [ -f "$conf" ] || return 2
+    grep -q "<name>ports</name>" "$conf" && return 0
+    local tmp blocco
+    tmp="$(mktemp)" || return 1
+    blocco="  <system>\n    <name>ports</name>\n    <fullname>Ports</fullname>\n    <path>$PORTS</path>\n    <extension>.sh .SH</extension>\n    <command>bash %ROM%</command>\n    <platform>pc</platform>\n    <theme>ports</theme>\n  </system>"
+    if grep -q "</systemList>" "$conf"; then
+        # il blocco va prima dell'ultima riga con </systemList>
+        awk -v b="$blocco" '{ r[NR] = $0; if ($0 ~ /<\/systemList>/) u = NR }
+            END { for (i = 1; i <= NR; i++) { if (i == u) { sub(/<\/systemList>.*/, "", r[i]); if (r[i] !~ /^[ \t]*$/) print r[i]; print b; print "</systemList>" } else print r[i] } }' \
+            "$conf" > "$tmp"
+    elif grep -q "<systemList */>" "$conf"; then
+        sed "s#<systemList */>#<systemList>\n$blocco\n</systemList>#" "$conf" > "$tmp"
+    else
+        rm -f "$tmp"; return 1
+    fi
+    grep -q "<name>ports</name>" "$tmp" && grep -q "</systemList>" "$tmp" || { rm -f "$tmp"; return 1; }
+    [ -f "$conf.prima-di-openrun" ] || $sudo_cmd cp -p "$conf" "$conf.prima-di-openrun" || { rm -f "$tmp"; return 1; }
+    $sudo_cmd cp "$tmp" "$conf" || { rm -f "$tmp"; return 1; }
+    rm -f "$tmp"
+    echo "    Aggiunto il sistema Ports a $conf (copia dell'originale: $conf.prima-di-openrun)"
+}
+
 # Tutto dentro main(): con "curl | bash" bash legge lo script intero prima di partire,
 # cosi' apt o sudo non possono "mangiarsi" le righe successive.
 main() {
@@ -114,6 +143,20 @@ chmod +x "$LANCIATORE" || errore "non riesco a rendere eseguibile $LANCIATORE."
 # Comando corto per giocare dal terminale, senza passare da EmulationStation
 # (utile senza controller): ~/openrun
 ln -sf "$LANCIATORE" "$HOME/openrun" || echo "    Avviso: non riesco a creare ~/openrun (si gioca lo stesso da Ports)."
+# EmulationStation: la voce Ports deve esistere. Si usa il file personale di
+# RetroPie se c'e' (vale al posto di quello di sistema), altrimenti quello di sistema.
+ES_LOCALE="/opt/retropie/configs/all/emulationstation/es_systems.cfg"
+ES_SISTEMA="/etc/emulationstation/es_systems.cfg"
+if [ -f "$ES_LOCALE" ]; then
+    aggiungi_ports_a_es "$ES_LOCALE" "" \
+        || echo "    Avviso: non riesco ad aggiungere Ports a $ES_LOCALE. Usa ~/openrun dal terminale."
+fi
+if [ -f "$ES_SISTEMA" ]; then
+    aggiungi_ports_a_es "$ES_SISTEMA" "sudo" \
+        || echo "    Avviso: non riesco ad aggiungere Ports a $ES_SISTEMA. Usa ~/openrun dal terminale."
+else
+    echo "    Avviso: non trovo $ES_SISTEMA (EmulationStation di RetroPie?). Usa ~/openrun dal terminale."
+fi
 
 # 5. Come si gioca
 cat <<'EOF'
@@ -123,6 +166,7 @@ cat <<'EOF'
 COME SI GIOCA (la tastiera funziona subito, non c'e' niente da configurare)
   Subito, da questo terminale:  ~/openrun   (Esc per uscire e tornare qui)
   Oppure dal menu: scrivi  emulationstation  e scegli Ports > OpenRun
+     (Ports compare solo dopo aver riavviato EmulationStation)
      (se eri collegato con ssh: sul Pi Start > Quit > Restart EmulationStation).
 
 COMANDI            PAD                                  TASTIERA
