@@ -137,7 +137,23 @@ cat > "$LANCIATORE" <<EOF || errore "non riesco a scrivere $LANCIATORE."
 #!/usr/bin/env bash
 # Creato da install_retropie.sh: avvia OpenRun. Messaggi dell'ultimo avvio in /dev/shm/openrun.log
 cd "$SRC" || exit 1
-exec "$BUILD/sglavinated_runner" --fullscreen --riempi --data "$SRC" >/dev/shm/openrun.log 2>&1
+# Risoluzione: mentre si gioca si usa quella preferita dal monitor (la prima della sua
+# lista), anche se il Pi e' impostato su un'altra: per esempio 1680x720 su un monitor
+# 16:9 resta in una fascia al centro. Uscendo dal gioco il Pi torna com'era.
+# Se si sceglie un modo video nel menu di avvio di RetroPie, vale quello.
+modo=""
+if [ -z "\${SDL_VIDEO_KMSDRM_MODEID:-}\${SDL_VIDEO_KMSDRM_MODELINE:-}" ]; then
+    for c in /sys/class/drm/card*-HDMI-A-*; do
+        [ "\$(cat "\$c/status" 2>/dev/null)" = connected ] || continue
+        modo="\$(head -n 1 "\$c/modes" 2>/dev/null)"
+        case "\$modo" in
+            [0-9]*x[0-9]*) export SDL_VIDEO_KMSDRM_MODELINE="\$modo"; break ;;
+            *) modo="" ;;
+        esac
+    done
+fi
+echo "monitor: modo preferito \${modo:-non letto}" >/dev/shm/openrun.log
+exec "$BUILD/sglavinated_runner" --fullscreen --riempi --data "$SRC" >>/dev/shm/openrun.log 2>&1
 EOF
 chmod +x "$LANCIATORE" || errore "non riesco a rendere eseguibile $LANCIATORE."
 # Comando corto per giocare dal terminale, senza passare da EmulationStation
