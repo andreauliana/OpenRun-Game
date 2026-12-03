@@ -38,7 +38,7 @@ sh comandi/v3.sh start
 Stato e stop: `sh comandi/v3.sh stato` e `sh comandi/v3.sh stop`. Pannello su http://localhost:8090 (la v4 usa la 8089).
 I nomi interni `V3` (`comandi/v3.sh`, `V3_BASE`) restano per compatibilita': i comandi come v4.
 Il motore va ricompilato al primo avvio (le cartelle `build*` non sono nel repo): `cd sglavinated_src && sh UFFICIO/Officina/TOOL/gate_t1.sh`.
-Sul Pi 400: `sh "<da aggiornare>/pi/compila_e_installa.sh"`.
+Sul Pi 400 con RetroPie, una riga dal terminale del Pi: `curl -sL https://raw.githubusercontent.com/andreauliana/OpenRun-Game/main/install_retropie.sh | bash` (dettagli e comandi in `pi/LEGGIMI.md`).
 
 ### Le 3 regole d'oro
 1. Un foglio, uno scrittore.
