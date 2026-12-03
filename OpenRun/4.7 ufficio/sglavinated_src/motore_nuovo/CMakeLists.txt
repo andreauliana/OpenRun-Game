@@ -99,6 +99,11 @@ add_library(sglavinated_core
 
 target_include_directories(sglavinated_core PRIVATE src)
 target_link_libraries(sglavinated_core PUBLIC xmp_lite)
+# GCC 8 (Raspberry Pi OS Buster): std::filesystem sta in una libreria a parte,
+# libstdc++fs. Dal GCC 9 in poi (e con clang del Mac) non serve.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 9)
+    target_link_libraries(sglavinated_core PUBLIC stdc++fs)
+endif()
 
 # ---------------------------------------------------------------------------
 # Target: sglavinated_runner — runner desktop/terminal con SDL2 (solo test).
