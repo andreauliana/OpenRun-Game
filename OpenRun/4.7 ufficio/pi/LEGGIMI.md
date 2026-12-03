@@ -33,6 +33,7 @@ Per aggiornare si rilancia la stessa riga: i salvataggi del Pi restano. Se c'e' 
 
 Se A e B sembrano invertiti dipende dal pad: grilletti e stick funzionano sempre uguale.
 Schermo nero o ritorno subito al menu: dal terminale `cat /dev/shm/openrun.log`.
+Se in EmulationStation mancava il sistema **Ports**, lo script lo aggiunge (copia dell'originale in `es_systems.cfg.prima-di-openrun`): compare dopo aver riavviato EmulationStation.
 Togliere il gioco: `rm ~/RetroPie/roms/ports/OpenRun.sh ~/openrun` (e se vuoi `rm -rf ~/OpenRun-Game`).
 
 ## Seconda strada: core libretro dentro RetroArch
