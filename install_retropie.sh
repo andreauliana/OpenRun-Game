@@ -133,28 +133,48 @@ echo
 echo "4/5 Aggiungo OpenRun al menu Ports"
 mkdir -p "$PORTS" || errore "non riesco a creare $PORTS."
 rm -f "$PORTS/Sglavinated Really Open.sh"   # nome vecchio, sostituito da OpenRun.sh
-cat > "$LANCIATORE" <<EOF || errore "non riesco a scrivere $LANCIATORE."
-#!/usr/bin/env bash
-# Creato da install_retropie.sh: avvia OpenRun. Messaggi dell'ultimo avvio in /dev/shm/openrun.log
+{
+    echo '#!/usr/bin/env bash'
+    echo "# Creato da install_retropie.sh: avvia OpenRun. Messaggi dell'ultimo avvio in /dev/shm/openrun.log"
+    printf 'SRC=%q\nBUILD=%q\n' "$SRC" "$BUILD"
+    cat <<'EOF'
 cd "$SRC" || exit 1
-# Risoluzione: mentre si gioca si usa quella preferita dal monitor (la prima della sua
-# lista), anche se il Pi e' impostato su un'altra: per esempio 1680x720 su un monitor
-# 16:9 resta in una fascia al centro. Uscendo dal gioco il Pi torna com'era.
-# Se si sceglie un modo video nel menu di avvio di RetroPie, vale quello.
+# Risoluzione: mentre si gioca si usa quella preferita dal monitor collegato (la prima
+# della sua lista) a 60 Hz; sopra 2560x1600 si prende il modo piu' grande fino a
+# 2560x1600 con le stesse proporzioni (meno lavoro per il Pi). Serve quando il Pi e'
+# impostato su un altro formato: per esempio 1680x720 su un monitor 16:10 resta in
+# una fascia al centro.
+# Uscendo dal gioco il Pi torna com'era. Un modo scelto nel menu di avvio di RetroPie
+# vale piu' di questo.
 modo=""
-if [ -z "\${SDL_VIDEO_KMSDRM_MODEID:-}\${SDL_VIDEO_KMSDRM_MODELINE:-}" ]; then
+if [ -z "${SDL_VIDEO_KMSDRM_MODEID:-}${SDL_VIDEO_KMSDRM_MODELINE:-}" ]; then
     for c in /sys/class/drm/card*-HDMI-A-*; do
-        [ "\$(cat "\$c/status" 2>/dev/null)" = connected ] || continue
-        modo="\$(head -n 1 "\$c/modes" 2>/dev/null)"
-        case "\$modo" in
-            [0-9]*x[0-9]*) export SDL_VIDEO_KMSDRM_MODELINE="\$modo"; break ;;
-            *) modo="" ;;
-        esac
+        [ "$(cat "$c/status" 2>/dev/null)" = connected ] || continue
+        pref="$(head -n 1 "$c/modes" 2>/dev/null)"
+        case "$pref" in [1-9]*x[1-9]*) ;; *) continue ;; esac
+        pw="${pref%%x*}"; ph="${pref#*x}"; ph="${ph%%[!0-9]*}"
+        while read -r m; do
+            case "$m" in ""|*[!0-9x]*|x*|*x|*x*x*) continue ;; esac   # salta 1920x1080i e simili
+            w="${m%%x*}"; h="${m#*x}"
+            [ $((w * h)) -le $((2560 * 1600)) ] || continue
+            d=$((w * ph - h * pw))
+            [ "${d#-}" -le $((h * pw / 33)) ] || continue   # stesse proporzioni (+-3%)
+            modo="$m"; break
+        done < "$c/modes"
+        # nessun modo piu' piccolo con le stesse proporzioni: resta il preferito
+        case "$pref" in *[!0-9x]*) ;; *) [ -n "$modo" ] || modo="$pref" ;; esac
+        [ -n "$modo" ] && break
     done
 fi
-echo "monitor: modo preferito \${modo:-non letto}" >/dev/shm/openrun.log
+if [ -n "$modo" ]; then
+    export SDL_VIDEO_KMSDRM_MODELINE="$modo@60"
+    echo "monitor: modo $modo a 60 Hz" >/dev/shm/openrun.log
+else
+    echo "monitor: modo del Pi, non cambiato" >/dev/shm/openrun.log
+fi
 exec "$BUILD/sglavinated_runner" --fullscreen --riempi --data "$SRC" >>/dev/shm/openrun.log 2>&1
 EOF
+} > "$LANCIATORE" || errore "non riesco a scrivere $LANCIATORE."
 chmod +x "$LANCIATORE" || errore "non riesco a rendere eseguibile $LANCIATORE."
 # Comando corto per giocare dal terminale, senza passare da EmulationStation
 # (utile senza controller): ~/openrun
