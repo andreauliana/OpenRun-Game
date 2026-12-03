@@ -24,14 +24,15 @@ Per aggiornare si rilancia la stessa riga: i salvataggi del Pi restano. Se c'e' 
 | Azione | Pad | Tastiera |
 |---|---|---|
 | Sterzare | stick sinistro o croce | frecce sinistra/destra |
-| Accelerare | grilletto destro (R2), B, o stick/croce su | freccia su, Z o Ctrl |
-| Frenare | grilletto sinistro (L2), A, o stick/croce giu' | freccia giu', X o Alt |
+| Accelerare | B (tasto in basso), R o R2, o stick/croce su | freccia su, Z o Ctrl |
+| Frenare | A (tasto a destra), L o L2, o stick/croce giu' | freccia giu', X o Alt |
 | Pausa / conferma | Start | Invio |
 | Brano successivo | Start + A | R |
 | Filtro CRT | - | C |
 | **Uscire** | **Select + Start insieme** | **Esc** |
 
-Se A e B sembrano invertiti dipende dal pad: grilletti e stick funzionano sempre uguale.
+Tasti come su un pad Super Nintendo (anche Retrolink e cloni USB); su un pad PlayStation Croce accelera e Cerchio frena.
+L'immagine si ingrandisce fino ai bordi dello schermo mantenendo le proporzioni (opzione `--riempi` nel lanciatore; `--stira` la allarga a tutto lo schermo).
 Schermo nero o ritorno subito al menu: dal terminale `cat /dev/shm/openrun.log`.
 Se in EmulationStation mancava il sistema **Ports**, lo script lo aggiunge (copia dell'originale in `es_systems.cfg.prima-di-openrun`): compare dopo aver riavviato EmulationStation.
 Togliere il gioco: `rm ~/RetroPie/roms/ports/OpenRun.sh ~/openrun` (e se vuoi `rm -rf ~/OpenRun-Game`).

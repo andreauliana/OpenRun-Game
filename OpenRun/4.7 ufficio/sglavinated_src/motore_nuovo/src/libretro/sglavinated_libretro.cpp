@@ -106,6 +106,8 @@ sgl::Pad leggiPad() {
         { RETRO_DEVICE_ID_JOYPAD_SELECT, Pad::Select },
         { RETRO_DEVICE_ID_JOYPAD_R2,     Pad::A },     // grilletto destro = accelera
         { RETRO_DEVICE_ID_JOYPAD_L2,     Pad::Down },  // grilletto sinistro = freno
+        { RETRO_DEVICE_ID_JOYPAD_R,      Pad::A },     // dorsale destro (pad SNES) = accelera
+        { RETRO_DEVICE_ID_JOYPAD_L,      Pad::Down },  // dorsale sinistro (pad SNES) = freno
     };
     sgl::u64 held = 0;
     for (const auto& m : mappa)
