@@ -480,8 +480,20 @@ void Renderer::drawTerraSospesa(const Road::ProjectedSeg& cur, const Road::Proje
                 // ogni pixel della battigia sfumata; precalcolato una volta per
                 // riga: stessi indici Bayer, stessi pixel, resa e replay IDENTICI.
                 const u8* bayerRigaSpiaggia = BAYER4[y & 3];
+                // V48 W2 (03/12, Pi 400): l'esito di `(f32)bayerRigaSpiaggia[x&3]
+                // + 0.5f < sogliaBayerSfuma` dipende solo dalla classe x&3 (4
+                // celle): operandi costanti per riga. Calcolato una volta in
+                // bayerCelle, STESSA espressione stessi operandi -> stesso bool
+                // per x, stessi pixel; ogni pixel fa una sola lettura. Nessuna
+                // costante di gameplay; drawPlayerCar/pose/REGOLA BLOCCATA/D20
+                // intoccate.
+                const bool bayerCelle[4] = {
+                    (f32)bayerRigaSpiaggia[0] + 0.5f < sogliaBayerSfuma,
+                    (f32)bayerRigaSpiaggia[1] + 0.5f < sogliaBayerSfuma,
+                    (f32)bayerRigaSpiaggia[2] + 0.5f < sogliaBayerSfuma,
+                    (f32)bayerRigaSpiaggia[3] + 0.5f < sogliaBayerSfuma};
                 for (i32 x = 0; x < Framebuffer::WIDTH; ++x)
-                    riga[x] = (f32)bayerRigaSpiaggia[x & 3] + 0.5f < sogliaBayerSfuma ? prato : sabbia;
+                    riga[x] = bayerCelle[x & 3] ? prato : sabbia;
             }
             continue;
         }
@@ -808,6 +820,19 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                 // riga: stessi indici Bayer, resa e replay IDENTICI.
                 const f32 sogliaBayer = misto * 16.0f;
                 const u8* bayerRigaMisto = BAYER4[y & 3];
+                // V48 W2 (03/12, Pi 400): l'esito di `(f32)bayerRigaMisto[x&3] +
+                // 0.5f < sogliaBayer` dipende solo dalla classe x&3 (4 celle):
+                // i due operandi sono costanti per riga e la cella ha solo 4
+                // valori possibili. Calcolata una volta per riga in bayerCelle,
+                // ogni pixel fa una sola lettura invece di conversione+add+compare.
+                // STESSA espressione, stessi operandi -> stesso bool per x,
+                // stessi pixel, resa e replay IDENTICI. Nessuna costante di
+                // gameplay; drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+                const bool bayerCelle[4] = {
+                    (f32)bayerRigaMisto[0] + 0.5f < sogliaBayer,
+                    (f32)bayerRigaMisto[1] + 0.5f < sogliaBayer,
+                    (f32)bayerRigaMisto[2] + 0.5f < sogliaBayer,
+                    (f32)bayerRigaMisto[3] + 0.5f < sogliaBayer};
                 // V48 W2 (02/12, Pi 400): nella fascia di cambio tema, a ramo
                 // singolo e senza clip galleria, la carreggiata [carrLx,carrRx]
                 // viene riscritta subito dopo da hline road (riga 891): il blend
@@ -818,12 +843,12 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                     const i32 lxPrato = std::min(tx1, carrLx - 1);
                     const i32 rxPrato = std::max(tx0, carrRx + 1);
                     for (i32 x = tx0; x <= lxPrato; ++x)
-                        riga[x] = (f32)bayerRigaMisto[x & 3] + 0.5f < sogliaBayer ? grassNuovoTema : grassQui;
+                        riga[x] = bayerCelle[x & 3] ? grassNuovoTema : grassQui;
                     for (i32 x = rxPrato; x <= tx1; ++x)
-                        riga[x] = (f32)bayerRigaMisto[x & 3] + 0.5f < sogliaBayer ? grassNuovoTema : grassQui;
+                        riga[x] = bayerCelle[x & 3] ? grassNuovoTema : grassQui;
                 } else {
                     for (i32 x = tx0; x <= tx1; ++x)
-                        riga[x] = (f32)bayerRigaMisto[x & 3] + 0.5f < sogliaBayer ? grassNuovoTema : grassQui;
+                        riga[x] = bayerCelle[x & 3] ? grassNuovoTema : grassQui;
                 }
             } else if (carrRx >= carrLx && !clipTerraGalleria) {
                 // Prato solo ai lati della carreggiata (vedi sopra): la fascia
