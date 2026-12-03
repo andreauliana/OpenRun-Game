@@ -134,6 +134,30 @@ if(EMSCRIPTEN)
 endif()
 
 find_package(SDL2 QUIET)
+# SDL2 vecchie (2.0.9/2.0.10 di Debian Buster e di RetroPie sul Pi) danno solo
+# variabili, senza i target SDL2::SDL2: si crea il target da pkg-config o dalle variabili.
+if(NOT TARGET SDL2::SDL2)
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND)
+        pkg_check_modules(SDL2_PC QUIET IMPORTED_TARGET sdl2)
+    endif()
+    if(TARGET PkgConfig::SDL2_PC)
+        add_library(SDL2::SDL2 INTERFACE IMPORTED)
+        set_target_properties(SDL2::SDL2 PROPERTIES INTERFACE_LINK_LIBRARIES PkgConfig::SDL2_PC)
+        set(SDL2_FOUND TRUE)
+    elseif(SDL2_FOUND AND SDL2_LIBRARIES)
+        string(STRIP "${SDL2_LIBRARIES}" SGL_SDL2_LIBS)
+        add_library(SDL2::SDL2 INTERFACE IMPORTED)
+        set_target_properties(SDL2::SDL2 PROPERTIES
+            INTERFACE_INCLUDE_DIRECTORIES "${SDL2_INCLUDE_DIRS}"
+            INTERFACE_LINK_LIBRARIES "${SGL_SDL2_LIBS}")
+    else()
+        set(SDL2_FOUND FALSE)
+    endif()
+    if(TARGET SDL2::SDL2)
+        message(STATUS "SDL2 senza target CMake (versione vecchia): uso pkg-config/variabili.")
+    endif()
+endif()
 find_package(SDL2_image CONFIG QUIET) # PNG (cartelloni sponsor) nel runner di test; target SDL2_image::SDL2_image
 if(NOT TARGET SDL2_image::SDL2_image AND NOT TARGET SDL2::SDL2_image)
     find_package(PkgConfig QUIET)
@@ -147,7 +171,10 @@ if(SDL2_FOUND)
         src/runner/sponsor_loader.cpp
     )
     target_include_directories(sglavinated_runner PRIVATE src)
-    target_link_libraries(sglavinated_runner PRIVATE sglavinated_core SDL2::SDL2 SDL2::SDL2main)
+    target_link_libraries(sglavinated_runner PRIVATE sglavinated_core SDL2::SDL2)
+    if(TARGET SDL2::SDL2main) # serve su Windows/Mac; le SDL2 vecchie su Linux non lo hanno
+        target_link_libraries(sglavinated_runner PRIVATE SDL2::SDL2main)
+    endif()
     if(TARGET SDL2_image::SDL2_image)
         target_link_libraries(sglavinated_runner PRIVATE SDL2_image::SDL2_image)
         target_compile_definitions(sglavinated_runner PRIVATE SGL_HAVE_SDL2_IMAGE)
