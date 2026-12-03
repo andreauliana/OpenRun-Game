@@ -137,7 +137,7 @@ cat > "$LANCIATORE" <<EOF || errore "non riesco a scrivere $LANCIATORE."
 #!/usr/bin/env bash
 # Creato da install_retropie.sh: avvia OpenRun. Messaggi dell'ultimo avvio in /dev/shm/openrun.log
 cd "$SRC" || exit 1
-exec "$BUILD/sglavinated_runner" --fullscreen --data "$SRC" >/dev/shm/openrun.log 2>&1
+exec "$BUILD/sglavinated_runner" --fullscreen --riempi --data "$SRC" >/dev/shm/openrun.log 2>&1
 EOF
 chmod +x "$LANCIATORE" || errore "non riesco a rendere eseguibile $LANCIATORE."
 # Comando corto per giocare dal terminale, senza passare da EmulationStation
@@ -171,13 +171,13 @@ COME SI GIOCA (la tastiera funziona subito, non c'e' niente da configurare)
 
 COMANDI            PAD                                  TASTIERA
   Sterzare         stick sinistro o croce               frecce sinistra/destra
-  Accelerare       grilletto destro (R2), B, o su       freccia su, Z o Ctrl
-  Frenare          grilletto sinistro (L2), A, o giu'   freccia giu', X o Alt
+  Accelerare       B (in basso), R o R2, o su           freccia su, Z o Ctrl
+  Frenare          A (a destra), L o L2, o giu'         freccia giu', X o Alt
   Pausa/conferma   Start                                Invio
   Brano dopo       Start + A                            R
   Filtro CRT       -                                    C
   USCIRE           Select + Start insieme               Esc
-  (se A e B sembrano invertiti dipende dal pad: grilletti e stick vanno sempre)
+  (tasti come su un pad Super Nintendo; PlayStation: Croce accelera, Cerchio frena)
 
 Uscendo dal gioco torni dove eri (terminale o EmulationStation).
 Aggiornare: rilancia la stessa riga curl. Togliere: rm ~/RetroPie/roms/ports/OpenRun.sh ~/openrun
