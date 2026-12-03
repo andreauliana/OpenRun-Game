@@ -1508,16 +1508,23 @@ void Renderer::drawPilone(const Road::ProjectedSeg& p) {
     const i32 cima = deck - (i32)(TORRE_SOPRA * pxY);
     const i32 w = std::clamp((i32)(pxUnita * TORRE_LARGHEZZA), 1, 60);
     const i32 xs[2] = {(i32)(p.screenX - hw * TORRE_DISTANZA), (i32)(p.screenX + hw * TORRE_DISTANZA)};
+    // V48 W2 (Pi 400): w costante della chiamata; w/2, max(0,w/4) e w>=4 dipendono
+    // solo da w, non da cx. Prima ricalcolati per torre e per la trave. Hoistati
+    // una volta con gli STESSI operandi e lo STESSO ordine: stessi interi, stessi
+    // pixel, resa e replay IDENTICI. drawPlayerCar/pose/D20 intoccate.
+    const i32 w2 = w / 2;
+    const i32 luceW = std::max(0, w / 4);
+    const bool filo = w >= 4;
     for (i32 cx : xs) {
         if (cx + w < 0 || cx - w >= Framebuffer::WIDTH) continue;
-        fb_.fillRect(cx - w / 2, cima, cx + w / 2, base, 0xFF3C3C4Au);
-        fb_.fillRect(cx - w / 2, cima, cx - w / 2 + std::max(0, w / 4), base, 0xFF707084u); // lato in luce
-        if (w >= 4) fb_.fillRect(cx, cima, cx, base, tema_.rumbleAlt); // filo di luce del tema
+        fb_.fillRect(cx - w2, cima, cx + w2, base, 0xFF3C3C4Au);
+        fb_.fillRect(cx - w2, cima, cx - w2 + luceW, base, 0xFF707084u); // lato in luce
+        if (filo) fb_.fillRect(cx, cima, cx, base, tema_.rumbleAlt); // filo di luce del tema
     }
     // Trave del portale e filo di luce del tema sotto.
     const i32 trave = std::max(1, (i32)(TORRE_TRAVE * pxY));
-    fb_.fillRect(xs[0] - w / 2, cima, xs[1] + w / 2, cima + trave, 0xFF2E2E3Cu);
-    fb_.hline(xs[0] + w / 2, xs[1] - w / 2, cima + trave, tema_.rumbleAlt);
+    fb_.fillRect(xs[0] - w2, cima, xs[1] + w2, cima + trave, 0xFF2E2E3Cu);
+    fb_.hline(xs[0] + w2, xs[1] - w2, cima + trave, tema_.rumbleAlt);
 }
 
 void Renderer::drawLampada(i32 x, i32 y, i32 r, u32 colore, bool accesa) {
