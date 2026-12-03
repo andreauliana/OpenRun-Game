@@ -3,21 +3,39 @@
 Aggiunge solo il file `~/RetroPie/roms/ports/OpenRun.sh`: emulatori, SDL2 di RetroPie e configurazioni restano come sono
 (lo script installa solo i pacchetti che mancano, senza aggiornare quelli presenti).
 
-| Passo | Comando |
-|---|---|
-| 1. Sul Pi apri il terminale (F4 da EmulationStation, oppure `ssh pi@retropie.local` dal Mac) | |
-| 2. Scarica il gioco (una volta) | `git clone https://github.com/andreauliana/OpenRun-Game ~/OpenRun-Game` |
-| 3. Compila e aggiungi a Ports (qualche minuto) | `sh ~/OpenRun-Game/OpenRun/"4.7 ufficio"/pi/compila_e_installa.sh` |
-| 4. Torna al menu | `emulationstation` (se eri uscito con F4), oppure Start > Quit > Restart EmulationStation |
-| 5. Gioca | menu **Ports** > "OpenRun" |
+## Installare o aggiornare: una riga
 
-- Aggiornare: `cd ~/OpenRun-Game && git pull`, poi ripeti il passo 3.
-- Uscita dal gioco: Select + Start sul pad, oppure ESC sulla tastiera.
-- Togliere il gioco: `rm ~/RetroPie/roms/ports/OpenRun.sh` (e se vuoi `rm -rf ~/OpenRun-Game`).
+1. Sul Pi apri il terminale: **F4** da EmulationStation (oppure `ssh pi@retropie.local` dal Mac).
+2. Scrivi e premi Invio:
+
+   `curl -sL https://raw.githubusercontent.com/andreauliana/OpenRun-Game/main/install_retropie.sh | bash`
+
+Lo script (`install_retropie.sh`, nella radice del repo) scarica l'ultima `main` (la versione del Mac) in `~/OpenRun-Game`,
+la compila (5-15 minuti la prima volta), aggiunge OpenRun a Ports e alla fine stampa come si gioca.
+Per aggiornare si rilancia la stessa riga: i salvataggi del Pi restano. Se c'e' un problema si ferma con una riga **ERRORE:**.
+
+## Come si gioca
+
+1. Torna a EmulationStation: scrivi `emulationstation` (se eri uscito con F4), oppure Start > Quit > Restart EmulationStation.
+2. Scegli **Ports** > **OpenRun**. Uscendo dal gioco torni da solo a EmulationStation.
+
+| Azione | Pad | Tastiera |
+|---|---|---|
+| Sterzare | stick sinistro o croce | frecce sinistra/destra |
+| Accelerare | grilletto destro (R2), B, o stick/croce su | freccia su, Z o Ctrl |
+| Frenare | grilletto sinistro (L2), A, o stick/croce giu' | freccia giu', X o Alt |
+| Pausa / conferma | Start | Invio |
+| Brano successivo | Start + A | R |
+| Filtro CRT | - | C |
+| **Uscire** | **Select + Start insieme** | **Esc** |
+
+Se A e B sembrano invertiti dipende dal pad: grilletti e stick funzionano sempre uguale.
+Schermo nero o ritorno subito al menu: dal terminale `cat /dev/shm/openrun.log`.
+Togliere il gioco: `rm ~/RetroPie/roms/ports/OpenRun.sh` (e se vuoi `rm -rf ~/OpenRun-Game`).
 
 ## Seconda strada: core libretro dentro RetroArch
 
-Build separata (cartella `build_libretro`, niente SDL). Stessi passi 1, 2, 4 e 5; al passo 3 usa:
+Build separata (cartella `build_libretro`, niente SDL). Prima installa il gioco con la riga sopra, poi:
 
 `sh ~/OpenRun-Game/OpenRun/"4.7 ufficio"/pi/compila_core_retroarch.sh`
 
