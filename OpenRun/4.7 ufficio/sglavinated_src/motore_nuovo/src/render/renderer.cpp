@@ -483,17 +483,19 @@ void Renderer::drawTerraSospesa(const Road::ProjectedSeg& cur, const Road::Proje
                 // V48 W2 (03/12, Pi 400): l'esito di `(f32)bayerRigaSpiaggia[x&3]
                 // + 0.5f < sogliaBayerSfuma` dipende solo dalla classe x&3 (4
                 // celle): operandi costanti per riga. Calcolato una volta in
-                // bayerCelle, STESSA espressione stessi operandi -> stesso bool
-                // per x, stessi pixel; ogni pixel fa una sola lettura. Nessuna
-                // costante di gameplay; drawPlayerCar/pose/REGOLA BLOCCATA/D20
-                // intoccate.
-                const bool bayerCelle[4] = {
-                    (f32)bayerRigaSpiaggia[0] + 0.5f < sogliaBayerSfuma,
-                    (f32)bayerRigaSpiaggia[1] + 0.5f < sogliaBayerSfuma,
-                    (f32)bayerRigaSpiaggia[2] + 0.5f < sogliaBayerSfuma,
-                    (f32)bayerRigaSpiaggia[3] + 0.5f < sogliaBayerSfuma};
+                // spiaggiaPx, STESSA espressione stessi operandi -> stesso bool
+                // per x; anche la scelta `? prato : sabbia` e' costante per
+                // cella, precalcolata nella tabella u32. Per pixel resta una
+                // sola lettura, niente branch. Stesso u32 per x, stessi pixel,
+                // resa e replay IDENTICI. Nessuna costante di gameplay;
+                // drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+                const u32 spiaggiaPx[4] = {
+                    ((f32)bayerRigaSpiaggia[0] + 0.5f < sogliaBayerSfuma) ? prato : sabbia,
+                    ((f32)bayerRigaSpiaggia[1] + 0.5f < sogliaBayerSfuma) ? prato : sabbia,
+                    ((f32)bayerRigaSpiaggia[2] + 0.5f < sogliaBayerSfuma) ? prato : sabbia,
+                    ((f32)bayerRigaSpiaggia[3] + 0.5f < sogliaBayerSfuma) ? prato : sabbia};
                 for (i32 x = 0; x < Framebuffer::WIDTH; ++x)
-                    riga[x] = bayerCelle[x & 3] ? prato : sabbia;
+                    riga[x] = spiaggiaPx[x & 3];
             }
             continue;
         }
@@ -507,8 +509,32 @@ void Renderer::drawTerraSospesa(const Road::ProjectedSeg& cur, const Road::Proje
             // indici Bayer, stesso colore, resa e replay IDENTICI.
             const u8* bayerRiga = BAYER4[y & 3];
             const u32 acquaCol = tema_.acqua;
+            // V48 W2 (03/12, Pi 400): l'esito di `bayerRiga[(x + shiftSchiuma)
+            // & 3] < 8` ha solo 4 possibilita' per riga (cella x&3; `bayerRiga`
+            // e `shiftSchiuma` costanti per riga, stessa cella -> stesso bool).
+            // Precalcolato una volta in schiumaCelle[4]; `(x + shiftSchiuma) & 3
+            // == (x&3 + shiftSchiuma) & 3`. Per pixel resta una sola lettura.
+            // STESSA espressione, stessi operandi, stesso ordine -> stesso bool,
+            // stessi pixel, resa e replay IDENTICI. Nessuna costante di gameplay;
+            // drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+            const bool schiumaCelle[4] = {
+                bayerRiga[(shiftSchiuma + 0) & 3] < 8,
+                bayerRiga[(shiftSchiuma + 1) & 3] < 8,
+                bayerRiga[(shiftSchiuma + 2) & 3] < 8,
+                bayerRiga[(shiftSchiuma + 3) & 3] < 8};
+            // V48 W2 (03/12, Pi 400): anche il colore finale ha solo 4 valori
+            // per riga; la scelta `schiuma ? 0xFFF0F4F8u : acquaCol` e' costante
+            // per cella. Precalcolata in schiumaPx[4]: per pixel resta una sola
+            // lettura, niente branch. STESSO u32 per x, stessi pixel, resa e
+            // replay IDENTICI. Nessuna costante di gameplay; drawPlayerCar/pose/
+            // REGOLA BLOCCATA/D20 intoccate.
+            const u32 schiumaPx[4] = {
+                schiumaCelle[0] ? 0xFFF0F4F8u : acquaCol,
+                schiumaCelle[1] ? 0xFFF0F4F8u : acquaCol,
+                schiumaCelle[2] ? 0xFFF0F4F8u : acquaCol,
+                schiumaCelle[3] ? 0xFFF0F4F8u : acquaCol};
             for (i32 x = 0; x < Framebuffer::WIDTH; ++x)
-                riga[x] = bayerRiga[(x + shiftSchiuma) & 3] < 8 ? 0xFFF0F4F8u : acquaCol;
+                riga[x] = schiumaPx[x & 3];
             continue;
         }
         fb_.hline(0, Framebuffer::WIDTH - 1, y, acqua);
@@ -2255,23 +2281,41 @@ void Renderer::drawLuceGalleria(i32 cx, i32 cy, i32 w, bool accesa) {
         u32* riga = fb_.data() + (size_t)py * Framebuffer::WIDTH;
         const u8* src = s->pixels.data() + (size_t)ty * s->width;
         i32 numQ = numQIniziale, numR = numRIniziale;
-        for (i32 px = xA; px <= xB; ++px) {
-            const u8 idx = src[numQ];
-            numQ += passoQ;
-            numR += passoR;
-            // V48 W2 (02/12, Turno 2, Pi 400): numR e' sempre in [0,w) e passoR
-            // = s->width % w e' in [0,w), quindi numR+passoR < 2*w: il vecchio
-            // `while (numR >= w) { ... }` non poteva mai eseguire piu' di UNA
-            // sottrazione. Un `if` fa esattamente la stessa singola correzione
-            // (quoziente e resto identici per ogni pixel), senza il test di
-            // rientro del ciclo nel loop piu' caldo della lampada di galleria
-            // (decine di lampade per trapezio in lv_02/lv_05). Stessi idx di
-            // texel, stessi pixel, resa e replay IDENTICI; drawPlayerCar/pose/
-            // REGOLA BLOCCATA/D20 intoccate.
-            if (numR >= w) { numR -= w; ++numQ; }
-            const u32 c = usaPalettaSprite ? lucePalLut_[idx] : (idx ? pal_[palBaseLuce + idx] : 0u);
-            // V48 W2 (28/11): LUT bit-identica a lerpColore(c, 0xFF101018u, 0.6f).
-            if ((c >> 24) != 0) riga[px] = accesa ? c : vetroSpento(c); // rotta: vetro spento
+        // V48 W2 (02/12, Turno 2, Pi 400): numR e' sempre in [0,w) e passoR
+        // = s->width % w e' in [0,w), quindi numR+passoR < 2*w: il vecchio
+        // `while (numR >= w) { ... }` non poteva mai eseguire piu' di UNA
+        // sottrazione. Un `if` fa esattamente la stessa singola correzione
+        // (quoziente e resto identici per ogni pixel), senza il test di
+        // rientro del ciclo nel loop piu' caldo della lampada di galleria
+        // (decine di lampade per trapezio in lv_02/lv_05). Stessi idx di
+        // texel, stessi pixel, resa e replay IDENTICI; drawPlayerCar/pose/
+        // REGOLA BLOCCATA/D20 intoccate.
+        // V48 W2 (03/12, Pi 400): `accesa` e' costante per tutta la chiamata;
+        // il ternario `accesa ? c : vetroSpento(c)` veniva rivalutato a ogni
+        // pixel. Specializzati i due casi una volta per riga: accesa==true
+        // scrive `c` (identico a `accesa ? c : ...`), accesa==false scrive
+        // `vetroSpento(c)` (identico a `accesa ? ... : vetroSpento(c)`).
+        // Stessi operandi (c per pixel invariato), stessa condizione
+        // `(c >> 24) != 0`, stessi pixel, resa e replay IDENTICI.
+        // V48 W2 (28/11): LUT bit-identica a lerpColore(c, 0xFF101018u, 0.6f).
+        if (accesa) {
+            for (i32 px = xA; px <= xB; ++px) {
+                const u8 idx = src[numQ];
+                numQ += passoQ;
+                numR += passoR;
+                if (numR >= w) { numR -= w; ++numQ; }
+                const u32 c = usaPalettaSprite ? lucePalLut_[idx] : (idx ? pal_[palBaseLuce + idx] : 0u);
+                if ((c >> 24) != 0) riga[px] = c;
+            }
+        } else {
+            for (i32 px = xA; px <= xB; ++px) { // rotta: vetro spento
+                const u8 idx = src[numQ];
+                numQ += passoQ;
+                numR += passoR;
+                if (numR >= w) { numR -= w; ++numQ; }
+                const u32 c = usaPalettaSprite ? lucePalLut_[idx] : (idx ? pal_[palBaseLuce + idx] : 0u);
+                if ((c >> 24) != 0) riga[px] = vetroSpento(c);
+            }
         }
     }
 }

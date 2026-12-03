@@ -1,4 +1,4 @@
-# RIASSUNTO — @capo (2026-12-03, Turno 1 ora 0/12 agg)
+# RIASSUNTO — @capo (2026-12-03, Turno 1 ora 1/12)
 
 - **Tappa:** V48 [~] Pi 400/RetroPie/60 fps. Legacy 08/11+vocabolario+drawPlayerCar/pose REGOLA BLOCCATA. 60 Hz solo.
 - **Decisioni:** D20 CHIUSA B. ANDREA_REVIEW §7 nessuna aperta, nessuna RISPOSTA nuova. D21-agg: DEFAULT A (nessun tocco GRAFICA/residui auto Andrea), attende conferma Andrea/Claude.

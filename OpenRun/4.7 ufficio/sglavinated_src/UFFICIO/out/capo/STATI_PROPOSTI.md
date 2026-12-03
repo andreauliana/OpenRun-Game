@@ -1,6 +1,6 @@
-# STATI PROPOSTI — @capo (Turno 1, ora 0/12 agg, 2026-12-03)
+# STATI PROPOSTI — @capo (Turno 1, ora 1/12, 2026-12-03)
 
-Fonti: TAPPE.md, ANDREA_REVIEW.md (prec. ass., D20 CHIUSA B, §7 nessuna aperta, nessuna RISPOSTA nuova), DIREZIONE_ARTISTICA.md, CONTROLLO.md, AGENTS.md, RICHIESTA_APERTA.md, SCAMBIO_RECENTE.md, STATO_CORRENTE.md, REGISTRO_REVISIONI.md, handoff dev/jr/grafico/Officina. CHK SCAMBIO_RECENTE 5-7 = controlli automatici, non peer review. Gate non rieseguito dal capo.
+Fonti: TAPPE.md, ANDREA_REVIEW.md (prec. ass., D20 CHIUSA B, §7 nessuna aperta, nessuna RISPOSTA nuova), DIREZIONE_ARTISTICA.md, CONTROLLO.md, AGENTS.md, RICHIESTA_APERTA.md, SCAMBIO_RECENTE.md, STATO_CORRENTE.md, REGISTRO_REVISIONI.md, handoff dev/jr/grafico. CHK SCAMBIO_RECENTE 5-7 = controlli automatici, non peer review. Gate non rieseguito dal capo.
 
 ## Tappa attiva / Gate
 - **V48 [~] — Pi 400, RetroPie, 60 fps** (RICHIESTA_APERTA). V47 sostituito, lavoro resta. Legacy 08/11/vocabolario/drawPlayerCar/pose REGOLA BLOCCATA.
@@ -12,7 +12,7 @@ Fonti: TAPPE.md, ANDREA_REVIEW.md (prec. ass., D20 CHIUSA B, §7 nessuna aperta,
 |---|---|---|---|
 | CP-001 | CHIUSO (confermato) | Gate T1 20/11 exit 0; review indipendente positiva. | Nessuna. |
 | CP-002 | APERTO | Strumenti Python: nessuna review indipendente/chiusura registrata. | Assegnare revisore indipendente o confermare irrilevanza con evidenza. |
-| CP-003 | APERTO | Status Officina: nessuna review indipendente registrata; handoff/status parzialmente stantio. | Allineare a handoff correnti; assegnare revisore indipendente. |
+| CP-003 | APERTO | Status Officina: nessuna review indipendente registrata. | Allineare a handoff correnti; assegnare revisore indipendente. |
 | CP-004 | APERTO | Asset grafici: nessuna review indipendente registrata. | Revisione catalogo/licenze con evidenza; revisore diverso da @grafico. |
 | CP-005 | CHIUSO (confermato) | Evidenze/review registrate. | Nessuna. |
 | CP-006 | CHIUSO (confermato) | Evidenze/review registrate. | Nessuna. |
@@ -22,7 +22,7 @@ Fonti: TAPPE.md, ANDREA_REVIEW.md (prec. ass., D20 CHIUSA B, §7 nessuna aperta,
 ## Deleghe (ruoli AGENTS.md)
 | Task V48 | Responsabile | Revisore indipendente | Percorsi scrivibili (task) | Criteri / prova |
 |---|---|---|---|---|
-| W2 no-regressione Mac + prossimo passo funzione pesante (renderer/oggetti/CRT, non player car) | @developer | @developer-junior | `motore_nuovo/src/**` assegnato, `UFFICIO/out/developer/ULTIMO_TURNO.md`, `UFFICIO/Officina/STATUS_OFFICINA.md` | replay IDENTICO; gate_t1 o prova_gate dedicata + run_tests/ctest 27/27 exit 0; no regressione Mac; no drawPlayerCar/pose/D20. |
+| W2 no-regressione Mac + prossimo passo funzione pesante (renderer/oggetti/CRT, non player car) | @developer | @developer-junior | `motore_nuovo/src/**` assegnato, `UFFICIO/out/developer/ULTIMO_TURNO.md`, `UFFICIO/Officina/STATUS_OFFICINA.md` | replay IDENTICO; gate_t1/prova_gate + run_tests/ctest 27/27 exit 0; no regressione Mac; no drawPlayerCar/pose/D20. |
 | W3 60 fps costanti (soak 6 livelli, nessun frame >16,7 ms) | @developer | @developer-junior | `motore_nuovo/src/**`, `UFFICIO/Officina/Test area/` log | evidenza per livello/frame/funzione; exit code e misure. |
 | W4 caricamento leggero | @developer | @developer-junior | `motore_nuovo/src/**`, dati lettura assegnati | log CARICAMENTO, nessuna lettura doppia/conversione ripetuta; dati/resa identici. |
 | WJ2 review ogni passo dev | @developer-junior | @developer / @capo verifica | `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`, `REVIEW_V48.md` | comando+exit code; replay/confronto; rilievi bloccanti o POSITIVO; segnalare incoerenze handoff. |
@@ -30,7 +30,7 @@ Fonti: TAPPE.md, ANDREA_REVIEW.md (prec. ass., D20 CHIUSA B, §7 nessuna aperta,
 | Monitoraggio CP/stato, niente chiusura senza prova | @capo | — (non revisore tecnico) | `UFFICIO/Checkpoint Revision/*`, `UFFICIO/out/capo/STATI_PROPOSTI.md`, `UFFICIO/bacheche/capo/*` | registro append-only; STATO+REGISTRO+STATI coerenti; CP chiusi solo con gate/review/decisione registrati. |
 
 ## Verifiche registrate (handoff, non rieseguite dal capo)
-- Dev 03/12 07:50: W2 drawTerraSospesa spiaggia output-identico (`renderer.cpp`); `gate_t1.sh` exit 0 GATE T1 TUTTO OK 6/6, gara 4/4 replay IDENTICO, P1 OK; `run_tests.sh` exit 0 ctest 27/27 135.02s. Dev 02/12 13:30: tentativo `misura_pi` negato da shell, exit n/d, nessun codice modificato.
+- Dev 03/12 07:50: W2 drawTerraSospesa spiaggia output-identico (`renderer.cpp`); `gate_t1.sh` exit 0 GATE T1 TUTTO OK 6/6, gara 4/4 replay IDENTICO, P1 OK; `run_tests.sh` exit 0 ctest 27/27 135.02s. Dev 02/12 13:30: misura_pi negato da shell, exit n/d.
 - Jr 03/12 08:04: WJ2 POSITIVA su dev 07:39+07:50; `run_tests.sh` exit 0 ctest 27/27 136.38s; `prova_gate lv_03_foglie smoke` exit 0 GATE OK replay 2x IDENTICO. Nota non bloccante: ULTIMO_TURNO dev 07:50 cita solo drawTerraSospesa.
 - Gf 03/12 08:11: `vg3_controllo.py` exit 0; skyline 6/6; oggetti 80/80; 0 conversioni; WG2 fermo.
 
