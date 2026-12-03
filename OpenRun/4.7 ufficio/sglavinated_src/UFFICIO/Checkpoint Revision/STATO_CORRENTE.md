@@ -1,15 +1,15 @@
 # Stato corrente — OpenRun 4.7
 
-> Scheda di avvio. Aggiornata: 2026-12-03 (Turno 1 ora 0/12, @capo). Fonti: TAPPE, ANDREA_REVIEW (prec. ass., D20 CHIUSA B, §7 nessuna aperta), DIREZIONE_ARTISTICA, CONTROLLO, AGENTS, RICHIESTA_APERTA, SCAMBIO_RECENTE, handoff ruoli, CP-001..008. Legacy 08/11+vocabolario+drawPlayerCar/pose REGOLA BLOCCATA. V48 [~]. 60 Hz solo. CHK SCAMBIO_RECENTE = controlli auto, non peer review. Gate non rieseguito dal capo.
+> Scheda di avvio. Aggiornata: 2026-12-03 (Turno 1 ora 0/12 verifica, @capo). Fonti: TAPPE, ANDREA_REVIEW (prec. ass., D20 CHIUSA B, §7 nessuna aperta), DIREZIONE_ARTISTICA, CONTROLLO, AGENTS, RICHIESTA_APERTA, SCAMBIO_RECENTE, handoff ruoli, CP-001..008. Legacy 08/11+vocabolario+drawPlayerCar/pose REGOLA BLOCCATA. V48 [~]. 60 Hz solo. CHK SCAMBIO_RECENTE = controlli auto, non peer review. Gate non rieseguito dal capo.
 
 | Campo | Stato |
 |---|---|
 | Fase | v4.7: **V48 [~] — Pi 400, RetroPie, 60 fps** (RICHIESTA_APERTA). V47 sostituito, lavoro resta. Base legacy 08/11/vocabolario NON si toccano. |
 | Ultimo checkpoint | **CP-008 CHIUSO** (01/12). CP-001/005/006/007 CHIUSI. CP-002/003/004 APERTI (nessuna review indipendente). |
-| Stato attività | Dev 03/12 11:34: W2 `drawCuspideBivio` hoist `d` per-pixel output-identico; `gate_t1.sh` exit 0 GATE T1 TUTTO OK 6/6 gara 4/4 P1 OK; `run_tests.sh` exit 0 ctest 27/27 130.47s. Jr 03/12 11:19: WJ2 POSITIVO su `drawPannelloFreccia`; `run_tests.sh` exit 0 ctest 27/27 132.41s; `prova_gate ... screenshot` exit 0 GATE SCREENSHOT P1 OK; gate_t1 non eseguito da jr. Gf 03/12 11:50: WG2 fermo; `vg3_controllo.py` exit 0; skyline 6/6; oggetti 80/80; 0 conversioni. |
+| Stato attività | Dev 03/12 11:34: W2 `drawCuspideBivio` hoist `d` per-pixel output-identico; `gate_t1.sh` exit 0 GATE T1 TUTTO OK 6/6 gara 4/4 P1 OK; `run_tests.sh` exit 0 ctest 27/27 130.47s. Jr 03/12 11:19: WJ2 POSITIVO su `drawPannelloFreccia`; `run_tests.sh` exit 0 ctest 27/27 132.41s; `prova_gate ... screenshot` exit 0 GATE SCREENSHOT P1 OK. Gf 03/12 11:50: WG2 fermo; `vg3_controllo.py` exit 0; skyline 6/6; oggetti 80/80; 0 conversioni. |
 | Sorgenti attivi | `motore_nuovo/`, `GRAFICA/`, `UFFICIO/Officina/TOOL/`. Scrittura solo `UFFICIO/` e `motore_nuovo/` se richiesto. |
 | Ruoli | @capo, @developer, @developer-junior, @grafico (AGENTS.md). |
-| Review | Peer review dev↔jr. Ultima: jr 03/12 11:19 WJ2 POSITIVO su dev `drawPannelloFreccia` (output-identico per costruzione; byte-identità OLD-vs-NEW non fatta da jr per permesso git stash negato). 0 CP nuovi chiudibili. |
+| Review | Peer review dev↔jr. Ultima: jr 03/12 11:19 WJ2 POSITIVO su dev `drawPannelloFreccia` (output-identico per costruzione; byte-identità OLD-vs-NEW non fatta da jr per permesso git stash negato). Nessun CP chiudibile. |
 | Build/test | Dev 03/12 11:34: gate_t1 exit 0 (6/6, gara 4/4, P1 OK), run_tests exit 0 ctest 27/27 130.47s. Jr 03/12 11:19: run_tests exit 0 ctest 27/27 132.41s, screenshot P1 OK. Gate non rieseguito dal capo. Pi 400 non verificato; 60 Hz solo. |
 | Limite prova | macOS/headless; Pi 400 non verificato; 60 Hz solo; `../pi/` fuori sglavinated_src. |
 

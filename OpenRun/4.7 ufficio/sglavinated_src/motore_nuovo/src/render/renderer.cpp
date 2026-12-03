@@ -2299,6 +2299,28 @@ void Renderer::drawLuceGalleria(i32 cx, i32 cy, i32 w, bool accesa) {
     // drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
     const i32 passoQ = s->width / w;
     const i32 passoR = s->width % w;
+    // V48 W2 (03/12/2026, Pi 400): `usaPalettaSprite` e' costante per tutta la
+    // chiamata; il ternario `usaPalettaSprite ? lucePalLut_[idx] :
+    // (idx ? pal_[palBaseLuce + idx] : 0u)` veniva rivalutato a ogni pixel di
+    // ogni lampada (decine di lampade per trapezio in lv_02/lv_05). Costruita
+    // UNA volta una tabella di 256 colori bit-identica a quello che il vecchio
+    // codice produceva per ogni idx, e per-pixel resta `colLuce[idx]`. Caso
+    // `usaPalettaSprite`: copia di lucePalLut_ (i valori sono palS[i % palSN],
+    // invarianti). Caso palette motore: `pal_` const non viene toccata
+    // disegnando; `colLuceLoc[i] = pal_[palBaseLuce + i]` per i>=1 (maschera
+    // &255 di Palette::operator[] inclusa), `colLuceLoc[0] = 0u` (idx==0
+    // trasparente, come `idx ? ... : 0u`). Stessi colori u32 per idx, stessa
+    // condizione `(c >> 24) != 0`, stessi pixel, resa e replay IDENTICI.
+    // drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+    const u32* colLuce;
+    u32 colLuceLoc[256];
+    if (usaPalettaSprite) {
+        colLuce = lucePalLut_;
+    } else {
+        colLuceLoc[0] = 0u;
+        for (i32 i = 1; i < 256; ++i) colLuceLoc[i] = pal_[palBaseLuce + i];
+        colLuce = colLuceLoc;
+    }
     // V48 W2 (30/11, Turno 3, Pi 400): il numeratore `y * s->height` della riga
     // sorgente cresce esattamente di `s->height` a ogni riga schermo (y = py-y0
     // avanza di 1). Lo porto avanti per somma e faccio la STESSA divisione intera
@@ -2334,7 +2356,7 @@ void Renderer::drawLuceGalleria(i32 cx, i32 cy, i32 w, bool accesa) {
                 numQ += passoQ;
                 numR += passoR;
                 if (numR >= w) { numR -= w; ++numQ; }
-                const u32 c = usaPalettaSprite ? lucePalLut_[idx] : (idx ? pal_[palBaseLuce + idx] : 0u);
+                const u32 c = colLuce[idx];
                 if ((c >> 24) != 0) riga[px] = c;
             }
         } else {
@@ -2343,7 +2365,7 @@ void Renderer::drawLuceGalleria(i32 cx, i32 cy, i32 w, bool accesa) {
                 numQ += passoQ;
                 numR += passoR;
                 if (numR >= w) { numR -= w; ++numQ; }
-                const u32 c = usaPalettaSprite ? lucePalLut_[idx] : (idx ? pal_[palBaseLuce + idx] : 0u);
+                const u32 c = colLuce[idx];
                 if ((c >> 24) != 0) riga[px] = vetroSpento(c);
             }
         }
