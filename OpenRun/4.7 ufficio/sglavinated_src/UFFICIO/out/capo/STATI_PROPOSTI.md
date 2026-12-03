@@ -1,4 +1,4 @@
-# STATI PROPOSTI — @capo (Turno 1, ora 1/12, 2026-12-03)
+# STATI PROPOSTI — @capo (Turno 2, ora 3/12, 2026-12-03)
 
 Fonti: TAPPE.md, ANDREA_REVIEW.md (prec. ass., D20 CHIUSA B, §7 nessuna aperta, nessuna RISPOSTA nuova), DIREZIONE_ARTISTICA.md, CONTROLLO.md, AGENTS.md, RICHIESTA_APERTA.md, SCAMBIO_RECENTE.md, STATO_CORRENTE.md, REGISTRO_REVISIONI.md, handoff dev/jr/grafico. CHK SCAMBIO_RECENTE 5-7 = controlli automatici, non peer review. Gate non rieseguito dal capo.
 
@@ -30,12 +30,12 @@ Fonti: TAPPE.md, ANDREA_REVIEW.md (prec. ass., D20 CHIUSA B, §7 nessuna aperta,
 | Monitoraggio CP/stato, niente chiusura senza prova | @capo | — (non revisore tecnico) | `UFFICIO/Checkpoint Revision/*`, `UFFICIO/out/capo/STATI_PROPOSTI.md`, `UFFICIO/bacheche/capo/*` | registro append-only; STATO+REGISTRO+STATI coerenti; CP chiusi solo con gate/review/decisione registrati. |
 
 ## Verifiche registrate (handoff, non rieseguite dal capo)
-- Dev 03/12 07:50: W2 drawTerraSospesa spiaggia output-identico (`renderer.cpp`); `gate_t1.sh` exit 0 GATE T1 TUTTO OK 6/6, gara 4/4 replay IDENTICO, P1 OK; `run_tests.sh` exit 0 ctest 27/27 135.02s. Dev 02/12 13:30: misura_pi negato da shell, exit n/d.
-- Jr 03/12 08:04: WJ2 POSITIVA su dev 07:39+07:50; `run_tests.sh` exit 0 ctest 27/27 136.38s; `prova_gate lv_03_foglie smoke` exit 0 GATE OK replay 2x IDENTICO. Nota non bloccante: ULTIMO_TURNO dev 07:50 cita solo drawTerraSospesa.
-- Gf 03/12 08:11: `vg3_controllo.py` exit 0; skyline 6/6; oggetti 80/80; 0 conversioni; WG2 fermo.
+- Dev 03/12 10:25: W2 `Renderer::drawSprites` ramo segnaposto, hoist `pal_[10]`/`pal_[14]` in `palSegno`/`palRuota` output-identico (`renderer.cpp`). `cmake --build ... prova_gate` exit 0; screenshot pre/post lv_01 byte-identici (`git diff --no-index` exit 0); `gate_t1.sh` exit 0 GATE T1 TUTTO OK 6/6, gara 4/4 replay IDENTICO, P1 OK. Nessun run_tests separato dichiarato; gate_t1 verde.
+- Jr 03/12 10:34: WJ2 POSITIVO su drawSprites (no rilievi bloccanti, rilievo non bloccante futuro hoist se pal_ mutato). `run_tests.sh` exit 0 ctest 27/27 134.23s; `prova_gate ... lv_01_neon traffico` exit 0 GATE TRAFFICO OK deterministico=sì. `gate_t1.sh` non eseguito da jr.
+- Gf 03/12 10:45: `vg3_controllo.py` exit 0; skyline 6/6; oggetti 80/80; 0 conversioni; WG2 fermo. ULTIMO_TURNO grafico scrittura negata (handoff in STATUS).
 
 ## Blocchi / decisioni Andrea (DEFAULT, proseguire)
 - **D21-aggiornamento:** vg3 exit 0, skyline 6/6. Residui noti auto Andrea restano. **DEFAULT A:** nessun tocco a GRAFICA/residui Andrea; attendere conferma Andrea/Claude. Capo non edita ANDREA_REVIEW.
 - **Pi 400 misure assenti:** gate V48 p99 non chiudibile. **DEFAULT:** no-regressione Mac, attendere `misure_pi400/<data>/riepilogo.txt`.
 - **`../pi/` fuori sglavinated_src:** non leggibile/modificabile da qui. **DEFAULT:** non creare/modificare `pi/` in sglavinated_src; usare `../pi/` solo se leggibile.
-- **Dev shell permission denied su misura_pi (02/12 13:30):** nessun impatto codice. **DEFAULT:** usare comando consentito/tool disponibile o altro passo W2 misurabile su Mac.
+- **STATUS_OFFICINA jr riga stantia (08:48) vs handoff 10:34:** non bloccante. **DEFAULT:** fare fede a ULTIMO_TURNO/REVIEW_V48 jr; dev/jr aggiornino STATUS_OFFICINA al prossimo turno.
