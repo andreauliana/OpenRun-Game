@@ -18,6 +18,8 @@ Per aggiornare si rilancia la stessa riga: i salvataggi del Pi restano. Se c'e' 
 
 1. Torna a EmulationStation: scrivi `emulationstation` (se eri uscito con F4), oppure Start > Quit > Restart EmulationStation.
 2. Scegli **Ports** > **OpenRun**. Uscendo dal gioco torni da solo a EmulationStation.
+3. Senza controller non serve configurare niente: il gioco legge la tastiera da solo. Puoi anche saltare EmulationStation
+   e lanciarlo dal terminale con `~/openrun` (Esc per uscire).
 
 | Azione | Pad | Tastiera |
 |---|---|---|
@@ -31,7 +33,7 @@ Per aggiornare si rilancia la stessa riga: i salvataggi del Pi restano. Se c'e' 
 
 Se A e B sembrano invertiti dipende dal pad: grilletti e stick funzionano sempre uguale.
 Schermo nero o ritorno subito al menu: dal terminale `cat /dev/shm/openrun.log`.
-Togliere il gioco: `rm ~/RetroPie/roms/ports/OpenRun.sh` (e se vuoi `rm -rf ~/OpenRun-Game`).
+Togliere il gioco: `rm ~/RetroPie/roms/ports/OpenRun.sh ~/openrun` (e se vuoi `rm -rf ~/OpenRun-Game`).
 
 ## Seconda strada: core libretro dentro RetroArch
 
