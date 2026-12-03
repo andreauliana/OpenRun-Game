@@ -1531,15 +1531,20 @@ void Renderer::drawLampada(i32 x, i32 y, i32 r, u32 colore, bool accesa) {
     // Lampada pixel: spenta = punto scuro del colore; accesa = nucleo bianco,
     // alone del colore e croce di luce corta (niente sfumature: pochi colori).
     if (r < 1) r = 1;
+    // W2 output-identico: `r / 2` e `(r - 1) / 2` dipendono solo da `r`
+    // (costante di tutta la chiamata, >= 1 dopo il clamp) e `alone` non cambia;
+    // prima erano rifatti per ogni fillRect. Stessi interi, stessi pixel.
+    const i32 r2 = r / 2;
+    const i32 r1_2 = (r - 1) / 2;
     if (!accesa) {
-        fb_.fillRect(x - r / 2, y - r / 2, x + (r - 1) / 2, y + (r - 1) / 2, lerpColore(colore, 0xFF000000u, 0.55f));
+        fb_.fillRect(x - r2, y - r2, x + r1_2, y + r1_2, lerpColore(colore, 0xFF000000u, 0.55f));
         return;
     }
-    const i32 alone = r + std::max(1, r / 2);
+    const i32 alone = r + std::max(1, r2);
     fb_.fillRect(x - alone, y, x + alone, y, colore);
     fb_.fillRect(x, y - alone, x, y + alone, colore);
-    fb_.fillRect(x - r / 2 - 1, y - r / 2 - 1, x + (r - 1) / 2 + 1, y + (r - 1) / 2 + 1, colore);
-    fb_.fillRect(x - r / 2, y - r / 2, x + (r - 1) / 2, y + (r - 1) / 2, 0xFFFFFFFFu);
+    fb_.fillRect(x - r2 - 1, y - r2 - 1, x + r1_2 + 1, y + r1_2 + 1, colore);
+    fb_.fillRect(x - r2, y - r2, x + r1_2, y + r1_2, 0xFFFFFFFFu);
 }
 
 void Renderer::drawOggettoTerra(const SpriteInstance& o, f32 cx, f32 base, f32 scl) {
@@ -1683,8 +1688,14 @@ void Renderer::drawPila(const Road::ProjectedSeg& p) {
     const i32 w = std::clamp((i32)(pxUnita * 300.0f), 1, 36);
     const i32 cx = (i32)p.screenX;
     if (cx + w < 0 || cx - w >= Framebuffer::WIDTH) return;
-    fb_.fillRect(cx - w / 2, deck, cx + (w - 1) / 2, base, 0xFF5E5E6Cu);
-    if (w >= 3) fb_.fillRect(cx - w / 2, deck, cx - w / 2 + w / 3, base, 0xFF8E8E9Eu); // lato in luce
+    // V48 W2 (Pi 400): `w` e' costante della chiamata; `w/2`, `(w-1)/2`, `w/3`
+    // dipendono solo da `w` e venivano ricalcolati piu' volte. Hoistati una
+    // volta in `w2`/`w1`/`w3` con la STESSA aritmetica intera: stessi pixel,
+    // resa e replay IDENTICI. Nessuna costante di gameplay; drawPlayerCar/pose
+    // e REGOLA BLOCCATA/D20 intoccate.
+    const i32 w2 = w / 2, w1 = (w - 1) / 2, w3 = w / 3;
+    fb_.fillRect(cx - w2, deck, cx + w1, base, 0xFF5E5E6Cu);
+    if (w >= 3) fb_.fillRect(cx - w2, deck, cx - w2 + w3, base, 0xFF8E8E9Eu); // lato in luce
 }
 
 void Renderer::drawLuciTerra(const Road::ProjectedSeg& p) {
