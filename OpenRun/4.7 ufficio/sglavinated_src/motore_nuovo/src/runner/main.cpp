@@ -36,6 +36,8 @@ constexpr const char* PROJECT_DATA_MARKER =
 
 struct Opzioni {
     bool fullscreen = false;
+    bool riempi = false;    // --riempi: immagine ingrandita fino a toccare i bordi, proporzioni giuste (Pi/RetroPie)
+    bool stira = false;     // --stira: immagine allargata a tutto lo schermo, anche deformata
     bool vsync = true;      // --no-vsync: per driver che bloccano la presentazione
     std::string radiceDati; // --data: cartella sglavinated_src (vuota = ricerca automatica)
     std::string livello;    // --livello: solo quella pista, in tondo (vuoto = gara a tappe)
@@ -51,6 +53,8 @@ Opzioni leggiOpzioni(int argc, char** argv) {
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--fullscreen") == 0) o.fullscreen = true;
         else if (std::strcmp(argv[i], "--window") == 0) o.fullscreen = false;
+        else if (std::strcmp(argv[i], "--riempi") == 0) o.riempi = true;
+        else if (std::strcmp(argv[i], "--stira") == 0) o.stira = true;
         else if (std::strcmp(argv[i], "--no-vsync") == 0) o.vsync = false;
         else if (std::strcmp(argv[i], "--data") == 0 && i + 1 < argc) o.radiceDati = argv[++i];
         else if (std::strcmp(argv[i], "--livello") == 0 && i + 1 < argc) o.livello = argv[++i];
@@ -253,6 +257,10 @@ struct FiltroCrt {
 };
 
 bool inizializzaSDL() {
+    // Tasti del pad per posizione (come la RetroPad di RetroArch), non per etichetta:
+    // SDL_CONTROLLER_BUTTON_A = tasto in basso, B = tasto a destra, con ogni versione
+    // di SDL (le nuove, sul Mac, scambiano A/B sui pad stile Nintendo; quella del Pi no).
+    SDL_SetHint("SDL_GAMECONTROLLER_USE_BUTTON_LABELS", "0");
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER) < 0) {
         SDL_Log("SDL_Init fallita: %s", SDL_GetError());
         return false;
@@ -308,12 +316,16 @@ u64 leggiPadHeld(const Uint8* kb, const Controller& c, f32& axisLX, f32& axisLY)
         btn(SDL_CONTROLLER_BUTTON_DPAD_DOWN, Pad::Down);
         btn(SDL_CONTROLLER_BUTTON_DPAD_LEFT, Pad::Left);
         btn(SDL_CONTROLLER_BUTTON_DPAD_RIGHT, Pad::Right);
-        btn(SDL_CONTROLLER_BUTTON_B, Pad::A);   // gas: SNES B / PS Cross (+ R2)
-        btn(SDL_CONTROLLER_BUTTON_A, Pad::B);   // brake: SNES A / PS Circle (+ L2, + Giu')
+        // Mappa standard (RICHIESTA W1, uguale al core libretro), per posizione:
+        btn(SDL_CONTROLLER_BUTTON_A, Pad::A);   // in basso = gas: SNES B / PS Croce / Xbox A (+ R, R2)
+        btn(SDL_CONTROLLER_BUTTON_B, Pad::B);   // a destra = freno: SNES A / PS Cerchio / Xbox B (+ L, L2, Giu')
         btn(SDL_CONTROLLER_BUTTON_X, Pad::X);
         btn(SDL_CONTROLLER_BUTTON_Y, Pad::Y);
         btn(SDL_CONTROLLER_BUTTON_START, Pad::Start);
         btn(SDL_CONTROLLER_BUTTON_BACK, Pad::Select);
+        // Dorsali (i pad SNES hanno solo L e R): destro = gas, sinistro = freno.
+        btn(SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, Pad::A);
+        btn(SDL_CONTROLLER_BUTTON_LEFTSHOULDER, Pad::Down);
         // Grilletti: destro = acceleratore, sinistro = freno.
         if (SDL_GameControllerGetAxis(c.pad, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > 16000) held |= Pad::A;
         if (SDL_GameControllerGetAxis(c.pad, SDL_CONTROLLER_AXIS_TRIGGERLEFT) > 16000) held |= Pad::Down;
@@ -327,11 +339,13 @@ u64 leggiPadHeld(const Uint8* kb, const Controller& c, f32& axisLX, f32& axisLY)
         // cloni; la croce arriva dagli assi (sopra) o dal primo hat.
         const int nb = SDL_JoystickNumButtons(c.joy);
         auto jb = [&](int i, u64 bit) { if (nb > i && SDL_JoystickGetButton(c.joy, i)) held |= bit; };
-        // Cloni SNES piu' diffusi: 0 = X, 1 = A, 2 = B, 3 = Y (tipico). Mappa come
-        // spec W1 / core libretro: gas = B del SNES (tasto 2, e anche tasto 0 su alcuni
-        // cloni) => Pad::A; brake = A del SNES (tasto 1) => Pad::B; + R2/L2/Giu' sotto.
-        jb(0, Pad::A); jb(1, Pad::B); jb(2, Pad::X); jb(3, Pad::Y);
-        jb(2, Pad::A); // SNES B = gas (alcuni cloni lo riportano anche qui)
+        // Cloni SNES piu' diffusi (come Retrolink): 0 = X, 1 = A, 2 = B, 3 = Y,
+        // 4 = L, 5 = R; adattatori PS1/PS2: 1 = Cerchio, 2 = Croce, 4 = L2, 5 = R2.
+        // Mappa come spec W1 / core libretro: gas = B del SNES / Croce (tasto 2) e
+        // R (tasto 5) => Pad::A; freno = A del SNES / Cerchio (tasto 1) => Pad::B,
+        // L (tasto 4) => Pad::Down; + R2/L2 come assi e Giu' sotto.
+        jb(0, Pad::X); jb(1, Pad::B); jb(2, Pad::A); jb(3, Pad::Y);
+        jb(4, Pad::Down); jb(5, Pad::A);
         jb(8, Pad::Select); jb(9, Pad::Start);
         // W1: grilletti L2/R2 dei pad visti da SDL come joystick generico (es.
         // PS1/PS2 via adattatore): stessa mappa del ramo GameController e del
@@ -441,8 +455,13 @@ int main(int argc, char** argv) {
 
     // Risoluzione logica fissa 320x224 con scala intera: proporzioni giuste a ogni
     // dimensione di finestra o schermo (bande nere ai lati se servono).
-    SDL_RenderSetLogicalSize(sdlRen, sgl::Framebuffer::WIDTH, sgl::Framebuffer::HEIGHT);
-    SDL_RenderSetIntegerScale(sdlRen, SDL_TRUE);
+    // Lanciatore del Pi: --riempi toglie la scala intera (l'immagine si ingrandisce
+    // finche' tocca i bordi, proporzioni 320x224 giuste); --stira toglie anche la
+    // scala logica (tutta la larghezza e l'altezza dello schermo, senza bande).
+    if (!opz.stira) {
+        SDL_RenderSetLogicalSize(sdlRen, sgl::Framebuffer::WIDTH, sgl::Framebuffer::HEIGHT);
+        SDL_RenderSetIntegerScale(sdlRen, opz.riempi ? SDL_FALSE : SDL_TRUE);
+    }
     SDL_Texture* tex = SDL_CreateTexture(sdlRen, SDL_PIXELFORMAT_ARGB8888,
                                          SDL_TEXTUREACCESS_STREAMING,
                                          sgl::Framebuffer::WIDTH, sgl::Framebuffer::HEIGHT);
