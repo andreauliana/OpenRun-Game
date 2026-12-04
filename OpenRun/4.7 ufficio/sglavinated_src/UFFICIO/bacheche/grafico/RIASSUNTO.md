@@ -1,11 +1,10 @@
-# RIASSUNTO — @grafico (04/12/2026 09:00, Turno 2, V48 WG1/WG2)
+# RIASSUNTO — @grafico (04/12/2026 10:03, Turno 2, V48 WG1/WG2)
 
-- **Blocco:** WG1 completo (unico `vg3_controllo.py` in TOOLS; presenti anche convertitori vg3). WG2 fermo: conversione solo se Andrea cambia un PNG.
-- **Comando (04/12 09:00):** `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py"` -> exit 0.
-- **date_png_raw:** oggetti 80/80 con raw; skyline 6/6 allineati, 0 da rigenerare; altri 47/46 allineati, 0 da convertire; contenuto diverso 0; 80 PNG piu' nuovi a pari contenuto (risalvataggi).
-- **png_non_catalogati:** 0 non catalogati (3 noti non-asset auto Andrea, area bloccata).
-- **raw_senza_catalogo:** raw motore 155/155, 0 senza voce, 0 percorsi sospetti; 4 refs mancanti noti (auto Andrea); 5 pose auto mancanti (Andrea).
-- **Conversione:** nessuna; nessun PNG nuovo/modificato di Andrea. Nessuna modifica GRAFICA/raw/catalogo/codice.
-- **File cambiati:** `UFFICIO/bacheche/grafico/diario.md` (+1 riga), `RIASSUNTO.md` riscritto; `UFFICIO/out/grafico/ULTIMO_TURNO.md` riscrittura NEGATA dai permessi (non dichiaro riscritto).
+- **Blocco:** WG1 completo (unico `vg3_controllo.py`, exit 0 sul main). WG2 fermo.
+- **Fix WG1 (04/12 10:03):** `ui/logo/logo_openrun_originale.png` (sorgente Andrea, non-asset, nessun raw) aggiunto a `RESIDUI_NON_MOTORE` in `UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py`; segnalato come ALTRI-RESIDUO, non blocca.
+- **Comando (04/12 10:03):** `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py"` -> exit 0.
+- **Esito:** date_png_raw exit 0 (oggetti 80/80, skyline 6/6 allineati, altri 0 da convertire, residui noti 1); png_non_catalogati exit 0 (0 non catalogati, 3 noti non-asset auto); raw_senza_catalogo exit 0 (raw motore 155/155, 0 senza voce, 4 refs mancanti noti auto).
+- **Azioni:** nessuna conversione; nessuna modifica a GRAFICA/raw/catalogo. Modificato solo `UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py`.
 - **Licenze/Sega:** zero risorse esterne, zero materiale Sega.
-- **Gate t1:** non eseguito (04/12 09:00).
+- **Gate t1:** non eseguito (04/12 10:03).
+- **Prossimo passo:** WG2 fermo salvo PNG Andrea da convertire; se arriva PNG, convertire con script assegnato e verificare vg3 exit 0.

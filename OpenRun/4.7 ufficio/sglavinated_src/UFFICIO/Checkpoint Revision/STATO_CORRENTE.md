@@ -1,24 +1,24 @@
 # Stato corrente — OpenRun 4.7
 
-> Scheda di avvio. Aggiornata: 2026-12-04 (Turno 2 ora 2/12, @capo). Fonti: TAPPE, ANDREA_REVIEW (prec. ass., D20 CHIUSA B, §7 nessuna APERTA), DIREZIONE_ARTISTICA, CONTROLLO, AGENTS, RICHIESTA_APERTA, SCAMBIO_RECENTE, handoff ruoli, CP-001..008. Legacy 08/11+vocabolario+drawPlayerCar/pose REGOLA BLOCCATA. V48 [~]. 60 Hz solo. CHK SCAMBIO_RECENTE = controlli auto, non peer review. Gate non rieseguito dal capo.
+> Scheda di avvio. Aggiornata: 2026-12-04 (Turno 2 ora 3/12, @capo). Fonti: TAPPE, ANDREA_REVIEW (prec. ass., D20 CHIUSA B, §7 nessuna APERTA), DIREZIONE_ARTISTICA, CONTROLLO, AGENTS, RICHIESTA_APERTA, SCAMBIO_RECENTE, handoff ruoli, CP-001..008. Legacy 08/11+vocabolario+drawPlayerCar/pose REGOLA BLOCCATA. V48 [~]. 60 Hz solo. CHK SCAMBIO_RECENTE = controlli auto, non peer review. Gate non rieseguito dal capo.
 
 | Campo | Stato |
 |---|---|
 | Fase | v4.7: **V48 [~] — Pi 400, RetroPie, 60 fps** (RICHIESTA_APERTA). V47 sostituito, lavoro resta. Base legacy 08/11/vocabolario NON si toccano. |
 | Ultimo checkpoint | **CP-008 CHIUSO** (01/12). CP-001/005/006/007 CHIUSI. CP-002/003/004 APERTI (nessuna review indipendente). |
-| Stato attività | Dev 04/12 08:10: W2 `drawSegmentTrapezoid` carrLx/carrRx hoist ramo singolo, output-identico; `gate_t1.sh` exit 0 (6/6, gara 4/4, P1 OK), `run_tests.sh` exit 0 ctest 27/27. Jr 04/12 08:24: WJ2 POSITIVO su W2 dev 08:10 (0 bloccanti, 1 nb byte-id OLD-vs-NEW non eseguito); `run_tests.sh` exit 0 ctest 27/27, smoke lv_01 exit 0 replay IDENTICI. Gf 04/12 06:38: WG2 fermo; `vg3_controllo.py` exit 0; skyline 6/6; oggetti 80/80; 0 conversioni. |
+| Stato attività | Dev 04/12 09:21: W2 `drawSegmentTrapezoid` grass/grassNuovoTema hoist dentro `if (y>=orizzonte_&&terraLaterale)`, output-identico; `gate_t1.sh` exit 0 (6/6, gara 4/4, P1 OK), `run_tests.sh` exit 0 ctest 28/28. Jr 04/12 09:37: WJ2 POSITIVO su W2 dev 09:21 (0 bloccanti, 1 nb byte-id OLD-vs-NEW non eseguito); `run_tests.sh` exit 0 ctest 28/28, smoke lv_01 exit 0 replay IDENTICI. Gf 04/12 06:38: WG2 fermo; `vg3_controllo.py` exit 0; skyline 6/6; oggetti 80/80; 0 conversioni. |
 | Sorgenti attivi | `motore_nuovo/`, `GRAFICA/`, `UFFICIO/Officina/TOOL/`. Scrittura solo `UFFICIO/` e `motore_nuovo/` se richiesto. |
 | Ruoli | @capo, @developer, @developer-junior, @grafico (AGENTS.md). |
-| Review | Peer review dev↔jr. Ultima: jr 04/12 08:24 WJ2 POSITIVO su dev 08:10 (1 nb). Nessun CP chiudibile (CP-002/003/004 senza review indipendente). |
-| Build/test | Da handoff: dev gate_t1 exit 0 + ctest 27/27; jr ctest 27/27 + smoke lv_01 exit 0. Gate non rieseguito dal capo. Pi 400 non verificato; 60 Hz solo. |
+| Review | Peer review dev↔jr. Ultima: jr 04/12 09:37 WJ2 POSITIVO su dev 09:21 (1 nb). Nessun CP chiudibile (CP-002/003/004 senza review indipendente). |
+| Build/test | Da handoff: dev gate_t1 exit 0 + ctest 28/28; jr ctest 28/28 + smoke lv_01 exit 0. Gate non rieseguito dal capo. Pi 400 non verificato; 60 Hz solo. |
 | Limite prova | macOS/headless; Pi 400 non verificato; 60 Hz solo; `../pi/` fuori sglavinated_src. |
 
 ## Handoff
 
 - Grafico: `UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md` (04/12 06:38, WG2 fermo; vg3 exit 0, skyline 6/6)
-- Developer: `UFFICIO/out/developer/ULTIMO_TURNO.md` (04/12 08:10, W2 drawSegmentTrapezoid output-identico; gate_t1 exit 0, ctest 27/27)
-- Developer-junior: `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` (04/12 08:24, WJ2 POSITIVO; run_tests exit 0 ctest 27/27) + `REVIEW_V48.md`
-- Officina: `UFFICIO/Officina/STATUS_OFFICINA.md` (tabella con righe 07:47/08:24; dettagli correnti in out handoff)
+- Developer: `UFFICIO/out/developer/ULTIMO_TURNO.md` (04/12 09:21, W2 grass hoist drawSegmentTrapezoid output-identico; gate_t1 exit 0, ctest 28/28)
+- Developer-junior: `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` (04/12 09:37, WJ2 POSITIVO; run_tests exit 0 ctest 28/28) + `REVIEW_V48.md`
+- Officina: `UFFICIO/Officina/STATUS_OFFICINA.md` (allineare riga dev se serve; dettagli correnti negli out handoff)
 
 ## Prossime azioni
 
