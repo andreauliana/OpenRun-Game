@@ -134,3 +134,6 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-03 | — | T1(0/12)@capo: V48[~];CHK auto no peer;gate no;0 CP chiudibili. Inv dev19:22/jr19:40/gf19:18;D21 DEF A;Pi assente. STATI/STATO/REG/RIASS/diario agg. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-04 | — | T1(0/12)@capo:V48[~] 0CP chiudibili;CHK auto no peer;gate no. Inv dev19:22/jr19:40/gf19:18. D21 DEF A;Pi ass. STATI/STATO/REG/RIASS/diario. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-04 | — | T1(0/12)@capo agg:V48[~] 0CP. Dev05:52 W2 ombraPx g_t1 0 ctest27/27;jr06:01 WJ2 POS(2nb) ctest27/27;gf06:06 vg3 0. D21 A;Pi ass;CHK no peer. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-04 | — | T1(1/12)@capo:V48[~] 0CP. Dev06:56 drawOggettoTerra g_t1 0 ctest27/27;jr07:05 WJ2 POS 2nb;gf06:38 vg3 0. D21 A;Pi ass. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-04 | — | T1(2/12)@capo:V48[~] 0CP chiudibili;CHK no peer;gate no. Handoff inv. D21 DEF A;Pi/../pi assenti. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-04 | — | T2(2/12)@capo:V48[~] 0CP;CHK no peer;gate no. Dev08:10 trap g_t1 0 ct27/27;jr08:24 WJ2 POS 1nb;gf06:38 vg3 0. D21 A;Pi ass. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
