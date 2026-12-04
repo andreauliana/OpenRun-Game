@@ -2486,6 +2486,7 @@ bool Game::leggiCartelloniDaFile(const JsonValue* radice, std::vector<bool>& seg
 void Game::update() {
     // Logica deterministica, nessun orologio di sistema.
     f32 dt = 1.0f / (f32)frequenzaHz_; // un frame di gioco, in secondi (frequenza da config.json)
+    if (demo_) aggiornaDemo(dt); // Demo dal menu (Andrea 04/12): guida il pilota automatico
     // Pausa (Andrea 08/11): solo in gara, a corsa aperta.
     if (fasi_.attuale() == FaseId::Gara && !arrivo_ && !tempoScaduto_) {
         if (input_.pressed & Pad::Start) startSolo_ = true;
@@ -3457,6 +3458,7 @@ void Game::render() {
     // Scena show (personaggio + fumetto): NON si disegnano rettangoli
     // segnaposto (Andrea 06/11, PR #60: il riquadro attraversava l'HUD).
     // Si disegnera' solo con gli sprite veri; i gate leggono scenaShow().
+    if (demo_) disegnaDemo(); // Demo dal menu (Andrea 04/12): scritta DEMO, non HUD
     fasi_.dissolvenza(fb_); // V47 V4: schiarita dal menu alla partenza
 }
 
