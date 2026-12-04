@@ -4614,6 +4614,74 @@ bool verificaSegnalePersonaggi() {
     return errori == 0;
 }
 
+// --- Gate demo (Andrea 04/12): menu fermo -> demo guidata da sola -> menu ---
+// 1) nel menu, senza input, la demo non parte prima di DEMO_ATTESA_S e parte
+//    subito dopo; 2) il pilota automatico avanza davvero; 3) un tasto chiude
+//    la demo e torna al menu entro 1 s senza avviare una gara; 4) lasciata
+//    andare, la demo torna al menu da sola; mai i risultati (niente salvataggi).
+static bool verificaDemo(const std::string& outDir) {
+    std::filesystem::create_directories(outDir);
+    Game game(12345u);
+    caricaSponsor(game); caricaRivali(game);
+    game.abilitaPartenza(true); // come il runner
+    if (!game.avviaGara()) { std::printf("demo: FALLITO (avviaGara)\n"); return false; }
+    game.mostraMenu();
+    const i32 hz = game.frequenzaHz();
+    bool risultati = false;
+    auto passo = [&](u64 held, u64 pressed) {
+        passoCiclo(game, held, pressed);
+        if (game.faseCorrente() == FaseId::Risultati) risultati = true;
+    };
+    passo(0, Pad::Start); // Splash -> Menu
+    for (i32 k = 0; k < hz && game.faseCorrente() != FaseId::Menu; ++k) passo(0, 0);
+    if (game.faseCorrente() != FaseId::Menu) { std::printf("demo: FALLITO (menu non raggiunto)\n"); return false; }
+    // 1) attesa
+    const i32 attesa = (i32)(Game::DEMO_ATTESA_S * (f32)hz);
+    for (i32 k = 0; k < attesa - hz; ++k) passo(0, 0);
+    if (game.inDemo() || game.faseCorrente() != FaseId::Menu) {
+        std::printf("demo: FALLITO (demo partita prima di %.0f s)\n", Game::DEMO_ATTESA_S);
+        return false;
+    }
+    for (i32 k = 0; k < 2 * hz && game.faseCorrente() != FaseId::Gara; ++k) passo(0, 0);
+    if (!game.inDemo() || game.faseCorrente() != FaseId::Gara) {
+        std::printf("demo: FALLITO (demo non partita dopo %.0f s di menu fermo)\n", Game::DEMO_ATTESA_S);
+        return false;
+    }
+    // 2) il pilota guida: dopo 12 s (partenza compresa) l'auto e' avanti e veloce
+    const f32 z0 = game.state().playerZ;
+    for (i32 k = 0; k < 12 * hz; ++k) passo(0, 0);
+    salvaPPM(outDir + "/demo_in_corsa.ppm", game.fb().data(), Framebuffer::WIDTH, Framebuffer::HEIGHT);
+    const f32 avanzato = game.state().playerZ - z0;
+    std::printf("demo: avanzato %.0f unita', velocita' %.0f\n", avanzato, game.state().playerSpeed);
+    if (!game.inDemo() || avanzato < 10000.0f || game.state().playerSpeed <= 0.0f) {
+        std::printf("demo: FALLITO (il pilota automatico non avanza)\n");
+        return false;
+    }
+    // 3) un tasto chiude la demo
+    passo(Pad::A, Pad::A);
+    for (i32 k = 0; k < hz && game.faseCorrente() != FaseId::Menu; ++k) passo(Pad::A, 0);
+    for (i32 k = 0; k < 10; ++k) passo(0, 0);
+    if (game.inDemo() || game.faseCorrente() != FaseId::Menu) {
+        std::printf("demo: FALLITO (un tasto non riporta al menu: fase %s)\n", nomeFase(game.faseCorrente()));
+        return false;
+    }
+    salvaPPM(outDir + "/demo_menu_dopo_tasto.ppm", game.fb().data(), Framebuffer::WIDTH, Framebuffer::HEIGHT);
+    // 4) seconda demo lasciata andare: torna al menu da sola
+    const i32 tetto = (i32)((Game::DEMO_ATTESA_S + Game::DEMO_DURATA_S + 5.0f) * (f32)hz);
+    bool partita = false, tornata = false;
+    for (i32 k = 0; k < tetto && !tornata; ++k) {
+        passo(0, 0);
+        if (game.inDemo() && game.faseCorrente() == FaseId::Gara) partita = true;
+        if (partita && !game.inDemo() && game.faseCorrente() == FaseId::Menu) tornata = true;
+    }
+    if (!partita || !tornata || risultati) {
+        std::printf("demo: FALLITO (seconda demo: partita %d, tornata al menu %d, risultati %d)\n",
+                    partita, tornata, risultati);
+        return false;
+    }
+    return true;
+}
+
 int main(int argc, char** argv) {
     // "--help" & co. are not an output folder (an agent created "--help/" by mistake).
     if (argc > 1 && argv[1][0] == '-') {
@@ -4840,6 +4908,12 @@ int main(int argc, char** argv) {
         const bool ok = verificaCiclo(outDir);
         std::printf("%s\n", ok ? "GATE CICLO OK" : "FALLITO: ciclo di fasi non verificato");
         return ok ? 0 : 20;
+    }
+
+    if (modo == "demo") {
+        const bool ok = verificaDemo(outDir);
+        std::printf("%s\n", ok ? "GATE DEMO OK" : "FALLITO: demo dal menu non verificata");
+        return ok ? 0 : 41;
     }
 
     if (modo == "tratti") {
