@@ -2250,19 +2250,29 @@ u32 Renderer::lerpAloneGalleria(u32 c, u32 neon) const {
     // chiamando lerpColore con lo stesso operando e lo stesso t, restituisce
     // esattamente lo stesso u32 (stessi float, stesso ordine). Risparmia
     // 3 mul float + 3 cast + overhead di lambda per pixel dell'alone.
-    if (!lutAloneGalleriaOk_ || lutAloneGalleriaColore_ != neon) {
-        lutAloneGalleriaColore_ = neon;
+    // Gallerie lente (04/12): due tabelle, una per muro (neonSx/neonDx).
+    // Prima ce n'era una sola e il passaggio da un muro all'altro la
+    // ricostruiva ogni volta. Se nessuna corrisponde (cambio di tema) si
+    // riscrive a turno; i valori restano quelli di lerpColore.
+    i32 k = -1;
+    if (lutAloneGalleriaOk_[0] && lutAloneGalleriaColore_[0] == neon) k = 0;
+    else if (lutAloneGalleriaOk_[1] && lutAloneGalleriaColore_[1] == neon) k = 1;
+    else {
+        k = lutAloneGalleriaProssima_;
+        lutAloneGalleriaProssima_ = (u8)(1 - k);
+        lutAloneGalleriaColore_[k] = neon;
         for (i32 i = 0; i < 256; ++i) {
-            lutAloneGalleria_[0][i] = (lerpColore((u32)i << 16, neon, 0.35f) >> 16) & 0xFFu;
-            lutAloneGalleria_[1][i] = (lerpColore((u32)i << 8, neon, 0.35f) >> 8) & 0xFFu;
-            lutAloneGalleria_[2][i] = (u32)lerpColore((u32)i, neon, 0.35f) & 0xFFu;
+            lutAloneGalleria_[k][0][i] = (lerpColore((u32)i << 16, neon, 0.35f) >> 16) & 0xFFu;
+            lutAloneGalleria_[k][1][i] = (lerpColore((u32)i << 8, neon, 0.35f) >> 8) & 0xFFu;
+            lutAloneGalleria_[k][2][i] = (u32)lerpColore((u32)i, neon, 0.35f) & 0xFFu;
         }
-        lutAloneGalleriaOk_ = true;
+        lutAloneGalleriaOk_[k] = true;
     }
+    const u32 (*lut)[256] = lutAloneGalleria_[k];
     return 0xFF000000u |
-           (lutAloneGalleria_[0][(c >> 16) & 0xFFu] << 16) |
-           (lutAloneGalleria_[1][(c >> 8) & 0xFFu] << 8) |
-           (lutAloneGalleria_[2][c & 0xFFu]);
+           (lut[0][(c >> 16) & 0xFFu] << 16) |
+           (lut[1][(c >> 8) & 0xFFu] << 8) |
+           (lut[2][c & 0xFFu]);
 }
 
 void Renderer::drawLuceGalleria(i32 cx, i32 cy, i32 w, bool accesa) {
