@@ -3458,7 +3458,7 @@ void Game::render() {
     // Scena show (personaggio + fumetto): NON si disegnano rettangoli
     // segnaposto (Andrea 06/11, PR #60: il riquadro attraversava l'HUD).
     // Si disegnera' solo con gli sprite veri; i gate leggono scenaShow().
-    if (demo_) disegnaDemo(); // Demo dal menu (Andrea 04/12): scritta DEMO, non HUD
+    if (demo_) disegnaDemo(); // Demo dal menu (Andrea 04/12): PRESS START, non HUD
     fasi_.dissolvenza(fb_); // V47 V4: schiarita dal menu alla partenza
 }
 

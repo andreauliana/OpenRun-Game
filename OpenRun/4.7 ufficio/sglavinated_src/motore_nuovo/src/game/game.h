@@ -629,12 +629,12 @@ public:
     // salva nulla. Costo per frame: quello della gara (60 fps come in gioco).
     static constexpr f32 DEMO_ATTESA_S = 30.0f;  // menu fermo prima della demo
     static constexpr f32 DEMO_DURATA_S = 45.0f;  // durata massima di una demo
-    static constexpr i32 DEMO_Y = 40;            // riga della scritta DEMO (px, 320x224)
+    static constexpr i32 DEMO_Y = 108;           // riga di PRESS START nella demo (centro di 320x224)
     void avviaDemo();                 // chiamata dal menu (fasi.cpp)
     bool inDemo() const { return demo_; }
 private:
     void aggiornaDemo(f32 dt);        // a inizio update(): uscita e pilota automatico
-    void disegnaDemo();               // scritta DEMO sopra la scena (non HUD)
+    void disegnaDemo();               // PRESS START sopra la scena (non HUD)
     Pad pilotaDemo() const;           // input del pilota automatico
     bool demo_ = false;
     bool demoUscita_ = false;         // ritorno al menu gia' chiesto
