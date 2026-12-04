@@ -1,41 +1,38 @@
-# STATI PROPOSTI — @capo (Turno 1, ora 0/12, 2026-12-03 riepilogo mattina)
+# STATI PROPOSTI — @capo (2026-12-04, Turno 1 ora 0/12)
 
-Fonti: TAPPE.md, ANDREA_REVIEW.md (prec. ass., D20 CHIUSA B, §7 nessuna APERTA, nessuna RISPOSTA nuova), DIREZIONE_ARTISTICA.md, CONTROLLO.md, AGENTS.md, RICHIESTA_APERTA.md, SCAMBIO_RECENTE.md, STATO_CORRENTE.md, REGISTRO_REVISIONI.md, handoff dev/jr/grafico. CHK5-7 SCAMBIO_RECENTE = controlli automatici, non peer review. Gate non rieseguito dal capo.
+Fonti: `TAPPE.md`, `ANDREA_REVIEW.md` (precedenza assoluta; D20 CHIUSA B; §7 nessuna APERTA), `DIREZIONE_ARTISTICA.md`, `CONTROLLO.md`, `AGENTS.md`, `RICHIESTA_APERTA.md`, `SCAMBIO_RECENTE.md`, handoff ruoli, `UFFICIO/Checkpoint Revision/STATO_CORRENTE.md`. Gate non rieseguito dal capo. CHK SCAMBIO_RECENTE = controlli automatici, non peer review.
 
-## Tappa attiva / Gate
-- **V48 [~] — Pi 400, RetroPie, 60 fps** (RICHIESTA_APERTA). V47 sostituito, lavoro resta. Legacy 08/11/vocabolario/drawPlayerCar/pose REGOLA BLOCCATA.
-- **Gate V48:** p99 <= 12 ms su tutti i livelli alla misura di Andrea sul Pi 400; finché assente, no-regressione Mac. 60 Hz solo. replay/determinismo identici.
-- **Non FINITO:** V48 [~], Pi 400 misure assenti.
+## Stato proposto
 
-## Stati proposti checkpoint
-| CP | Stato proposto | Motivazione | Prossima azione |
+| Ambito | Stato proposto | Motivazione / evidenza | Condizione |
 |---|---|---|---|
-| CP-001 | CHIUSO (confermato) | Gate T1 20/11 exit 0; review indipendente positiva. | Nessuna. |
-| CP-002 | APERTO | Strumenti Python: nessuna review indipendente/chiusura registrata. | Assegnare revisore indipendente o confermare irrilevanza con evidenza. |
-| CP-003 | APERTO | Status Officina: nessuna review indipendente registrata. | Allineare a handoff correnti; assegnare revisore indipendente. |
-| CP-004 | APERTO | Asset grafici: nessuna review indipendente registrata. | Revisione catalogo/licenze con evidenza; revisore diverso da @grafico. |
-| CP-005 | CHIUSO (confermato) | Evidenze/review registrate. | Nessuna. |
-| CP-006 | CHIUSO (confermato) | Evidenze/review registrate. | Nessuna. |
-| CP-007 | CHIUSO (confermato) | WG1 chiuso con evidenze/review. | Nessuna. |
-| CP-008 | CHIUSO (confermato) | WJ2 POSITIVA; dev gate_t1 exit 0; difetto non confermato. | Nessuna. |
+| Tappa 1 (TAPPE) | **GATE STORICO OK** | Base legacy 08/11 approvata; non si ritocca. | Nessuna riapertura. |
+| V48 — Pi 400, RetroPie, 60 fps | **[~] APERTO** | RICHIESTA_APERTA blocco unico. Gate V48: p99 <= 12 ms su tutti i livelli alla misura di Andrea sul Pi 400; finché assente, no-regressione Mac. 60 Hz solo. | Misure `misure_pi400/<data>/riepilogo.txt` da Andrea; replay IDENTICO. |
+| CP-001/005/006/007/008 | **CHIUSI** | Già chiusi in registro/dossier. | Nessuna riapertura. |
+| CP-002/003/004 | **APERTI** | Nessuna review indipendente (autore≠revisore) registrata in dossier. | Assegnare revisore indipendente, prove, poi valutazione chiusura. |
+| D21 (aggiornamento ANDREA_REVIEW) | **DEFAULT A** | vg3 exit 0 e skyline 6/6; residui noti auto Andrea restano. Capo non edita ANDREA_REVIEW. | Attende conferma/registrazione Andrea/Claude. |
 
-## Deleghe (ruoli AGENTS.md)
-| Task V48 | Responsabile | Revisore indipendente | Percorsi scrivibili (task) | Criteri / prova |
-|---|---|---|---|---|
-| W2 no-regressione Mac + prossimo passo funzione pesante (renderer/oggetti/CRT, non player car) | @developer | @developer-junior | `motore_nuovo/src/**` assegnato, `UFFICIO/out/developer/ULTIMO_TURNO.md`, `UFFICIO/Officina/STATUS_OFFICINA.md` | replay IDENTICO; `gate_t1.sh` + `run_tests.sh`/ctest 27/27 exit 0; no regressione Mac; no drawPlayerCar/pose/D20. |
-| W3 60 fps costanti (soak 6 livelli, nessun frame >16,7 ms) | @developer | @developer-junior | `motore_nuovo/src/**`, `UFFICIO/Officina/Test area/` log | evidenza per livello/frame/funzione; exit code e misure. |
-| W4 caricamento leggero | @developer | @developer-junior | `motore_nuovo/src/**`, dati lettura assegnati | log CARICAMENTO, nessuna lettura doppia/conversione ripetuta; dati/resa identici. |
-| WJ2 review ogni passo dev | @developer-junior | @developer / @capo verifica | `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`, `UFFICIO/out/developer-junior/REVIEW_V48.md` | comando+exit code; replay/confronto; rilievi bloccanti o POSITIVO; segnalare incoerenze handoff. |
-| WG2 fermo; converti solo se PNG Andrea cambia | @grafico | @capo verifica handoff | `GRAFICA/**`, `motore_nuovo/dati/sprite_raw/**` solo via `png_a_raw.py`, `UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md` | vg3_controllo.py exit 0; 0 conversioni se nessun PNG nuovo; no asset Andrea ritoccati. |
-| Monitoraggio CP/stato, niente chiusura senza prova | @capo | — (non revisore tecnico) | `UFFICIO/Checkpoint Revision/*`, `UFFICIO/out/capo/STATI_PROPOSTI.md`, `UFFICIO/bacheche/capo/*` | registro append-only; STATO+REGISTRO+STATI coerenti; CP chiusi solo con gate/review/decisione registrati. |
+## Handoff letti
 
-## Verifiche registrate (handoff, non rieseguite dal capo)
-- Dev 03/12 19:22: W2 `Renderer::drawLuceGalleria` LUT `colLuce[256]` una volta/chiamata, output-identico (`renderer.cpp`). `gate_t1.sh` exit 0 GATE T1 TUTTO OK 6/6, gara 4/4 replay IDENTICO, P1 OK, max 4.8ms; `run_tests.sh` exit 0 ctest 27/27 144.82s; screenshot lv_02/lv_05 pre/post byte-identico.
-- Jr 03/12 19:40: WJ2 POSITIVO su `drawLuceGalleria` commit 1a2386f (output-identico per costruzione; 1 nota non bloccante commento "copia"; byte-identità OLD-vs-NEW non fatta da jr, `git stash` negato). `run_tests.sh` exit 0 ctest 27/27 139.10s; screen lv02 P1 OK; smoke 500fr max 3.873 replay IDENTICO.
-- Gf 03/12 19:18: `vg3_controllo.py` exit 0; skyline 6/6; oggetti 80/80; 0 conversioni; WG2 fermo. ULTIMO_TURNO grafico scrittura negata (handoff in STATUS).
+- `UFFICIO/out/developer/ULTIMO_TURNO.md` (03/12 19:22): W2 `drawLuceGalleria` LUT output-identico; `gate_t1.sh` exit 0 (6/6, gara 4/4, P1 OK); `run_tests.sh` exit 0 ctest 27/27 144.82s.
+- `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` + `REVIEW_V48.md` (03/12 19:40): WJ2 POSITIVO su drawLuceGalleria (1 nota non bloccante commento "copia"); `run_tests.sh` exit 0 ctest 27/27 139.10s; screen+smoke lv02 OK, replay IDENTICO.
+- `UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md` (03/12 19:18): WG2 fermo; `vg3_controllo.py` exit 0; skyline 6/6; oggetti 80/80; 0 conversioni; residui noti auto Andrea non toccati.
+- `UFFICIO/Officina/STATUS_OFFICINA.md`: handoff tecnico (può essere stantio); fare fede a ULTIMO_TURNO dev/jr.
 
-## Blocchi / decisioni Andrea (DEFAULT, proseguire)
-- **D21-aggiornamento:** vg3 exit 0, skyline 6/6. Residui noti auto Andrea restano. **DEFAULT A:** nessun tocco a GRAFICA/residui Andrea; attendere conferma Andrea/Claude. Capo non edita ANDREA_REVIEW.
-- **Pi 400 misure assenti:** gate V48 p99 non chiudibile. **DEFAULT:** no-regressione Mac, attendere `misure_pi400/<data>/riepilogo.txt`.
-- **`../pi/` fuori sglavinated_src:** non leggibile/modificabile da qui. **DEFAULT:** non creare/modificare `pi/` in sglavinated_src; usare `../pi/` solo se leggibile.
-- **CP-002/003/004 APERTI:** nessuna review indipendente/chiusura registrata. **DEFAULT:** restano APERTI finché non arrivano evidenze.
+## Deleghe (ruoli AGENTS.md 4.7)
+
+| Ruolo | Responsabile | Task / prossimo passo | Percorsi scrivibili (task) | Revisore indipendente | Criteri completamento | Stato |
+|---|---|---|---|---|---|---|
+| @developer | developer | V48 W2: prossimo passo output-identico su funzione pesante (da hotspot/profilo Mac; no drawPlayerCar/pose/REGOLA BLOCCATA/D20). Poi W3/W4 se opportuno. Non toccare GRAFICA, auto giocatore, 50 Hz. | `motore_nuovo/src/**`, `UFFICIO/Officina/TOOL/**` assegnati, `UFFICIO/out/developer/`, `UFFICIO/bacheche/developer/`, `UFFICIO/Officina/STATUS_OFFICINA.md` | @developer-junior | `run_tests.sh` exit 0 ctest 27/27; `gate_t1.sh` exit 0 con replay IDENTICO; nessuna regressione Mac; resa/replay identici; report con comando/exit code/misure. | [~] |
+| @developer-junior | developer-junior | V48 WJ2: review indipendente del prossimo passo W2 dev (diff, build, ctest, prova dedicata, identità output/replay dove dichiarata). WJ3 solo se `../pi/` leggibile. | `motore_nuovo/test/*.cpp` se richiesto, `UFFICIO/out/developer-junior/`, `UFFICIO/bacheche/developer-junior/`, `UFFICIO/Officina/STATUS_OFFICINA.md` (riga propria) | @developer / verifica @capo | Review registrata in `REVIEW_V48.md` con POSITIVA/NEGATIVA, comandi/exit code; nessuna modifica codice prodotto non assegnata. | [~] |
+| @grafico | grafico | V48 WG2: fermo salvo PNG nuovo di Andrea. Se nessun cambiamento, solo riga diario e stop; nessuna conversione/rigenerazione non richiesta. | `GRAFICA/**` solo se PNG Andrea cambia, `motore_nuovo/dati/sprite_raw/**` via `png_a_raw.py` se necessario, `UFFICIO/out/grafico/`, `UFFICIO/bacheche/grafico/`, `UFFICIO/Dipartimento Grafico/**` | verifica @capo (handoff) | `vg3_controllo.py` exit 0 se eseguito; nessun asset non caricato dal gioco; provenienza/licenza ok; handoff aggiornato. | [~] |
+| @capo | capo | Coordinamento V48, checkpoint, verifica handoff/review. Nessun gate rieseguito. | `UFFICIO/Checkpoint Revision/**`, `UFFICIO/out/capo/STATI_PROPOSTI.md`, `UFFICIO/bacheche/capo/` | — (non auto-revisore tecnico) | Dossier/registro/STATO_CORRENTE allineati; nessuna chiusura CP senza gate+review indipendente. | [~] |
+
+## Blocchi / decisioni
+
+- **Pi 400:** misure assenti; gate V48 p99 non chiudibile. **DEFAULT:** no-regressione Mac, attendere `misure_pi400/<data>/riepilogo.txt`.
+- **`../pi/`:** fuori `sglavinated_src`, non creare/modificare. **DEFAULT:** usare solo se leggibile.
+- **D21:** capo non edita `ANDREA_REVIEW.md`. **DEFAULT A:** vg3 exit 0, residui auto Andrea noti non toccati.
+- **CP-002/003/004:** APERTI, nessuna review indipendente. Nessuna chiusura.
+
+Nessuna domanda nuova ad Andrea aggiunta in `ANDREA_REVIEW.md` (nessuna APERTA in §7; default già tracciati). Se bloccato: `PER_CLAUDE.md`.

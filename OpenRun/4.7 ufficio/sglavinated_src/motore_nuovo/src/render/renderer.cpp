@@ -3948,6 +3948,19 @@ static void ombraTesto(Framebuffer& fb, i32 x0, i32 y0, i32 x1, i32 y1) {
     }
 }
 
+// V48 W2 (04/12, Pi 400): ombra di UNA cella 1x1 (caso `scala == 1`, cioe' tutto
+// il testo HUD e il font mini, ridisegnati ogni frame). ombraTesto rifa' per ogni
+// pixel acceso i 4 clamp e il ciclo di una riga/colonna; qui il rettangolo e'
+// gia' un solo pixel, quindi restano il solo bounds-check e la stessa identica
+// trasformazione `0xFF000000 | ((c>>1) & 0x007F7F7F)`. Stesso pixel scritto,
+// stessa resa e replay IDENTICI; drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+static inline void ombraPx(Framebuffer& fb, i32 x, i32 y) {
+    if ((u32)x >= (u32)Framebuffer::WIDTH || (u32)y >= (u32)Framebuffer::HEIGHT) return;
+    u32* riga = fb.data() + (size_t)y * Framebuffer::WIDTH;
+    const u32 c = riga[x];
+    riga[x] = 0xFF000000u | ((c >> 1) & 0x007F7F7Fu);
+}
+
 void Renderer::drawTesto(i32 x, i32 y, const char* testo, u32 colore, i32 scala, bool ombra) {
     if (scala <= 0) {
         // Font mini 3x5 per le etichette, stessa ombra di 1 px.
@@ -3967,7 +3980,7 @@ void Renderer::drawTesto(i32 x, i32 y, const char* testo, u32 colore, i32 scala,
                     const i32 pyRiga = y + r + d;
                     for (i32 k = 0; k < 3; ++k)
                         if (righe[r] & (4u >> k)) {
-                            if (passo == 0) ombraTesto(fb_, cx + k + d, pyRiga, cx + k + d, pyRiga);
+                            if (passo == 0) ombraPx(fb_, cx + k + d, pyRiga); // V48 W2: cella 1x1
                             else fb_.put(cx + k, y + r, col); // d == 0 qui (passo == 1)
                         }
                 }
@@ -3976,6 +3989,10 @@ void Renderer::drawTesto(i32 x, i32 y, const char* testo, u32 colore, i32 scala,
         return;
     }
     // Font pixel 5x7 della variante B (approvato): una cella 6x8 per carattere.
+    // V48 W2 (04/12, Pi 400): a scala 1 l'ombra di ogni pixel acceso e' una
+    // cella 1x1: si usa ombraPx invece di ombraTesto (4 clamp + ciclo per pixel).
+    // Per scala > 1 resta ombraTesto (rettangolo scala x scala). Stessi pixel.
+    const bool ombraUnPixel = scala <= 1;
     for (i32 passo = ombra ? 0 : 1; passo < 2; ++passo) {
         const i32 d = passo == 0 ? 1 : 0; // prima l'ombra, spostata di 1 px
         const u32 col = passo == 0 ? 0xFF000000u : colore;
@@ -3995,7 +4012,10 @@ void Renderer::drawTesto(i32 x, i32 y, const char* testo, u32 colore, i32 scala,
                 for (i32 k = 0; k < FONT_HUD_W; ++k)
                     if (righe[r] & (1u << (FONT_HUD_W - 1 - k))) {
                         const i32 px0 = cx + k * scala + d, py0 = pyRiga;
-                        if (passo == 0) ombraTesto(fb_, px0, py0, px0 + scala - 1, py0 + scala - 1);
+                        if (passo == 0) {
+                            if (ombraUnPixel) ombraPx(fb_, px0, py0);
+                            else ombraTesto(fb_, px0, py0, px0 + scala - 1, py0 + scala - 1);
+                        }
                         else fb_.fillRect(px0, py0, px0 + scala - 1, py0 + scala - 1, col);
                     }
             }
@@ -4021,6 +4041,9 @@ i32 Renderer::larghezzaTitolo(const char* testo, i32 scala, bool cifreFisse) {
 }
 
 void Renderer::drawTitolo(i32 x, i32 y, const char* testo, u32 colore, i32 scala, bool ombra, bool cifreFisse) {
+    // V48 W2 (04/12, Pi 400): come in drawTesto, a scala 1 l'ombra di ogni pixel
+    // acceso e' una cella 1x1: ombraPx al posto di ombraTesto. Stessi pixel.
+    const bool ombraUnPixel = scala <= 1;
     for (i32 passo = ombra ? 0 : 1; passo < 2; ++passo) {
         const i32 d = passo == 0 ? 1 : 0; // prima l'ombra, spostata di 1 px
         const u32 col = passo == 0 ? 0xFF000000u : colore;
@@ -4044,7 +4067,10 @@ void Renderer::drawTitolo(i32 x, i32 y, const char* testo, u32 colore, i32 scala
                 for (i32 k = 0; k < 16; ++k)
                     if (righe[r] & (0x8000u >> k)) {
                         const i32 px0 = x0 + k * scala + d, py0 = pyRiga;
-                        if (passo == 0) ombraTesto(fb_, px0, py0, px0 + scala - 1, py0 + scala - 1);
+                        if (passo == 0) {
+                            if (ombraUnPixel) ombraPx(fb_, px0, py0);
+                            else ombraTesto(fb_, px0, py0, px0 + scala - 1, py0 + scala - 1);
+                        }
                         else fb_.fillRect(px0, py0, px0 + scala - 1, py0 + scala - 1, col);
                     }
             }
