@@ -1,8 +1,9 @@
 # ULTIMO_TURNO developer (max 15 righe)
-- Data/ora: 04/12/2026 09:02 — Turno 2, blocco V48 W2 (Pi 400 <12 ms, passo output-identico).
-- Passo: in `Renderer::drawSegmentTrapezoid` (loop per riga) il calcolo `stricePerLato` (limite `hw-0.25*hwBase` + while) è eseguito solo quando `rami==1 && fattore>1.0f` (strada singola allargata). Nel caso comune (fattore<=1 o bivio) hwBase==hw e il risultato era sempre 0: evitati mul/sub/compare per riga; stesso valore, stessi pixel, resa/replay IDENTICI. Nessuna costante gameplay.
+- Data/ora: 04/12/2026 10:15 — Turno 3, V48 W2 (Pi 400 sotto 12 ms, passo output-identico).
+- Blocco/passo: W2 micro-opt in `Renderer::drawSegmentTrapezoid` (`motore_nuovo/src/render/renderer.cpp`). Hoist trapezio `rumbleMisto = calcolaMisto && !sospeso`; nel loop per riga `rumble = rumbleMisto ? ((misto>=0.5f)?rumbleOltre:rumbleQui) : rumbleQui`, rimosso `oltre`. Quando mix tema inattivo o strada sospesa evita select per riga; stessi valori/pixel, resa e replay IDENTICI.
 - File cambiati: `motore_nuovo/src/render/renderer.cpp`; `UFFICIO/bacheche/developer/diario.md`; `UFFICIO/bacheche/developer/RIASSUNTO.md`; `UFFICIO/out/developer/ULTIMO_TURNO.md`.
-- Comandi ed exit code (04/12/2026): `sh UFFICIO/Officina/TOOL/run_tests.sh` -> exit 0, ctest 27/27 passati (139.54 s). `sh UFFICIO/Officina/TOOL/gate_t1.sh` (timeout 900000) -> exit 0, `GATE T1: TUTTO OK`, 6/6 `GATE PERCORSO OK`, gara 4/4 replay IDENTICO, `GATE SCREENSHOT P1 OK`; log `UFFICIO/Officina/Test area/gate_t1.log`.
-- Gate non eseguito: nessuno (gate_t1.sh eseguito questo turno). `misura_pi` non eseguito (W2 attende `misure_pi400/<data>/riepilogo.txt` di Andrea; p99 Mac da non peggiorare).
-- W1 tabella tasti (riferimento, invariata): runner `motore_nuovo/src/runner/main.cpp` e core `motore_nuovo/src/libretro/sglavinated_libretro.cpp` allineati spec W1 (croce/assi sterzo+menu; B SNES/Croce PS1/R2 gas; A SNES/Cerchio PS1/L2/Giu freno; Start pausa; Select+Start esci; R/L=R1/L1; R2/L2 anche trigger/assi 4-5). Copia in `../pi/LEGGIMI.md` a cura Claude (fuori perimetro scrittura).
-- REGOLA BLOCCATA/D20, drawPlayerCar/pose/AUTO_GIOCATORE_*/SOLLEVAMENTO_*/SALTO_*/inclinazione curva, `giocatore_pose/`, `sprite_raw/giocatore/pose/`, `GRAFICA/`, `RICHIESTA.md`, `SCAMBIO.md` intoccati.
+- Comandi ed exit code (04/12/2026 10:15): `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 (ctest 28/28, 131.50 s); `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 con timeout strumento 900000 (`GATE T1: TUTTO OK`, 6/6 `GATE PERCORSO OK`, gara 4/4 replay IDENTICO, `GATE SCREENSHOT P1 OK`).
+- Gate: eseguito in questo turno (sopra). Log: `UFFICIO/Officina/Test area/gate_t1.log`.
+- Vincoli: nessuna costante gameplay; drawPlayerCar/pose/AUTO_GIOCATORE_*/SOLLEVAMENTO_*/SALTO_*/inclinazione curva, `giocatore_pose/`, `sprite_raw/giocatore/pose/`, REGOLE_AUTO_GIOCATORE.md, REGOLA BLOCCATA/D20, `GRAFICA/`, `RICHIESTA.md`, `SCAMBIO.md` intoccati.
+- W2 Pi 400: attende `misure_pi400/<data>/riepilogo.txt` (Andrea); `misura_pi` non eseguito; p99 Mac da non peggiorare.
+- W1 tabella tasti: confermata allineata runner/core (07:37).

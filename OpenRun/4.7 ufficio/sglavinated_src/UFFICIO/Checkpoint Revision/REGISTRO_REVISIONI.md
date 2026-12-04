@@ -137,3 +137,4 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-04 | — | T1(1/12)@capo:V48[~] 0CP. Dev06:56 drawOggettoTerra g_t1 0 ctest27/27;jr07:05 WJ2 POS 2nb;gf06:38 vg3 0. D21 A;Pi ass. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-04 | — | T1(2/12)@capo:V48[~] 0CP chiudibili;CHK no peer;gate no. Handoff inv. D21 DEF A;Pi/../pi assenti. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-04 | — | T2(2/12)@capo:V48[~] 0CP;CHK no peer;gate no. Dev08:10 trap g_t1 0 ct27/27;jr08:24 WJ2 POS 1nb;gf06:38 vg3 0. D21 A;Pi ass. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-04 | — | T2(3/12)@capo:V48[~] 0CP;CHK no peer;gate no. Dev09:21 grass hoist g_t1 0 ct28/28;jr09:37 WJ2 POS 1nb ct28/28;gf06:38 vg3 0. D21 A;Pi ass. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |

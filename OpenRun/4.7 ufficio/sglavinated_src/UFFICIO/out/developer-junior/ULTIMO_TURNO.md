@@ -1,8 +1,9 @@
-# ULTIMO_TURNO developer-junior (max 15 righe)
-- Data/ora: 04/12/2026 09:13 — Turno 2, blocco V48 WJ2 (review W2 @developer).
-- Passo: review W2 @developer 04/12 09:02 `Renderer::drawSegmentTrapezoid` (`motore_nuovo/src/render/renderer.cpp`) guard `stricePerLato`: calcolo solo se `rami==1 && fattore>1.0f`; caso comune fattore<=1/bivio (hwBase==hw) dava sempre 0, saltati mul/sub/compare per riga. Stessi valori/pixel, resa/replay IDENTICI. No costanti gameplay; no drawPlayerCar/pose/REGOLA BLOCCATA/D20.
-- Verdetto: POSITIVO, 0 bloccanti + 1 non bloccante (byte-identita' OLD-vs-NEW non eseguita da me; developer dichiara gate_t1 exit 0 09:02).
-- File cambiati da me: `UFFICIO/out/developer-junior/REVIEW_V48.md`, `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`, `UFFICIO/bacheche/developer-junior/diario.md`, `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`, `UFFICIO/Officina/STATUS_OFFICINA.md` (mia riga).
-- Comandi ed exit code (04/12/2026): `sh UFFICIO/Officina/TOOL/run_tests.sh` -> exit 0, ctest 28/28 135.19s. `UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/wj2_w2_striceperlato_0412_smoke_lv01" lv_01_neon smoke` -> exit 0, GATE OK replay 2x/avvolgimento/inattivita IDENTICI medio 0.557 max 2.937 ms.
-- Gate non eseguito: `gate_t1.sh` non eseguito da me.
-- Nessun codice/test/dato prodotto modificato da me. Nessuna release approvata.
+# ULTIMO_TURNO — @developer-junior (04/12/2026 10:35, turno 3)
+- Blocco/passo: V48 WJ2 review W2 @developer 04/12 10:15 (`renderer.cpp` drawSegmentTrapezoid rumbleMisto hoist + grass/parete hoist in working tree). Review codice + prove; nessun codice/test/dato prodotto modificato.
+- Esito: **NEGATIVO — bloccante 09:57 ANCORA APERTO**. `segnaTubo(pareteR,rx+1,y)` (renderer.cpp:987) scambia x0/x1; `segnaTubo` (renderer.h:422,434) return se x0>x1 => parete dx galleria non marcata in tubo_ (clip sprite oltre uscita incompleto). Fix: `segnaTubo(rx+1,pareteR,y)`. rumbleMisto hoist POSITIVO per costruzione (0 bloccanti).
+- Non bloccante: byte-identita' OLD-vs-NEW non eseguita da me.
+- File cambiati da me: `UFFICIO/out/developer-junior/REVIEW_V48.md`; `UFFICIO/bacheche/developer-junior/diario.md`; `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`; `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`; `UFFICIO/Officina/STATUS_OFFICINA.md` (mia riga).
+- Comandi ed exit code (04/12/2026 10:35): `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 (ctest 28/28, 131.65 s); `UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/wj2_w2_turno3_0412_smoke_lv02" lv_02_atomico smoke` exit 0 (GATE OK, medio 0.584 max 2.695 ms, replay 2x/avvolgimento/inattivita IDENTICI).
+- gate_t1.sh: non eseguito da me.
+- REGOLA BLOCCATA/D20: nessun tocco drawPlayerCar/pose/AUTO_GIOCATORE_*/SOLLEVAMENTO_*/SALTO_*/inclinazione curva, giocatore_pose/, sprite_raw/giocatore/pose/, REGOLE_AUTO_GIOCATORE.md. Nessun codice/test/dato prodotto.
+- Prossimo passo: correzione a @developer (segnaTubo args), poi nuova review WJ2. Nessuna release approvata.

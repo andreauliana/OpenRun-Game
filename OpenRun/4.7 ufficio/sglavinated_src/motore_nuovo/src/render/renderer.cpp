@@ -700,6 +700,13 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
     // non cambiano durante drawRoad). Hoistata fuori dal loop per riga: stesso
     // ramo, stessi float, resa e replay IDENTICI.
     const bool calcolaMisto = temaOltreAttivo_ && giro_ > 0.0f;
+    // V48 W2 (04/12, Turno 3, Pi 400): quando il mix di tema non e' attivo o la
+    // strada e' sospesa, il cordolo resta rumbleQui per tutta la riga del
+    // trapezio (!calcolaMisto => misto==0 => oltre==false; sospeso => ramo
+    // rumbleQui). Prima si rifaceva il select a ogni riga; hoistato il flag, in
+    // quel caso si usa rumbleQui direttamente. Stessi valori, stessi pixel,
+    // resa e replay IDENTICI. drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+    const bool rumbleMisto = calcolaMisto && !sospeso;
     // V9 ∞ (21/11, lv_03_foglie giro 27): le soglie dell'incrocio sono
     // costanti del tracciato, invarianti per tutta la riga e per tutto il
     // trapezio. Prima venivano ricombinate a ogni riga (addizioni float
@@ -773,11 +780,10 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
         // Oltre la linea e' tutto nuovo, cosi' al cambio tappa niente scatti.
         const f32 misto = calcolaMisto
                               ? std::clamp((zAvanti - giroMenoFascia) / FASCIA_TERRENO, 0.0f, 1.0f) : 0.0f;
-        const bool oltre = misto >= 0.5f;
-        const u32 grassNuovoTema = (misto > 0.0f) ? grassNuovoBand : 0u;
-        u32 grass = grassQui;
-        if (misto >= 1.0f) grass = grassNuovoTema;
-        const u32 rumble = (oltre && !sospeso) ? rumbleOltre : rumbleQui; // V9 ∞ giro 38: selezione hoistata
+        // V48 W2 (04/12, Turno 3): select rumble per riga solo quando il mix
+        // di tema puo' cambiarlo (rumbleMisto hoistato); altrimenti rumbleQui.
+        // Stesso risultato di prima, resa e replay IDENTICI.
+        const u32 rumble = rumbleMisto ? ((misto >= 0.5f) ? rumbleOltre : rumbleQui) : rumbleQui;
         f32 bx0[2] = {0.0f, 0.0f}, bx1[2] = {0.0f, 0.0f};
         // V9 ∞ (20/11, lv_03_foglie giro 25): a bivio aperto il centro
         // proiettato di ogni ramo (c = cF + (cN-cF)*t) veniva calcolato due
@@ -812,6 +818,15 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
             carrRx = (i32)(cxRiga[0] + hw);
         }
         if (y >= orizzonte_ && terraLaterale) {
+            // V48 W2 (04/12, Turno 2, Pi 400): grass/grassNuovoTema servono solo
+            // per disegnare il prato laterale (questo blocco). Sopra l'orizzonte o
+            // fuori terraLaterale (galleria/ponte) non erano mai letti, ma venivano
+            // calcolati a ogni riga. Calcolati qui: stessi valori quando usati,
+            // stessi pixel, resa e replay IDENTICI. drawPlayerCar/pose/REGOLA
+            // BLOCCATA/D20 intoccate.
+            const u32 grassNuovoTema = (misto > 0.0f) ? grassNuovoBand : 0u;
+            u32 grass = grassQui;
+            if (misto >= 1.0f) grass = grassNuovoTema;
             // Dentro la galleria il terreno oltre l'uscita si vede solo nella
             // bocca (Andrea 11/11: faceva una riga chiara sulle pareti).
             const i32 tx0 = terraClipX0;
@@ -961,10 +976,15 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                 // Piede delle pareti: dal bordo della strada alla parete di
                 // questa profondita' (fuori resta l'erba, si vede da fuori).
                 const f32 pw = hw * GALLERIA_LARGHEZZA;
-                fb_.hline(std::max(0, (i32)(cx - pw) - 1), lx - 1, y, pareteScura);
-                fb_.hline(rx + 1, std::min(Framebuffer::WIDTH - 1, (i32)(cx + pw) + 1), y, pareteScura);
-                segnaTubo((i32)(cx - pw) - 1, lx - 1, y);
-                segnaTubo(rx + 1, (i32)(cx + pw) + 1, y);
+                // V48 W2 (04/12, Pi 400): bordi interni della parete usati sia per
+                // hline sia per segnaTubo: calcolati una volta per riga. Stesse
+                // espressioni, stessi int, stessi pixel, resa e replay IDENTICI.
+                const i32 pareteL = (i32)(cx - pw) - 1;
+                const i32 pareteR = (i32)(cx + pw) + 1;
+                fb_.hline(std::max(0, pareteL), lx - 1, y, pareteScura);
+                fb_.hline(rx + 1, std::min(Framebuffer::WIDTH - 1, pareteR), y, pareteScura);
+                segnaTubo(pareteL, lx - 1, y);
+                segnaTubo(pareteR, rx + 1, y);
             }
             fb_.hline(lx, rx, y, road);
             if (incStrada || incMarc || incStrisce) {
