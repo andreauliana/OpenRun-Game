@@ -103,6 +103,14 @@ public:
         if (p.pressed != 0ull || timerS_ >= SPLASH_DURATA_S) finita_ = true;
     }
     void disegna(Renderer& ren, Framebuffer& fb) const override {
+        // Logo ufficiale di Andrea (04/12) anche qui, al posto della scritta
+        // segnaposto: centrato sopra PRESS START. Senza logo resta la scritta.
+        if (ren.haLogo()) {
+            ren.drawLogo(160, 46);
+            const char* premi = "PRESS START";
+            ren.drawTesto(160 - ren.larghezzaTesto(premi, 1) / 2, 136, premi, 0xFFA0A0A0u, 1, true);
+            return;
+        }
         // Placeholder del titolo: @grafico consegna lo schermo di splash (D15/D16).
         const char* titolo = "OPEN RUN";
         const i32 w = ren.larghezzaTitolo(titolo, 2);
@@ -174,7 +182,9 @@ public:
     void disegna(Renderer& ren, Framebuffer& fb) const override {
         // Logo segnaposto OPEN RUN (Andrea 08/11): solo la scritta, nient'altro.
         // Il PNG e' in GRAFICA/ui/logo/logo_openrun.png.
-        if (ren.haLogo()) ren.drawLogo(160, 50);
+        // Logo ufficiale di Andrea (04/12): alto 78 px, da y=12 a y=90,
+        // sopra le voci (98). Lo ricava GRAFICA/ui/logo/converti_logo.py.
+        if (ren.haLogo()) ren.drawLogo(160, 12);
         else {
             const char* titolo = "OPEN RUN";
             const i32 w = ren.larghezzaTitolo(titolo, 2);
