@@ -9,7 +9,7 @@
 // La demo non arriva mai ai risultati, quindi non scrive salvataggi.
 //
 // Prestazioni (Pi 400): la scena e' quella della gara; il pilota guarda solo
-// gli sprite del frame (pochi) e la scritta sono due testi: nessuna
+// gli sprite del frame (pochi) e la scritta e' un testo: nessuna
 // allocazione per frame, stesso costo della guida normale.
 #include "game/game.h"
 #include <cmath>
@@ -69,12 +69,11 @@ Pad Game::pilotaDemo() const {
 void Game::disegnaDemo() {
     // Sovrimpressione a parte (come il conto alla rovescia), l'HUD resta com'e'.
     if (pausa_) return;
-    const char* titolo = "DEMO";
-    ren_.drawTitolo(160 - ren_.larghezzaTitolo(titolo, 2) / 2, DEMO_Y, titolo, 0xFFFFFFFFu, 2, true);
-    // PRESS START lampeggia (0,5 s acceso, 0,5 s spento a 60 Hz).
+    // Solo un PRESS START leggero, grigio, al centro (Andrea 04/12: niente
+    // scritta DEMO). Lampeggia: 0,5 s acceso, 0,5 s spento a 60 Hz.
     if ((clock_.frame / 30u) % 2u == 0u) {
         const char* premi = "PRESS START";
-        ren_.drawTesto(160 - ren_.larghezzaTesto(premi, 1) / 2, DEMO_Y + 26, premi, 0xFFB4F02Cu /* ACCENTO */, 1, true);
+        ren_.drawTesto(160 - ren_.larghezzaTesto(premi, 1) / 2, DEMO_Y, premi, 0xFFA0A0A0u, 1, true);
     }
 }
 
