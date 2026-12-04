@@ -2463,6 +2463,20 @@ void Renderer::drawImboccoGalleria(const Road::ProjectedSeg& p, f32 coperto) {
         // replay IDENTICI. La parte `!inBocca` e' hoistata per colonna qui sotto.
         r.bordoBoccaRiga = ((f32)yy < bocca) && (bocca - (f32)yy < rim);
     }
+    // V48 W2 (04/12, Pi 400): dentro la bocca le righe con `(f32)y >= bocca`
+    // erano gia' dipinte da cielo/skyline/terra (la bocca resta aperta) e il
+    // codice le saltava con un `continue` PER PIXEL, dopo aver calcolato
+    // bayerRiga, il puntatore alla riga e i valori di riga. La condizione dipende
+    // SOLO da y (e da inBocca, costante per colonna): il massimo y permesso si
+    // calcola una volta per chiamata, poi per le colonne dentro la bocca il
+    // ciclo si ferma li'. Stesso insieme di righe disegnate (y intero in [0,224)
+    // e' esatto in f32; per bocca intera il massimo e' bocca-1, per bocca
+    // frazionaria ceil(bocca)-1), stessi pixel, resa e replay IDENTICI.
+    // drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+    i32 limiteBocca = Framebuffer::HEIGHT; // bocca oltre lo schermo: nessun taglio
+    if (bocca <= 0.0f) limiteBocca = -1;
+    else if (bocca < (f32)Framebuffer::HEIGHT) limiteBocca = (i32)std::ceil(bocca) - 1;
+    const i32 yMaxL = std::min(terra, Framebuffer::HEIGHT - 1);
     const i32 xa = std::max(0, (i32)(cx - collinaW)), xb = std::min(Framebuffer::WIDTH - 1, (i32)(cx + collinaW));
     for (i32 x = xa; x <= xb; ++x) {
         const f32 d = ((f32)x - cx) / collinaW;
@@ -2507,8 +2521,10 @@ void Renderer::drawImboccoGalleria(const Road::ProjectedSeg& p, f32 coperto) {
         // ma veniva rivalutato a ogni pixel del fronte. Hoistato qui con gli
         // STESSI operandi/ordine: stesso bool, resa e replay IDENTICI.
         const bool bordoColonna = !inBocca && (dx0 < rim || dx1 < rim);
-        for (i32 y = top; y <= terra && y < Framebuffer::HEIGHT; ++y) {
-            if (inBocca && (f32)y >= bocca) continue;           // bocca aperta
+        // V48 W2 (04/12): limite di riga per colonna (vedi sopra, limiteBocca):
+        // stesse righe disegnate di prima, senza il continue per pixel.
+        const i32 yEnd = inBocca ? std::min(yMaxL, limiteBocca) : yMaxL;
+        for (i32 y = top; y <= yEnd; ++y) {
             // V9 ∞ (22/11, lv_04_cromo giro 29): BAYER4[y & 3] e' invariante per
             // tutta la riga della collina/fronte galleria; prima indicizzato 4 volte
             // per pixel. Hoistato una volta per riga: stessi indici, resa e replay IDENTICI.
