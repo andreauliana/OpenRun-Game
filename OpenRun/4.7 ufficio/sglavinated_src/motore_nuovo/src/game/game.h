@@ -620,6 +620,26 @@ private:
     // Aggiunge a sprites_ i veicoli visibili (dopo i rivali).
     void aggiungiSpriteTraffico();
     bool uscitaRichiesta_ = false; // voce ESCI del menu (blocco R2)
+public:
+    // --- Demo dal menu (Andrea 04/12) ---
+    // Se nel menu nessuno tocca niente per DEMO_ATTESA_S parte una corsa
+    // guidata da sola (come le console in vetrina); qualsiasi tasto o stick
+    // la chiude e torna al menu, e dopo DEMO_DURATA_S torna al menu da sola.
+    // Codice in game/demo.cpp; la demo non arriva mai ai risultati e non
+    // salva nulla. Costo per frame: quello della gara (60 fps come in gioco).
+    static constexpr f32 DEMO_ATTESA_S = 30.0f;  // menu fermo prima della demo
+    static constexpr f32 DEMO_DURATA_S = 45.0f;  // durata massima di una demo
+    static constexpr i32 DEMO_Y = 108;           // riga di PRESS START nella demo (centro di 320x224)
+    void avviaDemo();                 // chiamata dal menu (fasi.cpp)
+    bool inDemo() const { return demo_; }
+private:
+    void aggiornaDemo(f32 dt);        // a inizio update(): uscita e pilota automatico
+    void disegnaDemo();               // PRESS START sopra la scena (non HUD)
+    Pad pilotaDemo() const;           // input del pilota automatico
+    bool demo_ = false;
+    bool demoUscita_ = false;         // ritorno al menu gia' chiesto
+    f32 demoT_ = 0.0f;                // secondi dall'avvio della demo
+    u32 demoNumero_ = 0;              // ogni demo usa la tappa seguente
     GestoreFasi fasi_; // blocco R2: Splash -> Menu -> Gara -> FineTempo -> Risultati
 };
 

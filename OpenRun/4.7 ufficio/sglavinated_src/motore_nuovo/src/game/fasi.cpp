@@ -159,6 +159,16 @@ public:
     void aggiorna(Game& gioco, f32 dt) override {
         (void)dt;
         const Pad& p = gioco.input();
+        // Demo dal menu (Andrea 04/12): menu fermo per Game::DEMO_ATTESA_S
+        // (nessun tasto, stick a riposo) -> parte la demo.
+        const bool tocco = p.pressed != 0ull || p.held != 0ull ||
+                           std::abs(p.axisLX) > 0.5f || std::abs(p.axisLY) > 0.5f;
+        fermoS_ = tocco ? 0.0f : fermoS_ + dt;
+        if (fermoS_ >= Game::DEMO_ATTESA_S) {
+            gioco.avviaDemo();
+            finita_ = true;
+            return;
+        }
         if (p.pressed & Pad::Up)   sel_ = (sel_ + 2) % 3;
         if (p.pressed & Pad::Down) sel_ = (sel_ + 1) % 3;
         // Corsa singola: SINISTRA/DESTRA sceglie il livello.
@@ -222,6 +232,7 @@ private:
     FaseId prossima_;
     std::vector<std::string> livelli_;
     i32 liv_ = 0;
+    f32 fermoS_ = 0.0f; // Demo (Andrea 04/12): secondi senza input nel menu
 };
 
 // ---------------------------------------------------------------------------
@@ -775,7 +786,9 @@ void GestoreFasi::cambia(FaseId id, Game& gioco) {
         const bool daRisultatiAMenu = (attuale_ == FaseId::Risultati && id == FaseId::Menu);
         const bool daMenuAGara = (attuale_ == FaseId::Menu && id == FaseId::Gara);
         const bool daRisultatiAGara = (attuale_ == FaseId::Risultati && id == FaseId::Gara); // rigioca (11/11)
-        if (daRisultatiAMenu || daMenuAGara || daRisultatiAGara) {
+        // Demo dal menu (Andrea 04/12): l'uscita dalla demo torna al menu sfumando.
+        const bool daDemoAMenu = gioco.inDemo() && id == FaseId::Menu;
+        if (daRisultatiAMenu || daMenuAGara || daRisultatiAGara || daDemoAMenu) {
             fadeSt_ = FadeState::Out;
             fadeT_ = 0.0f;
             faseProssimaFade_ = id;
