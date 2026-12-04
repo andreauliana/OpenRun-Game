@@ -802,6 +802,15 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
         } else {
             cxRiga[0] = centroFar[0] + centroDelta[0] * t; // V9 ∞ lv_06 giro 25
         }
+        // V48 W2 (04/12, Turno 2): a ramo singolo lx/rx della carreggiata sono
+        // gli stessi usati dal prato ai lati e dal disegno strada: calcolati una
+        // volta per riga (stesso cxRiga[0], stesso hw), riusati sotto. A bivio
+        // aperto restano inutilizzati (il loop rami calcola per ramo).
+        i32 carrLx = 0, carrRx = -1;
+        if (!bivioAperto) {
+            carrLx = (i32)(cxRiga[0] - hw);
+            carrRx = (i32)(cxRiga[0] + hw);
+        }
         if (y >= orizzonte_ && terraLaterale) {
             // Dentro la galleria il terreno oltre l'uscita si vede solo nella
             // bocca (Andrea 11/11: faceva una riga chiara sulle pareti).
@@ -819,11 +828,6 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
             // pixel, resa e replay IDENTICI. Solo con la riga intera senza clip
             // di galleria (tx0=0, tx1=WIDTH-1): li' `hline` non puo' scambiare
             // gli estremi e il prato resta esattamente fuori dalla carreggiata.
-            i32 carrLx = 0, carrRx = -1;
-            if (!bivioAperto) {
-                carrLx = (i32)(cxRiga[0] - hw);
-                carrRx = (i32)(cxRiga[0] + hw);
-            }
             if (tx1 < tx0) {}
             else if (incStrada) fb_.hline(tx0, tx1, y, road);
             else if (incMarc) {
@@ -891,15 +895,18 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
         // corsia): strisce al centro e ogni hwBase verso i bordi. Le corsie
         // nuove nascono dai bordi mentre la strada si allarga (2 -> 4 corsie).
         i32 stricePerLato = 0;
-        // V9 ∞ (21/11, lv_06_desktop giro 27): il limite della ricerca delle
-        // corsie, `hw - 0.25f * hwBase`, non dipende da stricePerLato: hw e
-        // hwBase sono costanti dentro questa riga del trapezio. Prima veniva
-        // ricalcolato (una mul e una sub) a ogni iterazione del while nel loop
-        // piu' caldo (per riga di ogni trapezio); lo calcolo una volta fuori.
-        // Stessi operandi e stesso ordine -> stesso float, stesse corsie, resa
-        // e replay IDENTICI.
-        const f32 limiteStrisce = hw - 0.25f * hwBase;
-        while ((f32)(stricePerLato + 1) * hwBase < limiteStrisce) ++stricePerLato;
+        // V48 W2 (04/12, Pi 400): corsie extra esistono solo quando la strada
+        // singola si allarga (rami==1 && fattore>1, stesso caso che da hwBase!=hw).
+        // Nel caso comune (fattore<=1 o bivio) hwBase==hw e il limite
+        // `hw - 0.25*hwBase` vale 0.75*hw, quindi la condizione del while
+        // ((k+1)*hw < 0.75*hw) e' sempre falsa: stricePerLato resta 0. Saltando
+        // mul/sub/compare per riga si evita lavoro nel loop caldo; a strada
+        // allargata il risultato e' identico. Stessi valori, resa e replay IDENTICI.
+        // drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+        if (rami == 1 && fattore > 1.0f) {
+            const f32 limiteStrisce = hw - 0.25f * hwBase;
+            while ((f32)(stricePerLato + 1) * hwBase < limiteStrisce) ++stricePerLato;
+        }
         // Rumble: larghezza proporzionale alla larghezza locale, quindi continua
         // fra segmenti contigui (nessun gradino ai confini).
         i32 rw = (i32)(hwBase * 0.14f);
@@ -942,8 +949,13 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
             // V48 W2 (02/12, Turno 2): cx gia' calcolato per la riga (bivio e
             // ramo singolo), stesso valore di prima.
             const f32 cx = cxRiga[r];
-            const i32 lx = (i32)(cx - hw);
-            const i32 rx = (i32)(cx + hw);
+            // V48 W2 (04/12, Turno 2): a ramo singolo carrLx/carrRx sono gia'
+            // stati calcolati sopra (stesso cxRiga[0], stesso hw) per disegnare
+            // il prato ai lati: riuso diretto, niente due cast float->int e
+            // due add/sottrazioni per riga. A bivio aperto formula identica a
+            // prima. Stessi lx/rx, stessi pixel, resa e replay IDENTICI.
+            const i32 lx = bivioAperto ? (i32)(cx - hw) : carrLx;
+            const i32 rx = bivioAperto ? (i32)(cx + hw) : carrRx;
             if (rx < 0 || lx >= Framebuffer::WIDTH) continue; // ramo fuori schermo
             if (galleria && rami == 1) {
                 // Piede delle pareti: dal bordo della strada alla parete di
@@ -1622,16 +1634,33 @@ void Renderer::drawOggettoTerra(const SpriteInstance& o, f32 cx, f32 base, f32 s
             const i32 Y = Y0 - (i32)(std::sin(u * 3.14159f) * 650.0f * pxMondo);
             const i32 l = std::max(2, r * 2);
             const i32 inc = u < 0.5f ? -1 : 1; // muso in su all'andata, in giu' al ritorno
-            for (i32 k = -l / 2; k <= l / 2; ++k) {
-                fb_.put(X + k, Y + inc * k / 2, 0xFFC8D8E8u);
-                if (r > 1) fb_.put(X + k, Y + inc * k / 2 + 1, 0xFF5A7A9Au);
+            // V48 W2 (04/12, Pi 400): `l / 2` (estremi del corpo), `r > 1` e
+            // `inc * l / 4` (coda) dipendono solo da l/r, non da k: prima l/2
+            // veniva rifatto nel confronto del for e nei due fb_.put della coda,
+            // e `inc * k / 2` due volte per pixel. Ora halfL/dueFili/codaY sono
+            // calcolati una volta e `dorso` una volta per pixel (una divisione
+            // intera invece di due, costosa su ARM). STESSE espressioni, stessi
+            // interi, stessi pixel, resa e replay IDENTICI. Nessuna costante di
+            // gameplay; drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+            const i32 halfL = l / 2;
+            const bool dueFili = r > 1;
+            for (i32 k = -halfL; k <= halfL; ++k) {
+                const i32 dorso = inc * k / 2;
+                fb_.put(X + k, Y + dorso, 0xFFC8D8E8u);
+                if (dueFili) fb_.put(X + k, Y + dorso + 1, 0xFF5A7A9Au);
             }
-            fb_.put(X - l / 2 - 1, Y - inc * l / 4 - 1, 0xFFC8D8E8u); // coda
-            fb_.put(X - l / 2 - 1, Y - inc * l / 4 + 1, 0xFFC8D8E8u);
+            const i32 codaY = inc * l / 4;
+            fb_.put(X - halfL - 1, Y - codaY - 1, 0xFFC8D8E8u); // coda
+            fb_.put(X - halfL - 1, Y - codaY + 1, 0xFFC8D8E8u);
         }
         if (p < 0.12f || (p > salto - 0.05f && p < salto + 0.15f)) { // spruzzi
             const i32 X = X0 + (p < 0.12f ? -1 : 1) * (i32)(450.0f * pxMondo);
-            for (i32 k = -r; k <= r; k += std::max(1, r / 2)) fb_.put(X + k, Y0 - std::abs(k) / 2 - 1, 0xFFF0F4F8u);
+            // V48 W2 (04/12, Pi 400): il passo del for, max(1, r/2), dipende
+            // solo da r (costante del pesce) e veniva ricalcolato a ogni pixel
+            // del getto. Hoistato in `passo`: stessa sequenza di k, stessi
+            // pixel, resa e replay IDENTICI.
+            const i32 passo = std::max(1, r / 2);
+            for (i32 k = -r; k <= r; k += passo) fb_.put(X + k, Y0 - std::abs(k) / 2 - 1, 0xFFF0F4F8u);
         }
         return;
     }
@@ -1654,8 +1683,15 @@ void Renderer::drawOggettoTerra(const SpriteInstance& o, f32 cx, f32 base, f32 s
         // V48 W2 (30/11 11:15): ora il prodotto e' il `fasi.faroLamp` calcolato
         // una volta per frame (stesso t, stesso ordine) e riusato qui.
         const i32 t20 = (i32)fasi.faroLamp;
-        for (i32 k = 0; k < len; ++k)
-            if (((k + t20) % 3) != 0) fb_.put(lx + dir * k, ly + (k * 1) / 12 - 0, 0xFFFFE89Au);
+        // V48 W2 (04/12, Pi 400): `(k + t20) % 3` con t20 >= 0 e k >= 0 e' il
+        // resto modulo 3 della somma: parte da `t20 % 3` e avanza di uno a ogni
+        // passo del fascio (il `%` per pixel, costoso su ARM, sparisce). Stessa
+        // sequenza di k dipinti, stessi pixel, resa e replay IDENTICI.
+        i32 restoFaro = t20 % 3;
+        for (i32 k = 0; k < len; ++k) {
+            if (restoFaro != 0) fb_.put(lx + dir * k, ly + (k * 1) / 12 - 0, 0xFFFFE89Au);
+            if (++restoFaro == 3) restoFaro = 0;
+        }
         drawLampada(lx, ly, std::max(1, (i32)(4.0f * sc)), 0xFFFFD84Au, absGiro > 0.3f);
     }
 }
@@ -3043,10 +3079,17 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
         // per le unita' mondo di un pixel sprite. Prima si passava scl da solo
         // (~0.001 a distanza): w e h valevano 0 e nessuno sprite compariva mai.
         const f32 scala = proj * SPRITE_WORLD_PX * s.scale;
-        clipAttivo_ = clipGalleria_ && zRel >= clipGalleriaZ_;
         if (s.alza > 0.0f) sy -= proj * s.alza; // rivale che salta nell'incidente
-        drawSprite(s, sx, sy, scala);
-        clipAttivo_ = false;
+        // V48 W2 (Pi 400): clipGalleria_ e' costante per frame; fuori galleria
+        // clipAttivo_ resta false (header), evitate 2 scritture membro per sprite.
+        // Stesso clip, stessi pixel, resa e replay IDENTICI.
+        if (clipGalleria_) {
+            clipAttivo_ = zRel >= clipGalleriaZ_;
+            drawSprite(s, sx, sy, scala);
+            clipAttivo_ = false;
+        } else {
+            drawSprite(s, sx, sy, scala);
+        }
         if (s.segnalino && nSegnalini < SEGNALINI_MAX) {
             const i32 h = (i32)(s.sprite->height * scala);
             segnalini_[nSegnalini++] = {(i32)sx, (i32)sy - h, h, s.segnalino};
@@ -3243,53 +3286,81 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
         // V9 ∞ lv_03_foglie (giro 23): un solo puntatore alla tabella di record
         // per-colonna invece di quattro puntatori ad array separati: tutti i
         // campi della colonna restano vicini in cache, stessi valori e ordine.
-        const ColCamp* pCol = colCamp_;
-        for (i32 scrX = x0 + sxIni, scrEnd = scrX + nCol; scrX < scrEnd; ++scrX, ++pCol) {
-            u32 col = colLut[rigaTex[pCol->txMid]]; // V9 ∞ lv_06_desktop: lookup diretto
-            // V48 W2 (29/11, Pi 400): `(col >> 24) == 0` dipende solo da `col`
-            // e veniva rivalutato fino a quattro volte per pixel (nel test del
-            // ramo di ricerca, nelle due condizioni dei cicli di ricerca e nel
-            // `continue` finale). Lo calcolo una volta in `trasp` e lo aggiorno
-            // solo quando `col` cambia dentro la ricerca: stesso valore in ogni
-            // punto, stessi rami, stessi texel, resa e replay IDENTICI.
-            bool trasp = (col >> 24) == 0;
-            // V9 ∞ (20/11, lv_03_foglie giro 24): tx0/tx1 si leggono solo nel
-            // ramo di ricerca del texel pieno (pixel trasparente di sprite
-            // rimpicciolito); prima venivano caricati a ogni colonna anche col
-            // texel centrale opaco, quando il ramo non serviva. Stessi indici,
-            // stessa immagine, replay identico.
-            // Sprite rimpicciolito: un pixel schermo copre piu' texel. Se il
-            // texel centrale e' trasparente si cerca un texel pieno nel resto
-            // dell'area, cosi' i dettagli sottili (il fusto di un palo largo 2 px
-            // in uno sprite da 32) non spariscono a intermittenza quando la
-            // larghezza a schermo cambia di frame in frame. Da vicino (area di
-            // 1 texel) il risultato e' identico al campionamento semplice.
-            if (trasp && (pCol->cerca || cercaRiga)) { // V9 ∞ lv_05_spray: area colonna precalcolata
-                // V9 ∞ (19/11, lv_02_atomico giro 22): la riga sorgente parte da
-                // ty0 e avanza di sw a ogni ry, invece di ricalcolare ry*sw con
-                // una moltiplicazione a 64 bit per riga. Stessi indici campionati
-                // (rx su [tx0,tx1), ry su [ty0,ty1)), stessa immagine.
-                // V9 ∞ (giro 23): la base e' gia' pronta da rigaCercaBase (calcolata
-                // una volta per riga schermo fuori dal ciclo colonna).
-                // V9 ∞ (19/11, lv_05_spray giro 23): i texel dell'area di ricerca
-                // si leggono con un puntatore che avanza di 1 per colonna e di sw
-                // per riga, invece di indicizzare rigaCerca[rx] a ogni campione.
-                // Stesso ordine di texel (rx su [tx0,tx1), ry su [ty0,ty1)),
-                // stessi colori, stessa immagine e replay identico.
-                const i32 tx0 = pCol->tx0;
-                const i32 largh = pCol->largh; // V48 W2 (29/11): precalcolato per colonna (identico a tx1-tx0)
-                const u8* pCerca = rigaCercaBase + tx0;
-                const u8* fineRiga = pCerca + largh; // V9 ∞ lv_03_foglie giro 24: avanza con pCerca
-                for (i32 ry = ty0; trasp && ry < ty1; ++ry, pCerca += sw, fineRiga += sw) {
-                    for (const u8* q = pCerca; trasp && q < fineRiga; ++q) {
-                        col = colLut[*q]; // V9 ∞ lv_06_desktop: lookup diretto
-                        trasp = (col >> 24) == 0;
+        // V48 W2 (04/12, Pi 400): clipTubo e' costante per tutta drawSprite. Nel
+        // caso comune (fuori galleria, clipTubo==false) il test `clipTubo &&
+        // tuboRiga[scrX]` era un branch per pixel opaco mai preso; si sdoppia il
+        // loop colonna: ramo clipTubo identico a prima, ramo no-clip senza quel
+        // test. Stessi pixel, resa e replay IDENTICI. Nessuna costante gameplay;
+        // drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+        if (clipTubo) {
+            const ColCamp* pCol = colCamp_;
+            for (i32 scrX = x0 + sxIni, scrEnd = scrX + nCol; scrX < scrEnd; ++scrX, ++pCol) {
+                u32 col = colLut[rigaTex[pCol->txMid]]; // V9 ∞ lv_06_desktop: lookup diretto
+                // V48 W2 (29/11, Pi 400): `(col >> 24) == 0` dipende solo da `col`
+                // e veniva rivalutato fino a quattro volte per pixel (nel test del
+                // ramo di ricerca, nelle due condizioni dei cicli di ricerca e nel
+                // `continue` finale). Lo calcolo una volta in `trasp` e lo aggiorno
+                // solo quando `col` cambia dentro la ricerca: stesso valore in ogni
+                // punto, stessi rami, stessi texel, resa e replay IDENTICI.
+                bool trasp = (col >> 24) == 0;
+                // V9 ∞ (20/11, lv_03_foglie giro 24): tx0/tx1 si leggono solo nel
+                // ramo di ricerca del texel pieno (pixel trasparente di sprite
+                // rimpicciolito); prima venivano caricati a ogni colonna anche col
+                // texel centrale opaco, quando il ramo non serviva. Stessi indici,
+                // stessa immagine, replay identico.
+                // Sprite rimpicciolito: un pixel schermo copre piu' texel. Se il
+                // texel centrale e' trasparente si cerca un texel pieno nel resto
+                // dell'area, cosi' i dettagli sottili (il fusto di un palo largo 2 px
+                // in uno sprite da 32) non spariscono a intermittenza quando la
+                // larghezza a schermo cambia di frame in frame. Da vicino (area di
+                // 1 texel) il risultato e' identico al campionamento semplice.
+                if (trasp && (pCol->cerca || cercaRiga)) { // V9 ∞ lv_05_spray: area colonna precalcolata
+                    // V9 ∞ (19/11, lv_02_atomico giro 22): la riga sorgente parte da
+                    // ty0 e avanza di sw a ogni ry, invece di ricalcolare ry*sw con
+                    // una moltiplicazione a 64 bit per riga. Stessi indici campionati
+                    // (rx su [tx0,tx1), ry su [ty0,ty1)), stessa immagine.
+                    // V9 ∞ (giro 23): la base e' gia' pronta da rigaCercaBase (calcolata
+                    // una volta per riga schermo fuori dal ciclo colonna).
+                    // V9 ∞ (19/11, lv_05_spray giro 23): i texel dell'area di ricerca
+                    // si leggono con un puntatore che avanza di 1 per colonna e di sw
+                    // per riga, invece di indicizzare rigaCerca[rx] a ogni campione.
+                    // Stesso ordine di texel (rx su [tx0,tx1), ry su [ty0,ty1)),
+                    // stessi colori, stessa immagine e replay identico.
+                    const i32 tx0 = pCol->tx0;
+                    const i32 largh = pCol->largh; // V48 W2 (29/11): precalcolato per colonna (identico a tx1-tx0)
+                    const u8* pCerca = rigaCercaBase + tx0;
+                    const u8* fineRiga = pCerca + largh; // V9 ∞ lv_03_foglie giro 24: avanza con pCerca
+                    for (i32 ry = ty0; trasp && ry < ty1; ++ry, pCerca += sw, fineRiga += sw) {
+                        for (const u8* q = pCerca; trasp && q < fineRiga; ++q) {
+                            col = colLut[*q]; // V9 ∞ lv_06_desktop: lookup diretto
+                            trasp = (col >> 24) == 0;
+                        }
                     }
                 }
+                if (trasp) continue; // trasparente (canale alpha nullo)
+                if (tuboRiga[scrX]) continue; // dietro la parete (V9 ∞ lv_05_spray)
+                riga[scrX] = col; // V9 ∞ lv_03_foglie (bounds gia' garantiti dal clip)
             }
-            if (trasp) continue; // trasparente (canale alpha nullo)
-            if (clipTubo && tuboRiga[scrX]) continue; // dietro la parete (V9 ∞ lv_05_spray)
-            riga[scrX] = col; // V9 ∞ lv_03_foglie (bounds gia' garantiti dal clip)
+        } else {
+            const ColCamp* pCol = colCamp_;
+            for (i32 scrX = x0 + sxIni, scrEnd = scrX + nCol; scrX < scrEnd; ++scrX, ++pCol) {
+                u32 col = colLut[rigaTex[pCol->txMid]]; // V9 ∞ lv_06_desktop: lookup diretto
+                bool trasp = (col >> 24) == 0;
+                if (trasp && (pCol->cerca || cercaRiga)) { // V9 ∞ lv_05_spray: area colonna precalcolata
+                    const i32 tx0 = pCol->tx0;
+                    const i32 largh = pCol->largh; // V48 W2 (29/11): precalcolato per colonna (identico a tx1-tx0)
+                    const u8* pCerca = rigaCercaBase + tx0;
+                    const u8* fineRiga = pCerca + largh; // V9 ∞ lv_03_foglie giro 24: avanza con pCerca
+                    for (i32 ry = ty0; trasp && ry < ty1; ++ry, pCerca += sw, fineRiga += sw) {
+                        for (const u8* q = pCerca; trasp && q < fineRiga; ++q) {
+                            col = colLut[*q]; // V9 ∞ lv_06_desktop: lookup diretto
+                            trasp = (col >> 24) == 0;
+                        }
+                    }
+                }
+                if (trasp) continue; // trasparente (canale alpha nullo)
+                riga[scrX] = col; // V9 ∞ lv_03_foglie (bounds gia' garantiti dal clip)
+            }
         }
     }
 }

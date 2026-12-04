@@ -1,8 +1,8 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 04/12/2026 05:52 (Turno 1, V48 W2).
-- W2: passo output-identico in `motore_nuovo/src/render/renderer.cpp` (ombra testo 1 px): nuova `static inline ombraPx` (cella 1x1, stessi `0xFF000000|((c>>1)&0x007F7F7F)` e stessi bounds); `drawTesto` (font mini 3x5 e HUD 5x7) e `drawTitolo` la usano quando la cella d'ombra e' 1x1 (`scala <= 1`, tutto il testo HUD ridisegnato ogni frame), altrimenti resta `ombraTesto`; stessi pixel, resa e replay IDENTICI.
-- W2 gia' fatto (03/12 e prima): drawLuceGalleria, drawSegmentTrapezoid, drawSprite, drawSprites, drawSkyline, drawOggettiTerra, drawTerraSospesa, drawRoadsideMarkers, drawPortale/Lampada/Pila/Pilone/Fianco/LuciTerra, drawCuspideBivio, drawDetrito, segnaTubo, crtSbava. Dettagli nel diario.
-- W1 verificato (02/12 11:49). W3 soak 6/6 <16,7 ms (02/12 10:57). W4 init <1 s (02/12 10:57).
-- W2 Pi 400 <12 ms: attende `misure_pi400/<data>/riepilogo.txt` da Andrea; nessun `misure_pi400`; `misura_pi` non eseguibile da me (comandi `./UFFICIO/Officina/build/misura_pi ...` e `sh .../TOOL/misura_pi.sh ...` negati, non in allowlist); `../pi/` fuori perimetro; p99 Mac senza peggiorare.
-- Verifica 04/12 05:52: `cmake --build UFFICIO/Officina/build --target prova_gate` exit 0; `prova_gate "UFFICIO/Officina/Test area/w2_dopo" lv_01_neon screenshot` exit 0 `GATE SCREENSHOT P1 OK`; `git diff --no-index --stat screenshot_p1 w2_dopo` vuoto; `sh UFFICIO/Officina/TOOL/gate_t1.sh` (timeout 900000) exit 0 `GATE T1: TUTTO OK` 6/6 `GATE PERCORSO OK` gara 4/4 replay IDENTICO `GATE SCREENSHOT P1 OK`; `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 ctest 27/27 (129.67 s); log `UFFICIO/Officina/Test area/gate_t1.log`.
+- Data/ora: 04/12/2026 08:42 (Turno 2, V48 W2).
+- W1 pad SNES/PS1 RetroPie: mappa runner/core già allineata a spec W1 (verificata 07:37), nessuna modifica codice; tabella tasti in `UFFICIO/out/developer/ULTIMO_TURNO.md`.
+- W2 08:42: passo output-identico `Renderer::drawSprite` (`motore_nuovo/src/render/renderer.cpp`) — `clipTubo` costante per chiamata: loop colonna sdoppiato in ramo clipTubo (identico) e ramo no-clip senza branch `tuboRiga[scrX]` nel caso comune fuori galleria; stessa ricerca texel, stessi pixel, resa/replay IDENTICI.
+- W2 Pi 400 <12 ms: attende `misure_pi400/<data>/riepilogo.txt` (Andrea); `misura_pi` non eseguito; p99 Mac da non peggiorare.
+- W3 soak 6/6 <16,7 ms (02/12). W4 caricamenti <1 s sul Mac (log gate).
+- Verifica 04/12/2026 08:42: `cmake --build UFFICIO/Officina/build --target prova_gate` exit 0; `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 ctest 27/27 (145.14 s); `sh UFFICIO/Officina/TOOL/gate_t1.sh` (timeout 900000) exit 0 `GATE T1: TUTTO OK` 6/6 `GATE PERCORSO OK` gara 4/4 replay IDENTICO `GATE SCREENSHOT P1 OK`.
 - REGOLA BLOCCATA/D20, drawPlayerCar/pose/AUTO_GIOCATORE_*/SOLLEVAMENTO_*/SALTO_*/inclinazione curva, `giocatore_pose/`, `sprite_raw/giocatore/pose/`, `GRAFICA/`, `RICHIESTA.md`, `SCAMBIO.md` intoccati.
