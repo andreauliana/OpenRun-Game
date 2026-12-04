@@ -1778,11 +1778,11 @@
       {
          "id": "ui.logo.openrun",
          "tipo": "logo",
-         "stato": "segnaposto",
+         "stato": "approvato",
          "file": "GRAFICA/ui/logo/logo_openrun.png",
          "raw": "motore_nuovo/dati/sprite_raw/ui/logo_openrun.sglraw",
          "livelli": [],
-         "nota": "Andrea 08/11: logo del menu SEGNAPOSTO, solo la scritta OPEN RUN, niente decorazioni. Andrea lo ridisegna (stesso nome) e lancia genera_logo_placeholder.py --solo-raw."
+         "nota": "Andrea 04/12: logo UFFICIALE disegnato da Andrea (originale nero su trasparente in logo_openrun_originale.png, da non toccare). La versione in gioco (130x78, tratto chiaro per lo sfondo scuro del menu) la ricava GRAFICA/ui/logo/converti_logo.py: niente ridisegni a mano. Usato nel menu e nello splash."
       },
       {
          "id": "auto.incrocio.lato_berlina_gialla",
