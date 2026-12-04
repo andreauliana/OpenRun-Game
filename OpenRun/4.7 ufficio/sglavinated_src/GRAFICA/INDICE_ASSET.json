@@ -1,6 +1,6 @@
 {
  "generato": "2026-11-16 19:20",
- "n_file": 193,
+ "n_file": 194,
  "lacune": [
   {
    "serve": "auto giocatore",
@@ -2813,31 +2813,43 @@
    "flag": []
   },
   {
-   "percorso": "GRAFICA/ui/logo/genera_logo_placeholder.py",
+   "percorso": "GRAFICA/ui/logo/converti_logo.py",
    "categoria": "ui",
    "tipo": "py",
-   "byte": 2550,
+   "byte": 2126,
    "licenza": "MIT",
    "stato": "generato",
    "originale": true,
-   "mtime": 1794856728,
+   "mtime": 1796371825,
    "flag": []
   },
   {
    "percorso": "GRAFICA/ui/logo/logo_openrun.png",
    "categoria": "ui",
    "tipo": "png",
-   "byte": 472,
+   "byte": 1390,
    "licenza": "MIT",
    "stato": "generato",
    "originale": true,
-   "w": 182,
-   "h": 23,
-   "sha1": "4056f28b2a6f83f732ee461244df819fd4f77983",
-   "mtime": 1794513963,
-   "flag": [
-    "da_rigenerare"
-   ]
+   "w": 130,
+   "h": 78,
+   "sha1": "48dc162200622784561a72afb538091d56fc2427",
+   "mtime": 1796371825,
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/ui/logo/logo_openrun_originale.png",
+   "categoria": "ui",
+   "tipo": "png",
+   "byte": 17787,
+   "licenza": "MIT",
+   "stato": "generato",
+   "originale": true,
+   "w": 460,
+   "h": 303,
+   "sha1": "3191aa199dd5ba37b0f74f5b9a79ac7da7dfdc6d",
+   "mtime": 1796371825,
+   "flag": []
   }
  ]
 }
