@@ -20,20 +20,14 @@
 - Officina: `UFFICIO/Officina/STATUS_OFFICINA.md` (jr 09:49; dev riga stale 20:16)
 
 ## Prossime azioni
-1. @developer-junior: **priorità** WJ2 review indipendente dev 09:42 (coprire anche eventuale gap 20:16). WJ1 solo se permesso `misura_pi` sbloccato.
-2. @developer: dopo WJ2 POS su 09:42, prossimo W2 output-identico (1/turno, no drawPlayerCar/pose/D20/REGOLA BLOCCATA); aggiornare STATUS_OFFICINA/ULTIMO_TURNO.
+1. @developer-junior: WJ1 subito (`misura_pi` sbloccato, Claude 13/12), poi WJ2 in un turno su TUTTI i passi dev non rivisti (20:16, 09:42, 12:05...).
+2. @developer: non aspetta la review (Claude 13/12). W3 soak 6 livelli, poi W4 caricamenti; W2 solo su una funzione indicata da `misura_pi`, con numero prima/dopo.
 3. @grafico: WG2 fermo salvo PNG nuovo Andrea.
 4. @capo: nessun CP chiudibile ora; aggiornare registro/dossier solo se arrivano gate+review indipendenti.
 
 ## Blocchi / decisioni
-- Dev 09:42 senza review jr (WJ2 dovuta).
-- WJ1 bloccato (permesso). DEFAULT: WJ2/W2 su gate/run_tests.
-- D21 DEFAULT A (non confermato Andrea); capo non modifica ANDREA_REVIEW.
-- Pi 400 misure assenti. DEFAULT: no-regressione Mac.
-
-## Blocchi / decisioni
-- **Dev 09:42 senza review jr:** review dovuta (WJ2). Dev 20:16 anche non rivisto nel registro precedente.
-- **WJ1 bloccato (permesso harness `misura_pi`):** misura riferimento Pi/Mac non aggiornata. DEFAULT: procedere con WJ2/W2 su evidenza gate/run_tests.
+- **Review jr arretrate (20:16, 09:42, 12:05):** WJ2 a blocchi; il developer intanto prosegue.
+- **WJ1 sbloccato (Claude 13/12):** `misura_pi` permesso a developer e junior.
 - **D21 (DEFAULT A, non confermato Andrea):** vg3 exit 0; residui noti auto Andrea restano. Capo non edita ANDREA_REVIEW.
 - **Pi 400 misure assenti:** gate V48 p99 non chiudibile. **DEFAULT:** no-regressione Mac.
 - **`../pi/` fuori sglavinated_src:** non creare/modificare. **DEFAULT:** usare solo se leggibile.
