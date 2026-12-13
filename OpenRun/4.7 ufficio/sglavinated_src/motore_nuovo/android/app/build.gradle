@@ -1,0 +1,112 @@
+// APK di OpenRun (blocco Android, 13/12). Prima di compilare: sh ../prepara_sdl.sh
+import java.security.MessageDigest
+
+plugins {
+    id 'com.android.application'
+}
+
+// Cartelle del gioco, relative a questo file (android/app -> sglavinated_src).
+def sglavinatedSrc = file("$projectDir/../../..")
+def datiGioco = new File(sglavinatedSrc, "motore_nuovo/dati")
+def sponsorPng = new File(sglavinatedSrc, "GRAFICA/sponsor")
+def sdl2Java = file("$projectDir/../terzeparti/SDL2/android-project/app/src/main/java")
+def assetGenerati = layout.buildDirectory.dir("generated/openrun_asset").get().asFile
+
+android {
+    namespace 'io.github.andreauliana.openrun'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.andreauliana.openrun'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '0.1-android'
+        ndk {
+            // Telefoni a 64 bit e 32 bit (ARM); x86_64 per l'emulatore del Mac.
+            abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+        }
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=c++_static', '-DCMAKE_BUILD_TYPE=Release'
+                cppFlags '-O2'
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            // Anche l'APK di prova gira ottimizzato (il gioco deve stare a 60 fps).
+            jniDebuggable false
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path 'jni/CMakeLists.txt'
+            version '3.22.1'
+        }
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs += [sdl2Java]
+            assets.srcDirs += [assetGenerati]
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+    }
+
+    androidResources {
+        // I file dei dati si leggono a flusso: niente compressione per musica e sprite.
+        noCompress 'xm', 'wav', 'sglraw', 'json'
+    }
+}
+
+// Dati del gioco dentro l'APK (assets/sglavinated_src/...) con l'elenco dei file
+// e un'impronta: al primo avvio il runner li copia nella memoria interna, e li
+// ricopia solo quando l'impronta cambia (APK nuovo con dati diversi).
+tasks.register('preparaDatiGioco') {
+    inputs.dir(datiGioco)
+    inputs.dir(sponsorPng)
+    outputs.dir(assetGenerati)
+    doLast {
+        def radice = assetGenerati
+        project.delete(radice)
+        def dest = new File(radice, "sglavinated_src")
+        project.copy {
+            from datiGioco
+            into new File(dest, "motore_nuovo/dati")
+            exclude '**/.DS_Store', '**/*.md'
+        }
+        project.copy {
+            from sponsorPng
+            into new File(dest, "GRAFICA/sponsor")
+            exclude '**/.DS_Store', '**/*.py', '**/*.md'
+        }
+        def file = []
+        dest.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+            file << dest.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+        }
+        file.sort()
+        def md = MessageDigest.getInstance('SHA-1')
+        file.each { rel ->
+            md.update(rel.getBytes('UTF-8'))
+            md.update(new File(dest, rel).bytes)
+        }
+        def impronta = md.digest().encodeHex().toString()
+        new File(dest, "elenco_file.txt").text = "versione ${impronta}\n" + file.join("\n") + "\n"
+        println "OpenRun: ${file.size()} file di dati nell'APK (impronta ${impronta.take(12)})"
+    }
+}
+preBuild.dependsOn('preparaDatiGioco')
