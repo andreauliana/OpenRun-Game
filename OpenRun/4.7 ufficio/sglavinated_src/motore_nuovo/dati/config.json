@@ -23,5 +23,6 @@
   "effetti_rivali": true,
   "rivale_fuori": true,
   "scia_visibile": true,
-  "fondi_variabili": true
+  "fondi_variabili": true,
+  "ponti_cinema": true
 }
