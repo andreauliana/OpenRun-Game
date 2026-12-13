@@ -159,3 +159,4 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-13 | — | T1@capo V48[~]0CP dev09:42 W2 hoist g_t1e0 NO rev;jr09:49 WJ3 core e0 WJ1 perm neg;gf10:07 vg3e0. D21A Pi ass | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-13 | — | T2@capo V48[~]0CP: coord turno2, STATI_PROPOSTI riscritto; dev09:42 no rev jr,WJ2 prior; WJ1 perm neg, WJ3 core e0; gf WG2 fermo vg3e0. Nessun CP chiudibile. | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-13 | — | T3@capo V48[~]0CP dev12:05 W2 gabbiano g_t1e0 no rev;jr11:38 ctest28/28 WJ1 ritenta;gf12:49 vg3e0 WG1 defB. D21A | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-13 | — | T1(1/12)@capo V48[~]0CP:dev14:25 W2 scalaSprite g_t1e0 28/28+misura_pi;jr14:41 WJ2 POS+WJ1 ok;gf12:49 vg3e0. No CP chiud. D21A | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |

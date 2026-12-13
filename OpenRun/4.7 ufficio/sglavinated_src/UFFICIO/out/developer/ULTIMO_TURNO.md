@@ -1,11 +1,12 @@
-# ULTIMO_TURNO — developer (max 15 righe)
-- Data/ora: 13/12/2026 13:24
-- Blocco/passo: V48 W3 — soak 60 fps costanti su tutti i 6 livelli (verifica, nessun codice toccato).
-- File cambiati: `UFFICIO/bacheche/developer/diario.md` (+1 riga), `UFFICIO/bacheche/developer/RIASSUNTO.md` (riscritto), `UFFICIO/out/developer/ULTIMO_TURNO.md` (riscritto).
-- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh soak` (timeout 900000) — exit 0, GATE T1: TUTTO OK (6/6 smoke+percorso+soak 30000 frame, gara 4/4, replay IDENTICO, screenshot P1 OK). Gate eseguito 13/12/2026 13:24.
-- Soak max ms/frame (budget 16.7): lv_01_neon 5.209 (f8694) OK; lv_02_atomico 22.660 (f9375) >16.7; lv_03_foglie 3.328 OK; lv_04_cromo 2.735 OK; lv_05_spray 5.311 OK; lv_06_desktop 2.668 OK.
-- Diagnosi lv_02: picco non riprodotto. Rerun `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/soak_lv_02_atomico_check" lv_02_atomico soak` exit 0, max 5.364 ms (f12961), replay IDENTICO.
-- `./UFFICIO/Officina/build/misura_pi` (60s/livello, primi 60 frame esclusi) exit 0: p99/max ms lv_01 1.80/2.15 lv_02 3.80/4.12 lv_03 1.01/1.29 lv_04 1.55/1.83 lv_05 3.91/4.84 lv_06 1.64/2.05 gara 1.58/5.88 (tutti < 16.67).
-- Conclusione W3: nessun frame >16.7ms imputabile al gioco; spike 22.66ms lv_02 = jitter OS. Nessuna correzione necessaria.
-- Prossimo: W4 caricamento leggero (misura avvio/menu/caricamento livelli); W2 solo con misura_pi prima/dopo su funzione pesante.
-- Vincoli rispettati: REGOLA BLOCCATA/D20, drawPlayerCar/pose/auto giocatore, GRAFICA, RICHIESTA/SCAMBIO intoccati. Nessuna costante gameplay.
+# ULTIMO_TURNO developer (max 15 righe)
+- Data/ora: 13/12/2026 14:25 (V48, Turno 1).
+- Blocco/passo: W2 Pi 400 sotto 12 ms — hoist output-identico in render oggetti (funzione pesante: render; misura_pi prima/dopo).
+- File cambiati: `motore_nuovo/src/render/renderer.cpp` (drawOggettoTerra: `scalaSprite` calcolata una volta; faro anima 4 riusa lo stesso float; stessa formula/pixel/replay).
+- misura_pi prima (5s, tutti livelli+gara): `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/misura_pi_w2_1312" 5` exit 0; p99 max lv_03_foglie 2.55 ms (max 5.00), render 0.55.
+- misura_pi dopo (5s): `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/misura_pi_w2_1312_dopo" 5` exit 0; p99 max lv_04_cromo 1.05 ms, lv_03_foglie 1.05 (max 1.16), render 0.50. Nessun peggioramento (variazione entro rumore OS).
+- Comando: `cmake --build UFFICIO/Officina/build --target misura_pi` exit 0.
+- Comando: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 (ctest 28/28 PASS).
+- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh` (timeout 900000) exit 0; GATE T1: TUTTO OK 6/6, GATE PERCORSO OK, gara 4/4 replay IDENTICO, GATE SCREENSHOT P1 OK.
+- Gate eseguito in questo turno: 13/12/2026 14:25, gate_t1.sh exit 0.
+- Nessuna costante gameplay; drawPlayerCar/risolviPosa/pose/AUTO_GIOCATORE_*/SOLLEVAMENTO_*/SALTO_*/inclinazione curva, giocatore_pose/, sprite_raw/giocatore/pose/, GRAFICA, RICHIESTA.md, SCAMBIO.md intoccati.
+- Blocco residuo: W2 richiede misure Pi400 reali (riepilogo.txt) per ottimizzazione mirata; su Mac margine ampio.
