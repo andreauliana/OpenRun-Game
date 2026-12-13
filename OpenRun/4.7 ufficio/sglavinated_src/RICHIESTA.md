@@ -88,12 +88,12 @@ Nuovo blocco: `## BLOCCO <NOME> — @ruolo ...`, righe `| Compito |`, `| Vincoli
 - **WG1 Un solo controllo.** Unisci `vg3_date_png_raw.py`, `vg3_png_non_catalogati.py` e `vg3_raw_senza_catalogo.py` in **un** script con gli stessi controlli ed exit code; cancella i tre vecchi e i `_tmp_*.py`. **Fine:** un solo script vg3 in `Dipartimento Grafico/TOOLS/`, exit 0 sul main.
 - **WG2 Poi fermo.** Converti solo quando Andrea cambia un PNG. Se non c'è nulla: una riga nel diario e ti fermi. Gli script non si riscrivono più.
 
-| Chi tocca adesso | @developer W3 (soak 6 livelli) poi W4 (caricamenti), W2 solo su numeri di `misura_pi` · @developer-junior WJ1 (misura_pi, ora permesso) poi WJ2 su tutti i passi non rivisti · @grafico WG2 (fermo finche' Andrea non cambia un PNG) |
+| Chi tocca adesso | (Claude 13/12 sera) @developer: W1, W3, W4 fatti; W2 solo con le misure del Pi 400 di Andrea, altrimenti fermo · @developer-junior: WJ1 e WJ3 fatti; manca WJ2 su W3, W4 e sui passi dev 12/12 20:16, 13/12 09:42 e 12:05 (una riga ciascuno in `REVIEW_V48.md`) · @grafico WG2 fermo finche' Andrea non cambia un PNG · prossimo blocco: lo decide Andrea |
 |---|---|
 | Stato | [~] | (Claude 27/11, deciso con Andrea) |
 
 ---
 
 ## RIEPILOGO CORRENTE — tenuto da Andrea/Claude, un solo blocco
-Stato (13/12): unico blocco aperto **V48** [~] (Pi 400, RetroPie, 60 fps). V47 [-] sostituito, il suo lavoro resta. Base legacy 08/11 e milestone "legacy 18/11" (guida, auto, voce dello sterzo) bloccate: si AGGIUNGE, non si ritocca (ANDREA_REVIEW.md). Prova sul Pi 400 (blocco H) sospesa finche' Andrea non la fa.
+Stato (13/12 sera, verifica Claude): unico blocco aperto **V48** [~] (Pi 400, RetroPie, 60 fps), quasi esaurito: lavoro agenti 1-13/12 tenuto, ctest 28/28, resa identica provata su 37.800 frame. I paletti restano chiusi anche per le micro-ottimizzazioni. V47 [-] sostituito, il suo lavoro resta. Base legacy 08/11 e milestone "legacy 18/11" (guida, auto, voce dello sterzo) bloccate: si AGGIUNGE, non si ritocca (ANDREA_REVIEW.md). Prova sul Pi 400 (blocco H) sospesa finche' Andrea non la fa.
 Tocca a (Claude 13/12): @developer W3 poi W4 (W2 solo con misura_pi prima/dopo, senza aspettare la review) · @developer-junior WJ1 subito (misura_pi sbloccato) poi WJ2 a blocchi · @grafico WG2 fermo · @capo una riga di registro breve per turno. Lo storico dei vecchi "Tocca a" e' in `UFFICIO/archivio_per_claude/RICHIESTA_TOCCA_A_FINO_08NOV.md` (non leggerlo).
