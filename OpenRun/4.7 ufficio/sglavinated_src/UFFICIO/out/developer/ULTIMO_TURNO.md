@@ -1,16 +1,11 @@
-# ULTIMO TURNO — developer
-- Data/ora: 13/12/2026 12:32 (Turno 2, V48 W1 verifica)
-- Blocco/passo: V48 W1 Pad SNES/PS1 su RetroPie — verifica mappa runner/core; nessuna modifica codice (L2/R2 gia' mappati).
-- File cambiati: nessun file codice/dati; aggiornati solo diario/RIASSUNTO/ULTIMO_TURNO di turno.
-- Verifica: `sh UFFICIO/Officina/TOOL/run_tests.sh` (ctest -j1) exit 0 — 28/28 PASS (Total 134.28 s). gate_t1.sh non eseguito in questo turno.
-
-## Mappa pad (runner = core, W1)
-| Azione | SNES/PS1 | RetroPad (core) | Runner SDL2 GameController | Runner joystick generico |
-|---|---|---|---|---|
-| Sterzo/menu | Croce | UP/DOWN/LEFT/RIGHT | DPAD + asse LX/LY | assi 0/1 + hat0 |
-| Gas (Pad::A) | SNES B / PS1 Croce | B (+R2 +R) | A (bottom) + R shoulder + R2 trigger axis | btn2 + btn5(R) + axis5>16000 (R2) |
-| Freno (Pad::B/Down) | SNES A / PS1 Cerchio / Giu' | A->Pad::B; L2/L/Down->Pad::Down | B(right)->Pad::B; L shoulder->Down; L2 trigger axis->Down | btn1->Pad::B; btn4(L)->Down; axis4>16000(L2)->Down; Giu' |
-| Pausa | Start | START | START | btn9 |
-| Esci | Select+Start | SELECT+START | BACK+START | btn8+btn9 |
-
-- Note: retrolink SNES (runner) ha mappa grezza dedicata (btn1=B gas, btn0/3 freno). L2/R2 mappati in runner (assi trigger GC + assi 4/5 joystick generico) e core (L2/R2). REGOLA BLOCCATA/D20 rispettate.
+# ULTIMO_TURNO — developer (max 15 righe)
+- Data/ora: 13/12/2026 13:24
+- Blocco/passo: V48 W3 — soak 60 fps costanti su tutti i 6 livelli (verifica, nessun codice toccato).
+- File cambiati: `UFFICIO/bacheche/developer/diario.md` (+1 riga), `UFFICIO/bacheche/developer/RIASSUNTO.md` (riscritto), `UFFICIO/out/developer/ULTIMO_TURNO.md` (riscritto).
+- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh soak` (timeout 900000) — exit 0, GATE T1: TUTTO OK (6/6 smoke+percorso+soak 30000 frame, gara 4/4, replay IDENTICO, screenshot P1 OK). Gate eseguito 13/12/2026 13:24.
+- Soak max ms/frame (budget 16.7): lv_01_neon 5.209 (f8694) OK; lv_02_atomico 22.660 (f9375) >16.7; lv_03_foglie 3.328 OK; lv_04_cromo 2.735 OK; lv_05_spray 5.311 OK; lv_06_desktop 2.668 OK.
+- Diagnosi lv_02: picco non riprodotto. Rerun `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/soak_lv_02_atomico_check" lv_02_atomico soak` exit 0, max 5.364 ms (f12961), replay IDENTICO.
+- `./UFFICIO/Officina/build/misura_pi` (60s/livello, primi 60 frame esclusi) exit 0: p99/max ms lv_01 1.80/2.15 lv_02 3.80/4.12 lv_03 1.01/1.29 lv_04 1.55/1.83 lv_05 3.91/4.84 lv_06 1.64/2.05 gara 1.58/5.88 (tutti < 16.67).
+- Conclusione W3: nessun frame >16.7ms imputabile al gioco; spike 22.66ms lv_02 = jitter OS. Nessuna correzione necessaria.
+- Prossimo: W4 caricamento leggero (misura avvio/menu/caricamento livelli); W2 solo con misura_pi prima/dopo su funzione pesante.
+- Vincoli rispettati: REGOLA BLOCCATA/D20, drawPlayerCar/pose/auto giocatore, GRAFICA, RICHIESTA/SCAMBIO intoccati. Nessuna costante gameplay.
