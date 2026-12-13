@@ -281,6 +281,9 @@ private:
     void ribalta();
     void liberaRipartenza();
     f32 ciglioRallenta_ = 0.7f;      // config.json ciglio_rallenta
+    // V49 VELOCITA (Andrea 13/12): chiavi bool di config.json, spente = come sempre.
+    bool bandeLunghe_ = false;       // config.json bande_lunghe (bande da 3 segmenti)
+    bool paliVariabili_ = false;     // config.json pali_variabili (road/paletti_variabili.h)
     f32 ciglioMemoriaDurataS_ = 6.0f; // config.json ciglio_memoria_s
     f32 ciglioCrashVelocita_ = 0.45f; // config.json ciglio_crash_velocita (frazione della punta)
     std::vector<Classificato> classifica_;
