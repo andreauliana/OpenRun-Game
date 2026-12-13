@@ -361,6 +361,9 @@ public:
     void impostaCameraMobile(bool c) { cameraMobile_ = c; road_.impostaCameraMobile(c); }
     void impostaPubblicoIncroci(bool p) { pubblicoIncroci_ = p; preparaPubblicoIncroci(); }
     void impostaEffettiRivali(bool e) { effettiRivali_ = e; preparaEffettiRivali(); }
+    void impostaRivaleFuori(bool si) { rivaleFuori_ = si; }
+    void impostaSciaVisibile(bool v) { sciaVisibile_ = v; }
+    i32 rivaliMandatiFuori() const { return rivaliFuori_; } // V49 rivale_fuori: in questa gara
     const std::vector<SpriteInstance>& pubblicoIncroci() const { return pubblicoIncrocio_; }
 private:
     bool menuDecorato_ = false, menuRadio_ = false, jingleRadio_ = false;
@@ -601,6 +604,14 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     void preparaEffettiRivali();
     void segnaScintilleRivale(i32 rivale, i32 lato);
     void aggiungiEffettiRivali();
+    // V49 rivale_fuori (game/rivali_sfida.cpp)
+    bool rivaleFuori_ = false;
+    i32 rivaliFuori_ = 0; // rivali mandati fuori dal giocatore in questa gara
+    void provaRivaleFuori(i32 fonte, f32 lato);
+    // V49 scia_visibile (game/scia_visibile.cpp)
+    bool sciaVisibile_ = false, sciaSentita_ = false;
+    void segnaScia();
+    void disegnaScia();
     const Tappa* trovaTappa(const std::string& id) const;
     i32 indiceTappa(const std::string& id) const;
     // Lunghezza del tracciato di una tappa (somma dei segmenti di livello.json,
