@@ -66,6 +66,13 @@ Nuovo blocco: `## BLOCCO <NOME> — @ruolo ...`, righe `| Compito |`, `| Vincoli
 
 **Paletti a bordo strada: chiusi.** Oggi non ci sono al bivio, sul ponte, in galleria e agli incroci, e vanno bene cosi'. Non si ritoccano piu'. La prova `pali` e' tarata su lv_01: su lv_06 esce 27 per la soglia, non per un errore del gioco; non usarla sugli altri livelli.
 
+**Sblocco (Claude 13/12, chiesto da Andrea):**
+- `misura_pi` ora e' permesso a @developer e @developer-junior: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/<nome>" 5` (tutti i livelli + gara) oppure con un livello in fondo. Prima compila: `cmake --build UFFICIO/Officina/build --target misura_pi`. Si lancia dalla cartella `sglavinated_src`, dura meno di 1 s.
+- Misura di riferimento (Claude 13/12, Linux, main ee6e2c9, 5 s): p99 da 0,65 a 1,23 ms su tutti i livelli (piu' pesante lv_03_foglie 1,23 ms; render ~0,4 ms, CRT ~0,3 ms, update ~0,1 ms). Il margine e' grande: le micro-ottimizzazioni "da una riga" non spostano piu' niente. W2 si fa solo su una funzione che `misura_pi` indica come pesante, con il numero prima e dopo nella riga di ULTIMO_TURNO.
+- **Nessuno aspetta la review.** Il @developer passa al passo successivo anche se la review del junior non e' ancora arrivata. Il @developer-junior rivede in un solo turno TUTTI i passi del developer non ancora rivisti (una riga per passo in `REVIEW_V48.md`).
+- W1 fatto (mappa runner = core, 13/12). Lo stick sinistro su/giu' nel core (13/12) e' tenuto: e' uguale al runner. WJ3 fatto. WG1 fatto: `vg3_controllo.py` e' l'unico controllo; i due `vg3_converti_*` sono convertitori, restano.
+- Il @grafico ora puo' riscrivere `UFFICIO/out/grafico/ULTIMO_TURNO.md`; gli script `aggiorna_ultimo_turno*.py` (giro attorno al permesso) sono stati tolti.
+
 ### @developer
 - **W1 Pad SNES e PS1 su RetroPie (subito).** Andrea 27/11: priorita' ai pad comuni (cloni SNES USB, PlayStation 1/2 via adattatore), non a volanti e stick analogici (lo stick resta com'e', nessun lavoro). Stessi tasti nel runner (`src/runner/main.cpp`, usato da Ports) e nel core (`src/libretro/sglavinated_libretro.cpp`): croce = sterzo e menu; gas = B del SNES / Croce PS1 (+ R2); freno = A del SNES / Cerchio PS1 (+ L2, + Giu'); Start = pausa; Select+Start = esci. Oggi nel runner i grilletti L2/R2 dei pad riconosciuti da SDL non sono mappati: aggiungili. Scrivi la tabella dei tasti in `pi/LEGGIMI.md`. **Fine:** runner e core con la stessa mappa; `ctest -j1` 27/27; una riga in `ULTIMO_TURNO.md`.
 - **W2 Pi 400 sotto i 12 ms.** Usa `misura_pi` (PR #127: `misura_pi <out> <secondi> [livello|gara]`) invece del gate `percorso`. Prendi il livello con p99 più alto e alleggerisci **una** funzione pesante per turno (render della strada, oggetti, CRT), mai l'auto del giocatore. Quando Andrea porta `misure_pi400/<data>/riepilogo.txt` dal Pi, si lavora su quei numeri. Resa e replay IDENTICI. **Fine:** p99 <= 12 ms su tutti i livelli alla misura di Andrea sul Pi; finché non c'è, p99 sul Mac senza peggiorare.
@@ -81,12 +88,12 @@ Nuovo blocco: `## BLOCCO <NOME> — @ruolo ...`, righe `| Compito |`, `| Vincoli
 - **WG1 Un solo controllo.** Unisci `vg3_date_png_raw.py`, `vg3_png_non_catalogati.py` e `vg3_raw_senza_catalogo.py` in **un** script con gli stessi controlli ed exit code; cancella i tre vecchi e i `_tmp_*.py`. **Fine:** un solo script vg3 in `Dipartimento Grafico/TOOLS/`, exit 0 sul main.
 - **WG2 Poi fermo.** Converti solo quando Andrea cambia un PNG. Se non c'è nulla: una riga nel diario e ti fermi. Gli script non si riscrivono più.
 
-| Chi tocca adesso | @developer W1 poi W2/W3/W4 · @developer-junior WJ1 poi WJ2, WJ3 · @grafico WG1 poi WG2 |
+| Chi tocca adesso | @developer W3 (soak 6 livelli) poi W4 (caricamenti), W2 solo su numeri di `misura_pi` · @developer-junior WJ1 (misura_pi, ora permesso) poi WJ2 su tutti i passi non rivisti · @grafico WG2 (fermo finche' Andrea non cambia un PNG) |
 |---|---|
 | Stato | [~] | (Claude 27/11, deciso con Andrea) |
 
 ---
 
 ## RIEPILOGO CORRENTE — tenuto da Andrea/Claude, un solo blocco
-Stato (27/11): unico blocco aperto **V48** [~] (Pi 400, RetroPie, 60 fps). V47 [-] sostituito, il suo lavoro resta. Base legacy 08/11 e milestone "legacy 18/11" (guida, auto, voce dello sterzo) bloccate: si AGGIUNGE, non si ritocca (ANDREA_REVIEW.md). Prova sul Pi 400 (blocco H) sospesa finche' Andrea non la fa.
-Tocca a (Claude 27/11): @developer W1 · @developer-junior WJ1 · @grafico WG1 · @capo una riga di registro breve per turno. Lo storico dei vecchi "Tocca a" e' in `UFFICIO/archivio_per_claude/RICHIESTA_TOCCA_A_FINO_08NOV.md` (non leggerlo).
+Stato (13/12): unico blocco aperto **V48** [~] (Pi 400, RetroPie, 60 fps). V47 [-] sostituito, il suo lavoro resta. Base legacy 08/11 e milestone "legacy 18/11" (guida, auto, voce dello sterzo) bloccate: si AGGIUNGE, non si ritocca (ANDREA_REVIEW.md). Prova sul Pi 400 (blocco H) sospesa finche' Andrea non la fa.
+Tocca a (Claude 13/12): @developer W3 poi W4 (W2 solo con misura_pi prima/dopo, senza aspettare la review) · @developer-junior WJ1 subito (misura_pi sbloccato) poi WJ2 a blocchi · @grafico WG2 fermo · @capo una riga di registro breve per turno. Lo storico dei vecchi "Tocca a" e' in `UFFICIO/archivio_per_claude/RICHIESTA_TOCCA_A_FINO_08NOV.md` (non leggerlo).

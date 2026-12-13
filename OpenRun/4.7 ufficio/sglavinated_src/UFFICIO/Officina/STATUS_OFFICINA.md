@@ -12,8 +12,8 @@ Regola: @developer e @developer-junior RISCRIVONO la propria riga della tabella 
 | Ultimo report developer-junior | turno 13/12/2026 11:38 (@developer-junior): V48 WJ1 ritentato `UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/wj1_misura_pi_1312_lv01_turno4" 10 lv_01_neon` negato (Permission denied shell). WJ2 nessun nuovo passo dev/commit; stesso working tree W2 gia' rivisto (diff no drawPlayerCar/pose/REGOLA BLOCCATA/D20/costanti gameplay). Prove: `sh UFFICIO/Officina/TOOL/run_tests.sh` (timeout 900000) exit 0 ctest 28/28 133.85s. gate_t1.sh non eseguito; misura_pi bloccato. Dettagli: `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`, `REVIEW_V48.md`. |
 | Gate | `sh UFFICIO/Officina/TOOL/gate_t1.sh` (build + tutte le prove, log in `UFFICIO/Officina/Test area/gate_t1.log`). Riportare solo se eseguito nel turno, con data, ora ed exit code. |
 | Ultimo exit code dichiarato (agenti) | vedi le due righe sopra (prova_gate exit 0, ctest 27/27 il 13/11). |
-| Performance | Mac: limite 8 ms/frame per livello (V9). Pi 400: limite 12 ms, non ancora misurato (blocco H sospeso). |
-| Test | `sh UFFICIO/Officina/TOOL/run_tests.sh` = build + ctest (27 test). Eseguire ctest in serie: i test smoke scrivono nella stessa cartella. |
+| Performance | Mac: limite 8 ms/frame per livello (V9). Pi 400: limite 12 ms, non ancora misurato sul Pi. `misura_pi` permesso a developer e junior (Claude 13/12); su Linux p99 0,65-1,23 ms. |
+| Test | `sh UFFICIO/Officina/TOOL/run_tests.sh` = build + ctest (28 test). Eseguire ctest in serie: i test smoke scrivono nella stessa cartella. |
 
 ## Strumenti dell'Officina (`TOOL/`)
 
