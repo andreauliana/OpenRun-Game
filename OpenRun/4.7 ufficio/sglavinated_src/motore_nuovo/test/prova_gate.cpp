@@ -4679,6 +4679,72 @@ static CorsaPersonaggi corsaPersonaggi(bool accesi) {
     return c;
 }
 
+// Show coerenti (V49, chiave accesa): l'escalation sale con gli errori
+// ripetuti (incidenti e uscite di strada, una volta per uscita) e non salta
+// al massimo con la prima uscita; chi guida pulito resta a 0; "10 s senza
+// tasti" fa arrivare Gianni. Pilota "bordi": va a destra e sinistra oltre i
+// paletti a fasi di 4 s; pilota "pulito": centro strada. Poi 20 s senza tasti.
+struct CorsaCoerenza {
+    i32 maxLivello = 0;
+    i32 frameLivello1 = -1, frameLivello3 = -1;
+    i32 inattivita = 0;
+};
+
+static CorsaCoerenza corsaCoerenza(bool accesi, bool bordi) {
+    CorsaCoerenza c;
+    Game game(20261015u);
+    caricaSponsor(game); caricaRivali(game);
+    game.abilitaPartenza(true);
+    game.init("lv_01_neon");
+    game.impostaPersonaggiFumetti(accesi);
+    const i32 hz = game.frequenzaHz();
+    u64 prec = 0;
+    f32 ultimoInizio = -1.0f;
+    for (i32 f = 0; f < 90 * hz; ++f) {
+        Pad pad{};
+        if (f < 70 * hz) {
+            pad.held = Pad::A;
+            const i32 fase = (f / (4 * hz)) % 3;
+            const f32 b = !bordi || fase == 0 ? 0.0f : (fase == 1 ? 1000.0f : -1000.0f);
+            const f32 x = game.state().playerX;
+            if (x > b + 120.0f) pad.held |= Pad::Left; else if (x < b - 120.0f) pad.held |= Pad::Right;
+        }
+        pad.pressed = pad.held & ~prec;
+        pad.released = prec & ~pad.held;
+        prec = pad.held;
+        game.setInput(pad);
+        game.update();
+        const i32 liv = game.livelloEscalationShow();
+        if (liv > c.maxLivello) c.maxLivello = liv;
+        if (liv >= 1 && c.frameLivello1 < 0) c.frameLivello1 = f;
+        if (liv >= 3 && c.frameLivello3 < 0) c.frameLivello3 = f;
+        const DatiShow& ds = game.showInCorso();
+        if (ds.attivo && ds.tempoInizio != ultimoInizio) {
+            ultimoInizio = ds.tempoInizio;
+            if (ds.origine == gameplay::OrigineShow::Inattivita) ++c.inattivita;
+        }
+    }
+    return c;
+}
+
+static i32 verificaCoerenzaShow() {
+    i32 errori = 0;
+    auto viola = [&](const char* m) { std::printf("personaggi: VIOLAZIONE %s\n", m); ++errori; };
+    const CorsaCoerenza bordi = corsaCoerenza(true, true);
+    const CorsaCoerenza pulito = corsaCoerenza(true, false);
+    const CorsaCoerenza legacy = corsaCoerenza(false, true);
+    if (bordi.maxLivello < 1) viola("escalation ferma a 0 con errori ripetuti");
+    if (bordi.frameLivello1 >= 0 && bordi.frameLivello3 >= 0 && bordi.frameLivello3 - bordi.frameLivello1 < 5 * 60)
+        viola("escalation da 1 a 3 in meno di 5 s");
+    if (pulito.maxLivello != 0) viola("escalation sopra 0 guidando pulito");
+    if (pulito.inattivita < 1) viola("10 s senza tasti e Gianni non arriva");
+    std::printf("personaggi: escalation bordi max %d (1 al frame %d, 3 al frame %d), pulito max %d, inattivita' %d; "
+                "chiave spenta: max %d (1 al frame %d, 3 al frame %d), inattivita' %d\n",
+                bordi.maxLivello, bordi.frameLivello1, bordi.frameLivello3, pulito.maxLivello, pulito.inattivita,
+                legacy.maxLivello, legacy.frameLivello1, legacy.frameLivello3, legacy.inattivita);
+    return errori;
+}
+
 static bool verificaPersonaggiFumetti(const std::string& outDir) {
     std::filesystem::create_directories(outDir);
     const CorsaPersonaggi a = corsaPersonaggi(true);
@@ -4687,6 +4753,7 @@ static bool verificaPersonaggiFumetti(const std::string& outDir) {
     i32 errori = 0;
     auto viola = [&](const char* m) { std::printf("personaggi: VIOLAZIONE %s\n", m); ++errori; };
     if (a.hash != a2.hash) viola("due corse accese diverse (replay)");
+    errori += verificaCoerenzaShow();
     if (b.showFermo != 0) viola("show 'fermo' con la chiave spenta");
     if (a.showFermo < 2) viola("meno di due show 'fermo' in due soste");
     if (a.chi1 != gameplay::Personaggio::Gianni) viola("alla prima sosta non arriva Gianni");

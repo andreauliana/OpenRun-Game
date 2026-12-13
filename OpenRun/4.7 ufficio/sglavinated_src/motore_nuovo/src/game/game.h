@@ -331,6 +331,8 @@ private:
     // la logica degli show gira uguale e non si disegna nulla.
     bool personaggiFumetti_ = false;
     bool fermoAvvisato_ = false;      // show "fermo" gia' chiesto in questa sosta
+    f32 periodicoInizioS_ = -1.0f;    // inizio dell'ultimo show visto
+    bool periodicoDisegnabile_ = false; // periodico partito con escalation >= 1
     bool posePersonaggiCercate_ = false;
     Sprite poseGianni_[8];            // pose di Andrea, se ci sono (sprite_raw/personaggi/)
     Sprite poseGesu_[4];
@@ -340,6 +342,9 @@ public:
     // Come la chiave "personaggi_fumetti", per i gate (dopo init()).
     void impostaPersonaggiFumetti(bool attivi);
     bool personaggiFumetti() const { return personaggiFumetti_; }
+    // Per i gate: livello di escalation (0-3) e show in corso.
+    i32 livelloEscalationShow() const { return showManager_.livelloEscalation(); }
+    const DatiShow& showInCorso() const { return showManager_.datiShow(); }
 private:
 
     std::vector<SpriteInstance> folla_; // ordinata per worldZ
