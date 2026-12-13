@@ -116,6 +116,15 @@ Manca:
   oggi il brano si cambia solo in gara con R o Start+freno, `runner/main.cpp:658-666`);
 - una pagina **opzioni/comandi** (sensibilità sterzo, volume, CRT, tasti);
 - EXIT non ha senso nel browser e su Android (nel browser porta alla home del sito).
+- **Pausa → menu iniziale: non c'e'.** La pausa (`src/game/game.cpp:2489-2504`, scritta `:3454`)
+  mostra solo PAUSE e si chiude con Start. Non esiste una voce per tornare al menu e
+  ricominciare: Select+Start (`runner/main.cpp:653-655`) ed Esc chiudono il programma. Nel core
+  libretro il commento dice "Select = menu" (`libretro/sglavinated_libretro.cpp:90`), ma Select
+  in gara non fa niente (usato solo per non aprire la pausa, `game.cpp:2493`). (verificato sul codice)
+- **Salvataggi**: nome e classifica si scrivono solo nei risultati a fine gara (`fasi.cpp:453`,
+  `:493-506`), in modo atomico (`salvataggi.cpp:142`). Uscire a meta' gara non li rovina; la
+  gara interrotta non entra in classifica. Un ritorno al menu dalla pausa non deve chiamare
+  `salva()`: cosi' i salvataggi restano come sono.
 - Il testo d'aiuto dice "START: OK" ma conferma anche il gas (`fasi.cpp:179`, `:222`): dettaglio.
 
 ## 6. Uscite
@@ -168,6 +177,7 @@ un valore di guida, la proposta è un **profilo di guida nuovo** (es. `"guida": 
 | P7 | USCITA | Browser: workflow che compila `web/sito/` come artifact a ogni push su main. | Lo zip esce dalle Actions senza il Mac; avvio in Chromium headless a 60 fps. |
 | P8 | MOTORE | Menu: pagina "RADIO" prima della gara (scelta brano col visualizzatore) e pagina comandi. | Dal menu si sceglie il brano, la gara parte con quello; demo e logo invariati. |
 | P9 | USCITA | Misura vera sul Pi 400 con `pi/misura_pi400.sh`. | `riepilogo.txt` con p99 < 12 ms (obiettivo V48) su tutte le piste e `get_throttled=0x0`. |
+| P8b | MOTORE | Menu di pausa (blocco nuovo): PAUSE con CONTINUE / MAIN MENU, su/giu' e Start; MAIN MENU chiude la gara e torna al menu senza toccare `salvataggi/`. Stessa cosa nel core libretro (anche Select = menu, come dice il commento). | Prova: in gara Start → MAIN MENU → menu iniziale; `giocatore.json` identico byte per byte prima e dopo; nuova gara parte regolare; Select+Start esce ancora. ctest 28/28. |
 | P10 | MOTORE | Piccoli: commento frenata (1,8 → 2,1 s), testo d'aiuto del menu, LEGGIMI Start+A/B. | Solo testo; ctest 28/28. |
 
 Solo con Andrea: urto col traffico come nel riferimento (rallenta a ~110 km/h e sbanda),
