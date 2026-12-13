@@ -106,4 +106,10 @@ void disegnaSegnalePersonaggi(Framebuffer& fb, f32 t, f32 k) {
     if (t > 0.8f) fumetto(fb, CX, CY - 30, t - 0.8f, k);
 }
 
+void disegnaCubettoPersonaggio(Framebuffer& fb, i32 cx, i32 cy, f32 t, bool gesu, f32 k) {
+    if (k <= 0.0f) return;
+    const i32 salto = (std::fmod(t, 0.8f) < 0.12f) ? -1 : 0;
+    cubetto(fb, cx, cy + salto, gesu ? -t * 9.0f : t * 9.0f, gesu ? BLU : VERDE, k);
+}
+
 } // namespace sgl

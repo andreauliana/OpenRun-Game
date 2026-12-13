@@ -3,6 +3,7 @@
 #include "render/font_hud.h"
 #include "render/font_mini.h"
 #include "render/font_titolo.h"
+#include "road/paletti_variabili.h" // V49 pali_variabili
 #include <cstdio>
 #include <algorithm>
 #include <array> // LUT ombra checkpoint (V48 W2)
@@ -307,12 +308,15 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
     i32 restoLuci = (i32)projs_.back().index % LUCI_OGNI_SEG;
     i32 idxLontanoPrec = (i32)projs_.back().index;
     size_t prossimoTerra = 0;
+    const bool bandeLunghe = bandeLunghe_;
     for (size_t i = projs_.size() - 1; i > 0; --i) {
         const auto& vicino = projs_[i - 1];
         const auto& lontano = projs_[i];
         const bool confine = lontano.index != vicino.index;
         // Salta se il segmento vicino non e' sotto il lontano (degenero/contigui).
-        const bool banda = ((vicino.index / BAND_SEGS) & 1) == 0;
+        // V49 bande_lunghe: stessa formula con 3 segmenti; spenta resta quella di sempre.
+        const bool banda = bandeLunghe ? ((vicino.index / BAND_SEGS_LUNGHE) & 1) == 0
+                                       : ((vicino.index / BAND_SEGS) & 1) == 0;
         // V48 W2 (05/12, Pi 400): `vicino.sospeso && lontano.sospeso` era
         // valutato due volte per segmento (terra sospesa + fianco). Hoist in
         // locale: stessi bool, stessa resa e replay IDENTICI.
@@ -689,7 +693,14 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                                 : 0u;
     const u32 grassQui  = band ? tema_.erba : tema_.erbaAlt;
     const u32 road   = band ? pal_[2] : pal_[3];
-    const u32 rumbleQui = sospeso ? (band ? pal_[5] : 0xFF9A9AA6) : (band ? pal_[5] : tema_.rumbleAlt);
+    // V49 "cordoli": 0 = bianco e tema a bande (di sempre), 1 = tema e la sua
+    // ombra, 2 = tema pieno. Il parapetto dei ponti non cambia.
+    auto cordolo = [&](bool b, u32 alt) -> u32 {
+        if (cordoli_ == 1) return b ? lerpColore(alt, 0xFF000000u, 0.35f) : alt;
+        if (cordoli_ == 2) return alt;
+        return b ? pal_[5] : alt;
+    };
+    const u32 rumbleQui = sospeso ? (band ? pal_[5] : 0xFF9A9AA6) : cordolo(band, tema_.rumbleAlt);
     // V9 ∞ (24/11, lv_02_atomico giro 36): la condizione di attivazione del
     // mix di tema e' invariante per tutto il trapezio (temaOltreAttivo_ e giro_
     // non cambiano durante drawRoad). Hoistata fuori dal loop per riga: stesso
@@ -709,7 +720,7 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
     // qui: stesso u32 per riga, resa e replay IDENTICI.
     // V48 W2 (05/12, Pi 400): letto solo con rumbleMisto true (select riga);
     // altrimenti 0 mai letto. Stesso valore quando usato, resa/replay IDENTICI.
-    const u32 rumbleOltre = rumbleMisto ? (band ? pal_[5] : temaOltre_.rumbleAlt) : 0u;    // Bivio: estremi dei due rami per riga (cordoli interni nascosti dove un
+    const u32 rumbleOltre = rumbleMisto ? cordolo(band, temaOltre_.rumbleAlt) : 0u;    // Bivio: estremi dei due rami per riga (cordoli interni nascosti dove un
     // ramo e' sopra l'altro: prima si incrociavano a X in mezzo alla strada).
     const bool bivioAperto = rami == 2;
     // V9 ∞ (24/11, lv_05_spray giro 36): nasoZ serve solo nei rami bivio
@@ -1647,7 +1658,9 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
             const bool dx = ((cur.index / 10) & 1) != 0;
             drawLuceGalleria(dx ? (i32)(xRn - (f32)w * 0.7f) : (i32)(xLn + (f32)w * 0.7f), ly, w, lampadaAccesa);
         }
-        if ((cur.index & 1) == 0 && cur.screenY < Framebuffer::HEIGHT) {
+        // V49 bande_lunghe: il puntino ogni 2 segmenti (periodo 400) a 290 km/h
+        // sembra tornare indietro; con la chiave accesa e' ogni 6 (periodo 1200).
+        if ((bandeLunghe_ ? cur.index % 6 == 0 : (cur.index & 1) == 0) && cur.screenY < Framebuffer::HEIGHT) {
             const i32 ys = (i32)(cur.screenY - 220.0f * cur.scale * 112.0f);
             const u32 c = lerpColore(tema_.rumbleAlt, 0xFF000000u, std::min(0.85f, buioN));
             if (ys >= 0) {
@@ -2877,6 +2890,10 @@ void Renderer::drawRoadsideMarkers(f32 playerZ) {
         if (phase >= 50.0f) continue;
         // Incroci (Andrea 08/11): niente paletti sulla strada perpendicolare.
         if (roadCorr_ && std::fabs(roadCorr_->incrocioD(zAss)) < Road::INCROCIO_ZONA) continue;
+        // V49 pali_variabili (Andrea 13/12): solo i posti con il paletto, la
+        // stessa regola di Game::abbattiPali (road/paletti_variabili.h).
+        if (paliVariabili_ && roadCorr_ &&
+            !palettoPresente(*roadCorr_, (i32)std::floor(zAss / ROADSIDE_MARKER_SPACING))) continue;
 
         const f32 pxUnita = p.scale * (Framebuffer::WIDTH / 2.0f);
         const f32 halfRoad = pxUnita * Road::ROAD_HALF_WORLD * p.carr.fattore;

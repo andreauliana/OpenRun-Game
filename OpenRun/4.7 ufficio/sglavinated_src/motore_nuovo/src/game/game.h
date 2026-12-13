@@ -281,6 +281,10 @@ private:
     void ribalta();
     void liberaRipartenza();
     f32 ciglioRallenta_ = 0.7f;      // config.json ciglio_rallenta
+    // V49 VELOCITA (Andrea 13/12): chiavi bool di config.json, spente = come sempre.
+    bool bandeLunghe_ = false;       // config.json bande_lunghe (bande da 3 segmenti)
+    bool paliVariabili_ = false;     // config.json pali_variabili (road/paletti_variabili.h)
+    i32 cordoli_ = 0;                // config.json cordoli: "bianchi" 0, "tema" 1, "pieni" 2
     f32 ciglioMemoriaDurataS_ = 6.0f; // config.json ciglio_memoria_s
     f32 ciglioCrashVelocita_ = 0.45f; // config.json ciglio_crash_velocita (frazione della punta)
     std::vector<Classificato> classifica_;
@@ -321,6 +325,27 @@ private:
     f32 segnaleFermoS_ = 0.0f; // secondi consecutivi da fermo
     f32 segnaleT_ = 0.0f;      // secondi di animazione del segnale
     f32 segnaleK_ = 0.0f;      // 0..1 comparsa/uscita
+    // V49 personaggi_fumetti (Andrea 13/12, chiave di config.json): gli show
+    // di Gianni e Gesu' (incidente, uscita di strada, inattivita', auto ferma)
+    // si disegnano col fumetto (render/scena_personaggi). Spenta = come sempre:
+    // la logica degli show gira uguale e non si disegna nulla.
+    bool personaggiFumetti_ = false;
+    bool fermoAvvisato_ = false;      // show "fermo" gia' chiesto in questa sosta
+    f32 periodicoInizioS_ = -1.0f;    // inizio dell'ultimo show visto
+    bool periodicoDisegnabile_ = false; // periodico partito con escalation >= 1
+    bool posePersonaggiCercate_ = false;
+    Sprite poseGianni_[8];            // pose di Andrea, se ci sono (sprite_raw/personaggi/)
+    Sprite poseGesu_[4];
+    void preparaPersonaggiFumetti();
+    bool disegnaShowPersonaggi();     // true se ha disegnato uno show
+public:
+    // Come la chiave "personaggi_fumetti", per i gate (dopo init()).
+    void impostaPersonaggiFumetti(bool attivi);
+    bool personaggiFumetti() const { return personaggiFumetti_; }
+    // Per i gate: livello di escalation (0-3) e show in corso.
+    i32 livelloEscalationShow() const { return showManager_.livelloEscalation(); }
+    const DatiShow& showInCorso() const { return showManager_.datiShow(); }
+private:
 
     std::vector<SpriteInstance> folla_; // ordinata per worldZ
     f32 arrivoS_ = 0.0f;      // secondi dal traguardo
