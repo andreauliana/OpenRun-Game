@@ -1098,6 +1098,7 @@ void Game::init(const std::string& livelloId) {
     ren_.impostaBandeLunghe(bandeLunghe_);
     ren_.impostaPaliVariabili(paliVariabili_);
     ren_.impostaCordoli(cordoli_);
+    showManager_.impostaCoerente(personaggiFumetti_); // V49: show coerenti coi personaggi
 
     gara_ = false;
     road_.impostaBivio(false);
@@ -3098,6 +3099,16 @@ void Game::aggiornaGuida(f32 dt) {
     gi.offRoad = player_.offroad;
     showManager_.aggiorna(gi); // risultato letto da showDati() / disegnoShow_
     disegnoShow_.aggiorna(tempoGiocoS_, showManager_); // stesso tempo (secondi)!
+    // V49 personaggi_fumetti: uno show periodico si disegna solo se e' partito
+    // con l'escalation almeno a 1 ("errori ripetuti: personaggi piu' frequenti").
+    if (personaggiFumetti_) {
+        const DatiShow& ds = showManager_.datiShow();
+        if (ds.attivo && ds.tempoInizio != periodicoInizioS_) {
+            periodicoInizioS_ = ds.tempoInizio;
+            periodicoDisegnabile_ = ds.origine == gameplay::OrigineShow::Periodico &&
+                                    showManager_.livelloEscalation() >= 1;
+        }
+    }
 
     // 6) Audio sintetico del motore: i giri seguono la marcia (Andrea 16/11,
     // cambio automatico a tre marce): salgono in ogni marcia e calano a ogni
@@ -3514,6 +3525,7 @@ void Game::aggiornaSegnale(f32 dt) {
 void Game::impostaPersonaggiFumetti(bool attivi) {
     personaggiFumetti_ = attivi;
     fermoAvvisato_ = false;
+    showManager_.impostaCoerente(attivi);
     if (attivi) {
         preparaPersonaggiFumetti();
     } else {
@@ -3547,10 +3559,11 @@ void Game::preparaPersonaggiFumetti() {
 }
 
 bool Game::disegnaShowPersonaggi() {
-    // Solo in gara vera (non demo), e non gli show periodici: quelli della
-    // prima versione tenevano Gianni sempre a schermo (ogni ~4 s).
+    // Solo in gara vera (non demo). Gli show periodici (ogni ~4 s) solo con
+    // l'escalation almeno a 1, cioe' dopo errori ripetuti.
     const gameplay::ScenaShow& sc = disegnoShow_.scena();
-    if (!sc.personaggioVisibile || sc.origine == gameplay::OrigineShow::Periodico) return false;
+    if (!sc.personaggioVisibile) return false;
+    if (sc.origine == gameplay::OrigineShow::Periodico && !periodicoDisegnabile_) return false;
     if (demo_ || !scenaStrada() || fasi_.attuale() != FaseId::Gara) return false;
     const Sprite* posa = nullptr;
     if (sc.personaggio == gameplay::Personaggio::Gesu) {
