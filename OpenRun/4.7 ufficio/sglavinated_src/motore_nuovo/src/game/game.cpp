@@ -1015,7 +1015,13 @@ void Game::aggiornaRadio() {
     // uno per tappa a giro; ogni nuova gara parte dal brano successivo.
     const FaseId f = fasi_.attuale();
     const bool inGara = f != FaseId::Splash && f != FaseId::Menu;
-    if (inGara && !radioInGara_) ++radioGara_;
+    if (inGara && !radioInGara_) {
+        ++radioGara_;
+        // V49 menu_radio: la gara parte col brano scelto nel menu.
+        radioScelta_ = menuRadio() && sceltaRadio_ >= 0;
+        tappaScelta_ = numeroTappa_;
+        radioGaraScelta_ = radioGara_;
+    }
     radioInGara_ = inGara;
     const i32 braniGara = numBraniGara_;
     i32 voluto = branoMenu_;
@@ -1027,7 +1033,50 @@ void Game::aggiornaRadio() {
         const Tappa* t = trovaTappa(tappaId_);
         if (t && t->sinistra.empty() && t->destra.empty()) voluto = branoUltimaTappa_;
     }
-    if (voluto >= 0 && voluto != mixer_.currentTrack()) mixer_.selezionaBrano(voluto);
+    // V49 menu_radio: nel menu suona il brano scelto; in gara resta finche'
+    // non cambia la tappa o si passa al prossimo col tasto R (poi radio di sempre).
+    if (menuRadio() && sceltaRadio_ >= 0) {
+        if (!inGara) voluto = sceltaRadio_;
+        else if (radioScelta_) {
+            if (numeroTappa_ != tappaScelta_ || radioGara_ != radioGaraScelta_) radioScelta_ = false;
+            else voluto = sceltaRadio_;
+        }
+    }
+    if (voluto >= 0 && voluto != mixer_.currentTrack()) {
+        if (jingleRadio_) mixer_.suonaJingleRadio(); // V49: jingle tra un brano e l'altro
+        mixer_.selezionaBrano(voluto);
+    }
+    if (menuRadio_ && tickerBrano_ != mixer_.currentTrack()) {
+        // Striscia del menu (Andrea 13/12: "una voce che dice you're listening to OpenRun Radio").
+        tickerBrano_ = mixer_.currentTrack();
+        tickerRadio_ = std::string("YOU'RE LISTENING TO OPENRUN RADIO -- ") + mixer_.titoloBrano(tickerBrano_);
+    }
+}
+
+void Game::radioMenuPasso(i32 passo) {
+    const i32 n = mixer_.numTracks();
+    if (n <= 0) return;
+    const i32 da = sceltaRadio_ >= 0 ? sceltaRadio_ : mixer_.currentTrack();
+    sceltaRadio_ = ((da + passo) % n + n) % n;
+}
+
+const char* Game::titoloRadioMenu() const {
+    return mixer_.titoloBrano(sceltaRadio_ >= 0 ? sceltaRadio_ : mixer_.currentTrack());
+}
+
+void Game::impostaMenuV49(bool decorato, bool radio, bool jingle) {
+    menuDecorato_ = decorato;
+    menuRadio_ = radio;
+    jingleRadio_ = jingle;
+    if (menuDecorato_) preparaSfondoMenu();
+}
+
+void Game::preparaSfondoMenu() {
+    if (sfondoMenu_.pronto()) return;
+    std::vector<std::string> percorsi;
+    for (const std::string& id : elencoTappe())
+        percorsi.push_back(percorsoDati("motore_nuovo/dati/sprite_raw/scenari/" + id + "/skyline.sglraw"));
+    sfondoMenu_.carica(percorsi);
 }
 
 void Game::init(const std::string& livelloId) {
@@ -1088,6 +1137,9 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("bande_lunghe", bandeLunghe_);
         leggiSiNo("pali_variabili", paliVariabili_);
         leggiSiNo("personaggi_fumetti", personaggiFumetti_);
+        leggiSiNo("menu_decorato", menuDecorato_);
+        leggiSiNo("menu_radio", menuRadio_);
+        leggiSiNo("jingle_radio", jingleRadio_);
         // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
         JsonValue vcord;
         if (jsonGet(jsonAsObject(cfg.valore()), "cordoli", vcord) && jsonIsString(vcord)) {
@@ -1099,6 +1151,7 @@ void Game::init(const std::string& livelloId) {
     ren_.impostaPaliVariabili(paliVariabili_);
     ren_.impostaCordoli(cordoli_);
     showManager_.impostaCoerente(personaggiFumetti_); // V49: show coerenti coi personaggi
+    if (menuDecorato_) preparaSfondoMenu();
 
     gara_ = false;
     road_.impostaBivio(false);
@@ -3168,6 +3221,17 @@ void Game::render() {
     if (!scenaStrada()) {
         // Schermate di menu/risultati: niente strada, disegna la fase corrente.
         fb_.clear(pal_[7]);
+        // V49 menu_decorato: splash e menu sopra lo skyline della route.
+        const FaseId fase = fasi_.attuale();
+        if (menuDecorato() && (fase == FaseId::Splash || fase == FaseId::Menu)) {
+            const bool menu = fase == FaseId::Menu;
+            const bool radio = menuRadio();
+            SfondoMenu::Pannello pan;
+            if (menu) pan = {72, 90, 247, radio ? 189 : 176};
+            else pan = {112, 131, 207, 146}; // PRESS START
+            const char* ticker = menu && radio ? tickerRadio_.c_str() : nullptr;
+            sfondoMenu_.disegna(ren_, fb_, routeMenu_, tempoGiocoS_, pan, ticker);
+        }
         fasi_.disegna(ren_, fb_);
         return;
     }

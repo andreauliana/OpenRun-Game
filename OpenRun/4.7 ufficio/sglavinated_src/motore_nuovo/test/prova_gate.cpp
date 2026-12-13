@@ -3663,7 +3663,13 @@ static bool verificaCiclo(const std::string& outDir) {
             passoCiclo(game, 0, Pad::Start);  // Splash -> Menu
             passoCiclo(game, 0, Pad::Down);
             passoCiclo(game, 0, Pad::Down);
-            passoCiclo(game, 0, Pad::Start);  // terza voce: ESCI
+            // V49 menu_radio: OPENRUN RADIO prima di EXIT, che diventa la quarta voce.
+            if (game.menuRadio()) {
+                passoCiclo(game, 0, Pad::Start); // Start sulla radio: non succede nulla
+                if (game.uscitaRichiesta() || game.faseCorrente() != FaseId::Menu) std::printf("ciclo: Start sulla radio ha avviato qualcosa\n");
+                else passoCiclo(game, 0, Pad::Down);
+            }
+            passoCiclo(game, 0, Pad::Start);  // ultima voce: ESCI
             esciOk = game.uscitaRichiesta() && game.faseCorrente() == FaseId::Menu;
         }
     }

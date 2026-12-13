@@ -19,6 +19,7 @@
 #include "game/paesaggio.h"        // paesaggio a zone (Andrea 06/11)
 #include "render/partenza.h"        // conto alla rovescia della partenza (Andrea 08/11)
 #include "render/segnale_personaggi.h" // segnale dei personaggi da fermo (Andrea 11/11)
+#include "render/menu_decorato.h"     // V49 menu_decorato: sfondo con gli skyline di Andrea
 #include <array>
 #include <map>
 #include <string>
@@ -345,6 +346,27 @@ public:
     // Per i gate: livello di escalation (0-3) e show in corso.
     i32 livelloEscalationShow() const { return showManager_.livelloEscalation(); }
     const DatiShow& showInCorso() const { return showManager_.datiShow(); }
+
+    // V49 menu (Andrea 13/12): chiavi "menu_decorato" (sfondo con lo skyline
+    // della route), "menu_radio" (voce OPENRUN RADIO: si sceglie il brano nel
+    // menu e la gara parte con quello) e "jingle_radio" (jingle 8 bit tra un
+    // brano e l'altro). Spente = menu e radio di sempre.
+    bool menuDecorato() const { return menuDecorato_ && sfondoMenu_.pronto(); }
+    bool menuRadio() const { return menuRadio_ && mixer_.numTracks() > 0; }
+    void impostaRouteMenu(i32 route) { routeMenu_ = route; }
+    void radioMenuPasso(i32 passo);            // LEFT/RIGHT sulla voce radio
+    const char* titoloRadioMenu() const;       // brano che si sente nel menu
+    void impostaMenuV49(bool decorato, bool radio, bool jingle); // come le chiavi, per i gate
+private:
+    bool menuDecorato_ = false, menuRadio_ = false, jingleRadio_ = false;
+    SfondoMenu sfondoMenu_;
+    i32 routeMenu_ = 0;
+    i32 sceltaRadio_ = -1;          // brano scelto nel menu (-1 = nessuno: radio di sempre)
+    bool radioScelta_ = false;      // la gara in corso parte col brano scelto
+    i32 tappaScelta_ = 0, radioGaraScelta_ = 0; // finche' non cambiano (tappa o tasto R)
+    void preparaSfondoMenu();
+    std::string tickerRadio_;       // "YOU'RE LISTENING TO OPENRUN RADIO ..."
+    i32 tickerBrano_ = -2;          // brano a cui si riferisce tickerRadio_
 private:
 
     std::vector<SpriteInstance> folla_; // ordinata per worldZ
