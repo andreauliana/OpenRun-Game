@@ -61,3 +61,6 @@ OpenRun/4.7 ufficio/sglavinated_src/motore_nuovo/web/sito/
 OpenRun/4.7 ufficio/misure_pi400/**/*.csv
 OpenRun/4.7 ufficio/misure_pi400/**/*.log
 OpenRun/4.7 ufficio/misure_pi400/**/misura.txt
+
+# Misure di misura_pi lanciate dalla radice di sglavinated_src (rigenerabili, Claude 13/12)
+OpenRun/4.7 ufficio/sglavinated_src/out/
