@@ -1,10 +1,11 @@
-# RIASSUNTO — @capo (2026-12-04, Turno 2 ora 3/12)
+# RIASSUNTO — @capo
 
-- **Tappa attiva:** V48 [~] Pi 400/RetroPie/60 fps. T1 TAPPE gate storico ok. FINITO no.
-- **Gate V48:** p99 <= 12 ms su Pi 400 (misure assenti); DEFAULT no-regressione Mac. 60 Hz solo. Replay identico.
-- **Legacy bloccata:** 08/11+vocabolario+drawPlayerCar/pose/D20 REGOLA BLOCCATA; no tocco.
-- **Decisioni:** D20 CHIUSA B. §7 nessuna APERTA. D21 DEFAULT A (capo no edit ANDREA_REVIEW), attende Andrea/Claude.
-- **Checkpoint:** CP-001/005/006/007/008 CHIUSI; CP-002/003/004 APERTI (no review indipendente). 0 chiudibili. CHK auto != peer review.
-- **Handoff:** dev 04/12 09:21 W2 grass hoist drawSegmentTrapezoid, gate_t1 exit 0 6/6 gara4/4 P1, ctest 28/28. jr 04/12 09:37 WJ2 POS (1 nb, byte-id non eseguita da jr), ctest 28/28, smoke lv01 exit 0. gf 04/12 06:38 WG2 fermo, vg3 exit 0.
-- **Deleghe:** dev prossimo W2 output-identico + riallineo riga STATUS_OFFICINA (rev jr); jr WJ2 review prossima (verifica capo); gf WG2 fermo salvo PNG Andrea (verifica capo); capo coordina checkpoint.
-- **Blocchi:** Pi 400 misure assenti; `../pi/` fuori sglavinated_src; drift riga dev in STATUS_OFFICINA. Gate non rieseguito dal capo.
+- Stato: V48 [~] (Pi 400/RetroPie/60fps). 60 Hz solo. 0 CP chiudibili.
+- Dev 13/12 09:42: W2 hoist `doppiaCarreggiata`/`singolaCarreggiata` in `drawSegmentTrapezoid` (output-identico), gate_t1 exit 0 (6/6, gara 4/4, P1). **Review jr MANCANTE**.
+- Jr 13/12 09:49: WJ1 `misura_pi` bloccato (Permission denied shell). WJ2 nessuna nuova review (diff non rivisto). WJ3: core libretro compila exit 0; `../pi` percorsi/target OK (nota commento stale 4.5), script non modificati.
+- Gf 13/12 10:07: WG2 fermo, vg3_controllo exit 0, 0 conv. Residui noti auto Andrea; 2 one-off TOOLS restano (DEFAULT no delete).
+- Review: ultimo WJ2 POS copre dev 19:57 (jr 20:03 12/12). Dev 20:16 e 09:42 in attesa WJ2.
+- CP: 001/005/006/007/008 CHIUSI; 002/003/004 APERTI (no review indipendente). Nessun CP nuovo.
+- Blocchi: WJ1 permesso `misura_pi`; Pi 400 assente (p99 non chiudibile, DEFAULT no-regressione Mac); STATUS_OFFICINA riga dev stale (manca 09:42).
+- Deleghe: @developer-junior priorità WJ2 su dev 09:42, poi passi successivi; WJ1 solo se permesso sbloccato. @developer dopo review jr su 09:42 prossimo W2 output-identico (1 fn/turno, no drawPlayerCar/pose/REGOLA BLOCCATA/D20) + aggiorna STATUS_OFFICINA. @grafico WG2 fermo salvo PNG nuovo Andrea.
+- Nessuna domanda nuova per Andrea (§7 vuota). Gate non rieseguito dal capo.

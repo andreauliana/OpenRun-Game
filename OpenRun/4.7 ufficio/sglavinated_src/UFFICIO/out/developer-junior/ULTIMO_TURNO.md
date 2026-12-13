@@ -1,9 +1,14 @@
-# ULTIMO_TURNO — @developer-junior (04/12/2026 10:35, turno 3)
-- Blocco/passo: V48 WJ2 review W2 @developer 04/12 10:15 (`renderer.cpp` drawSegmentTrapezoid rumbleMisto hoist + grass/parete hoist in working tree). Review codice + prove; nessun codice/test/dato prodotto modificato.
-- Esito: **NEGATIVO — bloccante 09:57 ANCORA APERTO**. `segnaTubo(pareteR,rx+1,y)` (renderer.cpp:987) scambia x0/x1; `segnaTubo` (renderer.h:422,434) return se x0>x1 => parete dx galleria non marcata in tubo_ (clip sprite oltre uscita incompleto). Fix: `segnaTubo(rx+1,pareteR,y)`. rumbleMisto hoist POSITIVO per costruzione (0 bloccanti).
-- Non bloccante: byte-identita' OLD-vs-NEW non eseguita da me.
-- File cambiati da me: `UFFICIO/out/developer-junior/REVIEW_V48.md`; `UFFICIO/bacheche/developer-junior/diario.md`; `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`; `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`; `UFFICIO/Officina/STATUS_OFFICINA.md` (mia riga).
-- Comandi ed exit code (04/12/2026 10:35): `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 (ctest 28/28, 131.65 s); `UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/wj2_w2_turno3_0412_smoke_lv02" lv_02_atomico smoke` exit 0 (GATE OK, medio 0.584 max 2.695 ms, replay 2x/avvolgimento/inattivita IDENTICI).
-- gate_t1.sh: non eseguito da me.
-- REGOLA BLOCCATA/D20: nessun tocco drawPlayerCar/pose/AUTO_GIOCATORE_*/SOLLEVAMENTO_*/SALTO_*/inclinazione curva, giocatore_pose/, sprite_raw/giocatore/pose/, REGOLE_AUTO_GIOCATORE.md. Nessun codice/test/dato prodotto.
-- Prossimo passo: correzione a @developer (segnaTubo args), poi nuova review WJ2. Nessuna release approvata.
+# ULTIMO_TURNO — @developer-junior (13/12/2026 12:41)
+- Blocco: V48 WJ1 (misura riferimento Mac, subito) + controllo WJ2.
+- Passo: ritentata misura WJ1 (misura_pi lv_01 turno6); verifica working tree WJ2 (git status/diff). Nessun nuovo passo dev.
+- File cambiati: `UFFICIO/bacheche/developer-junior/diario.md`, `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`, `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`.
+- Comando: `UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/wj1_misura_pi_1312_lv01_turno6" 10 lv_01_neon`
+- Exit code: negato (Permission denied: shell)
+- Comando: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/wj1_misura_pi_1312_lv01_turno6b" 10 lv_01_neon`
+- Exit code: negato (Permission denied: shell)
+- Comando: `git status` (lettura) -> exit 0, working tree W2 invariato.
+- Comando: `git diff -- motore_nuovo/src/render/renderer.cpp` (lettura) -> exit 0, solo hoist W2, no drawPlayerCar/pose/REGOLA BLOCCATA/D20.
+- Gate: gate non eseguito.
+- Misure: nessuna nuova (misura_pi bloccato). Ultimo riferimento valido: run_tests 13/12 11:38 exit 0 ctest 28/28 (133.85s).
+- Problemi residui: WJ1 bloccato da permesso shell su misura_pi; WJ2 in attesa nuovo passo dev; W2 Pi400 attende misure Andrea.
+- Provenienza: n/a (nessun asset esterno).

@@ -1,9 +1,16 @@
-# ULTIMO_TURNO developer (max 15 righe)
-- Data/ora: 04/12/2026 10:15 — Turno 3, V48 W2 (Pi 400 sotto 12 ms, passo output-identico).
-- Blocco/passo: W2 micro-opt in `Renderer::drawSegmentTrapezoid` (`motore_nuovo/src/render/renderer.cpp`). Hoist trapezio `rumbleMisto = calcolaMisto && !sospeso`; nel loop per riga `rumble = rumbleMisto ? ((misto>=0.5f)?rumbleOltre:rumbleQui) : rumbleQui`, rimosso `oltre`. Quando mix tema inattivo o strada sospesa evita select per riga; stessi valori/pixel, resa e replay IDENTICI.
-- File cambiati: `motore_nuovo/src/render/renderer.cpp`; `UFFICIO/bacheche/developer/diario.md`; `UFFICIO/bacheche/developer/RIASSUNTO.md`; `UFFICIO/out/developer/ULTIMO_TURNO.md`.
-- Comandi ed exit code (04/12/2026 10:15): `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 (ctest 28/28, 131.50 s); `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 con timeout strumento 900000 (`GATE T1: TUTTO OK`, 6/6 `GATE PERCORSO OK`, gara 4/4 replay IDENTICO, `GATE SCREENSHOT P1 OK`).
-- Gate: eseguito in questo turno (sopra). Log: `UFFICIO/Officina/Test area/gate_t1.log`.
-- Vincoli: nessuna costante gameplay; drawPlayerCar/pose/AUTO_GIOCATORE_*/SOLLEVAMENTO_*/SALTO_*/inclinazione curva, `giocatore_pose/`, `sprite_raw/giocatore/pose/`, REGOLE_AUTO_GIOCATORE.md, REGOLA BLOCCATA/D20, `GRAFICA/`, `RICHIESTA.md`, `SCAMBIO.md` intoccati.
-- W2 Pi 400: attende `misure_pi400/<data>/riepilogo.txt` (Andrea); `misura_pi` non eseguito; p99 Mac da non peggiorare.
-- W1 tabella tasti: confermata allineata runner/core (07:37).
+# ULTIMO TURNO — developer
+- Data/ora: 13/12/2026 12:32 (Turno 2, V48 W1 verifica)
+- Blocco/passo: V48 W1 Pad SNES/PS1 su RetroPie — verifica mappa runner/core; nessuna modifica codice (L2/R2 gia' mappati).
+- File cambiati: nessun file codice/dati; aggiornati solo diario/RIASSUNTO/ULTIMO_TURNO di turno.
+- Verifica: `sh UFFICIO/Officina/TOOL/run_tests.sh` (ctest -j1) exit 0 — 28/28 PASS (Total 134.28 s). gate_t1.sh non eseguito in questo turno.
+
+## Mappa pad (runner = core, W1)
+| Azione | SNES/PS1 | RetroPad (core) | Runner SDL2 GameController | Runner joystick generico |
+|---|---|---|---|---|
+| Sterzo/menu | Croce | UP/DOWN/LEFT/RIGHT | DPAD + asse LX/LY | assi 0/1 + hat0 |
+| Gas (Pad::A) | SNES B / PS1 Croce | B (+R2 +R) | A (bottom) + R shoulder + R2 trigger axis | btn2 + btn5(R) + axis5>16000 (R2) |
+| Freno (Pad::B/Down) | SNES A / PS1 Cerchio / Giu' | A->Pad::B; L2/L/Down->Pad::Down | B(right)->Pad::B; L shoulder->Down; L2 trigger axis->Down | btn1->Pad::B; btn4(L)->Down; axis4>16000(L2)->Down; Giu' |
+| Pausa | Start | START | START | btn9 |
+| Esci | Select+Start | SELECT+START | BACK+START | btn8+btn9 |
+
+- Note: retrolink SNES (runner) ha mappa grezza dedicata (btn1=B gas, btn0/3 freno). L2/R2 mappati in runner (assi trigger GC + assi 4/5 joystick generico) e core (L2/R2). REGOLA BLOCCATA/D20 rispettate.

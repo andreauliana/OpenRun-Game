@@ -313,14 +313,18 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
         const bool confine = lontano.index != vicino.index;
         // Salta se il segmento vicino non e' sotto il lontano (degenero/contigui).
         const bool banda = ((vicino.index / BAND_SEGS) & 1) == 0;
-        if (vicino.sospeso && lontano.sospeso) drawTerraSospesa(vicino, lontano, banda, playerZ);
+        // V48 W2 (05/12, Pi 400): `vicino.sospeso && lontano.sospeso` era
+        // valutato due volte per segmento (terra sospesa + fianco). Hoist in
+        // locale: stessi bool, stessa resa e replay IDENTICI.
+        const bool entrambiSospesi = vicino.sospeso && lontano.sospeso;
+        if (entrambiSospesi) drawTerraSospesa(vicino, lontano, banda, playerZ);
         if (lontano.screenY < vicino.screenY) {
             // Bande alternate ancorate ai segmenti del mondo, non allo schermo.
             drawSegmentTrapezoid(vicino, lontano, banda, playerZ);
             // Ponte e rampe: il fianco dell'impalcato sotto il bordo vicino
             // (le fette piu' vicine lo coprono dove la strada passa davanti).
             // Solo da vicino: lontano, visto di taglio, sembrava una sbarra scura.
-            if (vicino.sospeso && lontano.sospeso && vicino.worldZ < VIADOTTO_VISTA_Z &&
+            if (entrambiSospesi && vicino.worldZ < VIADOTTO_VISTA_Z &&
                 vicino.screenY <= copertura_[i - 1] + 1.0f)
                 drawFianco(vicino);
         }
@@ -562,12 +566,31 @@ void Renderer::drawTerraSospesa(const Road::ProjectedSeg& cur, const Road::Proje
         // stessa resa e replay IDENTICI.
         if (y >= 0 && y < Framebuffer::HEIGHT) {
             u32* rigaOnde = fb_.data() + (size_t)y * Framebuffer::WIDTH;
+            // V48 W2 (04/12, Pi 400): la cella del riflesso (cellaF =
+            // xw/ONDA_PASSO_X, xw cresce di xPerPx a ogni pixel) resta la stessa
+            // per run di piu' pixel: l'hash `hshFila ^ (cella*19349663)` e il
+            // `% 7u` dipendono SOLO da `cella`, ma venivano ricalcolati a ogni
+            // pixel delle righe di mare (fino a 320 per riga, in lv_03/lv_04/
+            // lv_06). Ora hash e modulo si rifanno solo quando `cella` cambia
+            // rispetto al pixel precedente e il bool `dipingi` si porta avanti;
+            // cellaF e `dentro` restano calcolati per-pixel come prima.
+            // STESSI operandi/ordine -> stesso hsh, stesso esito del `% 7`,
+            // stessi pixel, resa e replay IDENTICI. drawPlayerCar/pose/REGOLA
+            // BLOCCATA/D20 intoccate.
+            i32 cellaPrec = 0;
+            bool cellaNota = false;
+            bool dipingi = false;
             for (i32 x = 0; x < Framebuffer::WIDTH; ++x) {
                 const f32 xw = ((f32)x - Framebuffer::WIDTH / 2.0f) * xPerPx + lastPlayerX_;
                 const f32 cellaF = xw / ONDA_PASSO_X;
                 const i32 cella = (i32)std::floor(cellaF);
-                const u32 hsh = hshFila ^ (u32)(cella * 19349663);
-                if ((hsh % 7u) != 0u) continue;
+                if (!cellaNota || cella != cellaPrec) {
+                    cellaNota = true;
+                    cellaPrec = cella;
+                    const u32 hsh = hshFila ^ (u32)(cella * 19349663);
+                    dipingi = (hsh % 7u) == 0u;
+                }
+                if (!dipingi) continue;
                 const f32 dentro = cellaF - (f32)cella;
                 if (dentro < 0.45f) rigaOnde[x] = riflesso;
             }
@@ -589,7 +612,6 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
     // saliva con la rampa fino alla carreggiata), poi la strada sopra; dal
     // lontano al vicino, quindi la strada vicina copre il terreno.
     const bool sospeso = cur.sospeso && next.sospeso;
-    const bool ponte = sospeso && cur.acqua && next.acqua;
     // PERC1 D4: galleria - pareti scure del tema ai lati, soffitto sopra la strada.
     const bool galleria = cur.galleria && next.galleria;
     // V9 ∞ (24/11, lv_01_neon giro 37): condizione terreno laterale invariante
@@ -597,10 +619,15 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
     // resa e replay IDENTICI.
     const bool terraLaterale = !sospeso && !galleria;
     const i32 dy = cy - ny;
+    // V48 W2 (13/12, Pi 400): flag carreggiata singola/doppia hoistati una sola
+    // volta (prima cur/next.carr.doppia letti 2 volte ciascuno in solaParete,
+    // rami e pareteScura). Stesso bool/stesso ramo, resa e replay IDENTICI.
+    const bool doppiaCarreggiata = cur.carr.doppia || next.carr.doppia;
+    const bool singolaCarreggiata = !doppiaCarreggiata;
     // Fetta piu' sottile di un pixel: niente strada, ma in galleria le pareti
     // si disegnano lo stesso (Andrea 11/11: in curva, lontano, le fette sono
     // basse ma larghe e saltarle lasciava colonne nere sulle pareti).
-    const bool solaParete = dy <= 0 && galleria && !cur.carr.doppia && !next.carr.doppia && cy >= ny;
+    const bool solaParete = dy <= 0 && galleria && singolaCarreggiata && cy >= ny;
     if (dy <= 0 && !solaParete) return;
 
     // Mezza larghezza strada in px, coerente con Road::project (W/2 * scala * ROAD_HALF_WORLD).
@@ -617,7 +644,19 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
     // hw e fattore restano gli stessi float, resa e replay IDENTICI.
     const f32 hwDelta = hwNear - hwFar;
     const f32 fattoreDelta = cur.carr.fattore - next.carr.fattore;
-    const i32 rami = (cur.carr.doppia || next.carr.doppia) ? 2 : 1;
+    // V48 W2 (05/12, Pi 400): quando la larghezza strada e' costante nel
+    // segmento (caso comune: fattore uguale a vicino/lontano), fattoreDelta==0
+    // e `next.carr.fattore + 0.0f*t` e' bit-identico a `next.carr.fattore`
+    // (t finito in [0,1], 0*t==0, +0). Si evita mul+add per riga; ramo preso
+    // sempre uguale nel segmento. Stesso float, stessa resa e replay IDENTICI.
+    const bool fattoreCostante = (fattoreDelta == 0.0f);
+    const f32 fattoreCostanteVal = next.carr.fattore;
+    const i32 rami = doppiaCarreggiata ? 2 : 1;
+    // V48 W2 (12/12, Pi 400): quando il fattore e' costante nel segmento
+    // (caso comune), anche "strada singola allargata" (rami==1 && fattore>1)
+    // e' costante per tutto il trapezio. Hoistato: evita 2 confronti per riga.
+    // Stesso bool quando usato, stessi valori, resa e replay IDENTICI.
+    const bool stradaAllargataCostante = fattoreCostante && (rami == 1) && (fattoreCostanteVal > 1.0f);
     // V9 ∞ lv_04_cromo giro 24: il centro proiettato di ogni ramo (cNear/cFar)
     // dipende solo da cur/next e da r, non dalla riga y del trapezio. Calcolarlo
     // una volta per trapezio invece che a ogni riga evita 2 moltiplicazioni e
@@ -644,20 +683,33 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
     // V9 ∞ (24/11, lv_04_cromo giro 36): colore parete calcolato solo quando
     // serve (galleria a ramo singolo), evita 2 lerpColore per trapezio fuori
     // galleria; stesso valore quando usato, resa e replay IDENTICI.
-    const u32 pareteScura = (galleria && !cur.carr.doppia && !next.carr.doppia)
+    const u32 pareteScura = (galleria && singolaCarreggiata)
                                 ? lerpColore(lerpColore(0xFF4A4A54u, tema_.rumbleAlt, 0.14f), 0xFF000000u,
                                              std::clamp(cur.worldZ / 36000.0f, 0.0f, 0.75f) + (band ? 0.15f : 0.25f))
                                 : 0u;
     const u32 grassQui  = band ? tema_.erba : tema_.erbaAlt;
     const u32 road   = band ? pal_[2] : pal_[3];
     const u32 rumbleQui = sospeso ? (band ? pal_[5] : 0xFF9A9AA6) : (band ? pal_[5] : tema_.rumbleAlt);
+    // V9 ∞ (24/11, lv_02_atomico giro 36): la condizione di attivazione del
+    // mix di tema e' invariante per tutto il trapezio (temaOltreAttivo_ e giro_
+    // non cambiano durante drawRoad). Hoistata fuori dal loop per riga: stesso
+    // ramo, stessi float, resa e replay IDENTICI.
+    const bool calcolaMisto = temaOltreAttivo_ && giro_ > 0.0f;
+    // V48 W2 (04/12, Turno 3, Pi 400): quando il mix di tema non e' attivo o la
+    // strada e' sospesa, il cordolo resta rumbleQui per tutta la riga del
+    // trapezio (!calcolaMisto => misto==0 => oltre==false; sospeso => ramo
+    // rumbleQui). Prima si rifaceva il select a ogni riga; hoistato il flag, in
+    // quel caso si usa rumbleQui direttamente. Stessi valori, stessi pixel,
+    // resa e replay IDENTICI. drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+    const bool rumbleMisto = calcolaMisto && !sospeso;
     // V9 ∞ (25/11, lv_01_neon giro 38): il cordolo della tappa oltre il
     // checkpoint (`band ? pal_[5] : temaOltre_.rumbleAlt`) dipende solo da band
     // e dallo stato del renderer, invarianti per tutto il trapezio. Prima veniva
     // selezionato a ogni riga nella fascia di cambio tema; calcolato una volta
     // qui: stesso u32 per riga, resa e replay IDENTICI.
-    const u32 rumbleOltre = band ? pal_[5] : temaOltre_.rumbleAlt;
-    // Bivio: estremi dei due rami per riga (cordoli interni nascosti dove un
+    // V48 W2 (05/12, Pi 400): letto solo con rumbleMisto true (select riga);
+    // altrimenti 0 mai letto. Stesso valore quando usato, resa/replay IDENTICI.
+    const u32 rumbleOltre = rumbleMisto ? (band ? pal_[5] : temaOltre_.rumbleAlt) : 0u;    // Bivio: estremi dei due rami per riga (cordoli interni nascosti dove un
     // ramo e' sopra l'altro: prima si incrociavano a X in mezzo alla strada).
     const bool bivioAperto = rami == 2;
     // V9 ∞ (24/11, lv_05_spray giro 36): nasoZ serve solo nei rami bivio
@@ -693,20 +745,7 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
     // `giro_ - 250.0f`) a ogni riga nel ramo d'ombra. Hoistate qui una volta per
     // trapezio con gli STESSI operandi e lo STESSO ordine -> stessi float,
     // stessa fascia, resa e replay IDENTICI. drawPlayerCar/pose/D20 intoccate.
-    const f32 giroMeno900 = giro_ - 900.0f;
-    const f32 giroMeno250 = giro_ - 250.0f;
-    // V9 ∞ (24/11, lv_02_atomico giro 36): la condizione di attivazione del
-    // mix di tema e' invariante per tutto il trapezio (temaOltreAttivo_ e giro_
-    // non cambiano durante drawRoad). Hoistata fuori dal loop per riga: stesso
-    // ramo, stessi float, resa e replay IDENTICI.
-    const bool calcolaMisto = temaOltreAttivo_ && giro_ > 0.0f;
-    // V48 W2 (04/12, Turno 3, Pi 400): quando il mix di tema non e' attivo o la
-    // strada e' sospesa, il cordolo resta rumbleQui per tutta la riga del
-    // trapezio (!calcolaMisto => misto==0 => oltre==false; sospeso => ramo
-    // rumbleQui). Prima si rifaceva il select a ogni riga; hoistato il flag, in
-    // quel caso si usa rumbleQui direttamente. Stessi valori, stessi pixel,
-    // resa e replay IDENTICI. drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
-    const bool rumbleMisto = calcolaMisto && !sospeso;
+    // V48 W2 (12/12): calcolo spostato dopo checkLineaAttiva (guardato).
     // V9 ∞ (21/11, lv_03_foglie giro 27): le soglie dell'incrocio sono
     // costanti del tracciato, invarianti per tutta la riga e per tutto il
     // trapezio. Prima venivano ricombinate a ogni riga (addizioni float
@@ -725,12 +764,28 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
     // V9 ∞ (24/11, lv_03_foglie giro 36): il colore erba del tema oltre,
     // per la banda corrente, non dipende dalla riga y. Hoistato fuori dal
     // loop per riga: stesso valore, resa e replay IDENTICI.
-    const u32 grassNuovoBand = band ? temaOltre_.erba : temaOltre_.erbaAlt;
+    // V48 W2 (05/12, Pi 400): usato solo se calcolaMisto && terraLaterale
+    // (misto>0 solo con calcolaMisto; prato solo in terraLaterale). Altrimenti
+    // 0 mai letto. Stesso valore quando usato, resa/replay IDENTICI.
+    const u32 grassNuovoBand = (calcolaMisto && terraLaterale)
+                                   ? (band ? temaOltre_.erba : temaOltre_.erbaAlt)
+                                   : 0u;
     // V9 ∞ (24/11, lv_06_desktop giro 36): l'attivazione della linea di
     // check dipende solo da stato renderer/strada, invarianti per tutto il
     // trapezio. Prima bivioAttivo() veniva richiamato a ogni riga; hoistata
     // fuori dal loop per riga: stesso valore, resa e replay IDENTICI.
     const bool checkLineaAttiva = temaOltreAttivo_ && roadCorr_ && roadCorr_->bivioAttivo();
+    // V48 W2 (12/12, Pi 400): soglia fine linea di check (giro_ + CHECK_PROF)
+    // invariante per trapezio; usata solo quando checkLineaAttiva e' true.
+    // Stesso float/stesso confronto, resa e replay IDENTICI.
+    const f32 giroPiuCheck = checkLineaAttiva ? (giro_ + Road::CHECK_PROF) : 0.0f;
+    // V48 W2 (12/12, Pi 400): soglie ombra portale usate solo quando
+    // checkLineaAttiva e' true (portale checkpoint). Guardate per evitare
+    // due sottrazioni per trapezio fuori checkpoint. Stesso valore quando
+    // usate, stessi pixel, resa e replay IDENTICI. drawPlayerCar/pose/REGOLA
+    // BLOCCATA/D20 intoccate.
+    const f32 giroMeno900 = checkLineaAttiva ? (giro_ - 900.0f) : 0.0f;
+    const f32 giroMeno250 = checkLineaAttiva ? (giro_ - 250.0f) : 0.0f;
     // V9 ∞ (24/11, lv_02_atomico giro 37): l'attivazione del traguardo
     // dipende solo da lineaArrivo_ e giro_, invarianti per tutto il trapezio.
     // Hoistata fuori dal loop per riga: stesso valore, resa e replay IDENTICI.
@@ -784,7 +839,12 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
         // di tema puo' cambiarlo (rumbleMisto hoistato); altrimenti rumbleQui.
         // Stesso risultato di prima, resa e replay IDENTICI.
         const u32 rumble = rumbleMisto ? ((misto >= 0.5f) ? rumbleOltre : rumbleQui) : rumbleQui;
-        f32 bx0[2] = {0.0f, 0.0f}, bx1[2] = {0.0f, 0.0f};
+        // V48 W2 (12/12, Pi 400): bx0/bx1/cxRiga erano inizializzati a {0} ma
+        // subito sovrascritti (bivio: entrambi gli indici) o letti solo su [0]
+        // (ramo singolo: cxRiga[0] assegnato sotto, bx0/bx1 mai letti). Init
+        // rimossa: stessi valori letti, resa e replay IDENTICI.
+        f32 bx0[2];
+        f32 bx1[2];
         // V9 ∞ (20/11, lv_03_foglie giro 25): a bivio aperto il centro
         // proiettato di ogni ramo (c = cF + (cN-cF)*t) veniva calcolato due
         // volte per riga: qui per bx0/bx1 e di nuovo nel ciclo sottostante per
@@ -796,7 +856,7 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
         // carreggiata): calcolato qui una volta per riga, il ciclo rami lo
         // riusa senza rifare mul/add. Stessa espressione, stessi operandi e
         // stesso ordine del vecchio `cFar + centroDelta[r] * t`.
-        f32 cxRiga[2] = {0.0f, 0.0f};
+        f32 cxRiga[2];
         if (bivioAperto) {
             for (i32 r = 0; r < 2; ++r) {
                 const f32 cF = centroFar[r]; // V9 ∞ lv_04_cromo giro 24: precalcolato
@@ -878,6 +938,21 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                     (f32)bayerRigaMisto[1] + 0.5f < sogliaBayer,
                     (f32)bayerRigaMisto[2] + 0.5f < sogliaBayer,
                     (f32)bayerRigaMisto[3] + 0.5f < sogliaBayer};
+                // V48 W2 (04/12, Pi 400): anche il colore finale della fascia di
+                // cambio tema ha solo 4 valori per riga (cella x&3, come per
+                // battigia/spiaggia/arena). La scelta
+                // `bayerCelle[x&3] ? grassNuovoTema : grassQui` veniva rifatta
+                // per ognuno dei pixel dei due lati della carreggiata (fino a
+                // 320 per riga in ogni tappa oltre la prima); la precalcolo una
+                // volta per riga in bayerPx[4]. STESSI bool e STESSI due colori,
+                // per pixel resta la sola lettura `bayerPx[x & 3]`: stessi
+                // pixel, resa e replay IDENTICI. Nessuna costante di gameplay;
+                // drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+                const u32 bayerPx[4] = {
+                    bayerCelle[0] ? grassNuovoTema : grassQui,
+                    bayerCelle[1] ? grassNuovoTema : grassQui,
+                    bayerCelle[2] ? grassNuovoTema : grassQui,
+                    bayerCelle[3] ? grassNuovoTema : grassQui};
                 // V48 W2 (02/12, Pi 400): nella fascia di cambio tema, a ramo
                 // singolo e senza clip galleria, la carreggiata [carrLx,carrRx]
                 // viene riscritta subito dopo da hline road (riga 891): il blend
@@ -888,12 +963,12 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                     const i32 lxPrato = std::min(tx1, carrLx - 1);
                     const i32 rxPrato = std::max(tx0, carrRx + 1);
                     for (i32 x = tx0; x <= lxPrato; ++x)
-                        riga[x] = bayerCelle[x & 3] ? grassNuovoTema : grassQui;
+                        riga[x] = bayerPx[x & 3];
                     for (i32 x = rxPrato; x <= tx1; ++x)
-                        riga[x] = bayerCelle[x & 3] ? grassNuovoTema : grassQui;
+                        riga[x] = bayerPx[x & 3];
                 } else {
                     for (i32 x = tx0; x <= tx1; ++x)
-                        riga[x] = bayerCelle[x & 3] ? grassNuovoTema : grassQui;
+                        riga[x] = bayerPx[x & 3];
                 }
             } else if (carrRx >= carrLx && !clipTerraGalleria) {
                 // Prato solo ai lati della carreggiata (vedi sopra): la fascia
@@ -904,21 +979,39 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
         }
         // Strada allargata (fattore > 1, una sola carreggiata): rumble e strisce
         // restano della misura della strada normale.
-        const f32 fattore = next.carr.fattore + fattoreDelta * t; // V9 ∞ giro 25: pendenza precalcolata
-        const f32 hwBase = (rami == 1 && fattore > 1.0f) ? hw / fattore : hw;
+        const f32 fattore = fattoreCostante ? fattoreCostanteVal : (next.carr.fattore + fattoreDelta * t); // V9 ∞ giro 25: pendenza precalcolata
+        // V48 W2 (05/12, Pi 400): condizione "strada singola allargata" usata sia
+        // per hwBase sia per le corsie extra; stessa espressione, valutata una sola
+        // volta per riga. Stessi valori, resa e replay IDENTICI.
+        // V48 W2 (12/12, Pi 400): a fattore costante (caso comune) il bool e'
+        // hoistato fuori dal loop per riga; altrimenti formula identica a prima.
+        const bool stradaAllargata = fattoreCostante ? stradaAllargataCostante : (rami == 1 && fattore > 1.0f);
+        const f32 hwBase = stradaAllargata ? hw / fattore : hw;
+        // Fase ancorata alla pista (playerZ + distanza), come i paletti: le
+        // strisce scorrono con la velocita' invece di restare ferme sullo schermo.
+        // V9 ∞ giro 24: si riusa zAvanti (= playerZ + distI, gia' calcolato a
+        // inizio riga) al posto dell'alias `distance` e della somma ripetuta.
+        // V48 W2 (12/12, Pi 400): visibilita' tratteggio centrale calcolata
+        // direttamente da zAvanti senza conservare dashPhase (usato solo qui).
+        // Per zAvanti in [0,LANE_DASH_LENGTH) visibile (true); per
+        // [LANE_DASH_LENGTH,LANE_DASH_CYCLE) non visibile (false) senza fmod;
+        // per zAvanti >= LANE_DASH_CYCLE si usa fmod come prima. Stesso bool
+        // per ogni riga, stessi pixel, resa e replay IDENTICI.
+        const bool dashVisibile = (zAvanti < LANE_DASH_CYCLE)
+            ? (zAvanti < LANE_DASH_LENGTH)
+            : (std::fmod(zAvanti, LANE_DASH_CYCLE) < LANE_DASH_LENGTH);
         // Corsie larghe come quelle della strada normale (mezza strada = una
         // corsia): strisce al centro e ogni hwBase verso i bordi. Le corsie
         // nuove nascono dai bordi mentre la strada si allarga (2 -> 4 corsie).
         i32 stricePerLato = 0;
         // V48 W2 (04/12, Pi 400): corsie extra esistono solo quando la strada
         // singola si allarga (rami==1 && fattore>1, stesso caso che da hwBase!=hw).
-        // Nel caso comune (fattore<=1 o bivio) hwBase==hw e il limite
-        // `hw - 0.25*hwBase` vale 0.75*hw, quindi la condizione del while
-        // ((k+1)*hw < 0.75*hw) e' sempre falsa: stricePerLato resta 0. Saltando
-        // mul/sub/compare per riga si evita lavoro nel loop caldo; a strada
-        // allargata il risultato e' identico. Stessi valori, resa e replay IDENTICI.
-        // drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
-        if (rami == 1 && fattore > 1.0f) {
+        // V48 W2 (12/12, Pi 400): calcolate solo quando il tratteggio e' visibile
+        // (dashVisibile): quando non lo e' stricePerLato non e' letto (il disegno
+        // delle corsie e' dentro if(dashVisibile)). Stesso valore quando usato,
+        // stessi pixel, resa e replay IDENTICI. drawPlayerCar/pose/REGOLA
+        // BLOCCATA/D20 intoccate.
+        if (dashVisibile && stradaAllargata) {
             const f32 limiteStrisce = hw - 0.25f * hwBase;
             while ((f32)(stricePerLato + 1) * hwBase < limiteStrisce) ++stricePerLato;
         }
@@ -926,18 +1019,11 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
         // fra segmenti contigui (nessun gradino ai confini).
         i32 rw = (i32)(hwBase * 0.14f);
         if (rw < 1) rw = 1;
-        // Fase ancorata alla pista (playerZ + distanza), come i paletti: le
-        // strisce scorrono con la velocita' invece di restare ferme sullo schermo.
-        // V9 ∞ giro 24: si riusa zAvanti (= playerZ + distI, gia' calcolato a
-        // inizio riga) al posto dell'alias `distance` e della somma ripetuta.
-        // V9 ∞ (24/11, lv_04_cromo giro 35): zAvanti = playerZ + distI >= 0,
-        // LANE_DASH_CYCLE > 0 -> std::fmod restituisce >= 0, guard negativo morto.
-        // V9 ∞ (25/11, lv_06_desktop giro 37): per zAvanti in [0,LANE_DASH_CYCLE)
-        // std::fmod(zAvanti,2000) restituisce zAvanti esattamente (trunc=0 ->
-        // zAvanti - 0*2000). Fast-path evita una divisione float per riga nelle
-        // fette vicine all'inizio del giro; per zAvanti >= 2000 si usa fmod.
-        // Stesso resto, stessi pixel, resa e replay IDENTICI.
-        f32 dashPhase = zAvanti < LANE_DASH_CYCLE ? zAvanti : std::fmod(zAvanti, LANE_DASH_CYCLE);
+        // V48 W2 (05/12, Pi 400): rwMezzo (mezza larghezza cordolo) serve solo a
+        // isola spartitraffico e zebratura del bivio (entrambi guardati da
+        // bivioAperto); fuori bivio il valore non e' letto. Calcolato solo li':
+        // stessa espressione/stesso i32 quando usato, resa e replay IDENTICI.
+        const i32 rwMezzo = bivioAperto ? std::max(1, rw / 2) : 0;
         // Traguardo: tre file di scacchi appena dopo la fine del tracciato.
         i32 filaScacchi = -1;
         if (traguardoAttivo) {
@@ -951,15 +1037,21 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
         // Linea di check (Andrea 11/11, "Race Checkpoints"): due file di
         // caselle bianche e del colore della tappa scelta, oltre la fine.
         i32 filaCheck = -1;
-        if (checkLineaAttiva && zAvanti >= giro_ &&
-            zAvanti < giro_ + Road::CHECK_PROF)
+        if (checkLineaAttiva && zAvanti >= giro_ && zAvanti < giroPiuCheck)
             filaCheck = (i32)((zAvanti - giro_) * 2.0f / Road::CHECK_PROF);
-        // V9 ∞ (24/11, lv_03_foglie giro 37): pxW dipende da hw/fattore (per riga),
-        // non da r: nel bivio veniva ricalcolato per ramo. Hoistato fuori dal loop
-        // sui rami, stesso valore, resa e replay IDENTICI.
-        const f32 pxW = (incStrada || incMarc || incStrisce)
-                            ? hw / std::max(0.01f, Road::ROAD_HALF_WORLD * fattore)
-                            : 0.0f;
+        // V48 W2 (Pi 400): larghezza mezza striscia centrale `lw` dipende solo da
+        // hwBase (fisso per riga, definito sopra) e non da r ne' da k; prima
+        // veniva ricalcolata per ogni ramo in ogni riga. Hoistata una volta per
+        // riga con STESSA espressione e STESSO ordine -> stesso i32, stessi
+        // pixel, resa e replay IDENTICI. Calcolata solo quando il tratteggio e'
+        // visibile (dashVisibile): quando non lo e' il valore non e' letto.
+        // Nessuna costante di gameplay; drawPlayerCar/pose/REGOLA BLOCCATA/D20
+        // intoccate.
+        i32 lwStrisce = 1;
+        if (dashVisibile) {
+            lwStrisce = (i32)(hwBase * 0.02f);
+            if (lwStrisce < 1) lwStrisce = 1;
+        }
         for (i32 r = 0; r < rami; ++r) {
             // V48 W2 (02/12, Turno 2): cx gia' calcolato per la riga (bivio e
             // ramo singolo), stesso valore di prima.
@@ -984,7 +1076,10 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                 fb_.hline(std::max(0, pareteL), lx - 1, y, pareteScura);
                 fb_.hline(rx + 1, std::min(Framebuffer::WIDTH - 1, pareteR), y, pareteScura);
                 segnaTubo(pareteL, lx - 1, y);
-                segnaTubo(pareteR, rx + 1, y);
+                // WJ2 (04/12): x0/x1 nell'ordine corretto (rx + 1 < pareteR):
+                // segnaTubo scarta x0 > x1, quindi il vecchio ordine invertito
+                // lasciava non marcata la parete destra in tubo_.
+                segnaTubo(rx + 1, pareteR, y);
             }
             fb_.hline(lx, rx, y, road);
             if (incStrada || incMarc || incStrisce) {
@@ -992,7 +1087,13 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                 // Mezzeria tratteggiata della strada perpendicolare, fuori
                 // dalla carreggiata principale; strisce pedonali sulla
                 // principale (bande parallele alla strada, ancorate al mondo).
-                // V9 ∞ (24/11, lv_03_foglie giro 37): pxW hoistato prima del loop rami.
+                // V48 W2 (04/12, Pi 400): pxW (pixel per unita' mondo) serve solo
+                // per disegnare l'incrocio. calcolaIncrocio richiede rami==1, quindi
+                // questo blocco gira al piu' una volta per riga; prima pxW veniva
+                // calcolato (div+max) a ogni riga anche senza incrocio. Stesso
+                // valore, stessi pixel, resa e replay IDENTICI. drawPlayerCar/pose/
+                // REGOLA BLOCCATA/D20 intoccate.
+                const f32 pxW = hw / std::max(0.01f, Road::ROAD_HALF_WORLD * fattore);
                 // V9 ∞ (20/11, lv_05_spray giro 25): x scorre gia' su tutto
                 // [0,WIDTH) e y e' la riga corrente, quindi i due controlli di
                 // bounds di fb_.put a ogni pixel sono ridondanti. Calcolo la base
@@ -1007,8 +1108,17 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                     // evita una divisione float per pixel nella mezzeria dell'incrocio
                     // (lv_05 ha incroci in citta'); per xw >= 900 si usa comunque fmod.
                     // Stesso resto, stessi pixel, resa e replay IDENTICI.
-                    for (i32 x = 0; x < Framebuffer::WIDTH; ++x) {
-                        if (x >= lx && x <= rx) continue;
+                    // V48 W2 (12/12, Pi 400): mezzeria solo fuori dalla carreggiata
+                    // principale [lx,rx] (dentro e' gia' asfalto road). Due range
+                    // invece del continue per pixel: stesso risultato, meno branch.
+                    const i32 incSx1 = std::min(Framebuffer::WIDTH - 1, lx - 1);
+                    for (i32 x = 0; x <= incSx1; ++x) {
+                        const f32 xw = std::fabs(((f32)x - cx) / pxW);
+                        const f32 resto = xw < 900.0f ? xw : std::fmod(xw, 900.0f);
+                        if (resto < 450.0f) rigaInc[x] = lane;
+                    }
+                    const i32 incDx0 = std::max(0, rx + 1);
+                    for (i32 x = incDx0; x < Framebuffer::WIDTH; ++x) {
                         const f32 xw = std::fabs(((f32)x - cx) / pxW);
                         const f32 resto = xw < 900.0f ? xw : std::fmod(xw, 900.0f);
                         if (resto < 450.0f) rigaInc[x] = lane;
@@ -1032,9 +1142,14 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                     // direttamente, tenendo il guard di y fuori dal ciclo: stessi
                     // pixel, stessa resa e replay IDENTICI (come per la mezzeria
                     // dell'incrocio qui sopra, giro 25).
+                    // V48 W2 (12/12, Pi 400): bordi interni cordolo nelle strisce
+                    // pedonali usati 3 volte (loop pixel + due hline rumble); stessi
+                    // interi, stessa resa e replay IDENTICI.
+                    const i32 lxR = lx + rw;
+                    const i32 rxR = rx - rw;
                     if (y >= 0 && y < Framebuffer::HEIGHT) {
                         u32* rigaStrisce = fb_.data() + (size_t)y * Framebuffer::WIDTH;
-                        for (i32 x = std::max(0, lx + rw); x <= std::min(Framebuffer::WIDTH - 1, rx - rw); ++x) {
+                        for (i32 x = std::max(0, lxR); x <= std::min(Framebuffer::WIDTH - 1, rxR); ++x) {
                             const f32 xw = ((f32)x - cx) / pxW + 10000.0f;
                             // V9 ∞ (24/11, lv_02_atomico giro 35): xw >= 0 nella stragrande
                             // maggioranza dei casi (offset +10000); per xw in [0,300) fmod
@@ -1043,18 +1158,26 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                             if (restoStrisce < 170.0f) rigaStrisce[x] = 0xFFE6E6EAu;
                         }
                     }
-                    fb_.hline(lx, lx + rw - 1, y, rumble);
-                    fb_.hline(rx - rw + 1, rx, y, rumble);
+                    fb_.hline(lx, lxR - 1, y, rumble);
+                    fb_.hline(rxR + 1, rx, y, rumble);
                 }
                 continue;
             }
             {
                 // Cordolo dentro l'altro ramo: non si disegna.
-                const i32 o = 1 - r;
-                const bool dentroSx = bivioAperto && (f32)lx > bx0[o] + 1.0f && (f32)lx < bx1[o] - 1.0f;
-                const bool dentroDx = bivioAperto && (f32)rx > bx0[o] + 1.0f && (f32)rx < bx1[o] - 1.0f;
-                if (!dentroSx) fb_.hline(lx, lx + rw - 1, y, rumble);
-                if (!dentroDx) fb_.hline(rx - rw + 1, rx, y, rumble);
+                // V48 W2 (12/12, Pi 400): fuori bivio (caso comune) i cordoli si
+                // disegnano sempre; si evita o + 2 bool + confronti float per riga.
+                // Stesso risultato, stessa resa e replay IDENTICI.
+                if (!bivioAperto) {
+                    fb_.hline(lx, lx + rw - 1, y, rumble);
+                    fb_.hline(rx - rw + 1, rx, y, rumble);
+                } else {
+                    const i32 o = 1 - r;
+                    const bool dentroSx = (f32)lx > bx0[o] + 1.0f && (f32)lx < bx1[o] - 1.0f;
+                    const bool dentroDx = (f32)rx > bx0[o] + 1.0f && (f32)rx < bx1[o] - 1.0f;
+                    if (!dentroSx) fb_.hline(lx, lx + rw - 1, y, rumble);
+                    if (!dentroDx) fb_.hline(rx - rw + 1, rx, y, rumble);
+                }
             }
             if (filaCheck >= 0) {
                 const f32 casella = (f32)(rx - lx + 1) / 12.0f;
@@ -1073,9 +1196,9 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                 }
                 continue;
             }
-            if (dashPhase < LANE_DASH_LENGTH) {
-                i32 lw = (i32)(hwBase * 0.02f);
-                if (lw < 1) lw = 1;
+            if (dashVisibile) {
+                // `lw` hoistato per riga in lwStrisce (stesso i32, stessi pixel).
+                const i32 lw = lwStrisce;
                 for (i32 k = -stricePerLato; k <= stricePerLato; ++k) {
                     const i32 sx = (i32)(cx + hwBase * (f32)k);
                     fb_.hline(sx - lw, sx + lw, y, lane);
@@ -1091,7 +1214,7 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
             const i32 a = bx0[0] <= bx0[1] ? 0 : 1, b = 1 - a;
             const i32 L = (i32)bx1[a] + 1, R = (i32)bx0[b] - 1;
             if (R >= L) {
-                const i32 kerb = std::max(1, rw / 2);
+                const i32 kerb = rwMezzo;
                 const u32 kerbCol = band ? 0xFFF4F4F4u : 0xFFD02828u;
                 const u32 cem1 = 0xFFA8A8B0u, cem2 = 0xFF8A8A94u;
                 // V9 ∞ (22/11, lv_06_desktop giro 28): BAYER4[y & 3] e' invariante
@@ -1134,7 +1257,7 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
             if (hz > 0.0f) {
                 const i32 x0 = std::max(0, (i32)(mid - hz * pxW));
                 const i32 x1 = std::min(Framebuffer::WIDTH - 1, (i32)(mid + hz * pxW));
-                const i32 bordoL = std::max(1, rw / 2);
+                const i32 bordoL = rwMezzo;
                 // V9 ∞ (25/11, lv_05_spray giro 38): x0/x1 sono gia' clampati a
                 // [0,WIDTH); il guard su y sta fuori dal ciclo e si scrive
                 // direttamente nella riga invece di fb_.put per pixel della
@@ -1185,8 +1308,10 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
             // per trapezio all'inizio della funzione. Ricalcolarlo qui a ogni
             // riga della fascia d'ombra costava 2 mul + 2 add per riga; riusare
             // i valori precalcolati dava gli stessi float -> stessa resa/replay.
-            const f32 cF = centroFar[0];
-            const f32 c = cF + centroDelta[0] * t; // V9 ∞ lv_06 giro 25: delta precalcolato
+            // V48 W2 (12/12, Pi 400): cxRiga[0] gia' calcolato per questa riga
+            // (stesse espressioni/operandi/ordine); riuso, niente add+mul in fascia
+            // ombra. Stesso float, stessi pixel, resa e replay IDENTICI.
+            const f32 c = cxRiga[0];
             const i32 sx0 = std::max(0, (i32)(c - hw * 1.30f)), sx1 = std::min(Framebuffer::WIDTH - 1, (i32)(c + hw * 1.30f));
             u32* riga = fb_.data() + (size_t)y * Framebuffer::WIDTH;
             for (i32 x = sx0; x <= sx1; ++x)
@@ -1209,8 +1334,14 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
         // replay IDENTICI (come gia' fatto per l'ombra del portale piu' sopra).
         const f32 cN = centroNear[0];
         const f32 cF = centroFar[0];
-        const f32 xLn = cN - hwNear * GALLERIA_LARGHEZZA, xRn = cN + hwNear * GALLERIA_LARGHEZZA;
-        const f32 xLf = cF - hwFar * GALLERIA_LARGHEZZA, xRf = cF + hwFar * GALLERIA_LARGHEZZA;
+        // V48 W2 (12/12, Pi 400): mezza larghezza galleria vicino/lontano
+        // (hw*GALLERIA_LARGHEZZA) usata 2 volte per bordo; calcolata una volta.
+        // Stessi operandi e stesso ordine -> stessi float, stessi bordi, resa e
+        // replay IDENTICI. drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+        const f32 gallHwNear = hwNear * GALLERIA_LARGHEZZA;
+        const f32 gallHwFar = hwFar * GALLERIA_LARGHEZZA;
+        const f32 xLn = cN - gallHwNear, xRn = cN + gallHwNear;
+        const f32 xLf = cF - gallHwFar, xRf = cF + gallHwFar;
         // V48 W2 (29/11, Pi 400): xLf-xLn e xRf-xRn dipendono solo dal trapezio
         // (bordi parete vicino/lontano, costanti nel ciclo delle righe y), ma
         // venivano ricalcolati a ogni riga della galleria. Hoistati una volta per
@@ -1620,12 +1751,17 @@ void Renderer::drawOggettoTerra(const SpriteInstance& o, f32 cx, f32 base, f32 s
     const f32 sy = base + dy * pxMondo;
     if (o.anima == 5) {
         // Gabbiano: una V che sbatte le ali, gira in tondo sopra l'acqua.
-        const f32 gx = sx + 1800.0f * pxMondo * std::sin(fasi.gabbianoX + o.fase);
+        // V48 W2 (13/12, Pi 400): calcolo Y prima e early return se sopra lo
+        // schermo (Y < 0): evita sin/cast/loop ali quando il gabbiano e' fuori
+        // vista. Stessi valori (stesse espressioni, solo ordine indipendente),
+        // stessi pixel, resa e replay IDENTICI.
         const f32 gy = base - (o.scale + 300.0f * std::sin(fasi.gabbianoY + o.fase * 2.0f)) * pxMondo;
+        const i32 Y = (i32)gy;
+        if (Y < 0) return;
+        const f32 gx = sx + 1800.0f * pxMondo * std::sin(fasi.gabbianoX + o.fase);
         const i32 a = std::clamp((i32)(260.0f * pxMondo), 2, 16);
         const bool su = ((i32)(fasi.ali + o.fase * 3.0f) & 1) != 0;
-        const i32 X = (i32)gx, Y = (i32)gy;
-        if (Y < 0) return;
+        const i32 X = (i32)gx;
         // V9 ∞ (25/11, lv_03_foglie giro 38b): `a / 2` e `a >= 6` dipendono
         // solo da `a` (costante del gabbiano), non da k: prima venivano
         // rivalutati a ogni passo del loop delle ali. Hoistati una volta fuori,
@@ -1646,9 +1782,15 @@ void Renderer::drawOggettoTerra(const SpriteInstance& o, f32 cx, f32 base, f32 s
         // Pesce che salta ogni tanto: arco, spruzzo all'entrata e all'uscita.
         const f32 ciclo = 4.5f, salto = 0.7f;
         const f32 p = std::fmod(t + o.fase, ciclo);
+        const bool salta = p < salto;
+        const bool spruzza = p < 0.12f || (p > salto - 0.05f && p < salto + 0.15f);
+        // V48 W2 (13/12, Pi 400): il pesce e' invisibile per la maggior parte del
+        // ciclo (p >= 0.85). Prima X0/Y0/r venivano calcolati comunque per ogni
+        // pesce a ogni frame. Early return output-identico: nessun pixel disegnato.
+        if (!salta && !spruzza) return;
         const i32 X0 = (i32)sx, Y0 = (i32)base;
         const i32 r = std::clamp((i32)(90.0f * pxMondo), 1, 8);
-        if (p < salto) {
+        if (salta) {
             const f32 u = p / salto;
             const i32 X = X0 + (i32)((u - 0.5f) * 900.0f * pxMondo);
             const i32 Y = Y0 - (i32)(std::sin(u * 3.14159f) * 650.0f * pxMondo);
@@ -1673,7 +1815,7 @@ void Renderer::drawOggettoTerra(const SpriteInstance& o, f32 cx, f32 base, f32 s
             fb_.put(X - halfL - 1, Y - codaY - 1, 0xFFC8D8E8u); // coda
             fb_.put(X - halfL - 1, Y - codaY + 1, 0xFFC8D8E8u);
         }
-        if (p < 0.12f || (p > salto - 0.05f && p < salto + 0.15f)) { // spruzzi
+        if (spruzza) { // spruzzi
             const i32 X = X0 + (p < 0.12f ? -1 : 1) * (i32)(450.0f * pxMondo);
             // V48 W2 (04/12, Pi 400): il passo del for, max(1, r/2), dipende
             // solo da r (costante del pesce) e veniva ricalcolato a ogni pixel
@@ -1768,11 +1910,21 @@ void Renderer::drawLuciTerra(const Road::ProjectedSeg& p) {
     const i32 r = std::clamp((i32)(pxUnita * 150.0f), 1, 8);
     const i32 palo = std::clamp((i32)(pxUnita * 420.0f), 2, 26);
     const i32 y = (i32)p.screenY;
+    // V48 W2 (Pi 400) output-identico: `hw + pxUnita * 380.0f`, `p.screenX` e
+    // `tema_.rumbleAlt` sono invarianti della chiamata e non cambiano nel loop
+    // (che non li modifica); `y - palo` e' intero e stabile per entrambi gli usi.
+    // Hoistati una volta con gli STESSI operandi e lo STESSO ordine: stessi
+    // interi, stessi pixel, resa e replay IDENTICI. Nessuna costante di
+    // gameplay; drawPlayerCar/pose e REGOLA BLOCCATA/D20 intoccate.
+    const f32 offX = hw + pxUnita * 380.0f;
+    const f32 screenX = p.screenX;
+    const u32 rumbleAlt = tema_.rumbleAlt;
+    const i32 yPalo = y - palo;
     for (i32 lato : {-1, 1}) {
-        const i32 x = (i32)(p.screenX + lato * (hw + pxUnita * 380.0f));
+        const i32 x = (i32)(screenX + lato * offX);
         if (x < -8 || x > Framebuffer::WIDTH + 8) continue;
-        fb_.fillRect(x, y - palo, x, y, 0xFF505060u);
-        drawLampada(x, y - palo, r, tema_.rumbleAlt, accesa);
+        fb_.fillRect(x, yPalo, x, y, 0xFF505060u);
+        drawLampada(x, yPalo, r, rumbleAlt, accesa);
     }
 }
 
@@ -2134,12 +2286,22 @@ const Renderer::MascheraGraffito& Renderer::mascheraGraffito(const char* testo) 
             const f32 fx = ((f32)x + 0.5f) / R, fy = ((f32)y + 0.5f) / R;
             const f32 d = dist(fx, fy);
             u8 v = 0;
+            // V48 W2 (05/12, Pi 400) output-identico: dist(fx-0.6f, fy-0.6f) e'
+            // una funzione pura degli STESSI argomenti (`col` non cambia nel
+            // ciclo). Prima veniva chiamata DUE volte per lo stesso pixel: nel
+            // ramo che assegna v=5 e, di nuovo, nel calcolo dell'ombra per
+            // v==5 (ogni chiamata fa 25 distanze + sqrt). Calcolata una sola
+            // volta in dBasso e riusata: stesso float, stessa decisione v=5,
+            // stesso clamp `(dBasso-0.3f)/0.75f`, stessi byte di ombra, resa e
+            // replay IDENTICI. Nessuna costante di gameplay; drawPlayerCar/pose
+            // e REGOLA BLOCCATA/D20 intoccate.
+            f32 dBasso = 0.0f;
             if (d < 0.45f) {
                 v = 3;
                 if (dist(fx + 0.3f, fy + 0.3f) > 0.45f && d > 0.05f) v = 4; // lucido in alto a sinistra
             } else if (d < 0.78f) v = 2;
             else if (d < 1.05f) v = 1;
-            else if (dist(fx - 0.6f, fy - 0.6f) < 1.05f) v = 5;
+            else if ((dBasso = dist(fx - 0.6f, fy - 0.6f)) < 1.05f) v = 5;
             m.px[(size_t)(y * m.w + x)] = v;
             // Sfumatura: piu' scuro in basso e verso il bordo della bolla
             // (volume), contorno piu' scuro in basso, estrusione che svanisce.
@@ -2147,7 +2309,7 @@ const Renderer::MascheraGraffito& Renderer::mascheraGraffito(const char* testo) 
             f32 sh = 0.0f;
             if (v == 3) sh = std::clamp(0.8f * vy + 0.7f * (d / 0.45f) - 0.2f, 0.0f, 1.0f);
             else if (v == 2) sh = std::clamp(vy * 1.1f - 0.2f, 0.0f, 1.0f);
-            else if (v == 5) sh = std::clamp((dist(fx - 0.6f, fy - 0.6f) - 0.3f) / 0.75f, 0.0f, 1.0f);
+            else if (v == 5) sh = std::clamp((dBasso - 0.3f) / 0.75f, 0.0f, 1.0f);
             m.ombra[(size_t)(y * m.w + x)] = (u8)(sh * 16.0f);
         }
     // Scacchiera ai lati (Andrea: piu' grossa e semplice): quadri da due
@@ -2775,6 +2937,14 @@ void Renderer::drawDetrito(i32 x, i32 y, i32 w, i32 h, f32 angolo, u32 colore) {
     // della bounding box ((w+h+3)^2 pixel per detrito). Hoistati una volta;
     // stessi operandi e stesso ordine, stesso risultato, resa e replay IDENTICI.
     const f32 hw2 = w * 0.5f, hh2 = h * 0.5f, topLy = -hh2 + 2.0f;
+    // V48 W2 (Pi 400): -si (rotazione) dipende solo da angolo, e pal_[5] e' una
+    // reference const non toccata dal disegno (il loop scrive solo nel
+    // framebuffer): -si ricalcolato e pal_[5] riletto a ogni pixel della
+    // bounding box. Hoistati una volta; `(-si)*dx` identico bit a bit, stesso
+    // u32, resa e replay IDENTICI. Nessuna costante di gameplay;
+    // drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+    const f32 nSi = -si;
+    const u32 colPunta = pal_[5];
     // V9 ∞ (26/11, lv_03_foglie giro39): clamp al framebuffer e scrittura
     // diretta riga[px] al posto di fb_.put; stessi pixel, resa/replay IDENTICI.
     const i32 py0 = std::max(0, y - r), py1 = std::min(Framebuffer::HEIGHT - 1, y + r);
@@ -2793,9 +2963,9 @@ void Renderer::drawDetrito(i32 x, i32 y, i32 w, i32 h, f32 angolo, u32 colore) {
         const f32 coDy = co * dy;
         for (i32 px = px0c; px <= px1c; ++px) {
             const f32 dx = (f32)(px - x);
-            const f32 lx = co * dx + siDy, ly = -si * dx + coDy;
+            const f32 lx = co * dx + siDy, ly = nSi * dx + coDy;
             if (std::abs(lx) > hw2 || std::abs(ly) > hh2) continue;
-            riga[px] = ly < topLy ? pal_[5] : colore;
+            riga[px] = ly < topLy ? colPunta : colore;
         }
     }
 }
@@ -3230,23 +3400,40 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
     // Evita una many i32 per colonna nel loop piu' caldo di drawSprite
     // (fino a 320 colonne per sprite, decine di sprite/frame).
     i32 sxSwProssimo = sxSwBase + sw;
-    for (i32 c = 0; c < nCol; ++c) {
-        i32 tx0 = txNext;
-        i32 tx1 = (i32)(sxSwProssimo / w);
-        sxSwProssimo += sw;
-        txNext = tx1;
-        if (tx1 <= tx0) tx1 = tx0 + 1;
-        if (specchia) { const i32 t0 = sw - tx1; tx1 = sw - tx0; tx0 = t0; }
-        // V9 ∞ lv_03_foglie (giro 23): tutti i valori per-colonna in un solo
-        // record contiguo (tx0/tx1 mirrorati, texel centrale, flag area>1).
-        // Stessi valori di prima, solo raggruppati per migliorare la localita'
-        // di cache nel loop colonna qui sotto.
-        // V48 W2 (29/11): `largh = tx1 - tx0` (dopo l'eventuale specchio, dove
-        // la differenza resta identica perche' e' la stessa sottrazione coi due
-        // estremi scambiati) veniva ricalcolato a ogni pixel trasparente nel ramo
-        // di ricerca del texel pieno. Calcolato una volta per colonna qui: stesso
-        // intero, stessi indici di ricerca, resa e replay IDENTICI.
-        colCamp_[c] = { tx0, tx1, (tx0 + tx1) / 2, tx1 - tx0, tx1 - tx0 > 1 };
+    // V48 W2 (05/12, Pi 400): `specchia` e' costante per tutto lo sprite ma
+    // il ramo di mirror era testato a ogni colonna. Split in due loop: nel caso
+    // comune (non specchiato) nessun branch; nel caso specchiato stesso swap.
+    // Stessi tx0/tx1/largh, stessi texel, resa e replay IDENTICI.
+    if (specchia) {
+        for (i32 c = 0; c < nCol; ++c) {
+            i32 tx0 = txNext;
+            i32 tx1 = (i32)(sxSwProssimo / w);
+            sxSwProssimo += sw;
+            txNext = tx1;
+            if (tx1 <= tx0) tx1 = tx0 + 1;
+            const i32 t0 = sw - tx1;
+            tx1 = sw - tx0;
+            tx0 = t0;
+            // V9 ∞ lv_03_foglie (giro 23): tutti i valori per-colonna in un solo
+            // record contiguo (tx0/tx1 mirrorati, texel centrale, flag area>1).
+            // Stessi valori di prima, solo raggruppati per migliorare la localita'
+            // di cache nel loop colonna qui sotto.
+            // V48 W2 (29/11): `largh = tx1 - tx0` (dopo l'eventuale specchio, dove
+            // la differenza resta identica perche' e' la stessa sottrazione coi due
+            // estremi scambiati) veniva ricalcolato a ogni pixel trasparente nel ramo
+            // di ricerca del texel pieno. Calcolato una volta per colonna qui: stesso
+            // intero, stessi indici di ricerca, resa e replay IDENTICI.
+            colCamp_[c] = { tx0, tx1, (tx0 + tx1) / 2, tx1 - tx0, tx1 - tx0 > 1 };
+        }
+    } else {
+        for (i32 c = 0; c < nCol; ++c) {
+            i32 tx0 = txNext;
+            i32 tx1 = (i32)(sxSwProssimo / w);
+            sxSwProssimo += sw;
+            txNext = tx1;
+            if (tx1 <= tx0) tx1 = tx0 + 1;
+            colCamp_[c] = { tx0, tx1, (tx0 + tx1) / 2, tx1 - tx0, tx1 - tx0 > 1 };
+        }
     }
     i32 screenYRow = y0 + syIni;
     u32* riga = fb_.data() + (size_t)screenYRow * Framebuffer::WIDTH;
@@ -4023,9 +4210,13 @@ void Renderer::drawGara(i32 posizione, i32 concorrenti, i32 tappa, bool arrivo, 
         fb_.fillRect(x0 + t * passo, y0 + lato + 3, x0 + t * passo + lato - 1, y0 + lato + 5, pal_[10]);
     if (arrivo && (frame / 25) % 2 == 0) {
         // Bandiera a scacchi in alto al centro.
+        // W2 output-identico: pal_ e' una reference const e non cambia durante
+        // la chiamata; `pal_[0]`/`pal_[1]` erano riletti per ogni cella della
+        // bandiera. Letti una volta, stesso u32, stessi pixel, replay IDENTICO.
+        const u32 colScacchi0 = pal_[0], colScacchi1 = pal_[1];
         for (i32 r = 0; r < 4; ++r)
             for (i32 c = 0; c < 16; ++c)
-                fb_.fillRect(96 + c * 8, 24 + r * 8, 103 + c * 8, 31 + r * 8, ((r + c) & 1) ? pal_[0] : pal_[1]);
+                fb_.fillRect(96 + c * 8, 24 + r * 8, 103 + c * 8, 31 + r * 8, ((r + c) & 1) ? colScacchi0 : colScacchi1);
     }
 }
 
@@ -4342,12 +4533,30 @@ void Renderer::drawHudDati(const HudDati& d) {
 
 void Renderer::drawLogo(i32 cx, i32 y) {
     if (logo_.width <= 0 || logo_.palette.empty()) return;
-    const i32 x0 = cx - logo_.width / 2;
-    for (i32 j = 0; j < logo_.height; ++j)
-        for (i32 i = 0; i < logo_.width; ++i) {
-            const u8 idx = logo_.pixels[(size_t)j * logo_.width + i];
-            if (idx != 0) fb_.put(x0 + i, y + j, logo_.palette[idx % logo_.palette.size()]);
+    // V48 W2 (Pi 400, output-identico): logo pixel-per-pixel. `idx % palN` su u8
+    // e' invariante: LUT di 256 voci bit-identica; `fb_.put` rifaceva 4 controlli
+    // di bounds per pixel su no-op fuori schermo: clamp dei limiti una volta +
+    // scrittura diretta nella riga; ordine di scansione e pixel trasparente 0
+    // invariati. Stessi pixel, resa e replay IDENTICI. Nessuna costante di
+    // gameplay; drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+    const Sprite& logo = logo_;
+    const size_t palN = logo.palette.size();
+    u32 colLut[256];
+    for (i32 i = 0; i < 256; ++i) colLut[i] = logo.palette[(size_t)i % palN];
+    const i32 x0 = cx - logo.width / 2;
+    const i32 w = logo.width, h = logo.height;
+    const i32 xA = std::max(0, x0), xB = std::min(Framebuffer::WIDTH - 1, x0 + w - 1);
+    const i32 yA = std::max(0, y), yB = std::min(Framebuffer::HEIGHT - 1, y + h - 1);
+    if (xB < xA || yB < yA) return;
+    const i32 sx0 = xA - x0; // colonna sorgente al primo pixel visibile
+    for (i32 py = yA; py <= yB; ++py) {
+        const u8* src = logo.pixels.data() + (size_t)(py - y) * (size_t)w + (size_t)sx0;
+        u32* riga = fb_.data() + (size_t)py * (size_t)Framebuffer::WIDTH;
+        for (i32 px = xA; px <= xB; ++px) {
+            const u8 idx = *src++;
+            if (idx != 0) riga[px] = colLut[idx]; // idx==0 trasparente: invariato
         }
+    }
 }
 
 } // namespace sgl

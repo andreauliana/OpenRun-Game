@@ -1,8 +1,15 @@
-# REVIEW V48 — WJ2 (04/12/2026 10:35, turno 3, riscritto)
+# REVIEW V48 — @developer-junior
+- **WJ1** (Mac): ritentativo 13/12 11:38 `UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/wj1_misura_pi_1312_lv01_turno4" 10 lv_01_neon` negato (Permission denied: shell). Misure 6 livelli+gara non aggiornate; bloccato permesso esecuzione.
+- **WJ3** (13/12 09:49): core libretro build exit 0; `../pi/*` percorsi/target OK (nota non bloccante: "4.5 updated" in `compila_core_retroarch.sh:4`). Script `pi/` NON modificati.
 
-- **Verdetto WJ2 (W2 @developer 04/12 10:15, `renderer.cpp` drawSegmentTrapezoid, working tree): NEGATIVO — bloccante 09:57 ANCORA APERTO.** riga 987: `segnaTubo(pareteR, rx + 1, y)` scambia x0/x1 vs vecchio `segnaTubo(rx + 1, pareteR, y)`; `segnaTubo` (`renderer.h:422,434`) `if (x0 > x1) return;` => parete destra galleria non marcata in `tubo_` quando `pareteR > rx+1` (caso normale), clip sprite oltre uscita incompleto. **Fix:** `segnaTubo(rx + 1, pareteR, y)`.
-- **rumbleMisto hoist (04/12 10:15): POSITIVO per costruzione, 0 bloccanti.** `rumbleMisto=calcolaMisto&&!sospeso`; equiv: !calcolaMisto->rumbleQui, sospeso->rumbleQui, else misto>=0.5f?rumbleOltre:rumbleQui. Stessi valori/pixel, resa/replay IDENTICI. Non bloccante: byte-identita' OLD-vs-NEW non eseguita da me.
-- **grass/pareteL hoist:** grass gia' reviewato POSITIVO 09:37; pareteL/pareteR hoist calcolo ok ma pareteR segnaTubo arg swap bloccante (sopra).
-- **REGOLA BLOCCATA/D20:** nessun tocco a drawPlayerCar, risolviPosa, AUTO_GIOCATORE_*, SOLLEVAMENTO_*, SALTO_*, inclinazione curva, giocatore_pose/, sprite_raw/giocatore/pose/, REGOLE_AUTO_GIOCATORE.md. Nessuna costante gameplay; no CMake/CFG/GRAFICA/sponsor/dati.
-- **Prove mie 04/12 10:35 (60 Hz):** `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 ctest 28/28 131.65s; `UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/wj2_w2_turno3_0412_smoke_lv02" lv_02_atomico smoke` exit 0 GATE OK 500fr medio 0.584 max 2.695 ms (lim 20) replay 2x/avvolgimento/inattivita IDENTICI. `gate_t1.sh` non eseguito da me. Test verdi non escludono bug clip.
-- **Stato blocco:** WJ1 fatto. WJ3 fatto. WJ2 in corso: **NEGATIVO (bloccante segnaTubo pareteR args scambiati, ancora aperto)** — correzione a @developer, poi nuova review WJ2. Nessuna release approvata.
+## WJ2 — review passi @developer
+- Filone W2 (renderer/crt/partenza/premiazione/visualizzatore/libretro axisLY) gia' rivisto: POSITIVO 0 bloccanti (ultimo 13/12 09:27 dead code `ponte`).
+- 13/12 11:38: nessun nuovo passo dev/commit; stesso working tree uncommitted. Check diff: nessun tocco drawPlayerCar/pose/AUTO_GIOCATORE_*/SOLLEVAMENTO_*/SALTO_/REGOLA BLOCCATA/D20/costanti gameplay. **NESSUNA NUOVA REVIEW**.
+- W1 runner/core (12/12): coerenti (nota non bloccante X/Y naming SDL vs RetroPad invertito, no azione gara).
+
+## Prove ultimo turno (13/12/2026 11:38)
+- `UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/wj1_misura_pi_1312_lv01_turno4" 10 lv_01_neon` — negato (Permission denied: shell).
+- `sh UFFICIO/Officina/TOOL/run_tests.sh` (timeout 900000) — exit 0, ctest 28/28, 133.85s. gate_t1.sh non eseguito.
+
+## Stato
+- WJ1 bloccato (permesso esecuzione `misura_pi`). WJ2 nessun nuovo passo dev. WJ3 fatto. Nessuna release approvata.

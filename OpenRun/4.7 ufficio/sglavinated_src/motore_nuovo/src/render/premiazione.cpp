@@ -70,12 +70,23 @@ void linea(Framebuffer& fb, f32 x0, f32 y0, f32 x1, f32 y1, u32 c, f32 kFine = 1
 // Alone ellittico a trama: pieno al centro, puntinato verso il bordo.
 void alone(Framebuffer& fb, i32 cx, i32 cy, i32 rx, i32 ry, f32 forza, u32 c) {
     if (rx <= 0 || ry <= 0) return;
-    for (i32 y = cy - ry; y <= cy + ry; ++y)
+    // V48 W2 (05/12, Pi 400) output-identico: `(f32)rx`/`(f32)ry` sono invarianti
+    // della chiamata e `dy = (f32)(y - cy)/(f32)ry` dipende SOLO dalla riga y:
+    // prima veniva rifatto per ogni pixel della bounding box (fino a ~2000
+    // divisioni per alone, piu' chiamate per tema, foglie compreso). Cast e
+    // divisione restano gli STESSI, con gli STESSI operandi e lo STESSO ordine:
+    // stesso float per dx/dy, stesso r, stessa trama, stessi pixel, resa e replay
+    // IDENTICI. Nessuna costante di gameplay; drawPlayerCar/pose e REGOLA
+    // BLOCCATA/D20 intoccate.
+    const f32 rxF = (f32)rx, ryF = (f32)ry;
+    for (i32 y = cy - ry; y <= cy + ry; ++y) {
+        const f32 dy = (f32)(y - cy) / ryF;
         for (i32 x = cx - rx; x <= cx + rx; ++x) {
-            const f32 dx = (f32)(x - cx) / (f32)rx, dy = (f32)(y - cy) / (f32)ry;
+            const f32 dx = (f32)(x - cx) / rxF;
             const f32 r = dx * dx + dy * dy;
             if (r < 1.0f && trama(x, y, (1.0f - r) * forza)) fb.put(x, y, c);
         }
+    }
 }
 
 // Anello su un'ellisse: parte dietro (sin < 0) o davanti all'auto.
@@ -85,9 +96,13 @@ void anello(Framebuffer& fb, f32 cx, f32 cy, f32 rx, f32 ry, bool davanti, u32 c
         const f32 a = 2.0f * PI * (f32)i / (f32)n;
         const f32 s = std::sin(a);
         if ((s >= 0.0f) != davanti) continue;
-        const i32 x = (i32)(cx + rx * std::cos(a)), y = (i32)(cy + ry * s);
+        // cos(a) e' puro e `a` e' fisso per l'iterazione: chiamato due volte
+        // (x + test riflesso davanti); hoistato in cosA. Stessi operandi/stesso
+        // ordine -> stesso float, stessi pixel, resa e replay IDENTICI.
+        const f32 cosA = std::cos(a);
+        const i32 x = (i32)(cx + rx * cosA), y = (i32)(cy + ry * s);
         if (!trama(x, y, forza)) continue;
-        const u32 col = (davanti && std::abs(std::cos(a)) < 0.35f) ? luce : c; // riflesso davanti
+        const u32 col = (davanti && std::abs(cosA) < 0.35f) ? luce : c; // riflesso davanti
         fb.put(x, y, col);
         fb.put(x, y + 1, col);
     }
@@ -202,15 +217,25 @@ void orbiteAtomico(Framebuffer& fb, const Auto& a, const ColoriPremio& p, i32 lv
         // percorso puntinato
         for (i32 i = 0; i < 64; i += 2) {
             const f32 ang = 2.0f * PI * (f32)i / 64.0f;
-            if ((std::sin(ang) >= 0.0f) != davanti) continue;
-            const f32 ex = rx * crescita * std::cos(ang), ey = ry * crescita * std::sin(ang);
+            // sin/cos(ang) sono puri e `ang` e' fisso per l'iterazione: sin veniva
+            // chiamato due volte (test `davanti` + `ey`); hoistati in sinAng/cosAng.
+            // Stessi operandi, stesso ordine -> stesso float, stessi pixel, replay IDENTICO.
+            const f32 sinAng = std::sin(ang), cosAng = std::cos(ang);
+            if ((sinAng >= 0.0f) != davanti) continue;
+            const f32 ex = rx * crescita * cosAng, ey = ry * crescita * sinAng;
             fb.put((i32)(cx + ex * ct - ey * st), (i32)(cy + ex * st + ey * ct), p.c[j % 2 ? 1 : 0]);
         }
         // elettrone con scia
+        // rx*crescita/ry*crescita invarianti nel loop; sin/cos(ang) puri con
+        // `ang` fisso per l'iterazione: sin veniva chiamato DUE volte (test
+        // `davanti` + `ey`), cos una. Hoistati rxc/ryc/sinAng/cosAng; stessi
+        // operandi, stesso ordine -> stesso float, stessi pixel, replay IDENTICO.
+        const f32 rxc = rx * crescita, ryc = ry * crescita;
         for (i32 s = 4; s >= 0; --s) {
             const f32 ang = t * 4.2f + (f32)j * 2.1f - (f32)s * 0.12f;
-            if ((std::sin(ang) >= 0.0f) != davanti) continue;
-            const f32 ex = rx * crescita * std::cos(ang), ey = ry * crescita * std::sin(ang);
+            const f32 sinAng = std::sin(ang), cosAng = std::cos(ang);
+            if ((sinAng >= 0.0f) != davanti) continue;
+            const f32 ex = rxc * cosAng, ey = ryc * sinAng;
             const i32 x = (i32)(cx + ex * ct - ey * st), y = (i32)(cy + ex * st + ey * ct);
             if (s == 0) { fb.fillRect(x - 1, y - 1, x + 1, y + 1, p.c[2]); fb.put(x, y, 0xFFFFFFFFu); }
             else fb.put(x, y, p.c[1]);
@@ -258,10 +283,14 @@ void vorticeFoglie(Framebuffer& fb, const Auto& a, const ColoriPremio& p, i32 lv
     for (i32 k = 0; k < n; ++k) {
         const f32 sal = fraz(t * 0.32f + (f32)k / (f32)n);
         const f32 ang = t * 2.6f + (f32)k * 2.0f * PI / (f32)n * 3.0f;
-        if ((std::sin(ang) >= 0.0f) != davanti) continue;
+        // sin/cos(ang) sono puri e `ang` e' fisso per l'iterazione: sin veniva
+        // chiamato due volte (test `davanti` + `y`); hoistati in sinAng/cosAng.
+        // Stessi operandi, stesso ordine -> stesso float, stessi pixel, replay IDENTICO.
+        const f32 sinAng = std::sin(ang), cosAng = std::cos(ang);
+        if ((sinAng >= 0.0f) != davanti) continue;
         const f32 r = (f32)a.w * (0.55f + 0.45f * sal);
-        const i32 x = a.cx + (i32)(r * std::cos(ang));
-        const i32 y = a.terra - 6 - (i32)(sal * (f32)a.h * 2.8f) + (i32)(std::sin(ang) * r * 0.22f);
+        const i32 x = a.cx + (i32)(r * cosAng);
+        const i32 y = a.terra - 6 - (i32)(sal * (f32)a.h * 2.8f) + (i32)(sinAng * r * 0.22f);
         if (!trama(x, y, 1.6f - sal * 1.6f)) continue; // in alto si diradano
         const u32 col = p.c[k % 4];
         if (((i32)(t * 8.0f) + k) & 1) fb.fillRect(x, y, x + 2, y + 1, col); // foglia che gira
@@ -274,12 +303,22 @@ void vorticeFoglie(Framebuffer& fb, const Auto& a, const ColoriPremio& p, i32 lv
 void cerchiFoglie(Framebuffer& fb, const Auto& a, const ColoriPremio& p, i32 lv, f32 t) {
     if (t < 0.1f) return;
     const i32 n = 2 + lv;
+    // Invarianti per iterazione e sottoespressioni duplicate: `t*0.45f`, `(i32)(t*3.0f)`,
+    // `(f32)n`, `(f32)a.cx`, `(f32)(a.terra - a.h / 2)` sono puri e costanti nel loop;
+    // `rx*0.55f` veniva calcolato due volte per `anello`, `1.0f - q` due volte.
+    // Hoisting con stessi operandi/stesso ordine -> stesso float, stessi pixel, replay IDENTICO.
+    const f32 nf = (f32)n;
+    const f32 t045 = t * 0.45f;
+    const i32 t3 = (i32)(t * 3.0f);
+    const f32 cx = (f32)a.cx, cy = (f32)(a.terra - a.h / 2);
     for (i32 i = 0; i < n; ++i) {
-        const f32 q = fraz(t * 0.45f + (f32)i / (f32)n);
+        const f32 q = fraz(t045 + (f32)i / nf);
         const f32 rx = (f32)a.w * (0.4f + 1.6f * q);
-        const u32 col = p.c[((i32)(t * 3.0f) + i) % 4];
-        anello(fb, (f32)a.cx, (f32)(a.terra - a.h / 2), rx, rx * 0.55f, false, col, col, 1.0f - q);
-        anello(fb, (f32)a.cx, (f32)(a.terra - a.h / 2), rx, rx * 0.55f, true, col, col, (1.0f - q) * 0.5f);
+        const f32 ry = rx * 0.55f;
+        const u32 col = p.c[(t3 + i) % 4];
+        const f32 umq = 1.0f - q;
+        anello(fb, cx, cy, rx, ry, false, col, col, umq);
+        anello(fb, cx, cy, rx, ry, true, col, col, umq * 0.5f);
     }
 }
 
@@ -335,13 +374,21 @@ void schizziSpray(Framebuffer& fb, const Auto& a, const ColoriPremio& p, i32 lv,
         const i32 cx = (i32)lx, cy = (i32)ly;
         const f32 schiaccia = 0.55f; // sulla strada la macchia e' vista di sbieco
         const f32 crescita = std::min(1.0f, (k - 1.0f) * 6.0f + 0.4f); // si allarga quando tocca terra
-        for (i32 y = -r; y <= r; ++y)
+        // V48 W2 (05/12, Pi 400) output-identico: `yy = (f32)y / schiaccia`
+        // dipende SOLO dalla riga y (schiaccia e' costante), ma veniva rifatto
+        // per ogni pixel della macchia ((2r+1)*(2r+7) pixel, con atan2 e caso per
+        // pixel). Hoistato davanti al ciclo x: stessi cast/divisi/stessi operandi
+        // e stesso ordine -> stesso float per yy, stesso ang, stesso bordo, stessa
+        // trama, stessi pixel, resa e replay IDENTICI. Nessuna costante di
+        // gameplay; drawPlayerCar/pose e REGOLA BLOCCATA/D20 intoccate.
+        for (i32 y = -r; y <= r; ++y) {
+            const f32 yy = (f32)y / schiaccia;
             for (i32 x = -r - 3; x <= r + 3; ++x) {
-                const f32 yy = (f32)y / schiaccia;
                 const f32 ang = std::atan2(yy, (f32)x);
                 const f32 bordo = (f32)r * crescita * (0.75f + 0.45f * caso((u32)(i * 16 + (i32)((ang + PI) * 2.5f)), 14));
                 if ((f32)(x * x) + yy * yy <= bordo * bordo) fb.put(cx + x, cy + y, col);
             }
+        }
         for (i32 g = 0; g < 3; ++g) {
             const f32 ang = caso((u32)(i * 5 + g), 15) * 2.0f * PI;
             const i32 d = r + 3 + (i32)(caso((u32)(i * 5 + g), 16) * 5.0f);

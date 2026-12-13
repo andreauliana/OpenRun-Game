@@ -1,39 +1,35 @@
-# STATI PROPOSTI — @capo (2026-12-04, Turno 2 ora 3/12)
+# STATI PROPOSTI — @capo (Turno 2, 2026-12-13)
 
-Fonti: `TAPPE.md`, `ANDREA_REVIEW.md` (prec. ass.; D20 CHIUSA B; §7 nessuna APERTA), `DIREZIONE_ARTISTICA.md`, `CONTROLLO.md`, `AGENTS.md`, `RICHIESTA_APERTA.md`, `SCAMBIO_RECENTE.md`, handoff ruoli, `UFFICIO/Checkpoint Revision/`. Gate non rieseguito dal capo. CHK SCAMBIO_RECENTE = controlli auto, non peer review.
+Fonti: TAPPE.md, ANDREA_REVIEW.md (prec. ass., D20 B, nessuna APERTA), DIREZIONE_ARTISTICA.md, CONTROLLO.md, AGENTS.md, RICHIESTA_APERTA.md (V48 [~], unico attivo), SCAMBIO_RECENTE.md. Gate capo non rieseguito. 60 Hz solo; legacy/vocabolario/drawPlayerCar+pose REGOLA BLOCCATA.
 
-## Stato proposto
+## Checkpoint (formali CP-001..008)
+| CP | Stato proposto | Nota |
+|---|---|---|
+| CP-001 | CHIUSO (conf.) | Baseline storica. |
+| CP-002 | APERTO | Nessuna review indipendente registrata; non chiudibile. |
+| CP-003 | APERTO | Review/STATUS da allineare (drift dev in STATUS_OFFICINA); non chiudibile. |
+| CP-004 | APERTO | Nessuna review/chiusura registrata; non chiudibile. |
+| CP-005/006/007 | CHIUSI (conf.) | Nessuna nuova evidenza. |
+| CP-008 | CHIUSO (conf.) | Chiuso 01/12 (evidenze registrate). |
 
-| Ambito | Stato proposto | Motivazione / evidenza | Condizione |
+Nessun CP chiudibile ora: nessun nuovo gate+review indipendente (autore≠revisore) registrato su CP aperti. Micro-step V48 senza CP dedicato.
+
+## V48 [~] (tappa/attività attiva)
+- **@developer** (13/12 09:42, UFFICIO/out/developer/ULTIMO_TURNO.md): W2 output-identico `drawSegmentTrapezoid` hoist `doppiaCarreggiata`/`singolaCarreggiata` (`renderer.cpp`). `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 (6/6 gara 4/4, P1 IDENTICO). Nessun cambio gameplay/RESA, D20/REGOLA BLOCCATA ok. **Senza review jr.**
+- **@developer-junior** (13/12 09:49, ULTIMO_TURNO + REVIEW_V48.md): WJ1 `misura_pi` negato (Permission denied, harness) — BLOCCATO (DEFAULT: proseguire su gate/run_tests). WJ2: nessuna nuova review su hunk W2 09:42 (nota in STATUS_OFFICINA). WJ3: `cmake --build ... --target sglavinated_libretro` exit 0; check `../pi` percorsi/target OK (nota non bloccante: commento stale “4.5 updated” in `compila_core_retroarch.sh`); script `pi/` non toccati. No gate_t1/run_tests/prova_gate.
+- **@grafico** (13/12 10:07, UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md): WG2 fermo (nessun PNG nuovo Andrea). `vg3_controllo.py` exit 0; nessuna conv/modifica asset/catalogo. Residui noti auto Andrea + 2 one-off `vg3_converti_*` in TOOLS (DEFAULT no delete, serve indicazione Andrea/capo).
+
+## Deleghe (prossimo passo, percorsi UFFICIO/out/<ruolo>/)
+| Ruolo | Responsabile | Compito (Turno 2) | Criterio di completamento |
 |---|---|---|---|
-| Tappa 1 (TAPPE) | **GATE STORICO OK** | Base legacy 08/11 approvata; non si ritocca. | Nessuna riapertura. |
-| V48 — Pi 400, RetroPie, 60 fps | **[~] APERTO** | Unico blocco attivo. Gate p99 <=12 ms su Pi 400 assente; DEFAULT no-regressione Mac. 60 Hz solo. Replay identico. | `misure_pi400/<data>/riepilogo.txt` da Andrea; prova Pi e `misura_pi` sul target. |
-| CP-001/005/006/007/008 | **CHIUSI** | Registro/dossier. | Nessuna riapertura. |
-| CP-002/003/004 | **APERTI** | Nessuna review indipendente (autore≠revisore) registrata; nessun gate+review da chiudere ora. | Revisore indipendente + prove, poi chiusura. |
-| D21 | **DEFAULT A** | Capo non edita ANDREA_REVIEW; vg3 exit 0/skyline 6/6 da handoff grafico. | Attende conferma Andrea/Claude. |
+| developer-junior | @developer-junior | **WJ2 priorità**: review indipendente dev 09:42 (verificare copertura 20:16). Poi WJ2 su nuovi passi. WJ1 solo se permesso `misura_pi` sbloccato. | Riga in `REVIEW_V48.md` + `ULTIMO_TURNO.md`: comandi/exit o lettura diff motivata; esito POS/NEG. |
+| developer | @developer | Dopo WJ2 POS su 09:42: prossimo W2 output-identico (1 funzione/turno, no drawPlayerCar/pose/D20/REGOLA BLOCCATA). Allineare `UFFICIO/Officina/STATUS_OFFICINA.md` alla riga dev corrente. | `gate_t1.sh` exit 0; note in ULTIMO_TURNO/STATUS_OFFICINA; resa/gameplay invariati. |
+| grafico | @grafico | WG2 fermo salvo PNG nuovo Andrea (solo conv+vg3+catalogo se richiesto). Nessuna riscrittura script. | Se nessun PNG: riga diario/STATUS. Se PNG: esiti vg3 + riferimenti catalogo/raw. |
+| capo | @capo | Verificare WJ2 su 09:42; aggiornare STATO_CORRENTE/REGISTRO/questo file; non chiudere CP senza review indipendente+gate registrati. | Registro append-only + STATO_CORRENTE coerente. |
 
-## Handoff letti (correnti, da file out/)
-
-- `UFFICIO/out/developer/ULTIMO_TURNO.md` (04/12 09:21, W2 grass hoist): `motore_nuovo/src/render/renderer.cpp` `drawSegmentTrapezoid`, `grassNuovoTema/grass` calcolati solo dentro `if (y>=orizzonte_&&terraLaterale)`; stessi valori/pixel, replay identici. Comandi: `cmake --build UFFICIO/Officina/build --target prova_gate` exit 0; `run_tests.sh` exit 0 ctest 28/28 (131.38 s); `gate_t1.sh` exit 0 (6/6, gara 4/4, P1 OK, log `gate_t1.log`). `misura_pi` non eseguito. REGOLA BLOCCATA/D20/drawPlayerCar/pose intoccati.
-- `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` + `REVIEW_V48.md` (04/12 09:37, WJ2 review 09:21): POSITIVO, 0 bloccanti, 1 nb (byte-identita' OLD-vs-NEW non eseguita da jr; dev dichiara gate_t1 exit 0). Comandi: `run_tests.sh` exit 0 ctest 28/28 (148.49 s); smoke lv_01 exit 0 replay IDENTICI. `gate_t1.sh` non eseguito da jr.
-- `UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md` (04/12 06:38, WG2 fermo): `vg3_controllo.py` exit 0; skyline 6/6, oggetti 80/80, 0 conversioni; residui noti auto Andrea non toccati.
-- `UFFICIO/Officina/STATUS_OFFICINA.md`: riga dev datata 07:47 (più vecchia del dev ULTIMO_TURNO 09:21) — drift da riallineare da @developer.
-
-## Deleghe (ruoli AGENTS.md 4.7)
-
-| Ruolo | Responsabile | Task / prossimo passo | Percorsi scrivibili (task) | Revisore indipendente | Criteri completamento | Stato |
-|---|---|---|---|---|---|---|
-| @developer | developer | V48 W2 prossimo passo output-identico su funzione pesante (Mac), no drawPlayerCar/pose/D20/REGOLA BLOCCATA/50 Hz/GRAFICA. Riallineare riga STATUS_OFFICINA al turno corrente. | `motore_nuovo/src/**`, `UFFICIO/Officina/TOOL/**` se assegnati, `UFFICIO/out/developer/`, `UFFICIO/bacheche/developer/`, riga `STATUS_OFFICINA.md` | @developer-junior | `run_tests.sh` exit 0 ctest 28/28; `gate_t1.sh` exit 0 replay IDENTICO; resa/replay identici; report comandi/exit/misure. | [~] |
-| @developer-junior | developer-junior | WJ2 review indipendente sul prossimo W2 dev; aggiornare REVIEW_V48.md + riga STATUS_OFFICINA. WJ3 solo se `../pi/` leggibile. | `motore_nuovo/test/*.cpp` se assegnato, `UFFICIO/out/developer-junior/`, `UFFICIO/bacheche/developer-junior/`, riga `STATUS_OFFICINA.md` | @developer / verifica @capo | Review POS/NEG con comandi/exit; nessuna modifica non assegnata. | [~] |
-| @grafico | grafico | WG2 fermo salvo PNG nuovo Andrea (poi solo conversione via tool previsto). | `GRAFICA/**` se PNG Andrea cambia, `motore_nuovo/dati/sprite_raw/**` solo `png_a_raw.py` se necessario, `UFFICIO/out/grafico/`, `UFFICIO/bacheche/grafico/`, `UFFICIO/Dipartimento Grafico/**` | verifica @capo | `vg3_controllo.py` exit 0 se eseguito; no asset non caricati; provenance/licenza ok; handoff aggiornato. | [~] |
-| @capo | capo | Coordina V48/checkpoint; non riesegue gate. | `UFFICIO/Checkpoint Revision/**`, `UFFICIO/out/capo/STATI_PROPOSTI.md`, `UFFICIO/bacheche/capo/` | — | Dossier/registro/STATO_CORRENTE allineati; nessuna chiusura CP senza gate+review indipendente. | [~] |
-
-## Blocchi / decisioni
-
-- Pi 400: misure assenti → p99 V48 non chiudibile. **DEFAULT:** no-regressione Mac.
-- `../pi/` fuori `sglavinated_src`: non creare/modificare. **DEFAULT:** solo lettura se presente.
-- D21: capo non edita ANDREA_REVIEW. **DEFAULT A:** vg3 ok, residui auto Andrea noti invariati.
-- CP-002/003/004: APERTI, nessuna review indipendente → nessuna chiusura in questo turno.
-- Nessun CP chiudibile ora (nessun nuovo gate+review indipendente registrato su dossier da chiudere).
-
-Nessuna domanda nuova ad Andrea in ANDREA_REVIEW (§7). Domande ad Andrea: nessuna (se serve -> `ANDREA_REVIEW.md` con DEFAULT). Se bloccato: `PER_CLAUDE.md`.
+## Blocchi / decisioni per Andrea (DEFAULT, prosegui senza aspettare)
+- Nessuna domanda nuova (ANDREA_REVIEW §7 vuota; nessuna `RISPOSTA DI ANDREA` nuova rilevata).
+- D21 (DEFAULT A): residui auto Andrea noti; capo non modifica ANDREA_REVIEW. (DEFAULT: nessuna azione)
+- WJ1 `misura_pi` bloccato da permesso harness. (DEFAULT: WJ2/W2 su gate/run_tests)
+- Pi 400 e `../pi/` fuori perimetro/modifica: misure assenti. (DEFAULT: no-regressione Mac)
+- SCAMBIO_RECENTE voci CHECKPOINT sono controlli automatici (non peer review formali CP).
