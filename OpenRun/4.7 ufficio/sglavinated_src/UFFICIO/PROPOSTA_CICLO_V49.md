@@ -76,6 +76,36 @@ ripetono con un passo troppo corto per questa velocita':
   vede e non si sente. Chi gioca non sa di averla. Il sorpasso al pelo invece ha suono
   e +0,5 s.
 
+**Confronto con lo studio ROM (misurato col nucleo vero, 60 Hz).** Metro: sezione "Riferimento
+di guida" di `REGOLE_AUTO_GIOCATORE.md` e il documento "Esperienza di guida di riferimento (studio
+ROM)" del 18/11. Il riferimento da' valori per aggiornamento: dove non si sa se gira a 60 o 30 Hz
+ci sono tutte e due le letture. OpenRun: programma di prova fuori dal repo (guida automatica,
+senza traffico, 150 s per pista e per velocita'). Numeri completi: `misure_rom_13dic.txt` nei file
+del progetto.
+
+| Punto | Riferimento (60 Hz / 30 Hz) | OpenRun oggi | Esito |
+|---|---|---|---|
+| Volante: premere / tornare | 33 / 67 ms (Normal), ritorno lento la meta' | 0,06 / 0,12 s | coerente |
+| Tocchi brevi | quasi niente, pieno deciso | 1 fotogramma 3 u, 2 → 13, 3 → 35, 6 → 92, 12 → 175 u | coerente (non lineare) |
+| Presa alla punta | nessun calo | laterale 833 u/s a 73 km/h, 799 a 293 (-4%) | quasi coerente |
+| Attraversare la strada a sterzo pieno | tutta la carreggiata in 0,36 / 0,71 s | solo l'asfalto, a regime, 1,68-1,75 s; dal centro al bordo 0,90-0,95 s | **2,4-4,8 volte piu' lento** (peso, scelta 11/11) |
+| Accelerazione | 0-200 in 1,9-2,8 / 3,7-5,6 s; punta in 5,5-6,4 / 11-12,8 s | 0-100 0,32 s, 0-200 1,35, 0-250 2,95, 0-280 8,1, 0-290 12,0 s | piu' scattante in basso, punta come la lettura a 30 Hz |
+| Freno dalla punta a 0 | 0,8 / 1,6 s | 1,98 s (da 278) | **piu' lungo di tutte e due** |
+| Gas mollato | dopo 1 s 164 / 224 km/h | da 284: 221 dopo 1 s, 134 dopo 3 s (30 Hz: 224 e 104) | vicino alla lettura a 30 Hz |
+| Troppo veloci in curva | si esce di lato, niente testacoda | mai fuori strada; la coda parte da 234 km/h (lv_02, 03, 05), da 249 (lv_04, 06), solo alla punta su lv_01; testacoda da 264 km/h: lv_03 1-4, lv_05 9-10 in 150 s; lv_01, 04, 06 mai | **diverso**: si gira invece di allargare |
+| Stridio | solo avviso: sterzo a fondo, >= 240 km/h, al pareggio | stride 16-21 s su 150 s gia' a 220 km/h, senza coda fuori; tenere la curva frena | **troppo frequente**, non e' piu' un avviso |
+| Fuori strada a due zone | tetti ~210 e ~88 km/h | tetti 72% e 30% della punta (dal codice) | coerente |
+| Partenza perfetta | contagiri 55-78% | finestra 0,55-0,85 (dal codice) | coerente |
+| Urto col traffico | 110 km/h + scivolata chiusa col controsterzo | x0,85 di lato, 70% del veicolo da dietro, spinta 900 u/s (dal codice) | diverso, non applicato per regola |
+| Oggetti a bordo strada | 3 soglie (100 / 210 km/h) + 1 caso su 4 | cartelloni: sopra 50% incidente, sotto botta x0,6 (dal codice) | piu' semplice |
+
+In piu' rispetto al riferimento OpenRun ha: peso, sovrasterzo e controsterzo, centrifuga a sterzo
+mollato, ciglio con memoria, rivali con carattere ed errori, sportellate con memoria e KO, incroci
+con traffico, scia, sorpasso al pelo, partenza in griglia coi giri. **Verdetto:** piu' ricco e
+piu' fisico del riferimento; meno leggibile in tre punti (testacoda al posto dell'uscita larga,
+stridio sempre acceso, frenata lunga) e piu' lento nella schivata. Proposta sotto:
+V49-GUIDA-LEGGIBILE, dietro una chiave, legacy di serie.
+
 ## Le due regole del V49 (Andrea 13/12)
 
 **Regola 1 — Additivo, sempre.** Ogni novita' sta in **file nuovi** o in **funzioni
@@ -137,6 +167,7 @@ Regole del confine:
 - I paletti non si toccano (chiusi): vedi scelta I.
 
 ### 2. [MOTORE] V49-RIVALI-EFFETTI — botte e incidenti dei rivali che si vedono (@developer, junior WJ)
+**Andrea 13/12: si' alle scintille negli impatti con gli altri concorrenti.**
 - Nuovo: `render/effetti_rivali.h/.cpp`, chiave `effetti_rivali`. Disegna sopra lo
   sprite del rivale, con pochi colori e trama Bayer: scintille dal lato colpito (0,2 s)
   a ogni sportellata; fumo grigio dal cofano dalla 2a botta, nero in KO; nuvola di
@@ -194,6 +225,11 @@ Regole del confine:
   delle differenze in `REVIEW_V49.md`, senza correggere il core.
 
 ### Dopo (stesse regole, priorita' piu' bassa)
+- **[MOTORE] V49-GUIDA-LEGGIBILE**, chiave `guida_leggibile` (spenta di serie = guida legacy
+  identica). Accesa: stridio solo vicino al pareggio con sterzo a fondo (non frena); oltre il
+  pareggio prima si allarga, il testacoda arriva solo se si insiste con sterzo e gas; frenata
+  dalla punta a 0 in ~1,2 s. Peso, sovrasterzo e controsterzo restano. Rischio resa: nessuno.
+  Fine: stesso programma di prova del confronto ROM, numeri prima/dopo per pista. Aspetta la scelta N.
 - **[MOTORE] V49-CURVA**, chiave `curva_pulita`: curva forte tenuta al pareggio senza
   ciglio/fuori strada/sovrasterzo = suono breve nuovo. Rischio molto basso.
 - **[MOTORE] V49-PERSONAGGI**, chiave `personaggi_sprite`: se ci sono i PNG di Gianni e
@@ -242,7 +278,19 @@ Regole del confine:
   DEFAULT: chiave spenta finche' non lo vedi.
 - **I. Paletti:** sono chiusi e restano ogni 600. Ogni 1200 (meta' paletti) toglierebbe
   l'effetto anche a loro (pannello C del video). DEFAULT: non si toccano.
-- **J. Rivale fuori e duelli (3):** si/no. DEFAULT: si, chiavi accese dopo la tua prova.
+- **J. Rivale fuori e duelli (3):** Andrea 13/12: si' alle scintille negli impatti coi
+  concorrenti. Chiavi accese dopo la tua prova.
+- **K. Citta' piu' cittadine:** tratti nuovi (non si toccano quelli di oggi), usati in rami o
+  livelli nuovi: via stretta tra facciate vicine, chicane tra due isolati, sottopasso corto,
+  incroci piu' fitti. DEFAULT: un tratto nuovo per volta, 20-25% della tappa al massimo.
+- **L. Opzioni "pazzerelle"** (ognuna un elemento nuovo, come incroci, ponti e gallerie):
+  passaggio a livello col treno, ponte levatoio da saltare, cantiere con birilli che chiude
+  una corsia, isolato che divide la strada in due per 300 m, elicottero della TV che segue la
+  gara. DEFAULT: si sceglie tu l'ordine; ognuno con la sua chiave e il suo screenshot.
+- **M. Direzione artistica "da citta' satirica" (moda del momento):** si', ma a modo nostro:
+  marchi finti e insegne ironiche (gia' regola), radio con battute, tramonti e neon; niente
+  nomi, loghi, font o luoghi di altri giochi. DEFAULT: prima prova su un solo livello.
+- **N. Guida leggibile (V49-GUIDA-LEGGIBILE):** si/no. DEFAULT: no, la guida resta quella legacy.
 
 ## Fuori dal ciclo agenti
 - Tag `v4.7-legacy`: lo crei tu dal link gia' dato (il ramo `legacy/v4.7` c'e').
