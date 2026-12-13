@@ -20,5 +20,7 @@
   "botto_incidente": true,
   "camera_mobile": true,
   "pubblico_incroci": true,
-  "effetti_rivali": true
+  "effetti_rivali": true,
+  "rivale_fuori": true,
+  "scia_visibile": true
 }

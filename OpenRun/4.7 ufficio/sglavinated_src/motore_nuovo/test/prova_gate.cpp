@@ -36,6 +36,7 @@
 //            13 percorso poco vario o non guidabile | 14 gara a tappe non completa
 //            19 urto con avversario non superato
 //            42 personaggi e fumetti (V49 personaggi_fumetti) non superato
+//            43 rivale mandato fuori (V49 rivale_fuori) non superato
 #include <cstdint>
 using i32 = std::int32_t;
 #include "game/game.h"
@@ -4621,6 +4622,89 @@ bool verificaSegnalePersonaggi() {
     return errori == 0;
 }
 
+// --- Gate rivale_fuori (V49 rivale_fuori, Andrea 13/12) ---
+// "Il giocatore puo' mandare fuori un rivale": lv_01 in gara, gas pieno, si
+// mira all'avversario davanti e lo si spinge verso il bordo a cui e' piu'
+// vicino (traffico escluso). Chiave accesa, alla punta: almeno un rivale
+// mandato fuori (incidente). Chiave accesa ma sotto il 40% della punta: le
+// sportellate ci sono, nessun rivale fuori (resta la botta di sempre).
+// Chiave spenta: mai. Due corse accese uguali: replay identico.
+struct CorsaRivaleFuori {
+    std::vector<u32> hash;
+    i32 contatti = 0;
+    i32 fuori = 0;
+    i32 primoFuori = -1;
+};
+
+static CorsaRivaleFuori corsaRivaleFuori(bool acceso, f32 vMaxFrazione, i32 frames) {
+    CorsaRivaleFuori c;
+    Game game(12345u);
+    caricaSponsor(game); caricaRivali(game);
+    if (!game.avviaGara()) return c;
+    game.impostaRivaleFuori(acceso); // dopo avviaGara, che rilegge config.json
+    const f32 vTetto = vMaxFrazione * Player{}.maxSpeed();
+    bool inContatto = false;
+    for (i32 f = 0; f < frames; ++f) {
+        const GameState& s = game.state();
+        Pad pad{};
+        if (vMaxFrazione >= 1.0f || s.playerSpeed < vTetto) pad.held = (u64)Pad::A; // alla punta: gas sempre pieno
+        f32 obiettivo = 0.0f, dzMin = 1e9f;
+        for (const SpriteInstance& t : game.traffico()) {
+            bool traffico = false;
+            for (i32 i = 0; i < Game::TRAFFICO; ++i)
+                if (game.veicolo(i).attivo && std::abs(game.veicolo(i).z - t.worldZ) < 1.0f) traffico = true;
+            if (traffico) continue;
+            const f32 dz = t.worldZ - s.playerZ;
+            // Solo rivali gia' verso un bordo: una sportellata li porta contro.
+            if (dz > 300.0f && dz < dzMin && std::abs(t.worldX) >= 400.0f) { dzMin = dz; obiettivo = t.worldX; }
+        }
+        // Mira 200 u verso il centro rispetto al rivale: lo tocca di lato e lo
+        // spinge verso il bordo a cui e' gia' vicino.
+        f32 mira = dzMin > 1e8f ? 0.0f : obiettivo + (obiettivo > 0.0f ? -200.0f : 200.0f);
+        // Il traffico sulla linea di mira si scansa: la prova cerca i rivali.
+        for (const SpriteInstance& t : game.traffico()) {
+            bool traffico = false;
+            for (i32 i = 0; i < Game::TRAFFICO; ++i)
+                if (game.veicolo(i).attivo && std::abs(game.veicolo(i).z - t.worldZ) < 1.0f) traffico = true;
+            if (!traffico) continue;
+            const f32 dz = t.worldZ - s.playerZ;
+            if (dz > 200.0f && dz < 3500.0f && std::abs(t.worldX - mira) < 500.0f)
+                mira = t.worldX + (mira >= t.worldX ? 550.0f : -550.0f);
+        }
+        if (s.playerX > mira + 60.0f) pad.held |= (u64)Pad::Left;
+        else if (s.playerX < mira - 60.0f) pad.held |= (u64)Pad::Right;
+        game.setInput(pad);
+        game.update();
+        game.render();
+        const bool contatto = game.collisioneConAuto();
+        if (contatto && !inContatto) ++c.contatti;
+        inContatto = contatto;
+        if (game.rivaliMandatiFuori() > c.fuori && c.primoFuori < 0) c.primoFuori = f;
+        c.fuori = game.rivaliMandatiFuori();
+        c.hash.push_back(game.frameHash());
+    }
+    return c;
+}
+
+static bool verificaRivaleFuori() {
+    const i32 FRAMES = 90 * ::leggiFrequenzaDaConfig();
+    const CorsaRivaleFuori a = corsaRivaleFuori(true, 1.0f, FRAMES);
+    const CorsaRivaleFuori a2 = corsaRivaleFuori(true, 1.0f, FRAMES);
+    const CorsaRivaleFuori lenta = corsaRivaleFuori(true, 0.40f, FRAMES);
+    const CorsaRivaleFuori spenta = corsaRivaleFuori(false, 1.0f, FRAMES);
+    std::printf("rivale_fuori: alla punta contatti %d, fuori %d (primo al frame %d); al 40%% contatti %d, fuori %d; "
+                "chiave spenta contatti %d, fuori %d\n",
+                a.contatti, a.fuori, a.primoFuori, lenta.contatti, lenta.fuori, spenta.contatti, spenta.fuori);
+    i32 errori = 0;
+    auto viola = [&](const char* m) { std::printf("rivale_fuori: VIOLAZIONE %s\n", m); ++errori; };
+    if (a.fuori < 1) viola("alla punta nessun rivale mandato fuori");
+    if (a.hash != a2.hash) viola("replay non identico");
+    if (lenta.contatti < 1) viola("al 40% nessuna sportellata (la prova non dice nulla)");
+    if (lenta.fuori != 0) viola("al 40% un rivale e' andato fuori");
+    if (spenta.fuori != 0) viola("chiave spenta ma rivale mandato fuori");
+    return errori == 0;
+}
+
 // --- Gate personaggi (V49 personaggi_fumetti, Andrea 13/12) ---
 // "A macchina ferma arriva Gesu' oppure la foglia Gianni": lv_01, gas 8 s,
 // freno fino a fermo, poi fermo. Con la chiave accesa: entro 1 s dal segnale
@@ -5186,6 +5270,12 @@ int main(int argc, char** argv) {
         const bool ok = verificaClassificaFinta();
         std::printf("%s\n", ok ? "GATE CLASSIFICA OK" : "FALLITO: classifica_finta.json");
         return ok ? 0 : 38;
+    }
+
+    if (modo == "rivale_fuori") {
+        const bool ok = verificaRivaleFuori();
+        std::printf("%s\n", ok ? "GATE RIVALE FUORI OK" : "FALLITO: rivale_fuori (V49)");
+        return ok ? 0 : 43;
     }
 
     if (modo == "personaggi") {

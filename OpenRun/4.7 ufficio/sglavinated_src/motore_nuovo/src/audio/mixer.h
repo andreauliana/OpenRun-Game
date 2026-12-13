@@ -79,6 +79,10 @@ public:
     void suonaJingleRadio() { jingleN_ = 0; }
     bool jingleRadioInCorso() const { return jingleN_ >= 0; }
     static constexpr f32 JINGLE_DURATA_S = 0.78f;
+    // V49 scia_visibile (Andrea 13/12): soffio leggero quando si entra in
+    // scia. Rumore filtrato che sale e scende (0.45 s), mono, sintetizzato.
+    void suonaScia() { sciaN_ = 0; }
+    static constexpr f32 SCIA_DURATA_S = 0.45f;
     // Musica ferma durante il conto alla rovescia: al ritorno (false) il brano
     // riparte dall'inizio, cosi' la traccia comincia insieme allo START.
     void setMusicaFerma(bool ferma) {
@@ -188,6 +192,11 @@ private:
     f32 jingleTenuta_ = 0.0f;  // fase del sample & hold
     f32 sfxJingleRadio();
     f32 duckJingle() const;    // 0..1: volume della musica mentre suona il jingle
+    // --- V49 soffio della scia (Andrea 13/12) ---
+    i32 sciaN_ = -1;            // campioni dall'inizio del soffio (-1 = zitto)
+    u16 sciaLfsr_ = 0xB5A3u;    // rumore deterministico
+    f32 sciaFiltro_ = 0.0f;     // passa-basso a un polo
+    f32 sfxScia();
 };
 
 } // namespace sgl

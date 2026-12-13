@@ -1153,6 +1153,8 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("camera_mobile", cameraMobile_);
         leggiSiNo("pubblico_incroci", pubblicoIncroci_);
         leggiSiNo("effetti_rivali", effettiRivali_);
+        leggiSiNo("rivale_fuori", rivaleFuori_);
+        leggiSiNo("scia_visibile", sciaVisibile_);
         // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
         JsonValue vcord;
         if (jsonGet(jsonAsObject(cfg.valore()), "cordoli", vcord) && jsonIsString(vcord)) {
@@ -1674,6 +1676,8 @@ void Game::preparaBivio() {
 
 void Game::inizializzaRivali() {
     scintilleRiv_.fill(ScintilleRivale{}); // V49 effetti_rivali: niente scintille di una gara prima
+    rivaliFuori_ = 0;                       // V49 rivale_fuori
+    sciaSentita_ = false;
     // Griglia di partenza: gli avversari partono davanti, in due file, e hanno
     // ognuno una velocita' di punta un po' sotto quella del giocatore.
     Rng rnd(seed_ ^ 0x52495641u);
@@ -3024,6 +3028,7 @@ void Game::aggiornaGuida(f32 dt) {
                     }
                 }
                 sciaS_ = inScia ? sciaS_ + dt : std::max(0.0f, sciaS_ - dt * 2.0f);
+                if (sciaVisibile_) segnaScia(); // V49: soffio all'entrata in scia
                 if (sciaS_ >= 1.0f && !player_.offroad) {
                     player_.speed = std::min(player_.maxSpeed() * 1.02f, player_.speed + 50.0f * dt);
                 }
@@ -3522,6 +3527,7 @@ void Game::render() {
         ren_.drawDetriti(dr, n);
     }
     disegnaPremiazioneDavanti(fb_, ren_, premio);
+    if (sciaVisibile_) disegnaScia(); // V49: righe d'aria in scia (game/scia_visibile.cpp)
     if (urtoK > 0.0f) {
         const i32 dx = (i32)((urtoTraffico_ ? 4.0f : 2.0f) * urtoK * std::sin(urtoEffettoS_ * 70.0f));
         const i32 dy = urtoTraffico_ ? (i32)(2.0f * urtoK * std::cos(urtoEffettoS_ * 55.0f)) : 0;
@@ -3856,6 +3862,7 @@ void Game::urto(i32 fonte, f32 dx, bool tamponamento) {
         // MIG1 D3: il rivale vendicativo, se colpito, cerca il giocatore.
         if (!tamponamento && r.carattere == RIV_CAR_VENDICATIVO) r.vendettaS = 8.0f;
         if (effettiRivali_) segnaScintilleRivale(fonte, tamponamento ? 0 : (i32)lato); // V49: scintille sul rivale
+        if (rivaleFuori_ && !tamponamento) provaRivaleFuori(fonte, lato);               // V49: spinto fuori = incidente
     }
     ++urtiGara_;
     segnaBotta(tamponamento ? 0 : -(i32)lato); // lato e' la spinta: la botta arriva dall'altra parte

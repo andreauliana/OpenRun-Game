@@ -419,6 +419,23 @@ f32 Mixer::duckJingle() const {
     return 0.35f + 0.65f * r;
 }
 
+// V49 scia_visibile: soffio d'aria. Rumore bianco (LFSR) in un passa-basso
+// che si apre e si richiude (l'aria che arriva e passa), inviluppo morbido,
+// volume basso: si sente sotto la musica senza coprirla.
+f32 Mixer::sfxScia() {
+    const f32 t = (f32)sciaN_ / (f32)sampleRate_;
+    if (++sciaN_ > (i32)(SCIA_DURATA_S * (f32)sampleRate_)) sciaN_ = -1;
+    const f32 u = t / SCIA_DURATA_S;
+    const u16 bit = (u16)(((sciaLfsr_ >> 0) ^ (sciaLfsr_ >> 2) ^ (sciaLfsr_ >> 3) ^ (sciaLfsr_ >> 5)) & 1u);
+    sciaLfsr_ = (u16)((sciaLfsr_ >> 1) | (bit << 15));
+    const f32 rumore = (f32)(i32)(sciaLfsr_ & 0xFFu) / 127.5f - 1.0f;
+    const f32 apertura = std::sin(PI * u);                 // 0 -> 1 -> 0
+    const f32 taglio = 0.02f + 0.18f * apertura;           // coefficiente del passa-basso
+    sciaFiltro_ += taglio * (rumore - sciaFiltro_);
+    const f32 inv = std::sin(PI * std::min(1.0f, u)) * std::min(1.0f, t / 0.02f);
+    return 2600.0f * sciaFiltro_ * inv;
+}
+
 // V47 V1: sorpasso al pelo, blip breve e leggero (effetto nuovo).
 f32 Mixer::sfxSorpasso() {
     const f32 t = (f32)sorpassoN_ / (f32)sampleRate_;
@@ -518,6 +535,7 @@ void Mixer::mix(i16* out, i32 frames, f32 engineRpm) {
         }
         f32 duck = 1.0f;
         if (jingleN_ >= 0) { duck = duckJingle(); const f32 j = sfxJingleRadio(); l += j; r += j; }
+        if (sciaN_ >= 0) { const f32 sc = sfxScia(); l += sc; r += sc; }
         if (musica) {
             // Lettura del nastro con interpolazione lineare tra due campioni.
             const f32 passo = tonoT_ >= 0.0f ? rapportoTono(tonoT_) : 1.0f;
