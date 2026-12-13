@@ -2,7 +2,10 @@
 
 Non e' in RICHIESTA.md: gli agenti non lo seguono finche' Andrea non dice ok.
 Regole di sempre: base legacy 08/11 e milestone 18/11 bloccate e **tutte attive**;
-`drawPlayerCar`, HUD, menu, cartelloni sponsor, paletti e font non si toccano.
+`drawPlayerCar`, HUD, menu, cartelloni sponsor e font non si toccano; i paletti solo
+con la chiave `pali_variabili` (Andrea 13/12 sera).
+La legacy resta intatta nel ramo `legacy/v4.7` (e nel tag `v4.7-legacy`): ogni novita' va
+su main dietro una chiave di `config.json`, cosi' il comportamento legacy resta riproducibile.
 
 Letto: `UFFICIO/Checkpoint Revision/STATO_CORRENTE.md` (13/12 14:41),
 `RICHIESTA.md` (V48 [~]), `ANDREA_REVIEW.md` (sezioni 2-5, D20),
@@ -154,17 +157,25 @@ Regole del confine:
 
 ## Blocchi additivi, in ordine di priorita'
 
-### 1. [MOTORE] V49-VELOCITA — niente "ruota di carro" alla punta (@developer)
-- Chiave `bande_lunghe` (true/false). Accesa, le bande di asfalto, erba e cordoli
-  passano da 2 a 3 segmenti per colore. Colori, stile e tutto il resto uguali.
-  Nel codice esistente cambia solo la lettura di `BAND_SEGS` in `drawRoad` (`renderer.cpp:315`, un valore
-  scelto all'avvio del livello).
-- **Rischio resa: nessuno** (stesso numero di righe disegnate; misurato qui).
-- **Fine:** chiave spenta = screenshot e replay identici; accesa, `gara` IDENTICO e
-  avanzamento per fotogramma alla punta sotto meta' periodo (stampa nel log: massimo
-  avanzamento < 600 u); `misura_pi` entro il tetto; `ctest -j1` 28/28; 6 screenshot
-  alla punta in `UFFICIO/Officina/Test area/v49_velocita/`.
-- I paletti non si toccano (chiusi): vedi scelta I.
+### 1. [MOTORE] V49-VELOCITA — niente "ruota di carro" alla punta — FATTO da Claude 13/12 (PR #151)
+Andrea 13/12 sera: "usa l'opzione migliore che non faccia sembrare le strisce tornare indietro;
+i paletti possono cambiare intensita' in alcuni tratti, non sempre presenti". Fatto cosi':
+- `bande_lunghe` (accesa in `config.json`): bande da 3 segmenti (periodo 1200), anche il
+  puntino sulle pareti della galleria passa da ogni 2 a ogni 6 segmenti.
+- `pali_variabili` (accesa in `config.json`): regola unica in `src/road/paletti_variabili.h`,
+  usata dal disegno e dall'urto (un paletto che non si vede non si abbatte). Mai a 600: passo
+  minimo 1200. In curva (|curva| >= 0,15) sempre ogni 1200; in rettilineo tratti di 76800
+  unita' (~2,6 s alla punta): 5 su 8 regolari, 2 radi (ogni 2400), 1 senza. Il primo tratto,
+  la partenza, e' regolare. Presenti 40-43% dei posti di prima.
+- Prove (x86): chiavi spente = 43.200 fotogrammi identici a main (6 piste x 2 piloti x 60 s,
+  hash del framebuffer); `bande_lunghe` da sola = stessa guida, cambia solo il disegno;
+  accese: replay identico in due run, `ctest -j1` 28/28, gate `pali` OK su lv_01 e lv_06;
+  `misura_pi` render medio 0,24-0,29 ms (prima 0,25-0,30), p99 nel rumore, sotto il tetto.
+  Avanzamento massimo alla punta ~500 u < meta' periodo (600). Video:
+  `bande_paletti_prima_dopo.mp4` (file di progetto `ciclo_v49_13dic/`).
+- Resta: le luci a terra verso il ponte (ogni 3 segmenti, periodo 600) alla punta possono
+  ancora sembrare tornare indietro; sono animate e si vedono solo vicino ai ponti.
+
 
 ### 2. [MOTORE] V49-RIVALI-EFFETTI — botte e incidenti dei rivali che si vedono (@developer, junior WJ)
 **Andrea 13/12: si' alle scintille negli impatti con gli altri concorrenti.**
@@ -237,6 +248,27 @@ Regole del confine:
 - **[MOTORE] V49-FANTASMA**, chiave `fantasma`: auto fantasma del record in SINGLE RACE.
   Rischio medio-alto (seconda simulazione). Aspetta la scelta D.
 
+### Nuovi blocchi chiesti da Andrea il 13/12 sera
+- **[MOTORE] V49-PERSONAGGI-FERMO (adesso, Claude in PR #151):** "e' ora di implementare i
+  personaggi e i fumetti": a macchina ferma arriva Gesu' o la foglia Gianni con il fumetto,
+  come nella prima versione (v85c: inattivita' -> Gianni, incidente -> Gesu'). Chiave nuova,
+  spenta = gioco identico. Gli sprite li disegna Andrea; senza i suoi PNG si usa la resa
+  di oggi del segnale personaggi, nessuna grafica inventata.
+- **[MOTORE] V49-CITTA, chiave `citta_viva`:** solo nelle zone attorno a bivi e incroci
+  esistenti: via che si stringe tra le facciate, chicane tra due isolati, incrocio doppio,
+  gente sul marciapiede che attraversa o chiacchiera, auto che esce da un passo carraio.
+  Fuori da quelle zone il tracciato resta quello di oggi; chiave spenta = identico.
+  Fine: Regola 1, gate `percorso` e `gara` IDENTICI a chiave spenta, `misura_pi` entro il tetto.
+- **[MOTORE] V49-CARATTERE-RIVALI, chiave `carattere_rivali`:** ogni rivale ha un profilo di
+  guida e un aspetto: carogna (chiude la porta, cerca la sportellata, taglia la traiettoria),
+  tontolone (frena tardi, va lungo, ogni tanto si gira da solo), regolare, veloce e pulito,
+  il rilassato che fuma col gomito fuori (nuvoletta dal finestrino). Nome, bandiera e
+  livrea danno il background; il profilo di guida non dipende dalla provenienza (niente
+  stereotipi). Fine: Regola 1; gate nuovo che misura i profili (sportellate cercate,
+  uscite lunghe, testacoda) su 3 gare; `gara` IDENTICO a chiave spenta.
+- **Idee di Andrea da decidere a parte:** un rivale che gioca con ago e siringa. Una scena
+  cosi' porta il gioco a 18+ negli store (Android compreso). Non e' nei blocchi.
+
 ### Junior e grafico
 - @developer-junior: U2-PARI e WJ su ogni passo del developer (ricompila, prova
   dedicata, confronto `misura_pi` prima/dopo, una riga in `REVIEW_V49.md`), tutti i
@@ -274,15 +306,14 @@ Regole del confine:
   sostituisce i numeri del Mac come metro della Regola 2.
 - **F. Flusso:** si o no ai punti 1-6 qui sopra, uno per uno.
 - **G. Cartelle:** mappa motore/uscite come sopra (DEFAULT) o `uscite/<nome>/` vere.
-- **H. Bande da 3 segmenti (1):** guarda il video. Se ti piace, chiave accesa di serie;
-  DEFAULT: chiave spenta finche' non lo vedi.
-- **I. Paletti:** sono chiusi e restano ogni 600. Ogni 1200 (meta' paletti) toglierebbe
-  l'effetto anche a loro (pannello C del video). DEFAULT: non si toccano.
+- **H. Bande da 3 segmenti:** DECISO 13/12 (Andrea: "vedi tu, l'opzione migliore"): accese.
+- **I. Paletti:** DECISO 13/12: intensita' variabile per tratti, mai a 600 (blocco 1). Per
+  tornare a quelli di prima basta `"pali_variabili": false`.
 - **J. Rivale fuori e duelli (3):** Andrea 13/12: si' alle scintille negli impatti coi
   concorrenti. Chiavi accese dopo la tua prova.
-- **K. Citta' piu' cittadine:** tratti nuovi (non si toccano quelli di oggi), usati in rami o
-  livelli nuovi: via stretta tra facciate vicine, chicane tra due isolati, sottopasso corto,
-  incroci piu' fitti. DEFAULT: un tratto nuovo per volta, 20-25% della tappa al massimo.
+- **K. Citta' piu' cittadine:** Andrea 13/12 sera: si' anche sui tracciati di oggi, ma solo
+  attorno ai bivi e agli incroci gia' fatti: li' il tracciato si complica perche' si e' in
+  citta' (vie diverse, succedono cose, la gente si incontra). Blocco V49-CITTA qui sotto.
 - **L. Opzioni "pazzerelle"** (ognuna un elemento nuovo, come incroci, ponti e gallerie):
   passaggio a livello col treno, ponte levatoio da saltare, cantiere con birilli che chiude
   una corsia, isolato che divide la strada in due per 300 m, elicottero della TV che segue la

@@ -2,6 +2,7 @@
 #include "game/game.h"
 #include "render/premiazione.h" // festa all'arrivo (Andrea 07/11)
 #include "game/paesaggio.h"
+#include "road/paletti_variabili.h" // V49 pali_variabili: stessi paletti per disegno e urto
 #include "core/json_mini.h" // lettura livello.json (campo cartelloni_sponsor)
 #include "render/sprite_raw.h" // caricaSpriteRaw: skyline raw del livello, core senza SDL
 #include <algorithm> // std::min/max
@@ -1076,7 +1077,17 @@ void Game::init(const std::string& livelloId) {
         leggi("ciglio_memoria_s", ciglioMemoriaDurataS_, 0.0f, 60.0f);
         leggi("ciglio_crash_velocita", ciglioCrashVelocita_, 0.0f, 2.0f); // > 1 = mai incidente
         leggi("tempo_extra_fattore", tempoExtraFattore_, 0.1f, 2.0f);
+        // V49 (Andrea 13/12): chiavi vero/falso; assenti o non bool = spente.
+        auto leggiSiNo = [&cfg](const char* chiave, bool& dove) {
+            JsonValue vc;
+            if (jsonGet(jsonAsObject(cfg.valore()), chiave, vc) && std::holds_alternative<bool>(vc.v))
+                dove = std::get<bool>(vc.v);
+        };
+        leggiSiNo("bande_lunghe", bandeLunghe_);
+        leggiSiNo("pali_variabili", paliVariabili_);
     }
+    ren_.impostaBandeLunghe(bandeLunghe_);
+    ren_.impostaPaliVariabili(paliVariabili_);
 
     gara_ = false;
     road_.impostaBivio(false);
@@ -3707,6 +3718,16 @@ void Game::abbattiPali(f32 zPrima) {
     if (z <= zPrima) return;
     const i32 nPrima = (i32)std::floor(zPrima / PALO_PASSO), nOra = (i32)std::floor(z / PALO_PASSO);
     if (nOra <= nPrima) return;
+    // V49 pali_variabili (Andrea 13/12): si abbatte solo un posto che ha il
+    // paletto, la stessa regola del disegno (road/paletti_variabili.h).
+    // Spenta: il posto nOra come sempre.
+    i32 nPalo = nOra;
+    if (paliVariabili_) {
+        nPalo = nPrima;
+        for (i32 n = nOra; n > nPrima && n > nOra - 4; --n)
+            if (palettoPresente(road_, n)) { nPalo = n; break; }
+        if (nPalo == nPrima) return;
+    }
     for (Detrito& d : detriti_) {
         if (d.t >= 0.0f) continue;
         // MIG1 D1: coordinate mondo. Il paletto parte dal bordo carrozzabile
@@ -3716,7 +3737,7 @@ void Game::abbattiPali(f32 zPrima) {
         d.t = 0.0f;
         d.lato = xRel > 0.0f ? 1 : -1;
         d.v = player_.speed / player_.maxSpeed();
-        d.z = (f32)nOra * PALO_PASSO;
+        d.z = (f32)nPalo * PALO_PASSO;
         d.x0 = d.lato * (bordo + 40.0f);
         d.x1 = d.lato * (bordo + 480.0f);
         break;
