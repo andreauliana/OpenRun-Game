@@ -352,6 +352,9 @@ public:
     // road/fondi_variabili.h): lastricato attorno agli incroci, cemento sul
     // ponte, tratto allagato prima dell'incrocio. Spenta: asfalto di sempre.
     void impostaFondiVariabili(bool attivi) { fondiVariabili_ = attivi; }
+    // V49 chiave "ponti_cinema" (render/ponti_cinema.cpp): il ponte alto
+    // diventa sospeso, cavi accesi e tiranti fra le torri. Spenta: come sempre.
+    void impostaPontiCinema(bool attivi) { pontiCinema_ = attivi; }
     const Sprite* risolviPosa(i32 posa, bool& specchia, f32& sterzoResiduo) const;
     void clearGiocatoreSprite() {
         for (Sprite& s : giocatoreSprites_) s = Sprite{};
@@ -420,6 +423,11 @@ private:
     void drawTerraSospesa(const Road::ProjectedSeg& cur, const Road::ProjectedSeg& next, bool band, f32 playerZ);
     // Torri del ponte alto (Andrea 31/10): dall'acqua a sopra la strada, con trave.
     void drawPilone(const Road::ProjectedSeg& p);
+    // V49 ponti_cinema (render/ponti_cinema.cpp): cavi e tiranti del ponte sospeso.
+    void drawCampataPonte(size_t iTorre); // dalla torre disegnata su projs_[iTorre] alla prossima
+    void drawCampataVicina();             // dalla telecamera alla prima torre davanti
+    void drawTirante(const Road::ProjectedSeg& p, i32 lato, i32 x, i32 y);
+    bool pontiCinema_ = false;            // V49 chiave "ponti_cinema"
     static constexpr i32 PILONE_OGNI_SEG = 60;      // un portale ogni 60 segmenti (12000 unita')
     // Galleria (PERC1 D4, Claude 08/11): sezione larga come il portale (1.08 la
     // mezza strada) e alta fino alla trave del portale (2400 - 360 unita').

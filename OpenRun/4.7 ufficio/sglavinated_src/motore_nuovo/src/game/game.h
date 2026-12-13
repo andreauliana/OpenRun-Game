@@ -364,6 +364,7 @@ public:
     void impostaRivaleFuori(bool si) { rivaleFuori_ = si; }
     void impostaSciaVisibile(bool v) { sciaVisibile_ = v; }
     void impostaFondiVariabili(bool f) { fondiVariabili_ = f; ren_.impostaFondiVariabili(f); }
+    void impostaPontiCinema(bool p) { pontiCinema_ = p; ren_.impostaPontiCinema(p); }
     bool nelGuado() const { return nelGuado_; } // V49 fondi_variabili: ruote nel tratto allagato
     i32 rivaliMandatiFuori() const { return rivaliFuori_; } // V49 rivale_fuori: in questa gara
     const std::vector<SpriteInstance>& pubblicoIncroci() const { return pubblicoIncrocio_; }
@@ -616,6 +617,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     void disegnaScia();
     // V49 fondi_variabili (game/guado.cpp; fondi disegnati da render/fondi_variabili.cpp)
     bool fondiVariabili_ = false, nelGuado_ = false;
+    bool pontiCinema_ = false; // V49 ponti_cinema (render/ponti_cinema.cpp)
     f32 spruzziS_ = 0.0f, spruzziV_ = 0.0f;
     void aggiornaGuado();
     void disegnaSpruzziGuado(f32 offsetX);

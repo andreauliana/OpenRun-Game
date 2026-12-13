@@ -1156,6 +1156,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("rivale_fuori", rivaleFuori_);
         leggiSiNo("scia_visibile", sciaVisibile_);
         leggiSiNo("fondi_variabili", fondiVariabili_);
+        leggiSiNo("ponti_cinema", pontiCinema_);
         // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
         JsonValue vcord;
         if (jsonGet(jsonAsObject(cfg.valore()), "cordoli", vcord) && jsonIsString(vcord)) {
@@ -1167,6 +1168,7 @@ void Game::init(const std::string& livelloId) {
     ren_.impostaPaliVariabili(paliVariabili_);
     ren_.impostaCordoli(cordoli_);
     ren_.impostaFondiVariabili(fondiVariabili_); // V49 fondi_variabili
+    ren_.impostaPontiCinema(pontiCinema_);       // V49 ponti_cinema
     showManager_.impostaCoerente(personaggiFumetti_); // V49: show coerenti coi personaggi
     if (menuDecorato_) preparaSfondoMenu();
     road_.impostaCameraMobile(cameraMobile_); // V49 camera_mobile

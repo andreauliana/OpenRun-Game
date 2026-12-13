@@ -51,6 +51,7 @@ add_library(sglavinated_core
     src/game/scia_visibile.cpp
     src/game/guado.cpp
     src/render/fondi_variabili.cpp
+    src/render/ponti_cinema.cpp
     src/render/framebuffer.h
     src/render/framebuffer.cpp
     src/render/palette.h

@@ -412,7 +412,10 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
         // Piloni del ponte: al confine fra due segmenti, ogni PILONE_OGNI_SEG,
         // dai bordi dell'impalcato giu' fino all'acqua.
         if (vicino.acqua && lontano.acqua && restoPilone == 0) {
-            if (visibile) drawPilone(vicino);
+            if (visibile) {
+                drawPilone(vicino);
+                if (pontiCinema_) drawCampataPonte(i - 1); // V49: cavi fino alla torre dopo
+            }
         }
         // Rampe del ponte: pile del viadotto fino al terreno basso.
         else if (visibile && vicino.worldZ < VIADOTTO_VISTA_Z && vicino.sospeso && lontano.sospeso && !lontano.acqua &&
@@ -432,6 +435,7 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
         else if (lontano.portale == 6) drawCuspideBivio(vicino, coperto);
         else if (lontano.portale) drawPortale(vicino, lontano.portale, coperto);
     }
+    if (pontiCinema_) drawCampataVicina(); // V49 ponti_cinema: la campata sopra la telecamera
     drawRoadsideMarkers(playerZ);
 }
 
