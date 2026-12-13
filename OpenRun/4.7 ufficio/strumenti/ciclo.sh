@@ -75,7 +75,8 @@ checkpoint() {
              # Build + test del motore (stesso gate degli sviluppatori): rosso se non compila o un test fallisce.
              sh UFFICIO/Officina/TOOL/gate_t1.sh > .auto_gate.tmp 2>&1 || echo gate_t1.sh >> .auto_rosso; grep -B1 "^FALLITO" .auto_gate.tmp | head -8; tail -2 .auto_gate.tmp; rm -f .auto_gate.tmp
              for s in check_catalogo quota_open quota_bacheche; do python3 "motore_nuovo/strumenti_py/$s.py" || echo "$s" >> .auto_rosso; done
-             grep -c '\[x\]' RICHIESTA.md | sed 's/^/blocchi fatti [x]: /'; grep -c '\[ \]' RICHIESTA.md | sed 's/^/blocchi da fare [ ]: /'; } 2>&1 )"
+             # Solo le righe "| Stato |" dei blocchi: la legenda e il testo dei passi non contano.
+             echo "blocchi fatti [x]: $(grep -c '^| Stato.*\[x\]' RICHIESTA.md) · in corso [~]: $(grep -c '^| Stato.*\[~\]' RICHIESTA.md) · da fare [ ]: $(grep -c '^| Stato.*\[ \]' RICHIESTA.md)"; } 2>&1 )"
   ROSSI="$(cat .auto_rosso 2>/dev/null | tr '\n' ' ')"; rm -f .auto_rosso
   REVIEW_FILES="$(find -H motore_nuovo "GRAFICA" -type f -newer .marker_checkpoint \( -name '*.cpp' -o -name '*.h' -o -name '*.json' -o -name '*.md' -o -name '*.py' -o -name 'CMakeLists.txt' -o -name '*.cmake' \) ! -path '*/.git/*' ! -path '*/__pycache__/*' ! -name '.DS_Store' 2>/dev/null | sort)"
   if [ -n "$REVIEW_FILES" ] && [ -z "$ROSSI" ] && [ "${CHK_LLM_SEMPRE:-0}" != 1 ]; then
