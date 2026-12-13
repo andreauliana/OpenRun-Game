@@ -3,6 +3,8 @@
 #include "render/premiazione.h" // festa all'arrivo (Andrea 07/11)
 #include "game/paesaggio.h"
 #include "road/paletti_variabili.h" // V49 pali_variabili: stessi paletti per disegno e urto
+#include "render/scena_personaggi.h" // V49 personaggi_fumetti: personaggio e fumetto
+#include "render/font_hud.h"         // V49 personaggi_fumetti: metrica del fumetto
 #include "core/json_mini.h" // lettura livello.json (campo cartelloni_sponsor)
 #include "render/sprite_raw.h" // caricaSpriteRaw: skyline raw del livello, core senza SDL
 #include <algorithm> // std::min/max
@@ -1085,6 +1087,7 @@ void Game::init(const std::string& livelloId) {
         };
         leggiSiNo("bande_lunghe", bandeLunghe_);
         leggiSiNo("pali_variabili", paliVariabili_);
+        leggiSiNo("personaggi_fumetti", personaggiFumetti_);
     }
     ren_.impostaBandeLunghe(bandeLunghe_);
     ren_.impostaPaliVariabili(paliVariabili_);
@@ -1210,6 +1213,7 @@ void Game::init(const std::string& livelloId) {
     lay.schermoW = Framebuffer::WIDTH;   // 320x224
     lay.schermoH = Framebuffer::HEIGHT;
     disegnoShow_.setLayout(lay);
+    if (personaggiFumetti_) preparaPersonaggiFumetti(); // V49: metrica del fumetto e pose
 
     state_.seed = seed_;
     state_.frame = 0;
@@ -3457,8 +3461,11 @@ void Game::render() {
         if (gara_) ren_.drawGara(state_.posizione, state_.concorrenti, numeroTappa_, arrivo_, clock_.frame);
     }
     drawMusica();
+    // V49 personaggi_fumetti: lo show di Gianni o Gesu' col fumetto; quando
+    // c'e' prende il posto del segnale. Chiave spenta: showDisegnato = false.
+    const bool showDisegnato = personaggiFumetti_ && !pausa_ && disegnaShowPersonaggi();
     // Segnale dei personaggi da fermo (Andrea 11/11): sovrimpressione a parte.
-    if (!pausa_ && segnaleK_ > 0.0f) disegnaSegnalePersonaggi(fb_, segnaleT_, segnaleK_);
+    if (!pausa_ && segnaleK_ > 0.0f && !showDisegnato) disegnaSegnalePersonaggi(fb_, segnaleT_, segnaleK_);
     // Conto alla rovescia (Andrea 08/11): sovrimpressione a parte, non HUD.
     if (partenzaT_ >= 0.0f && partenzaT_ < PARTENZA_FINE_S) disegnaPartenza(fb_, ren_, partenzaT_);
     if (fasi_.attuale() == FaseId::FineTempo) fasi_.disegna(ren_, fb_); // blocco R2: "TEMPO SCADUTO"
@@ -3486,6 +3493,66 @@ void Game::aggiornaSegnale(f32 dt) {
         segnaleK_ = std::max(0.0f, segnaleK_ - dt / SEGNALE_ESCE_S);
     }
     if (segnaleK_ > 0.0f) segnaleT_ += dt;
+    // V49 personaggi_fumetti (Andrea 13/12): "a macchina ferma arriva Gesu'
+    // oppure la foglia Gianni". Una volta per sosta, quando parte il segnale.
+    if (personaggiFumetti_) {
+        if (segnaleFermoS_ >= SEGNALE_ATTESA_S) {
+            if (!fermoAvvisato_) { showManager_.fermo(); fermoAvvisato_ = true; }
+        } else if (segnaleFermoS_ <= 0.0f) {
+            fermoAvvisato_ = false;
+        }
+    }
+}
+
+void Game::impostaPersonaggiFumetti(bool attivi) {
+    personaggiFumetti_ = attivi;
+    fermoAvvisato_ = false;
+    if (attivi) {
+        preparaPersonaggiFumetti();
+    } else {
+        ShowLayout lay = disegnoShow_.layout();
+        lay.bolla = gameplay::BollaLayout{}; // la metrica di sempre
+        disegnoShow_.setLayout(lay);
+    }
+}
+
+void Game::preparaPersonaggiFumetti() {
+    // Fumetto col font dell'HUD (font_hud.h, celle 6x8): righe da 10 px.
+    ShowLayout lay = disegnoShow_.layout();
+    lay.bolla.carattereLarghezza = FONT_HUD_W;
+    lay.bolla.rigaAltezza = 10;
+    lay.bolla.paddingX = 6;
+    lay.bolla.paddingY = 5;
+    lay.bolla.larghezzaMin = 48;
+    disegnoShow_.setLayout(lay);
+    // Pose disegnate da Andrea (una volta): senza file resta il cubetto.
+    if (posePersonaggiCercate_) return;
+    posePersonaggiCercate_ = true;
+    char nome[96];
+    for (i32 k = 0; k < 8; ++k) {
+        std::snprintf(nome, sizeof nome, "motore_nuovo/dati/sprite_raw/personaggi/gianni/pose_%02d.sglraw", (int)k);
+        poseGianni_[k] = caricaSpriteRaw(percorsoDati(nome));
+    }
+    for (i32 k = 0; k < 4; ++k) {
+        std::snprintf(nome, sizeof nome, "motore_nuovo/dati/sprite_raw/personaggi/gesu/pose_%02d.sglraw", (int)k);
+        poseGesu_[k] = caricaSpriteRaw(percorsoDati(nome));
+    }
+}
+
+bool Game::disegnaShowPersonaggi() {
+    // Solo in gara vera (non demo), e non gli show periodici: quelli della
+    // prima versione tenevano Gianni sempre a schermo (ogni ~4 s).
+    const gameplay::ScenaShow& sc = disegnoShow_.scena();
+    if (!sc.personaggioVisibile || sc.origine == gameplay::OrigineShow::Periodico) return false;
+    if (demo_ || !scenaStrada() || fasi_.attuale() != FaseId::Gara) return false;
+    const Sprite* posa = nullptr;
+    if (sc.personaggio == gameplay::Personaggio::Gesu) {
+        if (sc.pose < 4 && poseGesu_[sc.pose].width > 0) posa = &poseGesu_[sc.pose];
+    } else if (sc.pose < 8 && poseGianni_[sc.pose].width > 0) {
+        posa = &poseGianni_[sc.pose];
+    }
+    disegnaScenaPersonaggi(ren_, fb_, sc, posa);
+    return true;
 }
 
 void Game::aggiornaSalto(f32 dt) {

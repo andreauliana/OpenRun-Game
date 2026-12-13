@@ -324,6 +324,22 @@ private:
     f32 segnaleFermoS_ = 0.0f; // secondi consecutivi da fermo
     f32 segnaleT_ = 0.0f;      // secondi di animazione del segnale
     f32 segnaleK_ = 0.0f;      // 0..1 comparsa/uscita
+    // V49 personaggi_fumetti (Andrea 13/12, chiave di config.json): gli show
+    // di Gianni e Gesu' (incidente, uscita di strada, inattivita', auto ferma)
+    // si disegnano col fumetto (render/scena_personaggi). Spenta = come sempre:
+    // la logica degli show gira uguale e non si disegna nulla.
+    bool personaggiFumetti_ = false;
+    bool fermoAvvisato_ = false;      // show "fermo" gia' chiesto in questa sosta
+    bool posePersonaggiCercate_ = false;
+    Sprite poseGianni_[8];            // pose di Andrea, se ci sono (sprite_raw/personaggi/)
+    Sprite poseGesu_[4];
+    void preparaPersonaggiFumetti();
+    bool disegnaShowPersonaggi();     // true se ha disegnato uno show
+public:
+    // Come la chiave "personaggi_fumetti", per i gate (dopo init()).
+    void impostaPersonaggiFumetti(bool attivi);
+    bool personaggiFumetti() const { return personaggiFumetti_; }
+private:
 
     std::vector<SpriteInstance> folla_; // ordinata per worldZ
     f32 arrivoS_ = 0.0f;      // secondi dal traguardo
