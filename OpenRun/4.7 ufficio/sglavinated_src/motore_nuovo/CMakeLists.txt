@@ -49,6 +49,8 @@ add_library(sglavinated_core
     src/game/effetti_rivali.cpp
     src/game/rivali_sfida.cpp
     src/game/scia_visibile.cpp
+    src/game/guado.cpp
+    src/render/fondi_variabili.cpp
     src/render/framebuffer.h
     src/render/framebuffer.cpp
     src/render/palette.h

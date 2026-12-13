@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "render/renderer.h"
+#include "road/fondi_variabili.h" // V49 fondi_variabili
 #include "render/font_hud.h"
 #include "render/font_mini.h"
 #include "render/font_titolo.h"
@@ -801,6 +802,17 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
     // dipende solo da lineaArrivo_ e giro_, invarianti per tutto il trapezio.
     // Hoistata fuori dal loop per riga: stesso valore, resa e replay IDENTICI.
     const bool traguardoAttivo = lineaArrivo_ && giro_ > 0.0f;
+    // V49 fondi_variabili (render/fondi_variabili.cpp): fondo del trapezio,
+    // 0 = asfalto a bande di sempre. Ponte (acqua ai lati) = cemento; in
+    // citta' (stesse condizioni degli incroci) si sceglie riga per riga.
+    // fondoPassoInv: d(1/z)/dy, per la strada coperta da una riga (z^2 * passo).
+    u8 fondoTrapezio = 0;
+    f32 fondoPassoInv = 0.0f;
+    if (fondiVariabili_) {
+        if (cur.acqua && next.acqua && rami == 1 && !galleria) fondoTrapezio = fondi::CEMENTO;
+        else if (calcolaIncrocio) fondoTrapezio = FONDO_CITTA;
+        if (fondoTrapezio) fondoPassoInv = (1.0f / cur.worldZ - 1.0f / next.worldZ) / (f32)std::max(1, dy);
+    }
 
     for (i32 y = ny; y <= cy && dy > 0; ++y) {
         // t = 0 sul bordo lontano (y = ny), 1 sul bordo vicino (y = cy).
@@ -1092,7 +1104,10 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                 // lasciava non marcata la parete destra in tubo_.
                 segnaTubo(rx + 1, pareteR, y);
             }
-            fb_.hline(lx, rx, y, road);
+            if (fondoTrapezio == 0 ||
+                !disegnaFondoRiga(fondoTrapezio, lx, rx, y, cx, hw / std::max(0.01f, Road::ROAD_HALF_WORLD * fattore),
+                                  zAvanti, distI * distI * fondoPassoInv))
+                fb_.hline(lx, rx, y, road); // V49 fondi_variabili: altrimenti fondo della zona
             if (incStrada || incMarc || incStrisce) {
                 // Dentro l'incrocio niente cordoli ne' linee: asfalto pieno.
                 // Mezzeria tratteggiata della strada perpendicolare, fuori

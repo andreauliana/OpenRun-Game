@@ -348,6 +348,10 @@ public:
     // tema a bande), 1 tema (colore del tema e la sua ombra, niente bianco),
     // 2 pieni (solo colore del tema). Ponti e rampe restano col parapetto.
     void impostaCordoli(i32 tipo) { cordoli_ = (tipo >= 0 && tipo <= 2) ? tipo : 0; }
+    // V49 chiave "fondi_variabili" (render/fondi_variabili.cpp, zone in
+    // road/fondi_variabili.h): lastricato attorno agli incroci, cemento sul
+    // ponte, tratto allagato prima dell'incrocio. Spenta: asfalto di sempre.
+    void impostaFondiVariabili(bool attivi) { fondiVariabili_ = attivi; }
     const Sprite* risolviPosa(i32 posa, bool& specchia, f32& sterzoResiduo) const;
     void clearGiocatoreSprite() {
         for (Sprite& s : giocatoreSprites_) s = Sprite{};
@@ -521,6 +525,20 @@ private:
     bool bandeLunghe_ = false;   // V49 chiave "bande_lunghe"
     bool paliVariabili_ = false; // V49 chiave "pali_variabili"
     i32 cordoli_ = 0;            // V49 chiave "cordoli": 0 bianchi, 1 tema, 2 pieni
+    bool fondiVariabili_ = false; // V49 chiave "fondi_variabili"
+    static constexpr u8 FONDO_CITTA = 255; // trapezio in citta': il fondo si sceglie riga per riga
+    // Riga di strada col fondo della zona; false = nessun fondo speciale qui
+    // (il chiamante disegna l'asfalto di sempre).
+    bool disegnaFondoRiga(u8 tipo, i32 lx, i32 rx, i32 y, f32 cx, f32 pxW, f32 z, f32 dzRiga);
+    // Colori di un fondo, ricalcolati solo quando cambiano asfalto o tema.
+    struct ColoriFondo {
+        u32 asfalto[2] = {0, 0}, acquaTema = 0, neonTema = 0;
+        bool pronto = false;
+        u32 base = 0, giunto = 0, chiaro = 0, schiuma = 0, neon = 0;
+        u32 toni[16] = {};
+    };
+    ColoriFondo coloriFondo_[4];
+    const ColoriFondo& coloriFondo(u8 tipo);
     static constexpr i32 BAND_SEGS_LUNGHE = 3;   // bande lunghe: periodo 6 segmenti (1200 unita')
     // Dintorni del ponte e transizioni (Andrea 07/11).
     void drawPila(const Road::ProjectedSeg& p);                 // pila del viadotto sotto le rampe

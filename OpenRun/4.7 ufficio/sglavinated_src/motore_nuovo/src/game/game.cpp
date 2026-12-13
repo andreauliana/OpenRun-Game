@@ -1155,6 +1155,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("effetti_rivali", effettiRivali_);
         leggiSiNo("rivale_fuori", rivaleFuori_);
         leggiSiNo("scia_visibile", sciaVisibile_);
+        leggiSiNo("fondi_variabili", fondiVariabili_);
         // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
         JsonValue vcord;
         if (jsonGet(jsonAsObject(cfg.valore()), "cordoli", vcord) && jsonIsString(vcord)) {
@@ -1165,6 +1166,7 @@ void Game::init(const std::string& livelloId) {
     ren_.impostaBandeLunghe(bandeLunghe_);
     ren_.impostaPaliVariabili(paliVariabili_);
     ren_.impostaCordoli(cordoli_);
+    ren_.impostaFondiVariabili(fondiVariabili_); // V49 fondi_variabili
     showManager_.impostaCoerente(personaggiFumetti_); // V49: show coerenti coi personaggi
     if (menuDecorato_) preparaSfondoMenu();
     road_.impostaCameraMobile(cameraMobile_); // V49 camera_mobile
@@ -1678,6 +1680,7 @@ void Game::inizializzaRivali() {
     scintilleRiv_.fill(ScintilleRivale{}); // V49 effetti_rivali: niente scintille di una gara prima
     rivaliFuori_ = 0;                       // V49 rivale_fuori
     sciaSentita_ = false;
+    nelGuado_ = false; spruzziS_ = 0.0f;   // V49 fondi_variabili
     // Griglia di partenza: gli avversari partono davanti, in due file, e hanno
     // ognuno una velocita' di punta un po' sotto quella del giocatore.
     Rng rnd(seed_ ^ 0x52495641u);
@@ -3036,6 +3039,7 @@ void Game::aggiornaGuida(f32 dt) {
                 sciaS_ = 0.0f;
             }
         } else if (trafficoAttivo_) spawnTraffic();
+        if (fondiVariabili_) aggiornaGuado(); // V49: splash e spruzzi nel tratto allagato (game/guado.cpp)
         // RIV (Andrea 27/10): separare il contatto con gli avversari (sprites_) da
         // quello con i cartelloni. Urto con un avversario = bump: spinta laterale
         // leggera + rallentamento (~ -15%), nessun ribaltamento, controlli sempre
@@ -3502,6 +3506,8 @@ void Game::render() {
                        player_.offroad && !playerFlipping_,
                        rollAngle + scodata, sollevamentoPx, frena, arrivo_ ? arrivoS_ : fumoFlipS, &danni,
                        posaGiocatore, km_ * 1000.0f, &fx);
+    if (fondiVariabili_) // V49: spruzzi dalle ruote nel tratto allagato (game/guado.cpp)
+        disegnaSpruzziGuado(player_.x - player_.centroCorsia + forzaCurva * CURVA_DERIVA_SCHERMO + derivaDerapata);
     // Paletti abbattuti (MIG1 D1, Andrea 08/11): coordinate mondo, proiettati
     // dal renderer con la stessa proiezione della strada: volano di lato dal
     // fianco dell'auto, atterrano sull'erba e scorrono via con la strada.

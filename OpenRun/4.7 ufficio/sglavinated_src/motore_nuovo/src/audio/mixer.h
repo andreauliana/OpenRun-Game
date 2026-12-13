@@ -83,6 +83,10 @@ public:
     // scia. Rumore filtrato che sale e scende (0.45 s), mono, sintetizzato.
     void suonaScia() { sciaN_ = 0; }
     static constexpr f32 SCIA_DURATA_S = 0.45f;
+    // V49 fondi_variabili (Andrea 13/12): splash entrando nel tratto allagato.
+    // Rumore che parte aperto e si chiude scendendo (0.6 s), mono, sintetizzato.
+    void suonaGuado() { guadoN_ = 0; }
+    static constexpr f32 GUADO_DURATA_S = 0.6f;
     // Musica ferma durante il conto alla rovescia: al ritorno (false) il brano
     // riparte dall'inizio, cosi' la traccia comincia insieme allo START.
     void setMusicaFerma(bool ferma) {
@@ -197,6 +201,11 @@ private:
     u16 sciaLfsr_ = 0xB5A3u;    // rumore deterministico
     f32 sciaFiltro_ = 0.0f;     // passa-basso a un polo
     f32 sfxScia();
+    // --- V49 splash del guado (Andrea 13/12) ---
+    i32 guadoN_ = -1;           // campioni dall'inizio dello splash (-1 = zitto)
+    u16 guadoLfsr_ = 0x4E21u;   // rumore deterministico
+    f32 guadoFiltro_ = 0.0f;    // passa-basso a un polo
+    f32 sfxGuado();
 };
 
 } // namespace sgl
