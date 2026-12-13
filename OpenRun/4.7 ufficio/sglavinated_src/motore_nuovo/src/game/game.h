@@ -363,6 +363,8 @@ public:
     void impostaEffettiRivali(bool e) { effettiRivali_ = e; preparaEffettiRivali(); }
     void impostaRivaleFuori(bool si) { rivaleFuori_ = si; }
     void impostaSciaVisibile(bool v) { sciaVisibile_ = v; }
+    void impostaFondiVariabili(bool f) { fondiVariabili_ = f; ren_.impostaFondiVariabili(f); }
+    bool nelGuado() const { return nelGuado_; } // V49 fondi_variabili: ruote nel tratto allagato
     i32 rivaliMandatiFuori() const { return rivaliFuori_; } // V49 rivale_fuori: in questa gara
     const std::vector<SpriteInstance>& pubblicoIncroci() const { return pubblicoIncrocio_; }
 private:
@@ -612,6 +614,11 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     bool sciaVisibile_ = false, sciaSentita_ = false;
     void segnaScia();
     void disegnaScia();
+    // V49 fondi_variabili (game/guado.cpp; fondi disegnati da render/fondi_variabili.cpp)
+    bool fondiVariabili_ = false, nelGuado_ = false;
+    f32 spruzziS_ = 0.0f, spruzziV_ = 0.0f;
+    void aggiornaGuado();
+    void disegnaSpruzziGuado(f32 offsetX);
     const Tappa* trovaTappa(const std::string& id) const;
     i32 indiceTappa(const std::string& id) const;
     // Lunghezza del tracciato di una tappa (somma dei segmenti di livello.json,

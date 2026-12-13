@@ -436,6 +436,21 @@ f32 Mixer::sfxScia() {
     return 2600.0f * sciaFiltro_ * inv;
 }
 
+// V49 fondi_variabili: splash nel tratto allagato. Rumore (LFSR) in un
+// passa-basso che parte aperto (scroscio) e si chiude (l'acqua che ricade),
+// attacco secco e coda esponenziale. Mono, nessun campione.
+f32 Mixer::sfxGuado() {
+    const f32 t = (f32)guadoN_ / (f32)sampleRate_;
+    if (++guadoN_ > (i32)(GUADO_DURATA_S * (f32)sampleRate_)) guadoN_ = -1;
+    const u16 bit = (u16)(((guadoLfsr_ >> 0) ^ (guadoLfsr_ >> 2) ^ (guadoLfsr_ >> 3) ^ (guadoLfsr_ >> 5)) & 1u);
+    guadoLfsr_ = (u16)((guadoLfsr_ >> 1) | (bit << 15));
+    const f32 rumore = (f32)(i32)(guadoLfsr_ & 0xFFu) / 127.5f - 1.0f;
+    const f32 taglio = 0.03f + 0.45f * std::exp(-t * 9.0f);
+    guadoFiltro_ += taglio * (rumore - guadoFiltro_);
+    const f32 inv = std::min(1.0f, t / 0.004f) * std::exp(-t * 6.0f) * std::max(0.0f, 1.0f - t / GUADO_DURATA_S);
+    return 4200.0f * guadoFiltro_ * inv;
+}
+
 // V47 V1: sorpasso al pelo, blip breve e leggero (effetto nuovo).
 f32 Mixer::sfxSorpasso() {
     const f32 t = (f32)sorpassoN_ / (f32)sampleRate_;
@@ -536,6 +551,7 @@ void Mixer::mix(i16* out, i32 frames, f32 engineRpm) {
         f32 duck = 1.0f;
         if (jingleN_ >= 0) { duck = duckJingle(); const f32 j = sfxJingleRadio(); l += j; r += j; }
         if (sciaN_ >= 0) { const f32 sc = sfxScia(); l += sc; r += sc; }
+        if (guadoN_ >= 0) { const f32 sg = sfxGuado(); l += sg; r += sg; }
         if (musica) {
             // Lettura del nastro con interpolazione lineare tra due campioni.
             const f32 passo = tonoT_ >= 0.0f ? rapportoTono(tonoT_) : 1.0f;
