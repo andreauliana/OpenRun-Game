@@ -1,35 +1,41 @@
-# STATI PROPOSTI — @capo (Turno 3, 2026-12-13 13:xx)
+# STATI PROPOSTI (capo) — Turno 1 (ora 1/12), 2026-12-13
 
-## Tappa attiva
-- **V48 [~] — Pi 400, RetroPie, 60 fps** (RICHIESTA_APERTA). V47 [-] sostituito. Gate V48: p99 <= 12 ms su Pi 400 (misura Andrea) + nessuna regressione Mac; 60 fps costanti (no frame >16,7 ms in soak 6 livelli); mappa pad runner=core; RetroPie core/script coerenti. 60 Hz SOLO (no 50 Hz). Legacy 08/11/vocabolario/auto giocatore REGOLA BLOCCATA (D20 B).
+Fonti lette (solo richieste): TAPPE.md, ANDREA_REVIEW.md (precedenza assoluta; D20 B chiusa; §7 nessuna APERTA; legacy 08/11/vocabolario/drawPlayerCar+pose REGOLA BLOCCATA), DIREZIONE_ARTISTICA.md, CONTROLLO.md, AGENTS.md, RICHIESTA_APERTA.md (V48 [~]), SCAMBIO_RECENTE.md (CHK auto 13/12, non peer review). Verificati anche: STATO_CORRENTE.md, REGISTRO_REVISIONI.md (coda), handoff grafico/officina/dev/jr. RICHIESTA.md/SCAMBIO.md non modificati (sola lettura).
 
-## Checkpoint (nessuna chiusura)
-- CP-008 CHIUSO (01/12). CP-001/005/006/007 CHIUSI.
-- CP-002 (inventario grafico), CP-003 (status officina/test), CP-004 (review/archivio v4): **APERTI** — nessuna review indipendente assegnata/eseguita né prova CTest/chiusura registrata. Non chiudibili (gate+review indipendente mancanti).
-- SCAMBIO_RECENTE CHK 1/2 13/12: controlli automatici (gate T1 OK, screenshot P1 OK, quota 99.4%) = **non peer review**, non chiudono CP. Gate non rieseguito dal capo.
+## Stato tappa/gate
+- Tappa attiva: **v4.7 — V48 [~]** (Pi 400, RetroPie, 60 Hz). V47 sostituita; lavoro mantenuto. Gate T1 storico CP-006 CHIUSO (non riaprire). Gate V48 non chiudibile (misure Pi 400/`../pi/` assenti).
+- Controlli automatici SCAMBIO_RECENTE 13/12: script/sintassi OK, nessuna ROM Sega, GATE T1/SCREENSHOT P1 OK, quota 99.4%. **Non peer review** e non prova capo.
 
-## Handoff letti (evidenze, non review/approvazione)
-- `UFFICIO/Officina/STATUS_OFFICINA.md` (13/12, riga dev 12:05 / jr 11:38): dev 12:05 W2 `drawOggettoTerra` anima==5 gabbiano (Y prima, return se Y<0), `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 (6/6, gara 4/4 replay IDENTICO, P1 IDENTICO) log `UFFICIO/Officina/Test area/gate_t1.log`; `misura_pi` non eseguito. jr 11:38 WJ1 `misura_pi` negato (perm shell) ritentato; WJ2 nessun nuovo passo; `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 ctest 28/28 (133.85s). Gate non eseguito dal jr.
-- `UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md` (13/12 12:49): WG1 merge fatto ma in TOOLS restano 2 convertitori one-off (`vg3_converti_bus_rosso.py`, `vg3_converti_berline.py`) + `vg3_controllo.py`; `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py"` exit 0 (sola lettura). WG2 fermo, nessun PNG Andrea/nessuna conversione. Residui noti Andrea (logo/raw mancanti auto bloccata). Zero risorse esterne/Sega.
-- `UFFICIO/out/developer/ULTIMO_TURNO.md` (13/12 12:05) coerente con STATUS_OFFICINA.
-- `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` + `REVIEW_V48.md` (13/12 11:38): WJ1 bloccato perm (ora sbloccato da Claude 13/12), WJ2 arretrato.
+## Handoff verificati
+- **@developer** `UFFICIO/out/developer/ULTIMO_TURNO.md` (13/12 14:25): W2 hoist `scalaSprite` in `drawOggettoTerra` (faro anima 4), output-identico. `cmake --build ... --target misura_pi` exit 0; `misura_pi` prima exit 0 (p99 max lv_03 2.55 ms) / dopo exit 0 (p99 max lv_04 1.05 ms); `run_tests.sh` exit 0 (ctest 28/28); `gate_t1.sh` exit 0 (6/6, gara 4/4, P1 IDENTICO). Log `UFFICIO/Officina/Test area/gate_t1.log`.
+- **@developer-junior** `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` + `UFFICIO/out/developer-junior/REVIEW_V48.md` (13/12 14:41): WJ1 misura_pi FATTO 13:40 exit 0 (p99 max lv_02 1.15 ms, gara 1.10). WJ2 POSITIVO 0 bloccanti su dev 14:25 (run_tests 28/28, prova_gate screenshot exit 0). WJ3 fatto (09:49). REVIEW_V48 compattato: manca riga esplicita per passi dev 20:16/09:42/12:05.
+- **@grafico** `UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md` (13/12 12:49): WG2 fermo; `vg3_controllo.py` exit 0; 2 convertitori one-off residui (DEFAULT B: non toccare). Nessun asset/catalogo modificato.
+- **Officina** `UFFICIO/Officina/STATUS_OFFICINA.md`: parziale/stale rispetto agli handoff sopra; usare ULTIMO_TURNO dei ruoli come fonte puntuale.
 
-## Review / blocchi verifica
-- Peer review jr→dev POSITIVA ultima: 12/12 20:03 (copre dev 19:57). **Non rivisti:** dev 20:16, dev 09:42, dev 12:05 (W2 gabbiano). WJ2 deve coprirli tutti in un turno (RICHIESTA_APERTA).
-- Nessuna review tecnica del capo. Nessun gate rieseguito dal capo.
+## Checkpoint
+- CP-008/001/005/006/007 CHIUSI. CP-002/003/004 APERTI (no review indipendente/chiusura registrata) — non chiudibili.
+- **Nessun CP aperto/chiuso questo turno.** Motivo: nessuna coppia gate+review indipendente nuova che chiuda un CP; micro-step V48 senza dossier CP dedicato. Se si apre CP: usare TEMPLATE_CHECKPOINT.md, responsabile/revisore diversi, evidenze cmd+exit+misure+log.
 
-## Deleghe (ruoli AGENTS.md, percorsi UFFICIO/out/<ruolo>/)
-| Responsabile | Task | Revisore indipendente | Percorsi scrivibili (task) | Criteri completamento / prova |
-|---|---|---|---|---|
-| @developer | W3 soak 6 livelli (60 Hz) poi W4 caricamenti; W2 SOLO se `misura_pi` indica funzione pesante (numero prima/dopo). Non aspettare review. No drawPlayerCar/pose/REGOLA BLOCCATA. | @developer-junior (WJ2) | `motore_nuovo/src/**`, `UFFICIO/Officina/TOOL/**`, dati gioco assegnati; handoff `UFFICIO/out/developer/ULTIMO_TURNO.md`, `UFFICIO/bacheche/developer/*` | Comando+exit code+misure in ULTIMO_TURNO/STATUS_OFFICINA. W3: soak 6 livelli, nessun frame >16,7 ms (riportare max). W4: misura avvio/menu/caricamento, no >1s Mac. W2: stessa resa/replay, prima/dopo p99. |
-| @developer-junior | WJ1 SUBITO (misura_pi sbloccato): `misura_pi` 6 livelli + gara sul Mac, 1 riga/livello in `REVIEW_V48.md` (media,p95,p99,max update/render/CRT). Poi WJ2 in 1 turno su TUTTI i passi dev non rivisti (20:16,09:42,12:05): ricompila run_tests, prova dedicata, 1 riga/passo. | @developer (peer) / capo verifica completezza | `motore_nuovo/test/*.cpp`, `UFFICIO/Officina/TOOL/**`; handoff `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`, `REVIEW_V48.md`, bacheca | WJ1: comando+exit+tabella misure. WJ2: per passo comando+exit+esito (run_tests/gate/prova dedicata) e verdetto; nessun tocco codice gameplay. |
-| @grafico | WG2 fermo finché Andrea non cambia un PNG. WG1 residuo: NON cancellare i 2 `vg3_converti_*` senza indicazione Andrea/Capo (DEFAULT). Se arriva indicazione: cancella solo quelli indicati e riporta `vg3_controllo.py` exit 0. | @capo verifica evidenza (non peer review codice) | `GRAFICA/**`, `UFFICIO/Dipartimento Grafico/**`, `motore_nuovo/dati/sprite_raw/**` solo via `png_a_raw.py` se PNG Andrea cambia; handoff `UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md` | Nessuna modifica non richiesta. Se conversione: comando+exit+file toccati+licenza/provenienza. vg3_controllo.py exit 0. |
+## Deleghe proposte (ruoli 4.7)
+- **@developer** — responsabile W3/W4 (e W2 solo se misura_pi indica funzione pesante). Revisore indipendente: @developer-junior.
+  - Percorsi scrivibili: `motore_nuovo/src/**`, `UFFICIO/Officina/TOOL/**` (se assegnato), propri handoff/bacheca; no GRAFICA, no aree bloccate.
+  - Criteri: `run_tests.sh`/ctest verdi; `gate_t1.sh` exit 0 se tocca gioco/render; per W2 numero prima/dopo `misura_pi`; replay/resa IDENTICI; nessun tocco a drawPlayerCar/pose/REGOLA BLOCCATA/legacy 08/11. Un passo per turno, non aspettare review.
+  - Prossimo: W3 soak 6 livelli (nessun frame >16,7 ms) poi W4 caricamenti (log CARICAMENTO; >1 s Mac = indagare). Handoff in `UFFICIO/out/developer/ULTIMO_TURNO.md`.
+- **@developer-junior** — responsabile WJ2 (continuo) e chiarimento traccia review. Revisore dei passi dev: @developer-junior (peer su dev); nessuna auto-approvazione release.
+  - Percorsi scrivibili: `motore_nuovo/test/*.cpp`, `UFFICIO/Officina/TOOL/**` se assegnato, propri handoff/bacheca/REVIEW_V48.
+  - Criteri: per ogni passo dev una riga in `UFFICIO/out/developer-junior/REVIEW_V48.md` (comando, exit, esito, note). Aggiungere chiarimento esplicito su 20:16/09:42/12:05 (rivisti prima della compattazione? se no, rieseguire smoke/review mirata). WJ1 già fatto.
+  - Prossimo: WJ2 sui prossimi passi dev; chiarimento arretrati review. Handoff in `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`.
+- **@grafico** — WG2 fermo. Revisore/controllo: capo verifica handoff; nessuna review tecnica codice.
+  - Percorsi scrivibili: `GRAFICA/**` solo se PNG Andrea cambia + conversione raw con tool assegnato; `UFFICIO/Dipartimento Grafico/**`; bacheca/handoff propri.
+  - Criteri: nessun PNG nuovo = nessuna modifica; `vg3_controllo.py` exit 0 se eseguito; non toccare 2 convertitori one-off (DEFAULT B) senza indicazione Andrea/Claude. Handoff in `UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md`.
 
-## Decisioni / domande per Andrea (DEFAULT, si prosegue)
-- **D21 (gia' in STATO_CORRENTE, DEFAULT A):** residui vg3 noti auto Andrea restano; non confermato da Andrea. Capo non edita ANDREA_REVIEW.
-- **Q-V48-WG1 (DA TRASCRIVERE in ANDREA_REVIEW.md da Andrea/Claude — capo non puo' editarlo):** in `UFFICIO/Dipartimento Grafico/TOOLS/` restano `vg3_converti_bus_rosso.py` e `vg3_converti_berline.py` (one-off 20/11). WG1 chiede "un solo script vg3 in TOOLS". **DEFAULT B (proposto):** lasciarli fermi (non usati, non rompono) finché Andrea non chiede pulizia; alternativa A: cancellarli ora. Si prosegue con DEFAULT B.
-- **Pi 400:** nessuna misura; gate p99 Pi non chiudibile. DEFAULT: no-regressione Mac.
-- **`../pi/` fuori sglavinated_src:** non creare/modificare. DEFAULT: usare solo se leggibile.
+## Blocchi / decisioni (DEFAULT, si prosegue)
+- **Review 20:16/09:42/12:05 non esplicite in REVIEW_V48 compattato.** DEFAULT: jr chiarisce in 1 riga; non blocca W3/W4.
+- **D21 non confermata (residui vg3 auto Andrea).** DEFAULT A invariato; capo non edita ANDREA_REVIEW.
+- **Q-V48-WG1 (2 vg3_converti_* one-off).** DEFAULT B: lasciare fermi. (Trascrizione in ANDREA_REVIEW solo da Andrea/Claude.)
+- **Pi 400/`../pi/` assenti.** DEFAULT: no-regressione Mac; gate V48 p99 resta aperto.
+- **CP-002/003/004:** restano APERTI senza review indipendente.
 
-## Stato proposto
-- V48: **[~]**. Nessun CP da chiudere. Prossima azione capo: registrare review jr WJ2 quando arriva (copre 20:16/09:42/12:05) e aggiornare CP/STATO solo con evidenze.
+## Esito turno
+- Aggiornati: `UFFICIO/out/capo/STATI_PROPOSTI.md`, `UFFICIO/Checkpoint Revision/STATO_CORRENTE.md`, `UFFICIO/Checkpoint Revision/REGISTRO_REVISIONI.md` (append), diario/RIASSUNTO capo.
+- Nessuna modifica a codice/asset. Nessuna chiusura/apertura CP. Nessuna domanda nuova ad Andrea (blocchi già con DEFAULT).

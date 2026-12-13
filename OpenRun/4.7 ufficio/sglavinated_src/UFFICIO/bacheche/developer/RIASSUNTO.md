@@ -1,9 +1,9 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 13/12/2026 13:24 (Turno 1, V48 W3 soak 6 livelli).
-- V48 W3: `sh UFFICIO/Officina/TOOL/gate_t1.sh soak` exit 0 (GATE T1: TUTTO OK, 6/6 soak 30000 frame + replay IDENTICO, gara 4/4, screenshot OK). Max ms/frame soak: lv_01 5.209 (f8694), lv_02 22.660 (f9375, >16.7), lv_03 3.328, lv_04 2.735, lv_05 5.311, lv_06 2.668.
-- Picco lv_02 non riproducibile (jitter OS): rerun `prova_gate ... lv_02_atomico soak` max 5.364 (f12961) IDENTICO; `misura_pi` (60s/livello) p99 lv_02 3.80 ms max 4.12 ms, tutti i livelli p99 <= 3.91 ms (< budget 16.67). Nessuna correzione codice necessaria.
-- W1 completato (mappa pad SNES/PS1 runner=core, ctest 28/28). W2 micro-ott output-identiche fatte; altre W2 solo con `misura_pi` prima/dopo su funzione pesante.
-- W4 prossimo: misura avvio/menu/caricamento livelli (log CARICAMENTO del gate: init 8-29 ms su Mac) e togli letture doppie/conversioni ripetute se >1s Mac.
-- Misura Pi 400 reale ancora attesa (`misure_pi400/<data>/riepilogo.txt` da Andrea).
-- Vincoli: REGOLA BLOCCATA/D20, drawPlayerCar/risolviPosa/pose/AUTO_GIOCATORE_*/SOLLEVAMENTO_*/SALTO_*/inclinazione curva, `giocatore_pose/`, `sprite_raw/giocatore/pose/`, `GRAFICA/`, `RICHIESTA.md`, `SCAMBIO.md` intoccati. Nessuna costante gameplay.
-- Verifica turno: gate_t1.sh soak eseguito 13/12/2026 13:24 exit 0; misura_pi eseguito 13/12/2026 13:24.
+- Data/ora: 13/12/2026 14:25 (Turno 1, V48).
+- W2 (codice, output-identico): `renderer.cpp` drawOggettoTerra hoist `scalaSprite` (faro anima 4) una sola volta; nessuna costante gameplay, REGOLA BLOCCATA/D20 intoccate.
+- misura_pi 5s prima (misura_pi_w2_1312): p99 max lv_03_foglie 2.55 ms (max 5.00). dopo (misura_pi_w2_1312_dopo): p99 max lv_04_cromo 1.05 ms, lv_03 1.05 (rumore OS, non peggiora).
+- W3 chiuso (soak 13/12 13:24 exit 0). W4 chiuso (caricamenti 13/12 14:10 exit 0, nessun >1s). W1/WJ3/WG1 chiusi.
+- W2 resta aperto per Pi400: serve misura_pi400/<data>/riepilogo.txt o funzione pesante indicata da misura sul Pi; su Mac margine ampio (p99 ~1 ms).
+- Prossimo: W2 solo con misura Pi400 prima/dopo su funzione pesante reale; altrimenti fermo.
+- Vincoli: drawPlayerCar/risolviPosa/pose/AUTO_GIOCATORE_*/SOLLEVAMENTO_*/SALTO_*/inclinazione curva, giocatore_pose/, sprite_raw/giocatore/pose/, GRAFICA, RICHIESTA.md, SCAMBIO.md intoccati.
+- Verifica turno: run_tests.sh exit 0 (28/28); gate_t1.sh 13/12/2026 14:25 exit 0 GATE T1 TUTTO OK. gate eseguito 13/12/2026 14:25.

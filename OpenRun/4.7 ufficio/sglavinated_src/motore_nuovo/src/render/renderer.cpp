@@ -1826,10 +1826,15 @@ void Renderer::drawOggettoTerra(const SpriteInstance& o, f32 cx, f32 base, f32 s
         }
         return;
     }
-    drawSprite(o, sx, sy, pxMondo * SPRITE_WORLD_PX * o.scale);
+    // V48 W2 (13/12, Pi 400): scala sprite calcolata una volta (prima ricalcolata
+    // per il faro, anima 4, che riusa la stessa scala dopo drawSprite). Stessi
+    // operandi/stesso ordine, stesso float, stessi pixel, resa e replay IDENTICI.
+    // drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate (solo oggetti a terra).
+    const f32 scalaSprite = pxMondo * SPRITE_WORLD_PX * o.scale;
+    drawSprite(o, sx, sy, scalaSprite);
     if (o.anima == 4 && o.sprite) {
         // Faro: la lanterna pulsa e il fascio ruota (si allunga a destra e a sinistra).
-        const f32 sc = pxMondo * SPRITE_WORLD_PX * o.scale;
+        const f32 sc = scalaSprite;
         const i32 lx = (i32)sx, ly = (i32)(sy - (f32)o.sprite->height * sc + 11.0f * sc);
         const f32 giro = std::sin(fasi.faro + o.fase);
         // V9 ∞ (26/11, lv_03_foglie giro 38c): std::abs(giro) veniva calcolato
