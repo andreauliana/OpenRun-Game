@@ -47,6 +47,7 @@ public:
         scuotiMusica(clacson ? URTO_FORZA_TRAFFICO : URTO_FORZA_LEGGERO);
     }
 
+    bool urtoInCorso() const { return urtoN_ >= 0; } // V49 botto_incidente
     // Musica che reagisce alla guida, tutto dal vivo sul .xm che suona.
     // forza 0..1: 1 = incidente (calo di tono lungo, "tape stop" quasi fermo).
     void scuotiMusica(f32 forza);

@@ -357,6 +357,7 @@ public:
     void radioMenuPasso(i32 passo);            // LEFT/RIGHT sulla voce radio
     const char* titoloRadioMenu() const;       // brano che si sente nel menu
     void impostaMenuV49(bool decorato, bool radio, bool jingle); // come le chiavi, per i gate
+    void impostaAudioV49(bool wickedChiara, bool botto) { voceWickedChiara_ = wickedChiara; bottoIncidente_ = botto; }
 private:
     bool menuDecorato_ = false, menuRadio_ = false, jingleRadio_ = false;
     SfondoMenu sfondoMenu_;
@@ -426,6 +427,9 @@ private:
     // Voce dello sterzo (Andrea 18/11): parte quando le gomme cominciano a
     // stridere sterzando forte; si riarma solo quando lo stridio si spegne.
     bool voceSterzoArmata_ = true;
+    bool voceWickedChiara_ = false; // V49: voce a regola fissa (vedi WICKED_* in game.cpp)
+    f32 sgommataTenutaS_ = 0.0f;    // V49: secondi di sgommata tenuta al limite
+    bool bottoIncidente_ = false;   // V49: ogni incidente suona la botta
     f32 voceSterzoAttesaS_ = 0.0f; // secondi prima che possa ripartire
     Rng rndVoce_{0x2545F491u};     // tiro a sorte (mai riseminato: scorre tra le gare) della voce (evento raro, Andrea 18/11)
     f32 posaLivello_ = 0.0f;       // posa mostrata, -4..4: passa per le pose di mezzo (sx2/dx2)
