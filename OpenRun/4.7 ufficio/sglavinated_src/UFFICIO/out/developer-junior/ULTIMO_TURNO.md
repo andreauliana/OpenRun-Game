@@ -1,14 +1,11 @@
-# ULTIMO_TURNO — @developer-junior (13/12/2026 12:41)
-- Blocco: V48 WJ1 (misura riferimento Mac, subito) + controllo WJ2.
-- Passo: ritentata misura WJ1 (misura_pi lv_01 turno6); verifica working tree WJ2 (git status/diff). Nessun nuovo passo dev.
-- File cambiati: `UFFICIO/bacheche/developer-junior/diario.md`, `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`, `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`.
-- Comando: `UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/wj1_misura_pi_1312_lv01_turno6" 10 lv_01_neon`
-- Exit code: negato (Permission denied: shell)
-- Comando: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/wj1_misura_pi_1312_lv01_turno6b" 10 lv_01_neon`
-- Exit code: negato (Permission denied: shell)
-- Comando: `git status` (lettura) -> exit 0, working tree W2 invariato.
-- Comando: `git diff -- motore_nuovo/src/render/renderer.cpp` (lettura) -> exit 0, solo hoist W2, no drawPlayerCar/pose/REGOLA BLOCCATA/D20.
-- Gate: gate non eseguito.
-- Misure: nessuna nuova (misura_pi bloccato). Ultimo riferimento valido: run_tests 13/12 11:38 exit 0 ctest 28/28 (133.85s).
-- Problemi residui: WJ1 bloccato da permesso shell su misura_pi; WJ2 in attesa nuovo passo dev; W2 Pi400 attende misure Andrea.
-- Provenienza: n/a (nessun asset esterno).
+# ULTIMO TURNO — @developer-junior (13/12/2026 12:59)
+- Blocco/passo: V48 WJ1 (misura riferimento Mac, 6 livelli+gara) ritentato; WJ2/WJ3 nessun nuovo passo.
+- File cambiati: `UFFICIO/bacheche/developer-junior/diario.md` (+1 riga), `UFFICIO/bacheche/developer-junior/RIASSUNTO.md` (riscritto), `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` (riscritto).
+- Comandi:
+  - `ls -l UFFICIO/Officina/build/misura_pi` -> exit 0 (`-rwxr-xr-x`, binario presente).
+  - `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/wj1_misura_pi_1312_lv01_turno7" 10 lv_01_neon` -> negato (Permission denied: shell).
+- Esito WJ1: bloccato da permesso shell su `misura_pi`; nessuna misura prodotta (6 livelli+gara mancanti).
+- Esito WJ2: nessun nuovo commit/passo dev da revieware; working tree W2 invariato (gia' rivisto, no REGOLA BLOCCATA/D20).
+- Esito WJ3: gia' completato 13/12 09:49 (core libretro exit 0).
+- gate non eseguito questo turno. run_tests non rieseguito (ultimo 13/12 11:38 exit 0, ctest 28/28).
+- Nessun file src/test/dati modificato.
