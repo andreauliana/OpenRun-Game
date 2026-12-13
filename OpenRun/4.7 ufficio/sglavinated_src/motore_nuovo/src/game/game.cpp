@@ -1152,6 +1152,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("botto_incidente", bottoIncidente_);
         leggiSiNo("camera_mobile", cameraMobile_);
         leggiSiNo("pubblico_incroci", pubblicoIncroci_);
+        leggiSiNo("effetti_rivali", effettiRivali_);
         // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
         JsonValue vcord;
         if (jsonGet(jsonAsObject(cfg.valore()), "cordoli", vcord) && jsonIsString(vcord)) {
@@ -1165,6 +1166,7 @@ void Game::init(const std::string& livelloId) {
     showManager_.impostaCoerente(personaggiFumetti_); // V49: show coerenti coi personaggi
     if (menuDecorato_) preparaSfondoMenu();
     road_.impostaCameraMobile(cameraMobile_); // V49 camera_mobile
+    preparaEffettiRivali(); // V49 effetti_rivali: sprite di scintille e fumo (chiave spenta = niente)
 
     gara_ = false;
     road_.impostaBivio(false);
@@ -1671,6 +1673,7 @@ void Game::preparaBivio() {
 }
 
 void Game::inizializzaRivali() {
+    scintilleRiv_.fill(ScintilleRivale{}); // V49 effetti_rivali: niente scintille di una gara prima
     // Griglia di partenza: gli avversari partono davanti, in due file, e hanno
     // ognuno una velocita' di punta un po' sotto quella del giocatore.
     Rng rnd(seed_ ^ 0x52495641u);
@@ -3319,6 +3322,7 @@ void Game::render() {
         aggiungiVisibili(supporto_);
     }
     if (pubblicoIncroci_) aggiungiPubblicoIncroci(); // V49: gente ai marciapiedi degli incroci
+    if (effettiRivali_) aggiungiEffettiRivali();     // V49: scintille, fumo e polvere dei rivali
     ren_.drawSprites(scenaSprites_, road_.playerZ, (f32)road_.totalLength());
     const bool steeringLeft = !arrivo_ && (input_.held & Pad::Left) != 0;
     const bool steeringRight = !arrivo_ && (input_.held & Pad::Right) != 0;
@@ -3851,6 +3855,7 @@ void Game::urto(i32 fonte, f32 dx, bool tamponamento) {
         if (!tamponamento) r.sbandataS = 5.0f;
         // MIG1 D3: il rivale vendicativo, se colpito, cerca il giocatore.
         if (!tamponamento && r.carattere == RIV_CAR_VENDICATIVO) r.vendettaS = 8.0f;
+        if (effettiRivali_) segnaScintilleRivale(fonte, tamponamento ? 0 : (i32)lato); // V49: scintille sul rivale
     }
     ++urtiGara_;
     segnaBotta(tamponamento ? 0 : -(i32)lato); // lato e' la spinta: la botta arriva dall'altra parte
@@ -4072,7 +4077,7 @@ void Game::ordinaSpriteFissi() {
     std::stable_sort(oggettiStrada_.begin(), oggettiStrada_.end(), perZ);
     preparaPubblicoIncroci(); // V49 pubblico_incroci (game/pubblico_incroci.cpp); chiave spenta = vuoto
     scenaSprites_.reserve(RIVALI + TRAFFICO + AUTO_INCROCIO + 8 + cartelloni_.size() + oggettiStrada_.size()
-                          + pubblicoIncrocio_.size()); // zero alloc per frame
+                          + pubblicoIncrocio_.size() + (effettiRivali_ ? RIVALI * 12 : 0)); // zero alloc per frame
 }
 
 void Game::aggiungiVisibili(const std::vector<SpriteInstance>& fissi) {

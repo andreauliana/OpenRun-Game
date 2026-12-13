@@ -360,6 +360,7 @@ public:
     void impostaAudioV49(bool wickedChiara, bool botto) { voceWickedChiara_ = wickedChiara; bottoIncidente_ = botto; }
     void impostaCameraMobile(bool c) { cameraMobile_ = c; road_.impostaCameraMobile(c); }
     void impostaPubblicoIncroci(bool p) { pubblicoIncroci_ = p; preparaPubblicoIncroci(); }
+    void impostaEffettiRivali(bool e) { effettiRivali_ = e; preparaEffettiRivali(); }
     const std::vector<SpriteInstance>& pubblicoIncroci() const { return pubblicoIncrocio_; }
 private:
     bool menuDecorato_ = false, menuRadio_ = false, jingleRadio_ = false;
@@ -591,6 +592,15 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
         bool disegnatoOra = false;
     };
     static constexpr i32 RIVALI = 7;
+    // V49 effetti_rivali (game/effetti_rivali.cpp): scintille dell'ultima
+    // sportellata di ogni rivale (t0 in tempoGiocoS_, lato -1/+1, 0 = dietro).
+    struct ScintilleRivale { f32 t0 = -1.0f; i32 lato = 0; };
+    std::array<ScintilleRivale, RIVALI> scintilleRiv_{};
+    std::vector<Sprite> spriteScintille_, spriteFumo_; // generati a init, chiave accesa
+    bool effettiRivali_ = false;
+    void preparaEffettiRivali();
+    void segnaScintilleRivale(i32 rivale, i32 lato);
+    void aggiungiEffettiRivali();
     const Tappa* trovaTappa(const std::string& id) const;
     i32 indiceTappa(const std::string& id) const;
     // Lunghezza del tracciato di una tappa (somma dei segmenti di livello.json,
