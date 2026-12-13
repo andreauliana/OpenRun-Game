@@ -379,6 +379,7 @@ void Road::calcolaDintorni() {
 
 f32 Road::beccheggioPx(f32 z) const {
     if (segs_.empty() || totalLen_ <= 0) return 0.0f;
+    if (cameraMobile_) return beccheggioMobilePx(z); // V49 camera_mobile
     // Pendenza media attorno all'auto (finestra larga: i dossi brevi non fanno
     // ondeggiare l'orizzonte). Andrea 16/11: "la linea dell'orizzonte varii
     // leggermente, per ponti o dossi, o certe grandi curve": soglia piu' bassa

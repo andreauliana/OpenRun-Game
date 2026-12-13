@@ -44,6 +44,7 @@ add_library(sglavinated_core
     src/road/road_segment.h
     src/road/road.h
     src/road/road.cpp
+    src/road/camera_mobile.cpp
     src/render/framebuffer.h
     src/render/framebuffer.cpp
     src/render/palette.h
