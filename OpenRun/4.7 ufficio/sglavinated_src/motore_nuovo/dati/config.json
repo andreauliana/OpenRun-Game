@@ -12,5 +12,8 @@
   "bande_lunghe": true,
   "pali_variabili": true,
   "personaggi_fumetti": true,
-  "cordoli": "pieni"
+  "cordoli": "pieni",
+  "menu_decorato": true,
+  "menu_radio": true,
+  "jingle_radio": true
 }

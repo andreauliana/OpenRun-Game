@@ -374,6 +374,51 @@ f32 Mixer::sfxCheckpoint() {
     return 3000.0f * onda * std::max(0.0f, inv);
 }
 
+// V49 jingle radio (Andrea 13/12, effetto nuovo): "leggero e dinamico a 8 bit
+// mono". 0-0.16 s: sintonia (rumore a 8 bit con frequenza di tenuta che scende,
+// piu' un fischio che cala); poi arpeggio a onda quadra al 25% mi-sol#-si-mi
+// (accordo di mi maggiore che sale), l'ultima nota si spegne. Ampiezza
+// quantizzata a 16 livelli come un DAC a 4 bit. Tutto calcolato al volo: pochi
+// conti per campione, nessuna memoria.
+f32 Mixer::sfxJingleRadio() {
+    const f32 t = (f32)jingleN_ / (f32)sampleRate_;
+    if (++jingleN_ > (i32)(JINGLE_DURATA_S * (f32)sampleRate_)) jingleN_ = -1;
+    constexpr f32 SINTONIA = 0.16f, NOTA = 0.085f;
+    f32 v = 0.0f;
+    if (t < SINTONIA) {
+        const f32 u = t / SINTONIA;
+        // rumore "a scatti": nuovo valore 8000 -> 1500 volte al secondo
+        jingleTenuta_ += (8000.0f - 6500.0f * u) / (f32)sampleRate_;
+        if (jingleTenuta_ >= 1.0f) {
+            jingleTenuta_ -= 1.0f;
+            const u16 bit = (u16)(((jingleLfsr_ >> 0) ^ (jingleLfsr_ >> 2) ^ (jingleLfsr_ >> 3) ^ (jingleLfsr_ >> 5)) & 1u);
+            jingleLfsr_ = (u16)((jingleLfsr_ >> 1) | (bit << 15));
+            jingleRumore_ = (jingleLfsr_ & 1u) ? 1.0f : -1.0f;
+        }
+        const f32 fischio = std::fmod(t * (1800.0f - 1100.0f * u), 1.0f) < 0.5f ? 1.0f : -1.0f;
+        v = (0.55f * jingleRumore_ + 0.25f * fischio) * std::min(1.0f, t / 0.01f) * (1.0f - 0.6f * u);
+    } else {
+        static constexpr f32 NOTE[4] = {659.3f, 830.6f, 987.8f, 1318.5f};
+        const f32 ta = t - SINTONIA;
+        const i32 k = std::min(3, (i32)(ta / NOTA));
+        const f32 tn = ta - (f32)k * NOTA;
+        const f32 onda = std::fmod(ta * NOTE[k], 1.0f) < 0.25f ? 1.0f : -1.0f;
+        const f32 inv = std::min(1.0f, tn / 0.003f) *
+                        (k < 3 ? (1.0f - 0.35f * tn / NOTA) : std::exp(-tn / 0.12f));
+        v = onda * inv;
+    }
+    v = std::round(v * 7.0f) / 7.0f; // 15 livelli: suono "a 8 bit"
+    return 3400.0f * v;
+}
+
+f32 Mixer::duckJingle() const {
+    // Musica al 35% durante il jingle, risale negli ultimi 0.25 s.
+    if (jingleN_ < 0) return 1.0f;
+    const f32 t = (f32)jingleN_ / (f32)sampleRate_;
+    const f32 r = std::clamp((t - (JINGLE_DURATA_S - 0.25f)) / 0.25f, 0.0f, 1.0f);
+    return 0.35f + 0.65f * r;
+}
+
 // V47 V1: sorpasso al pelo, blip breve e leggero (effetto nuovo).
 f32 Mixer::sfxSorpasso() {
     const f32 t = (f32)sorpassoN_ / (f32)sampleRate_;
@@ -471,6 +516,8 @@ void Mixer::mix(i16* out, i32 frames, f32 engineRpm) {
             l += v; r += v;
             if (posVoce_ >= (f64)voceSterzo_.dati.size()) posVoce_ = -1.0;
         }
+        f32 duck = 1.0f;
+        if (jingleN_ >= 0) { duck = duckJingle(); const f32 j = sfxJingleRadio(); l += j; r += j; }
         if (musica) {
             // Lettura del nastro con interpolazione lineare tra due campioni.
             const f32 passo = tonoT_ >= 0.0f ? rapportoTono(tonoT_) : 1.0f;
@@ -496,6 +543,7 @@ void Mixer::mix(i16* out, i32 frames, f32 engineRpm) {
                 filtro_[0] = filtro_[2] = ml;
                 filtro_[1] = filtro_[3] = mr;
             }
+            if (duck < 1.0f) { ml *= duck; mr *= duck; } // V49: solo col jingle in corso
             l += ml * musicVol_;
             r += mr * musicVol_;
         }

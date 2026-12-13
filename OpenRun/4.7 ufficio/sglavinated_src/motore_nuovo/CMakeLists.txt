@@ -66,6 +66,8 @@ add_library(sglavinated_core
     src/render/segnale_personaggi.cpp
     src/render/scena_personaggi.h
     src/render/scena_personaggi.cpp
+    src/render/menu_decorato.h
+    src/render/menu_decorato.cpp
     src/input/pad.h
     src/audio/mixer.h
     src/audio/mixer.cpp
