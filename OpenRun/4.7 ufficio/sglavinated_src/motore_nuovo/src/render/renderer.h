@@ -458,10 +458,15 @@ private:
     // (solo 2 valori per tema: neonSx tinto del tema, neonDx ciano fisso).
     // Stessa LUT a 3 canali di lerpLuceGalleria, con t=0.35f: stessi u32,
     // resa e replay IDENTICI, senza 3 mul float + 3 cast per pixel dell'alone.
+    // Gallerie lente (04/12): i muri alternano neonSx e neonDx, quindi con una
+    // sola tabella la si ricostruiva a ogni cambio di muro (~2.900 volte per
+    // frame in lv_05_spray). Due tabelle, una per colore: zero ricostruzioni
+    // a regime, stessi u32, resa e replay IDENTICI.
     u32 lerpAloneGalleria(u32 c, u32 neon) const;
-    mutable u32 lutAloneGalleria_[3][256] = {};
-    mutable u32 lutAloneGalleriaColore_ = 0;
-    mutable bool lutAloneGalleriaOk_ = false;
+    mutable u32 lutAloneGalleria_[2][3][256] = {};
+    mutable u32 lutAloneGalleriaColore_[2] = {};
+    mutable bool lutAloneGalleriaOk_[2] = {};
+    mutable u8 lutAloneGalleriaProssima_ = 0; // tabella da riscrivere se nessuna corrisponde
     // Tabella della trama della galleria (16/11, prestazioni): per ogni texel
     // il colore gia' tinto del tema e scurito nei 7 livelli di buio (0..6/6).
     // Stessi conti di prima fatti una volta per tappa invece che per pixel:

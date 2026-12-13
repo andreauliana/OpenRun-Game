@@ -48,6 +48,8 @@ permission:
     'ctest --test-dir "UFFICIO/Officina/build"*': allow
     "UFFICIO/Officina/build/prova_gate *": allow
     "./UFFICIO/Officina/build/prova_gate *": allow
+    "UFFICIO/Officina/build/misura_pi *": allow
+    "./UFFICIO/Officina/build/misura_pi *": allow
     "git status": allow
     "git status *": allow
     "git diff": allow

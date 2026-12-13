@@ -14,6 +14,7 @@ permission:
     "UFFICIO/Dipartimento Grafico/TOOLS/**": allow
     "GRAFICA/**": allow
     "UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md": allow
+    "UFFICIO/out/grafico/ULTIMO_TURNO.md": allow
     "UFFICIO/out/grafico/REVIEW_*.md": allow
     "UFFICIO/Officina/Test area/grafico/**": allow
     "motore_nuovo/dati/sprite_raw/**": allow
