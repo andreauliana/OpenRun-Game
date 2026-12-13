@@ -4,3 +4,6 @@ opencode/mimo-v2.6-flash-free
 opencode/iceman-free
 opencode/big-pickle
 opencode/tidepool-alpha-free
+opencode/flint-v1.1-free
+opencode/muse-ember-1.1-free
+opencode/subq-savant-1.4-free
