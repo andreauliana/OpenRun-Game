@@ -1150,6 +1150,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("jingle_radio", jingleRadio_);
         leggiSiNo("voce_wicked_chiara", voceWickedChiara_);
         leggiSiNo("botto_incidente", bottoIncidente_);
+        leggiSiNo("camera_mobile", cameraMobile_);
         // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
         JsonValue vcord;
         if (jsonGet(jsonAsObject(cfg.valore()), "cordoli", vcord) && jsonIsString(vcord)) {
@@ -1162,6 +1163,7 @@ void Game::init(const std::string& livelloId) {
     ren_.impostaCordoli(cordoli_);
     showManager_.impostaCoerente(personaggiFumetti_); // V49: show coerenti coi personaggi
     if (menuDecorato_) preparaSfondoMenu();
+    road_.impostaCameraMobile(cameraMobile_); // V49 camera_mobile
 
     gara_ = false;
     road_.impostaBivio(false);
