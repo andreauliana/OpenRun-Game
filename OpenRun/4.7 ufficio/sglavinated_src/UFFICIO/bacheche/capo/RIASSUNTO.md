@@ -1,11 +1,10 @@
 # RIASSUNTO — @capo
 
-- Stato: V48 [~] (Pi 400/RetroPie/60fps). 60 Hz solo. 0 CP chiudibili.
-- Dev 13/12 09:42: W2 hoist `doppiaCarreggiata`/`singolaCarreggiata` in `drawSegmentTrapezoid` (output-identico), gate_t1 exit 0 (6/6, gara 4/4, P1). **Review jr MANCANTE**.
-- Jr 13/12 09:49: WJ1 `misura_pi` bloccato (Permission denied shell). WJ2 nessuna nuova review (diff non rivisto). WJ3: core libretro compila exit 0; `../pi` percorsi/target OK (nota commento stale 4.5), script non modificati.
-- Gf 13/12 10:07: WG2 fermo, vg3_controllo exit 0, 0 conv. Residui noti auto Andrea; 2 one-off TOOLS restano (DEFAULT no delete).
-- Review: ultimo WJ2 POS copre dev 19:57 (jr 20:03 12/12). Dev 20:16 e 09:42 in attesa WJ2.
-- CP: 001/005/006/007/008 CHIUSI; 002/003/004 APERTI (no review indipendente). Nessun CP nuovo.
-- Blocchi: WJ1 permesso `misura_pi`; Pi 400 assente (p99 non chiudibile, DEFAULT no-regressione Mac); STATUS_OFFICINA riga dev stale (manca 09:42).
-- Deleghe: @developer-junior priorità WJ2 su dev 09:42, poi passi successivi; WJ1 solo se permesso sbloccato. @developer dopo review jr su 09:42 prossimo W2 output-identico (1 fn/turno, no drawPlayerCar/pose/REGOLA BLOCCATA/D20) + aggiorna STATUS_OFFICINA. @grafico WG2 fermo salvo PNG nuovo Andrea.
-- Nessuna domanda nuova per Andrea (§7 vuota). Gate non rieseguito dal capo.
+- Turno: 3 (2026-12-13). Fase: V48 [~] Pi 400/RetroPie/60fps. Legacy 08/11+vocabolario+auto giocatore REGOLA BLOCCATA (D20 B). 60 Hz solo.
+- CP: 008/001/005/006/007 CHIUSI. CP-002/003/004 APERTI (no review indipendente) -> non chiudibili. CHK SCAMBIO_RECENTE 13/12 = auto, non peer review. Gate non rieseguito dal capo.
+- Dev 12:05: W2 drawOggettoTerra gabbiano (Y prima/return Y<0) gate_t1 exit 0 (6/6, gara 4/4, P1 IDENTICO) log gate_t1.log. NO review jr. Arretrati anche 20:16,09:42.
+- Jr 11:38: WJ1 misura_pi perm neg (ritentare, sbloccato 13/12); run_tests exit 0 ctest 28/28; WJ2 arretrato su 20:16/09:42/12:05. WJ3 core exit 0 (09:49).
+- Gf 12:49: WG2 fermo; vg3_controllo.py exit 0; 2 vg3_converti_* one-off residui in TOOLS (DEFAULT B: non cancellare senza indicazione).
+- Deleghe: dev W3 soak 6 livelli poi W4, W2 solo con misura_pi prima/dopo, no attesa review. Jr WJ1 subito poi WJ2 tutti arretrati 1 turno. Gf WG2 fermo.
+- Decisioni: D21 DEFAULT A non confermata. Q-V48-WG1 (da trascrivere ANDREA_REVIEW da Andrea/Claude): converti one-off, DEFAULT B lasciare fermi. Pi400 assente = no-regressione Mac.
+- Blocchi: review jr arretrate; misura Pi assente; ../pi fuori sglavinated_src. Nessun FINITO.
