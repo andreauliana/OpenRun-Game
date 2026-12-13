@@ -1088,9 +1088,16 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("bande_lunghe", bandeLunghe_);
         leggiSiNo("pali_variabili", paliVariabili_);
         leggiSiNo("personaggi_fumetti", personaggiFumetti_);
+        // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
+        JsonValue vcord;
+        if (jsonGet(jsonAsObject(cfg.valore()), "cordoli", vcord) && jsonIsString(vcord)) {
+            const std::string& c = jsonAsString(vcord);
+            cordoli_ = c == "tema" ? 1 : (c == "pieni" ? 2 : 0);
+        }
     }
     ren_.impostaBandeLunghe(bandeLunghe_);
     ren_.impostaPaliVariabili(paliVariabili_);
+    ren_.impostaCordoli(cordoli_);
 
     gara_ = false;
     road_.impostaBivio(false);

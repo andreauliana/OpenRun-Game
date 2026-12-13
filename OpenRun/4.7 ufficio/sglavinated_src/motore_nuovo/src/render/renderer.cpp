@@ -693,7 +693,14 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                                 : 0u;
     const u32 grassQui  = band ? tema_.erba : tema_.erbaAlt;
     const u32 road   = band ? pal_[2] : pal_[3];
-    const u32 rumbleQui = sospeso ? (band ? pal_[5] : 0xFF9A9AA6) : (band ? pal_[5] : tema_.rumbleAlt);
+    // V49 "cordoli": 0 = bianco e tema a bande (di sempre), 1 = tema e la sua
+    // ombra, 2 = tema pieno. Il parapetto dei ponti non cambia.
+    auto cordolo = [&](bool b, u32 alt) -> u32 {
+        if (cordoli_ == 1) return b ? lerpColore(alt, 0xFF000000u, 0.35f) : alt;
+        if (cordoli_ == 2) return alt;
+        return b ? pal_[5] : alt;
+    };
+    const u32 rumbleQui = sospeso ? (band ? pal_[5] : 0xFF9A9AA6) : cordolo(band, tema_.rumbleAlt);
     // V9 ∞ (24/11, lv_02_atomico giro 36): la condizione di attivazione del
     // mix di tema e' invariante per tutto il trapezio (temaOltreAttivo_ e giro_
     // non cambiano durante drawRoad). Hoistata fuori dal loop per riga: stesso
@@ -713,7 +720,7 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
     // qui: stesso u32 per riga, resa e replay IDENTICI.
     // V48 W2 (05/12, Pi 400): letto solo con rumbleMisto true (select riga);
     // altrimenti 0 mai letto. Stesso valore quando usato, resa/replay IDENTICI.
-    const u32 rumbleOltre = rumbleMisto ? (band ? pal_[5] : temaOltre_.rumbleAlt) : 0u;    // Bivio: estremi dei due rami per riga (cordoli interni nascosti dove un
+    const u32 rumbleOltre = rumbleMisto ? cordolo(band, temaOltre_.rumbleAlt) : 0u;    // Bivio: estremi dei due rami per riga (cordoli interni nascosti dove un
     // ramo e' sopra l'altro: prima si incrociavano a X in mezzo alla strada).
     const bool bivioAperto = rami == 2;
     // V9 ∞ (24/11, lv_05_spray giro 36): nasoZ serve solo nei rami bivio

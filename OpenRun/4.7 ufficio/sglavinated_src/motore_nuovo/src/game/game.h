@@ -284,6 +284,7 @@ private:
     // V49 VELOCITA (Andrea 13/12): chiavi bool di config.json, spente = come sempre.
     bool bandeLunghe_ = false;       // config.json bande_lunghe (bande da 3 segmenti)
     bool paliVariabili_ = false;     // config.json pali_variabili (road/paletti_variabili.h)
+    i32 cordoli_ = 0;                // config.json cordoli: "bianchi" 0, "tema" 1, "pieni" 2
     f32 ciglioMemoriaDurataS_ = 6.0f; // config.json ciglio_memoria_s
     f32 ciglioCrashVelocita_ = 0.45f; // config.json ciglio_crash_velocita (frazione della punta)
     std::vector<Classificato> classifica_;

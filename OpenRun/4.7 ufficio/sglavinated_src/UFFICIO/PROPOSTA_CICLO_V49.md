@@ -173,6 +173,10 @@ i paletti possono cambiare intensita' in alcuni tratti, non sempre presenti". Fa
   `misura_pi` render medio 0,24-0,29 ms (prima 0,25-0,30), p99 nel rumore, sotto il tetto.
   Avanzamento massimo alla punta ~500 u < meta' periodo (600). Video:
   `bande_paletti_prima_dopo.mp4` (file di progetto `ciclo_v49_13dic/`).
+- `cordoli` (Andrea 13/12 sera: "le strisce bianche ai lati non mi piacciono, non credo fossero
+  mai state chieste, rimuovili"): `"pieni"` in `config.json`, cordolo tutto col colore del tema.
+  Altri valori: `"tema"` (colore del tema e la sua ombra a bande), `"bianchi"` o chiave assente
+  = quelli di prima. Il parapetto dei ponti non cambia. Video `cordoli_prima_dopo.mp4`.
 - Resta: le luci a terra verso il ponte (ogni 3 segmenti, periodo 600) alla punta possono
   ancora sembrare tornare indietro; sono animate e si vedono solo vicino ai ponti.
 
@@ -265,6 +269,13 @@ i paletti possono cambiare intensita' in alcuni tratti, non sempre presenti". Fa
   diversi dalla corsa spenta, fotogrammi identici fino al primo show disegnato, replay
   identico. Costo con un personaggio a schermo: render +0,03 ms medio, +0,08 ms p99 (x86).
   Video: `personaggi_fumetti.mp4`. Resta ad Andrea: disegnare le pose (scelta B).
+- **[MOTORE] V49-TERRENO, chiave `fondi_variabili` (Andrea 13/12 sera):** una o due varianti
+  di fondo stradale da alternare alle bande che sfarfallano (per esempio lastre di cemento o
+  porfido, come il ponte ha il suo impalcato), solo in zone designate attorno a incroci e bivi
+  gia' presenti ("simil GTA"); acqua in mezzo al percorso dove ha senso nei livelli (canale
+  sotto un ponte basso, guado allagato in citta'); piu' elementi su misura per livello. Le
+  zone si scrivono in `livello.json` (campo nuovo, assente = come oggi). Fine: Regola 1,
+  `percorso` e `gara` IDENTICI a chiave spenta, `misura_pi` entro il tetto, screenshot per zona.
 - **[MOTORE] V49-CITTA, chiave `citta_viva`:** solo nelle zone attorno a bivi e incroci
   esistenti: via che si stringe tra le facciate, chicane tra due isolati, incrocio doppio,
   gente sul marciapiede che attraversa o chiacchiera, auto che esce da un passo carraio.
