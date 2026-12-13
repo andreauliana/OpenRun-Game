@@ -359,6 +359,8 @@ public:
     void impostaMenuV49(bool decorato, bool radio, bool jingle); // come le chiavi, per i gate
     void impostaAudioV49(bool wickedChiara, bool botto) { voceWickedChiara_ = wickedChiara; bottoIncidente_ = botto; }
     void impostaCameraMobile(bool c) { cameraMobile_ = c; road_.impostaCameraMobile(c); }
+    void impostaPubblicoIncroci(bool p) { pubblicoIncroci_ = p; preparaPubblicoIncroci(); }
+    const std::vector<SpriteInstance>& pubblicoIncroci() const { return pubblicoIncrocio_; }
 private:
     bool menuDecorato_ = false, menuRadio_ = false, jingleRadio_ = false;
     SfondoMenu sfondoMenu_;
@@ -432,6 +434,8 @@ private:
     f32 sgommataTenutaS_ = 0.0f;    // V49: secondi di sgommata tenuta al limite
     bool bottoIncidente_ = false;   // V49: ogni incidente suona la botta
     bool cameraMobile_ = false;     // V49: orizzonte piu' mobile (road/camera_mobile.cpp)
+    bool pubblicoIncroci_ = false;  // V49: gruppi riciclati agli incroci (game/pubblico_incroci.cpp)
+    std::vector<SpriteInstance> pubblicoIncrocio_; // ordinata per worldZ
     f32 voceSterzoAttesaS_ = 0.0f; // secondi prima che possa ripartire
     Rng rndVoce_{0x2545F491u};     // tiro a sorte (mai riseminato: scorre tra le gare) della voce (evento raro, Andrea 18/11)
     f32 posaLivello_ = 0.0f;       // posa mostrata, -4..4: passa per le pose di mezzo (sx2/dx2)
@@ -654,6 +658,8 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     Rng rndIncrocio_{7u};
     void aggiornaIncroci(f32 dt);
     void aggiungiSpriteIncroci();
+    void preparaPubblicoIncroci();  // V49 pubblico_incroci
+    void aggiungiPubblicoIncroci();
     void urtoIncrocio(AutoIncrocio& a);
     // Pausa (Andrea 08/11): Start da solo (pad) o Invio (tastiera) in gara.
     // Si decide al rilascio di Start, cosi' Start+B (radio) e Select+Start
