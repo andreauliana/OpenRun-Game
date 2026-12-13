@@ -343,6 +343,11 @@ public:
     //   tratti (road/paletti_variabili.h, la stessa regola dell'urto in Game).
     void impostaBandeLunghe(bool attive) { bandeLunghe_ = attive; }
     void impostaPaliVariabili(bool attivi) { paliVariabili_ = attivi; }
+    // V49 chiave "cordoli" (Andrea 13/12: "le strisce bianche ai lati ad alta
+    // velocita' non mi piacciono"): 0 bianchi (di sempre: bianco e colore del
+    // tema a bande), 1 tema (colore del tema e la sua ombra, niente bianco),
+    // 2 pieni (solo colore del tema). Ponti e rampe restano col parapetto.
+    void impostaCordoli(i32 tipo) { cordoli_ = (tipo >= 0 && tipo <= 2) ? tipo : 0; }
     const Sprite* risolviPosa(i32 posa, bool& specchia, f32& sterzoResiduo) const;
     void clearGiocatoreSprite() {
         for (Sprite& s : giocatoreSprites_) s = Sprite{};
@@ -515,6 +520,7 @@ private:
     i32 nPaliAbbattuti_ = 0;
     bool bandeLunghe_ = false;   // V49 chiave "bande_lunghe"
     bool paliVariabili_ = false; // V49 chiave "pali_variabili"
+    i32 cordoli_ = 0;            // V49 chiave "cordoli": 0 bianchi, 1 tema, 2 pieni
     static constexpr i32 BAND_SEGS_LUNGHE = 3;   // bande lunghe: periodo 6 segmenti (1200 unita')
     // Dintorni del ponte e transizioni (Andrea 07/11).
     void drawPila(const Road::ProjectedSeg& p);                 // pila del viadotto sotto le rampe

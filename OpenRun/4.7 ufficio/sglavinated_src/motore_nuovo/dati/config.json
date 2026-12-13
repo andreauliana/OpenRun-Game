@@ -11,5 +11,6 @@
   "tempo_extra_fattore": 0.8,
   "bande_lunghe": true,
   "pali_variabili": true,
-  "personaggi_fumetti": true
+  "personaggi_fumetti": true,
+  "cordoli": "pieni"
 }
