@@ -26,6 +26,8 @@ void ShowManager::reset(u32 seed) {
     inattivitaArmata_ = false;
     garaVista_ = false;
     rotRampa_ = 0;
+    fermoPending_ = false;
+    rotFermo_ = 0;
 }
 
 void ShowManager::cambiaStage() {
@@ -38,6 +40,7 @@ void ShowManager::cambiaStage() {
     crashPending_ = false;
     inattivitaArmata_ = false;
     rotRampa_ = 0;
+    fermoPending_ = false;
     tempoStageS_ = tempoS_;
     tempoUltimoShowS_ = tempoS_;
 }
@@ -170,6 +173,22 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
         }
         ufo_.aggiorna(tempoS_, show_.attivo);
         return show_;
+    }
+
+    // V49 personaggi_fumetti: auto ferma in gara. Solo se il nucleo ha
+    // chiamato fermo() (chiave accesa); l'incidente ha la precedenza.
+    if (fermoPending_) {
+        fermoPending_ = false;
+        if (in.inGara && !(show_.attivo && show_.origine == OrigineShow::Crash)) {
+            const bool gesu = (rotFermo_++ & 1u) != 0u;
+            if (gesu)
+                avviaShow(tempoS_, Personaggio::Gesu, OrigineShow::Fermo,
+                          sel_.scegli(TabId::J, tabelle::jtab, 32));
+            else
+                avviaShow(tempoS_, Personaggio::Gianni, OrigineShow::Fermo, fraseInattivita());
+            ufo_.aggiorna(tempoS_, show_.attivo);
+            return show_;
+        }
     }
 
     // 8) Nessun show a schermo, gara in corso, guardie di partenza OK.

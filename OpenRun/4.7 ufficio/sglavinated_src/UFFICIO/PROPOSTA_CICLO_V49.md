@@ -249,11 +249,22 @@ i paletti possono cambiare intensita' in alcuni tratti, non sempre presenti". Fa
   Rischio medio-alto (seconda simulazione). Aspetta la scelta D.
 
 ### Nuovi blocchi chiesti da Andrea il 13/12 sera
-- **[MOTORE] V49-PERSONAGGI-FERMO (adesso, Claude in PR #151):** "e' ora di implementare i
-  personaggi e i fumetti": a macchina ferma arriva Gesu' o la foglia Gianni con il fumetto,
-  come nella prima versione (v85c: inattivita' -> Gianni, incidente -> Gesu'). Chiave nuova,
-  spenta = gioco identico. Gli sprite li disegna Andrea; senza i suoi PNG si usa la resa
-  di oggi del segnale personaggi, nessuna grafica inventata.
+- **[MOTORE] V49-PERSONAGGI-FERMO — FATTO da Claude 13/12 (PR #151), chiave `personaggi_fumetti`
+  (accesa):** "e' ora di implementare i personaggi e i fumetti" / "a macchina ferma arriva Gesu'
+  oppure la foglia Gianni, come nella prima versione". Si disegnano gli show che la logica
+  (`gameplay/show.*`) calcolava gia' senza disegnarli: incidente -> Gesu', uscita di strada e
+  inattivita' -> Gianni, e il nuovo show "fermo" (3 s da fermo in gara: Gianni, alla sosta dopo
+  Gesu', a turno). Fumetto bianco col bordo scuro e la coda, testo di `dati/frasi.json` col font
+  dell'HUD. I periodici (ogni ~4 s) restano non disegnati. Personaggio: le pose di Andrea in
+  `dati/sprite_raw/personaggi/<gianni|gesu>/pose_NN.sglraw` (Gianni 00-07, Gesu' 00-03, indice 0
+  trasparente, piedi in basso al centro del riquadro 72x88 / 72x96); finche' non ci sono, il
+  cubetto del segnale dell'11/11 (verde Gianni, blu Gesu') come segnaposto dichiarato. Nuovi
+  file `render/scena_personaggi.*`; `OrigineShow::Fermo` e `ShowManager::fermo()` aggiunti.
+  Prove: chiave assente = 43.200 fotogrammi identici a main; gate nuovo `gate_personaggi`
+  (ctest 29/29): Gianni alla prima sosta, Gesu' alla seconda, fumetto con testo, ~2700 pixel
+  diversi dalla corsa spenta, fotogrammi identici fino al primo show disegnato, replay
+  identico. Costo con un personaggio a schermo: render +0,03 ms medio, +0,08 ms p99 (x86).
+  Video: `personaggi_fumetti.mp4`. Resta ad Andrea: disegnare le pose (scelta B).
 - **[MOTORE] V49-CITTA, chiave `citta_viva`:** solo nelle zone attorno a bivi e incroci
   esistenti: via che si stringe tra le facciate, chicane tra due isolati, incrocio doppio,
   gente sul marciapiede che attraversa o chiacchiera, auto che esce da un passo carraio.
