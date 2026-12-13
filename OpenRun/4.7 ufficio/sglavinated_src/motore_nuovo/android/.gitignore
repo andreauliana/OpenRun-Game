@@ -1,0 +1,8 @@
+# Generati dalla build Android (rigenerabili)
+.gradle/
+build/
+app/build/
+app/.cxx/
+local.properties
+# Sorgenti SDL2 scaricati da prepara_sdl.sh
+terzeparti/
