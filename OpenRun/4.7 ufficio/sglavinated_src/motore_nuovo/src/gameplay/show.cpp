@@ -26,6 +26,9 @@ void ShowManager::reset(u32 seed) {
     inattivitaArmata_ = false;
     garaVista_ = false;
     rotRampa_ = 0;
+    fermoPending_ = false;
+    uscitaContata_ = false;
+    rotFermo_ = 0;
 }
 
 void ShowManager::cambiaStage() {
@@ -38,6 +41,8 @@ void ShowManager::cambiaStage() {
     crashPending_ = false;
     inattivitaArmata_ = false;
     rotRampa_ = 0;
+    fermoPending_ = false;
+    uscitaContata_ = false;
     tempoStageS_ = tempoS_;
     tempoUltimoShowS_ = tempoS_;
 }
@@ -112,7 +117,11 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
     tempoS_ += in.dt;
 
     // 1) Decadimento escalation (20 s puliti -> -1 errore).
-    esc_.aggiorna(in.frame, cfg_.decadimentoErrori);
+    // V49 coerente: decadimentoErrori e' in secondi -> fotogrammi alla frequenza di gioco.
+    if (coerente_ && in.dt > 0.0f)
+        esc_.aggiorna(in.frame, static_cast<u32>(cfg_.decadimentoErrori / in.dt + 0.5f));
+    else
+        esc_.aggiorna(in.frame, cfg_.decadimentoErrori);
 
     // 2) Inizio gara: ci serve per la guardia minGaraS.
     if (in.inGara && !garaVista_) {
@@ -141,11 +150,15 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
         if (tempoOffRoadS_ >= cfg_.offRoadSoglia) {
             offRoadPending_ = true;
             tempoOffRoadAttesaS_ = tempoS_; // attesa 5 s prima di servire (v85c SBORDATA)
-            esc_.notificaUscitaStrada(in.frame);
+            // V49 coerente: una sola notifica per uscita (prima una a ogni
+            // frame fuori strada: escalation al massimo in pochi frame).
+            if (!coerente_ || !uscitaContata_) esc_.notificaUscitaStrada(in.frame);
+            uscitaContata_ = true;
             tempoIdleS_ = 0; // "nessun off-road" vale anche per l'inattivita'
         }
     } else if (!in.offRoad) {
         tempoOffRoadS_ = 0;
+        uscitaContata_ = false;
     }
 
     // 6) Inattivita': 10 s senza tasti in gara; una volta per pausa (si riarma
@@ -166,8 +179,35 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
         if (in.inGara) {
             offRoadPending_ = false;
             tempoOffRoadS_ = 0;
+            if (coerente_) esc_.notificaCrash(in.frame); // V49: l'incidente e' un errore
             avviaShow(tempoS_, Personaggio::Gesu, OrigineShow::Crash, fraseCrash());
         }
+        ufo_.aggiorna(tempoS_, show_.attivo);
+        return show_;
+    }
+
+    // V49 personaggi_fumetti: auto ferma in gara. Solo se il nucleo ha
+    // chiamato fermo() (chiave accesa); l'incidente ha la precedenza.
+    if (fermoPending_) {
+        fermoPending_ = false;
+        if (in.inGara && !(show_.attivo && show_.origine == OrigineShow::Crash)) {
+            const bool gesu = (rotFermo_++ & 1u) != 0u;
+            if (gesu)
+                avviaShow(tempoS_, Personaggio::Gesu, OrigineShow::Fermo,
+                          sel_.scegli(TabId::J, tabelle::jtab, 32));
+            else
+                avviaShow(tempoS_, Personaggio::Gianni, OrigineShow::Fermo, fraseInattivita());
+            ufo_.aggiorna(tempoS_, show_.attivo);
+            return show_;
+        }
+    }
+
+    // V49 coerente: l'inattivita' passa sopra a uno show periodico.
+    if (coerente_ && in.inGara && inattivitaArmata_ && tempoIdleS_ >= cfg_.inattivitaSoglia &&
+        prontoPerShow(tempoS_) && (!show_.attivo || show_.origine == OrigineShow::Periodico)) {
+        inattivitaArmata_ = false;
+        tempoIdleS_ = 0;
+        avviaShow(tempoS_, Personaggio::Gianni, OrigineShow::Inattivita, fraseInattivita());
         ufo_.aggiorna(tempoS_, show_.attivo);
         return show_;
     }

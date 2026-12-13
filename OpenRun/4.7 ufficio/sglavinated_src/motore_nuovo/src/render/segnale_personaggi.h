@@ -24,4 +24,9 @@ constexpr f32 SEGNALE_FERMO_V = 0.5f;    // sotto questa velocita' l'auto e' fer
 // t = secondi da quando il segnale e' partito, k = 0..1 (comparsa/uscita).
 void disegnaSegnalePersonaggi(Framebuffer& fb, f32 t, f32 k);
 
+// V49 personaggi_fumetti: un solo cubetto (verde Gianni, blu Gesu') centrato
+// in (cx, cy), che gira come nel segnale. E' il segnaposto dichiarato del
+// personaggio finche' non ci sono le pose disegnate da Andrea.
+void disegnaCubettoPersonaggio(Framebuffer& fb, i32 cx, i32 cy, f32 t, bool gesu, f32 k);
+
 } // namespace sgl

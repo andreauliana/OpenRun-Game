@@ -64,6 +64,8 @@ add_library(sglavinated_core
     src/render/partenza.cpp
     src/render/segnale_personaggi.h
     src/render/segnale_personaggi.cpp
+    src/render/scena_personaggi.h
+    src/render/scena_personaggi.cpp
     src/input/pad.h
     src/audio/mixer.h
     src/audio/mixer.cpp
@@ -282,7 +284,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/test/prova_gate.cpp")
 
         # FORK1 (25/10): bivio_uscita, bivio_bordi, tema_transizione. DECO1 (26/10): decorazioni.
         # R2 (27/10): ciclo (Splash -> Menu -> Gara -> FineTempo -> Risultati -> Menu).
-        foreach(mode accelerazione crash sterzo curve gara urto bivio_uscita bivio_centro bivio_bordi tema_transizione decorazioni ciclo traffico corsie tratti demo)
+        foreach(mode accelerazione crash sterzo curve gara urto bivio_uscita bivio_centro bivio_bordi tema_transizione decorazioni ciclo traffico corsie tratti demo personaggi)
             add_test(
                 NAME gate_${mode}
                 COMMAND prova_gate "${GATE_TEST_OUTPUT}/${mode}" lv_01_neon ${mode}

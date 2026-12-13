@@ -35,6 +35,7 @@
 //            4 cwd errata | 5 caso di prova non superato | 11 espansione tracciato non coerente |
 //            13 percorso poco vario o non guidabile | 14 gara a tappe non completa
 //            19 urto con avversario non superato
+//            42 personaggi e fumetti (V49 personaggi_fumetti) non superato
 #include <cstdint>
 using i32 = std::int32_t;
 #include "game/game.h"
@@ -4614,6 +4615,202 @@ bool verificaSegnalePersonaggi() {
     return errori == 0;
 }
 
+// --- Gate personaggi (V49 personaggi_fumetti, Andrea 13/12) ---
+// "A macchina ferma arriva Gesu' oppure la foglia Gianni": lv_01, gas 8 s,
+// freno fino a fermo, poi fermo. Con la chiave accesa: entro 1 s dal segnale
+// (3 s da fermo) parte lo show "fermo" di Gianni, il fumetto ha testo, sta
+// nello schermo e lascia pixel diversi dalla stessa corsa a chiave spenta;
+// alla sosta dopo tocca a Gesu'. Chiave spenta: mai uno show "fermo" e
+// fotogrammi identici alla corsa accesa fino all'arrivo del personaggio.
+// Due corse accese uguali: replay identico.
+struct CorsaPersonaggi {
+    std::vector<u32> hash;
+    std::vector<gameplay::OrigineShow> origine; // show disegnabile del frame (diagnosi)
+    i32 primoFermo = -1;                 // frame del primo show "fermo"
+    gameplay::Personaggio chi1 = gameplay::Personaggio::Nessuno, chi2 = gameplay::Personaggio::Nessuno;
+    i32 frameBolla = -1;                 // primo frame col fumetto del primo show "fermo"
+    gameplay::ScenaShow bolla{};
+    std::string riga1, riga2;            // testo copiato: la Game della corsa non c'e' piu'
+    std::vector<u32> fbBolla;            // fotogramma al frameBolla
+    i32 showFermo = 0;                   // quanti show "fermo" sono partiti
+};
+
+static CorsaPersonaggi corsaPersonaggi(bool accesi) {
+    CorsaPersonaggi c;
+    Game game(12345u);
+    caricaSponsor(game); caricaRivali(game);
+    game.init("lv_01_neon");
+    game.impostaPersonaggiFumetti(accesi);
+    const i32 hz = game.frequenzaHz();
+    u64 prec = 0;
+    bool eraFermo = false;
+    // gas 8 s, freno 4 s, fermo 7 s; gas 4 s, freno 4 s, fermo 7 s
+    const i32 fasi[6] = {8, 4, 7, 4, 4, 7};
+    const u64 tasti[6] = {Pad::A, Pad::Down, 0, Pad::A, Pad::Down, 0};
+    i32 f = 0;
+    for (i32 k = 0; k < 6; ++k)
+        for (i32 j = 0; j < fasi[k] * hz; ++j, ++f) {
+            Pad pad{};
+            pad.held = tasti[k];
+            pad.pressed = pad.held & ~prec;
+            pad.released = prec & ~pad.held;
+            prec = pad.held;
+            game.setInput(pad);
+            game.update();
+            game.render();
+            c.hash.push_back(game.frameHash());
+            const gameplay::ScenaShow& sc = game.scenaShow();
+            c.origine.push_back(sc.personaggioVisibile ? sc.origine : gameplay::OrigineShow::Nessuna);
+            const bool fermo = sc.personaggioVisibile && sc.origine == gameplay::OrigineShow::Fermo;
+            if (fermo && !eraFermo) {
+                ++c.showFermo;
+                if (c.showFermo == 1) { c.primoFermo = f; c.chi1 = sc.personaggio; }
+                if (c.showFermo == 2) c.chi2 = sc.personaggio;
+            }
+            eraFermo = fermo;
+            if (fermo && c.showFermo == 1 && c.frameBolla < 0 && sc.bollaVisibile) {
+                c.frameBolla = f;
+                c.bolla = sc;
+                c.riga1 = sc.linea1 ? sc.linea1 : "";
+                c.riga2 = sc.linea2 ? sc.linea2 : "";
+                c.fbBolla.assign(game.fb().data(), game.fb().data() + Framebuffer::WIDTH * Framebuffer::HEIGHT);
+            }
+        }
+    return c;
+}
+
+// Show coerenti (V49, chiave accesa): l'escalation sale con gli errori
+// ripetuti (incidenti e uscite di strada, una volta per uscita) e non salta
+// al massimo con la prima uscita; chi guida pulito resta a 0; "10 s senza
+// tasti" fa arrivare Gianni. Pilota "bordi": va a destra e sinistra oltre i
+// paletti a fasi di 4 s; pilota "pulito": centro strada. Poi 20 s senza tasti.
+struct CorsaCoerenza {
+    i32 maxLivello = 0;
+    i32 frameLivello1 = -1, frameLivello3 = -1;
+    i32 inattivita = 0;
+};
+
+static CorsaCoerenza corsaCoerenza(bool accesi, bool bordi) {
+    CorsaCoerenza c;
+    Game game(20261015u);
+    caricaSponsor(game); caricaRivali(game);
+    game.abilitaPartenza(true);
+    game.init("lv_01_neon");
+    game.impostaPersonaggiFumetti(accesi);
+    const i32 hz = game.frequenzaHz();
+    u64 prec = 0;
+    f32 ultimoInizio = -1.0f;
+    for (i32 f = 0; f < 90 * hz; ++f) {
+        Pad pad{};
+        if (f < 70 * hz) {
+            pad.held = Pad::A;
+            const i32 fase = (f / (4 * hz)) % 3;
+            const f32 b = !bordi || fase == 0 ? 0.0f : (fase == 1 ? 1000.0f : -1000.0f);
+            const f32 x = game.state().playerX;
+            if (x > b + 120.0f) pad.held |= Pad::Left; else if (x < b - 120.0f) pad.held |= Pad::Right;
+        }
+        pad.pressed = pad.held & ~prec;
+        pad.released = prec & ~pad.held;
+        prec = pad.held;
+        game.setInput(pad);
+        game.update();
+        const i32 liv = game.livelloEscalationShow();
+        if (liv > c.maxLivello) c.maxLivello = liv;
+        if (liv >= 1 && c.frameLivello1 < 0) c.frameLivello1 = f;
+        if (liv >= 3 && c.frameLivello3 < 0) c.frameLivello3 = f;
+        const DatiShow& ds = game.showInCorso();
+        if (ds.attivo && ds.tempoInizio != ultimoInizio) {
+            ultimoInizio = ds.tempoInizio;
+            if (ds.origine == gameplay::OrigineShow::Inattivita) ++c.inattivita;
+        }
+    }
+    return c;
+}
+
+static i32 verificaCoerenzaShow() {
+    i32 errori = 0;
+    auto viola = [&](const char* m) { std::printf("personaggi: VIOLAZIONE %s\n", m); ++errori; };
+    const CorsaCoerenza bordi = corsaCoerenza(true, true);
+    const CorsaCoerenza pulito = corsaCoerenza(true, false);
+    const CorsaCoerenza legacy = corsaCoerenza(false, true);
+    if (bordi.maxLivello < 1) viola("escalation ferma a 0 con errori ripetuti");
+    if (bordi.frameLivello1 >= 0 && bordi.frameLivello3 >= 0 && bordi.frameLivello3 - bordi.frameLivello1 < 5 * 60)
+        viola("escalation da 1 a 3 in meno di 5 s");
+    if (pulito.maxLivello != 0) viola("escalation sopra 0 guidando pulito");
+    if (pulito.inattivita < 1) viola("10 s senza tasti e Gianni non arriva");
+    std::printf("personaggi: escalation bordi max %d (1 al frame %d, 3 al frame %d), pulito max %d, inattivita' %d; "
+                "chiave spenta: max %d (1 al frame %d, 3 al frame %d), inattivita' %d\n",
+                bordi.maxLivello, bordi.frameLivello1, bordi.frameLivello3, pulito.maxLivello, pulito.inattivita,
+                legacy.maxLivello, legacy.frameLivello1, legacy.frameLivello3, legacy.inattivita);
+    return errori;
+}
+
+static bool verificaPersonaggiFumetti(const std::string& outDir) {
+    std::filesystem::create_directories(outDir);
+    const CorsaPersonaggi a = corsaPersonaggi(true);
+    const CorsaPersonaggi a2 = corsaPersonaggi(true);
+    const CorsaPersonaggi b = corsaPersonaggi(false);
+    i32 errori = 0;
+    auto viola = [&](const char* m) { std::printf("personaggi: VIOLAZIONE %s\n", m); ++errori; };
+    if (a.hash != a2.hash) viola("due corse accese diverse (replay)");
+    errori += verificaCoerenzaShow();
+    if (b.showFermo != 0) viola("show 'fermo' con la chiave spenta");
+    if (a.showFermo < 2) viola("meno di due show 'fermo' in due soste");
+    if (a.chi1 != gameplay::Personaggio::Gianni) viola("alla prima sosta non arriva Gianni");
+    if (a.chi2 != gameplay::Personaggio::Gesu) viola("alla seconda sosta non arriva Gesu'");
+    // Il primo show "fermo" parte dopo ~3 s da fermo: tra 12 e 19 s di corsa.
+    const i32 hz = 60;
+    if (a.primoFermo < 12 * hz || a.primoFermo > 19 * hz) viola("primo show 'fermo' fuori tempo");
+    // Fino al primo show disegnato (incidente, uscita di strada, inattivita'
+    // o fermo; i periodici no) i fotogrammi accesi e spenti sono identici.
+    i32 primoShow = -1;
+    for (size_t f = 0; f < a.origine.size() && primoShow < 0; ++f)
+        if (a.origine[f] != gameplay::OrigineShow::Nessuna && a.origine[f] != gameplay::OrigineShow::Periodico)
+            primoShow = (i32)f;
+    if (primoShow < 0) viola("nessuno show disegnato");
+    else std::printf("personaggi: primo show disegnato al frame %d (%s)\n", primoShow, gameplay::nome(a.origine[(size_t)primoShow]));
+    if (primoShow > 0) {
+        for (i32 f = 0; f < primoShow && f < (i32)b.hash.size(); ++f)
+            if (a.hash[(size_t)f] != b.hash[(size_t)f]) {
+                std::printf("personaggi: primo fotogramma diverso %d (show %s)\n", f, gameplay::nome(a.origine[(size_t)f]));
+                viola("fotogrammi diversi prima del personaggio");
+                break;
+            }
+    }
+    i32 diversi = 0;
+    if (a.frameBolla < 0) {
+        viola("il fumetto non compare");
+    } else {
+        const gameplay::ScenaShow& sc = a.bolla;
+        if (sc.righe == 0 || a.riga1.empty()) viola("fumetto senza testo");
+        if (sc.bollaX < 0 || sc.bollaX + sc.bollaW > Framebuffer::WIDTH) viola("fumetto fuori dallo schermo");
+        // pixel diversi dalla corsa spenta nello stesso fotogramma (personaggio + fumetto)
+        // la corsa spenta e' deterministica: si rifa' fino a frameBolla
+        Game g(12345u); caricaSponsor(g); caricaRivali(g); g.init("lv_01_neon");
+        g.impostaPersonaggiFumetti(false);
+        const i32 fasi[6] = {8, 4, 7, 4, 4, 7};
+        const u64 tasti[6] = {Pad::A, Pad::Down, 0, Pad::A, Pad::Down, 0};
+        u64 prec = 0; i32 f = 0;
+        for (i32 k = 0; k < 6 && f <= a.frameBolla; ++k)
+            for (i32 j = 0; j < fasi[k] * hz && f <= a.frameBolla; ++j, ++f) {
+                Pad pad{}; pad.held = tasti[k];
+                pad.pressed = pad.held & ~prec; pad.released = prec & ~pad.held; prec = pad.held;
+                g.setInput(pad); g.update(); g.render();
+            }
+        const u32* pb = g.fb().data();
+        for (i32 i = 0; i < Framebuffer::WIDTH * Framebuffer::HEIGHT; ++i)
+            if (a.fbBolla[(size_t)i] != pb[i]) ++diversi;
+        if (diversi < 300) viola("personaggio e fumetto quasi invisibili");
+        salvaPPM(outDir + "/personaggi_fermo_gianni.ppm", a.fbBolla.data(), Framebuffer::WIDTH, Framebuffer::HEIGHT);
+        std::printf("personaggi: fumetto \"%s / %s\" in %d,%d %dx%d, %d pixel diversi dalla corsa spenta\n",
+                    a.riga1.c_str(), a.riga2.c_str(), sc.bollaX, sc.bollaY, sc.bollaW, sc.bollaH, diversi);
+    }
+    std::printf("personaggi: show fermo %d (primo al frame %d, %s poi %s), replay %s, %d errori\n",
+                a.showFermo, a.primoFermo, gameplay::nome(a.chi1), gameplay::nome(a.chi2),
+                a.hash == a2.hash ? "IDENTICO" : "DIVERSO", errori);
+    return errori == 0;
+}
+
 // --- Gate demo (Andrea 04/12): menu fermo -> demo guidata da sola -> menu ---
 // 1) nel menu, senza input, la demo non parte prima di DEMO_ATTESA_S e parte
 //    subito dopo; 2) il pilota automatico avanza davvero; 3) un tasto chiude
@@ -4686,7 +4883,7 @@ int main(int argc, char** argv) {
     // "--help" & co. are not an output folder (an agent created "--help/" by mistake).
     if (argc > 1 && argv[1][0] == '-') {
         std::printf("uso: prova_gate [cartella_out=UFFICIO/out/debugger] [livello=lv_01_neon] [modo=smoke] [hz=60]\n");
-        std::printf("modi: smoke percorso gara curve sterzo crash accelerazione screenshot pali sportellata frequenza frequenza_confronto soak motore json replay crt partenza paesaggio\n");
+        std::printf("modi: smoke percorso gara curve sterzo crash accelerazione screenshot pali sportellata frequenza frequenza_confronto soak motore json replay crt partenza paesaggio personaggi\n");
         return 0;
     }
     const std::string outDir = argc > 1 ? argv[1] : "UFFICIO/out/debugger";
@@ -4983,6 +5180,12 @@ int main(int argc, char** argv) {
         const bool ok = verificaClassificaFinta();
         std::printf("%s\n", ok ? "GATE CLASSIFICA OK" : "FALLITO: classifica_finta.json");
         return ok ? 0 : 38;
+    }
+
+    if (modo == "personaggi") {
+        const bool ok = verificaPersonaggiFumetti(outDir);
+        std::printf("%s\n", ok ? "GATE PERSONAGGI OK" : "FALLITO: personaggi e fumetti (V49)");
+        return ok ? 0 : 42;
     }
 
     if (modo == "segnale") {

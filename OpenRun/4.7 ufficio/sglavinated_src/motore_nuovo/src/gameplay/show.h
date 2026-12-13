@@ -92,6 +92,25 @@ public:
     // aggiorna() sostituisce qualsiasi show in corso (crash -> sempre Gesu').
     void crash();
 
+    // V49 personaggi_fumetti (Andrea 13/12, "a macchina ferma arriva Gesu'
+    // oppure la foglia Gianni, come nella prima versione"): il nucleo chiama
+    // una volta quando l'auto resta ferma in gara. Al prossimo aggiorna() parte
+    // lo show "fermo" (Gianni con le frasi dell'inattivita', poi Gesu', a turno),
+    // sopra a uno show periodico ma mai sopra a quello di un incidente.
+    // Mai chiamata = comportamento di sempre.
+    void fermo() { fermoPending_ = true; }
+
+    // V49 personaggi_fumetti, show coerenti (Andrea 13/12: "togli le
+    // incoerenze logiche di gioco"). Spento = regole di sempre. Acceso:
+    // - l'incidente conta come errore per l'escalation (prima solo le uscite);
+    // - l'oblio degli errori e' in secondi (decadimentoErrori), non in fotogrammi
+    //   (prima 12.0 arrivava come 12 fotogrammi: l'escalation non saliva mai);
+    // - "10 s senza tasti -> Gianni" scatta anche sopra uno show periodico
+    //   (prima i periodici occupavano sempre la scena e non scattava mai);
+    // - un'uscita di strada si conta una volta sola (prima a ogni frame fuori
+    //   strada: bastava un'uscita per portare l'escalation al massimo).
+    void impostaCoerente(bool c) { coerente_ = c; }
+
     // Avanza di un frame e restituisce lo show attivo (o vuoto).
     const DatiShow& aggiorna(const StatoGameplayInput& in);
 
@@ -126,6 +145,10 @@ private:
     bool inattivitaArmata_ = false; // serve un input per riarmare (una volta per pausa)
     bool garaVista_ = false;
     u32 rotRampa_ = 0;         // contatore alternanza Gianni/Gesu' ai livelli 1-2
+    bool fermoPending_ = false; // V49: show "fermo" richiesto dal nucleo
+    bool coerente_ = false;     // V49: regole coerenti (impostaCoerente)
+    bool uscitaContata_ = false; // V49 coerente: questa uscita di strada e' gia' contata
+    u32 rotFermo_ = 0;          // V49: a turno Gianni (pari) e Gesu' (dispari)
 
     void avviaShow(f32 tempoS, Personaggio p, OrigineShow o, u32 idFrase);
     void chiudiShow();
