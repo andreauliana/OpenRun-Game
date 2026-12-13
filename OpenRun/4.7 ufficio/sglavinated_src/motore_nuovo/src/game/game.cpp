@@ -1151,6 +1151,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("voce_wicked_chiara", voceWickedChiara_);
         leggiSiNo("botto_incidente", bottoIncidente_);
         leggiSiNo("camera_mobile", cameraMobile_);
+        leggiSiNo("pubblico_incroci", pubblicoIncroci_);
         // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
         JsonValue vcord;
         if (jsonGet(jsonAsObject(cfg.valore()), "cordoli", vcord) && jsonIsString(vcord)) {
@@ -3317,6 +3318,7 @@ void Game::render() {
         }
         aggiungiVisibili(supporto_);
     }
+    if (pubblicoIncroci_) aggiungiPubblicoIncroci(); // V49: gente ai marciapiedi degli incroci
     ren_.drawSprites(scenaSprites_, road_.playerZ, (f32)road_.totalLength());
     const bool steeringLeft = !arrivo_ && (input_.held & Pad::Left) != 0;
     const bool steeringRight = !arrivo_ && (input_.held & Pad::Right) != 0;
@@ -4068,7 +4070,9 @@ void Game::ordinaSpriteFissi() {
     auto perZ = [](const SpriteInstance& a, const SpriteInstance& b) { return a.worldZ < b.worldZ; };
     std::stable_sort(cartelloni_.begin(), cartelloni_.end(), perZ);
     std::stable_sort(oggettiStrada_.begin(), oggettiStrada_.end(), perZ);
-    scenaSprites_.reserve(RIVALI + TRAFFICO + AUTO_INCROCIO + 8 + cartelloni_.size() + oggettiStrada_.size()); // zero alloc per frame
+    preparaPubblicoIncroci(); // V49 pubblico_incroci (game/pubblico_incroci.cpp); chiave spenta = vuoto
+    scenaSprites_.reserve(RIVALI + TRAFFICO + AUTO_INCROCIO + 8 + cartelloni_.size() + oggettiStrada_.size()
+                          + pubblicoIncrocio_.size()); // zero alloc per frame
 }
 
 void Game::aggiungiVisibili(const std::vector<SpriteInstance>& fissi) {

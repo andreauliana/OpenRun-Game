@@ -45,6 +45,7 @@ add_library(sglavinated_core
     src/road/road.h
     src/road/road.cpp
     src/road/camera_mobile.cpp
+    src/game/pubblico_incroci.cpp
     src/render/framebuffer.h
     src/render/framebuffer.cpp
     src/render/palette.h
