@@ -47,9 +47,16 @@ void crtSbava(const u32* src, u32* dst, i32 w, i32 h) {
     // V48-W2: il controllo `x + 1 < w` era dentro il ciclo piu' caldo
     // (w*h pixel per frame). Si specializza l'ultima colonna: output identico.
     if (w <= 0 || h <= 0) return;
+    // V48 W2 (13/12, Pi 400): offset di riga calcolato una volta (s e d usano
+    // lo stesso w) e ultimo indice hoistato fuori dal loop y (invarianti). Stesso
+    // accesso, stessi pixel, output byte-identico. drawPlayerCar/pose/REGOLA
+    // BLOCCATA/D20 intoccate (solo CRT).
+    const i32 xLast = w - 1;
+    const size_t wSz = (size_t)w;
     for (i32 y = 0; y < h; ++y) {
-        const u32* s = src + (size_t)y * w;
-        u32* d = dst + (size_t)y * w;
+        const size_t row = (size_t)y * wSz;
+        const u32* s = src + row;
+        u32* d = dst + row;
         // V48 W2 (02/12): canali di l = s[0] e c = s[0] estratti una sola volta.
         const u32 l0 = s[0];
         u32 lr = (l0 >> 16) & 0xFFu, lg = (l0 >> 8) & 0xFFu, lb = l0 & 0xFFu;
@@ -61,7 +68,7 @@ void crtSbava(const u32* src, u32* dst, i32 w, i32 h) {
         // lettura di s per pixel. Stessi l/c/r per ogni x, stessi canali, output
         // byte-identico; ultima colonna invariata.
         // Per x in [0, w-2] il vicino destro esiste sempre: nessun branch.
-        for (i32 x = 0; x + 1 < w; ++x) {
+        for (i32 x = 0; x < xLast; ++x) {
             const u32 r = s[x + 1];
             const u32 rr = (r >> 16) & 0xFFu, rg = (r >> 8) & 0xFFu, rb = r & 0xFFu;
             d[x] = canali3Da(lr, lg, lb, cr, cg, cb, rr, rg, rb);
@@ -72,8 +79,7 @@ void crtSbava(const u32* src, u32* dst, i32 w, i32 h) {
         // stesso (x + 1 < w e' falso), quindi r = c. Qui cr/cg/cb sono il pixel
         // s[w-1] (per w==1 sono s[0], lo stesso pixel che il codice originale
         // rileggeva con s[x]).
-        const i32 x = w - 1;
-        d[x] = canali3Da(lr, lg, lb, cr, cg, cb, cr, cg, cb);
+        d[xLast] = canali3Da(lr, lg, lb, cr, cg, cb, cr, cg, cb);
     }
 }
 
@@ -86,13 +92,24 @@ std::vector<u32> crtMaschera(i32 w, i32 h, i32 scala) {
     for (i32 y = 0; y < mh; ++y) {
         // Ultima riga di ogni pixel del gioco = spazio tra due linee del fascio.
         const u32 riga = (scala >= 2 && y % scala == scala - 1) ? scura : 255;
-        for (i32 x = 0; x < mw; ++x) {
-            const i32 fosforo = x % 3; // 0 rosso, 1 verde, 2 blu
-            const u32 rr = (fosforo == 0 ? 255 : FOSFORO_ALTRI) * riga / 255;
-            const u32 gg = (fosforo == 1 ? 255 : FOSFORO_ALTRI) * riga / 255;
-            const u32 bb = (fosforo == 2 ? 255 : FOSFORO_ALTRI) * riga / 255;
-            m[(size_t)y * mw + x] = 0xFF000000u | (rr << 16) | (gg << 8) | bb;
+        // V48 W2 (04/12, Pi 400): il pixel dipende solo da `fosforo` = x % 3
+        // (0 rosso, 1 verde, 2 blu) e da `riga`, invarianti per riga; i tre
+        // valori distinti si calcolano una volta per riga con la STESSA
+        // espressione e lo STESSO ordine intero, poi si riempiono a triplette.
+        // Niente per-pixel `x % 3` + tre moltiplicazioni + una divisione;
+        // immagine bit per bit identica.
+        u32 px[3];
+        for (i32 f = 0; f < 3; ++f) {
+            const u32 rr = (f == 0 ? 255 : FOSFORO_ALTRI) * riga / 255;
+            const u32 gg = (f == 1 ? 255 : FOSFORO_ALTRI) * riga / 255;
+            const u32 bb = (f == 2 ? 255 : FOSFORO_ALTRI) * riga / 255;
+            px[f] = 0xFF000000u | (rr << 16) | (gg << 8) | bb;
         }
+        u32* d = m.data() + (size_t)y * (size_t)mw;
+        i32 x = 0;
+        for (; x + 3 <= mw; x += 3) { d[x] = px[0]; d[x + 1] = px[1]; d[x + 2] = px[2]; }
+        if (x < mw) d[x] = px[0];         // resto 1 (x % 3 == 0)
+        if (x + 1 < mw) d[x + 1] = px[1]; // resto 2 (x % 3 == 1)
     }
     return m;
 }

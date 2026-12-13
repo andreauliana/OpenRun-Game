@@ -108,8 +108,17 @@ void Visualizzatore::disegna(Framebuffer& fb, i32 x0, i32 yBase) const {
             // due colori venivano rifatti tre volte per riga; ora una sola.
             // Stessa soglia Bayer per px, stesso confronto e stesso colore.
             const FasciaAltezza fascia = fasciaAltezza(k);
+            // V48 W2 (04/12, Turno 3, Pi 400): soglia(px, y) vale
+            // ((f32)BAYER[y&3][px&3] + 0.5f) / 16.0f: la riga Bayer dipende solo
+            // da y, quindi le 4 classi px&3 sono costanti per tutta la riga r.
+            // Prima la divisione float veniva rifatta per ognuno dei 3 pixel
+            // della barra; ora 4 valori per riga con la STESSA espressione,
+            // stessi operandi e stesso ordine -> stesse soglie, stesso confronto,
+            // stessi pixel, resa e replay IDENTICI. Nessuna costante di gameplay
+            // (solo HUD/spettro).
+            const f32 soglieRiga[4] = {soglia(0, y), soglia(1, y), soglia(2, y), soglia(3, y)};
             for (i32 px = x; px < x + LARGHEZZA; ++px)
-                fb.put(px, y, fascia.soglia > soglia(px, y) ? fascia.alto : fascia.basso);
+                fb.put(px, y, fascia.soglia > soglieRiga[px & 3] ? fascia.alto : fascia.basso);
         }
         // Cappello: 1 px bianco sopra la barra (con 1 px d'aria quando e' staccato).
         const i32 hp = std::min(ALTEZZA_MAX, (i32)(picco_[b] * (f32)ALTEZZA_MAX + 0.5f));

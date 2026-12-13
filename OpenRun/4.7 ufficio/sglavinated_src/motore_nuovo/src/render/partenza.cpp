@@ -40,13 +40,27 @@ void testoContornato(Renderer& ren, i32 cx, i32 cy, const char* t, u32 c, i32 sc
 void luce(Framebuffer& fb, i32 cx, i32 cy, i32 r, u32 c, bool accesa, f32 alone) {
     if (accesa && alone > 0.0f) {
         const i32 ra = r + 6;
-        for (i32 y = -ra; y <= ra; ++y)
-            for (i32 x = -ra; x <= ra; ++x) {
-                const f32 d = std::sqrt((f32)(x * x + y * y));
+        // V48 W2 (05/12, Pi 400) output-identico: `x * x` dipende SOLO dalla
+        // colonna x, ma veniva rifatto per ogni pixel della bounding box
+        // ((2*ra+1)^2 prodotti interi, fino a 3 luci per frame nel semaforo).
+        // Si scambia l'ordine dei cicli (x esterno, y interno) e si calcola
+        // `xQuad` una volta per colonna. L'intuovo `x*x + y*y` e' esatto in
+        // f32 (|x|,|y| <= 12 -> somma <= 288 << 2^24), quindi
+        // `(f32)(x*x + y*y)` e `(f32)(x*x) + (f32)(y*y)` danno lo STESSO
+        // float identico: stesso `std::sqrt`, stessa d, stesso k, stessa
+        // trama, stessi pixel. Ogni (x,y) e' scritto al piu' una volta e
+        // `punto` scrive coordinate distinte, quindi l'ordine delle scritture
+        // non cambia l'immagine: resa e replay IDENTICI. Nessuna costante di
+        // gameplay; drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
+        for (i32 x = -ra; x <= ra; ++x) {
+            const f32 xQuad = (f32)(x * x);
+            for (i32 y = -ra; y <= ra; ++y) {
+                const f32 d = std::sqrt(xQuad + (f32)(y * y));
                 if (d <= (f32)r || d > (f32)ra) continue;
                 const f32 k = alone * (1.0f - (d - (f32)r) / 6.0f) * 0.6f;
                 if (trama(cx + x, cy + y, k)) punto(fb, cx + x, cy + y, c);
             }
+        }
     }
     for (i32 y = -r; y <= r; ++y)
         for (i32 x = -r; x <= r; ++x)

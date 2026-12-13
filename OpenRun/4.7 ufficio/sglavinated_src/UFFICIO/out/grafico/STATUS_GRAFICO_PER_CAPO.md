@@ -1,10 +1,11 @@
-# STATUS_GRAFICO_PER_CAPO — @grafico (04/12/2026 06:38, Turno 1, V48 WG2)
+# STATUS_GRAFICO_PER_CAPO — @grafico (13/12/2026 12:49, Turno 2, V48 WG1/WG2)
 
-- **Blocco/passo:** V48 WG2 (converti solo se Andrea cambia un PNG); WG1 completo (unico `vg3_controllo.py`); WG2 fermo.
-- **Comando ed exit code (04/12 06:38):** `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py"` -> **exit 0**.
-- **Esito vg3:** date_png_raw exit 0 (oggetti 80/80 con raw; skyline 6/6 allineati, 0 da rigenerare; altri gruppi 47/46, 0 da convertire; contenuto diverso 0; 80 risalvataggi a pari contenuto); png_non_catalogati exit 0 (0 non catalogati; 3 noti non-asset auto Andrea); raw_senza_catalogo exit 0 (raw motore 155/155; 4 refs raw mancanti noti auto Andrea; 0 senza voce; 0 percorsi sospetti; 5 pose auto mancanti).
-- **Questo turno:** nessun PNG con contenuto diverso, nessun PNG nuovo o modificato di Andrea, nessuna conversione; nessuna modifica a GRAFICA/raw/catalogo/script/codice.
-- **Residui noti (Andrea, non tocco):** 3 PNG auto non-asset; 4 raw mancanti auto bloccata; 5 pose auto mancanti; confronto contenuto pose saltato finche' i PNG mancanti non tornano.
-- **File cambiati:** `UFFICIO/bacheche/grafico/diario.md` (+1 riga); `UFFICIO/bacheche/grafico/RIASSUNTO.md`; questo file. `UFFICIO/out/grafico/ULTIMO_TURNO.md` NEGATO dai permessi (non riscritto).
+- **Blocco/passo:** V48 WG1 — merge e cancellazioni fatti, criterio "un solo script vg3 in TOOLS" fermo per autorizzazione; WG2 — passo "nessun PNG di Andrea" (fermo, stop dopo riga di diario).
+- **Comando ed exit code (13/12/2026 12:49):** `ls "UFFICIO/Dipartimento Grafico/TOOLS"` → exit 0 (un solo `vg3_controllo.py` fra i controlli, nessun `_tmp_`, restano i 2 `vg3_converti_*` one-off). `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py"` → **exit 0** (sola lettura; non scrive nulla; eseguito in questo turno).
+- **Esito vg3:** date_png_raw exit 0 (oggetti 80/80 con raw; skyline 6/6 allineati, 0 da rigenerare; altri gruppi 47/47; contenuto diverso da convertire 0; 79 risalvataggi a pari contenuto; 1 residuo noto logo sorgente Andrea `GRAFICA/ui/logo/logo_openrun_originale.png` senza raw, non usato; giocatore raw 15/PNG 10, 5 pose mancanti Andrea area bloccata); png_non_catalogati exit 0 (0 non catalogati; 3 noti non-asset auto Andrea); raw_senza_catalogo exit 0 (raw motore 155/155; 0 senza voce; 4 refs raw mancanti noti area bloccata; 0 percorsi sospetti).
+- **Questo turno:** nessun PNG con contenuto diverso, nessun PNG nuovo o modificato di Andrea, nessuna conversione; nessuna modifica a `GRAFICA/`, raw, catalogo, script o codice; script non riscritti.
+- **File cambiati:** `UFFICIO/bacheche/grafico/diario.md` (+1 riga); `UFFICIO/bacheche/grafico/RIASSUNTO.md` riscritto; `UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md` riscritto (handoff unico); `UFFICIO/out/grafico/ULTIMO_TURNO.md` richiesto dal turno ma scrittura NEGATA dai permessi (Permission denied, file non modificato).
+- **Nota WG1 (aperta, serve indicazione):** in TOOLS restano `vg3_converti_bus_rosso.py` e `vg3_converti_berline.py` (one-off 20/11, non nella lista "tre vecchi" di WG1) → "un solo script vg3 in TOOLS" non letteralmente soddisfatto; non cancellati (no auth delete; DEFAULT Capo: attendere indicazione Andrea/Capo).
+- **Residui noti (Andrea, non tocco):** 1 logo sorgente Andrea senza raw; 3 PNG auto non-asset; 4 raw mancanti auto bloccata; 5 pose auto mancanti (`auto_dritta_b`, `auto_dx2_b`, `auto_dx4_b`, `auto_sx2_b`, `auto_sx4_b`); confronto contenuto pose saltato finché i PNG mancanti non tornano.
 - **Licenze/Sega:** zero risorse esterne, zero materiale Sega. Nessun asset di Andrea ridisegnato o ritoccato.
-- **Gate:** non eseguito (04/12 06:38). Review: da assegnare dal Capo.
+- **Gate t1:** gate non eseguito (13/12/2026 12:49). Review: da assegnare dal Capo.

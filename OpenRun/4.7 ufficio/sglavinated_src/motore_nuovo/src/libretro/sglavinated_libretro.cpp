@@ -119,6 +119,8 @@ sgl::Pad leggiPad() {
                                 RETRO_DEVICE_ID_ANALOG_Y) / 32768.0f;
     if (pad.axisLX < -0.5f) held |= Pad::Left;
     if (pad.axisLX >  0.5f) held |= Pad::Right;
+    if (pad.axisLY < -0.5f) held |= Pad::Up;
+    if (pad.axisLY >  0.5f) held |= Pad::Down;
 
     pad.held = held;
     pad.pressed = held & ~g_heldPrev;
