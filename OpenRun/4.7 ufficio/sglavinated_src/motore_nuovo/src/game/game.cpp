@@ -345,6 +345,14 @@ constexpr f32 VOCE_STERZO_PAUSA_S = 8.0f;
 // Le occasioni scartate contano come suonate (riarmo e pausa uguali), cosi'
 // la frequenza e' proprio il 15% di prima.
 constexpr u32 VOCE_STERZO_PROBABILITA = 15;
+// V49 voce_wicked_chiara (Andrea 13/12: "non si riesce a capire quando esce
+// fuori"): niente caso. La voce parte ogni volta che si tiene una sgommata
+// vera (gomme che stridono, SOGLIA) per WICKED_TENUTA_S di fila, sopra
+// WICKED_V della punta, restando in strada. Poi come prima: una volta per
+// curva e non prima di PAUSA_S. Misurato (pilota automatico, 6 livelli x 2
+// min): ~2 al minuto guidando al limite; il caso al 15% ne dava ~0.75.
+constexpr f32 WICKED_TENUTA_S = 1.0f;
+constexpr f32 WICKED_V = 0.85f;
 constexpr f32 AFFIANCATA_DX = 650.0f;          // auto "affiancata" per lo sterzo pieno della sportellata
 // Chi arriva da dietro passa accanto al giocatore a questa distanza laterale
 // (Andrea 08/11: prima si spostava sull'altro lato della strada e non lo si
@@ -1140,6 +1148,8 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("menu_decorato", menuDecorato_);
         leggiSiNo("menu_radio", menuRadio_);
         leggiSiNo("jingle_radio", jingleRadio_);
+        leggiSiNo("voce_wicked_chiara", voceWickedChiara_);
+        leggiSiNo("botto_incidente", bottoIncidente_);
         // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
         JsonValue vcord;
         if (jsonGet(jsonAsObject(cfg.valore()), "cordoli", vcord) && jsonIsString(vcord)) {
@@ -1217,6 +1227,7 @@ void Game::init(const std::string& livelloId) {
     avvisoPareggio_ = 0.0f;
     voceSterzoArmata_ = true;
     voceSterzoAttesaS_ = 0.0f;
+    sgommataTenutaS_ = 0.0f;
     posaLivello_ = 0.0f;
     latoSovra_ = 1;
     testacodaS_ = 0.0f;
@@ -3183,7 +3194,16 @@ void Game::aggiornaGuida(f32 dt) {
     // Voce dello sterzo (Andrea 18/11): insieme allo stridio, una volta per curva.
     voceSterzoAttesaS_ = std::max(0.0f, voceSterzoAttesaS_ - dt);
     if (sgommata_ < VOCE_STERZO_RIARMO) voceSterzoArmata_ = true;
-    if (voceSterzoArmata_ && voceSterzoAttesaS_ <= 0.0f && sgommata_ >= VOCE_STERZO_SOGLIA &&
+    if (voceWickedChiara_) {
+        const bool tiene = sgommata_ >= VOCE_STERZO_SOGLIA && !player_.offroad && !playerFlipping_ &&
+                           !arrivo_ && !inPartenza() && player_.speed >= WICKED_V * player_.maxSpeed();
+        sgommataTenutaS_ = tiene ? sgommataTenutaS_ + dt : 0.0f;
+        if (voceSterzoArmata_ && voceSterzoAttesaS_ <= 0.0f && sgommataTenutaS_ >= WICKED_TENUTA_S) {
+            mixer_.suonaVoceSterzo();
+            voceSterzoArmata_ = false;
+            voceSterzoAttesaS_ = VOCE_STERZO_PAUSA_S;
+        }
+    } else if (voceSterzoArmata_ && voceSterzoAttesaS_ <= 0.0f && sgommata_ >= VOCE_STERZO_SOGLIA &&
         std::abs(player_.sterzo()) >= VOCE_STERZO_MIN && !playerFlipping_ && !arrivo_ && !inPartenza()) {
         // Il frame del momento entra nel tiro: ogni partita e' diversa (dipende
         // da come si guida), ma con gli stessi input il risultato e' lo stesso.
@@ -3963,6 +3983,10 @@ void Game::ribalta() {
     playerXIncidente_ = player_.x;
     player_.speed = 0.0f;
     offroadFrames_ = 0;
+    // V49 botto_incidente: ogni incidente ha la sua botta. Prima il cartellone
+    // preso forte, il fuori strada lungo e il secondo tocco del ciglio erano
+    // muti (solo radio che si ferma), mentre il cartellone preso piano suonava.
+    if (bottoIncidente_ && !mixer_.urtoInCorso()) mixer_.suonaUrto(false);
     mixer_.scuotiMusica(Mixer::URTO_FORZA_INCIDENTE); // la radio quasi si ferma (Andrea 07/11)
 }
 
