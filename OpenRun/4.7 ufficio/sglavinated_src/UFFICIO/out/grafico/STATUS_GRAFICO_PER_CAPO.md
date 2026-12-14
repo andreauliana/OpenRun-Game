@@ -1,22 +1,9 @@
-# STATUS GRAFICO per il Capo — 14/12/2026 09:21 (Turno 1, V48)
+# STATUS GRAFICO PER CAPO — @grafico (14/12/2026 09:34, Turno 1, V48)
 
-**Stato:** WG1 FATTO · WG2 FERMO (nessun PNG di Andrea da convertire).
-
-## Attivita' di questo turno
-- Controllo unico rieseguito: `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py"` → **exit 0** (14/12/2026 09:21, sola lettura).
-- Nessuna conversione; nessun asset, catalogo, script o codice modificato.
-
-## Esiti misurabili (14/12/2026 09:21)
-- date_png_raw exit 0: contenuto diverso 0; 79 PNG risalvataggi a pari contenuto; oggetti 80/80; skyline 6/6; residuo noto `ui/logo_openrun_originale` (non usato).
-- png_non_catalogati exit 0: 0 non catalogati (3 noti non-asset, auto di Andrea in `giocatore_pose/`).
-- raw_senza_catalogo exit 0: raw motore 155/155 con voce; 4 refs raw mancanti noti (area bloccata di Andrea); 5 pose auto mancanti (PNG di Andrea).
-
-## Licenze / provenienza
-- Zero risorse esterne introdotte; zero materiale Sega. Catalogo invariato.
-
-## Blocchi / lacune
-- WG2 in attesa che Andrea cambi un PNG (regola: si converte e basta).
-- 5 pose auto e 4 raw mancanti: area bloccata di Andrea, nessuna azione dal Grafico.
-
-## Review richiesta
-- Nessuna review chiesta da questo blocco. Gate t1 non eseguito (14/12/2026 09:21). Questo file e' un handoff, non una prova di approvazione.
+- Stato: WG1 FATTO (`vg3_controllo.py` unico controllo). WG2 fermo finche' Andrea non cambia un PNG.
+- Materiali creati/modificati in questo turno: nessuna conversione; solo diario (una riga), RIASSUNTO, ULTIMO_TURNO e questo STATUS riscritti. Nessuna modifica a GRAFICA/, raw, catalogo, script o codice.
+- Catalogo e licenze: catalogo invariato; zero risorse esterne; zero materiale Sega.
+- Controllo eseguito (14/12/2026 09:34): `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py"` exit 0 — contenuto diverso da convertire 0, 79 a pari contenuto, oggetti 80/80, skyline 6/6, 0 png non catalogati (3 noti non-asset), raw motore 155/155 con voce.
+- Lacune/blocchi noti: 4 riferimenti raw mancanti noti (area bloccata auto Andrea); 5 pose auto mancanti di Andrea.
+- Gate t1: gate non eseguito (14/12/2026 09:34).
+- Review richiesta: nessuna in questo turno; WG2 riprende solo se Andrea cambia un PNG, rieseguendo `vg3_controllo.py`.
