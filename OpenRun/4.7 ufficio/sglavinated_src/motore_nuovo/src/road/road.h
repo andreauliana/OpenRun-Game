@@ -136,6 +136,14 @@ public:
     // Dipende solo dalla posizione (niente stato: replay identici).
     f32 beccheggioPx(f32 z) const;
     static constexpr f32 BECCHEGGIO_PX_MAX = 7.0f;
+    // V49 camera_mobile (Andrea 13/12: "la linea dell'orizzonte deve muoversi
+    // durante il gioco se ci sono salite", "maggiore movimento di camera"):
+    // stesso beccheggio, piu' ampio e che guarda avanti (road/camera_mobile.cpp).
+    // Spenta = beccheggio di sempre.
+    void impostaCameraMobile(bool c) { cameraMobile_ = c; }
+    bool cameraMobile() const { return cameraMobile_; }
+    f32 beccheggioMobilePx(f32 z) const;
+    static constexpr f32 BECCHEGGIO_MOBILE_PX_MAX = 16.0f;
     // Indice del segmento che contiene z (con wrap): O(1), tutti i segmenti
     // sono lunghi SEG_LEN (prima si scorreva tutta la lista a ogni chiamata).
     i32 indiceSegmento(f32 z) const;
@@ -255,6 +263,7 @@ public:
     void setCollinaInizioTappa(f32 c) { collinaInizioTappa_ = c; collinaInizioTappaSet_ = true; }
 
 private:
+    bool cameraMobile_ = false;
     std::vector<RoadSegment> segs_;
     i32 totalLen_ = 0;
     f32 curX = 0.0f, curY = 0.0f, curZ = 0.0f; // cursore di costruzione

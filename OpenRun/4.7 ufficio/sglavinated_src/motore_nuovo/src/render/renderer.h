@@ -348,6 +348,13 @@ public:
     // tema a bande), 1 tema (colore del tema e la sua ombra, niente bianco),
     // 2 pieni (solo colore del tema). Ponti e rampe restano col parapetto.
     void impostaCordoli(i32 tipo) { cordoli_ = (tipo >= 0 && tipo <= 2) ? tipo : 0; }
+    // V49 chiave "fondi_variabili" (render/fondi_variabili.cpp, zone in
+    // road/fondi_variabili.h): lastricato attorno agli incroci, cemento sul
+    // ponte, tratto allagato prima dell'incrocio. Spenta: asfalto di sempre.
+    void impostaFondiVariabili(bool attivi) { fondiVariabili_ = attivi; }
+    // V49 chiave "ponti_cinema" (render/ponti_cinema.cpp): il ponte alto
+    // diventa sospeso, cavi accesi e tiranti fra le torri. Spenta: come sempre.
+    void impostaPontiCinema(bool attivi) { pontiCinema_ = attivi; }
     const Sprite* risolviPosa(i32 posa, bool& specchia, f32& sterzoResiduo) const;
     void clearGiocatoreSprite() {
         for (Sprite& s : giocatoreSprites_) s = Sprite{};
@@ -416,6 +423,11 @@ private:
     void drawTerraSospesa(const Road::ProjectedSeg& cur, const Road::ProjectedSeg& next, bool band, f32 playerZ);
     // Torri del ponte alto (Andrea 31/10): dall'acqua a sopra la strada, con trave.
     void drawPilone(const Road::ProjectedSeg& p);
+    // V49 ponti_cinema (render/ponti_cinema.cpp): cavi e tiranti del ponte sospeso.
+    void drawCampataPonte(size_t iTorre); // dalla torre disegnata su projs_[iTorre] alla prossima
+    void drawCampataVicina();             // dalla telecamera alla prima torre davanti
+    void drawTirante(const Road::ProjectedSeg& p, i32 lato, i32 x, i32 y);
+    bool pontiCinema_ = false;            // V49 chiave "ponti_cinema"
     static constexpr i32 PILONE_OGNI_SEG = 60;      // un portale ogni 60 segmenti (12000 unita')
     // Galleria (PERC1 D4, Claude 08/11): sezione larga come il portale (1.08 la
     // mezza strada) e alta fino alla trave del portale (2400 - 360 unita').
@@ -521,6 +533,20 @@ private:
     bool bandeLunghe_ = false;   // V49 chiave "bande_lunghe"
     bool paliVariabili_ = false; // V49 chiave "pali_variabili"
     i32 cordoli_ = 0;            // V49 chiave "cordoli": 0 bianchi, 1 tema, 2 pieni
+    bool fondiVariabili_ = false; // V49 chiave "fondi_variabili"
+    static constexpr u8 FONDO_CITTA = 255; // trapezio in citta': il fondo si sceglie riga per riga
+    // Riga di strada col fondo della zona; false = nessun fondo speciale qui
+    // (il chiamante disegna l'asfalto di sempre).
+    bool disegnaFondoRiga(u8 tipo, i32 lx, i32 rx, i32 y, f32 cx, f32 pxW, f32 z, f32 dzRiga);
+    // Colori di un fondo, ricalcolati solo quando cambiano asfalto o tema.
+    struct ColoriFondo {
+        u32 asfalto[2] = {0, 0}, acquaTema = 0, neonTema = 0;
+        bool pronto = false;
+        u32 base = 0, giunto = 0, chiaro = 0, schiuma = 0, neon = 0;
+        u32 toni[16] = {};
+    };
+    ColoriFondo coloriFondo_[4];
+    const ColoriFondo& coloriFondo(u8 tipo);
     static constexpr i32 BAND_SEGS_LUNGHE = 3;   // bande lunghe: periodo 6 segmenti (1200 unita')
     // Dintorni del ponte e transizioni (Andrea 07/11).
     void drawPila(const Road::ProjectedSeg& p);                 // pila del viadotto sotto le rampe

@@ -47,6 +47,7 @@ public:
         scuotiMusica(clacson ? URTO_FORZA_TRAFFICO : URTO_FORZA_LEGGERO);
     }
 
+    bool urtoInCorso() const { return urtoN_ >= 0; } // V49 botto_incidente
     // Musica che reagisce alla guida, tutto dal vivo sul .xm che suona.
     // forza 0..1: 1 = incidente (calo di tono lungo, "tape stop" quasi fermo).
     void scuotiMusica(f32 forza);
@@ -71,6 +72,21 @@ public:
     bool caricaVoceSterzo(const std::string& path);
     void suonaVoceSterzo() { if (!voceSterzo_.dati.empty() && posVoce_ < 0.0) posVoce_ = 0.0; }
     bool voceSterzoInCorso() const { return posVoce_ >= 0.0; }
+    // V49 jingle_radio (Andrea 13/12): "jingle radio tra un brano e l'altro,
+    // leggero e dinamico a 8 bit mono, che non appesantisce". Sintetizzato
+    // qui (nessun file): fruscio di sintonia + arpeggio a onda quadra, la
+    // musica sotto si abbassa e risale. Mai chiamato = audio di sempre.
+    void suonaJingleRadio() { jingleN_ = 0; }
+    bool jingleRadioInCorso() const { return jingleN_ >= 0; }
+    static constexpr f32 JINGLE_DURATA_S = 0.78f;
+    // V49 scia_visibile (Andrea 13/12): soffio leggero quando si entra in
+    // scia. Rumore filtrato che sale e scende (0.45 s), mono, sintetizzato.
+    void suonaScia() { sciaN_ = 0; }
+    static constexpr f32 SCIA_DURATA_S = 0.45f;
+    // V49 fondi_variabili (Andrea 13/12): splash entrando nel tratto allagato.
+    // Rumore che parte aperto e si chiude scendendo (0.6 s), mono, sintetizzato.
+    void suonaGuado() { guadoN_ = 0; }
+    static constexpr f32 GUADO_DURATA_S = 0.6f;
     // Musica ferma durante il conto alla rovescia: al ritorno (false) il brano
     // riparte dall'inizio, cosi' la traccia comincia insieme allo START.
     void setMusicaFerma(bool ferma) {
@@ -173,6 +189,23 @@ private:
     // --- Voce dello sterzo (Andrea 18/11) ---
     Campione voceSterzo_;
     f64 posVoce_ = -1.0;     // posizione nel campione (-1 = zitta)
+    // --- V49 jingle radio (Andrea 13/12) ---
+    i32 jingleN_ = -1;       // campioni dall'inizio del jingle (-1 = zitto)
+    u16 jingleLfsr_ = 0xACE1u; // rumore 8 bit della sintonia (deterministico)
+    f32 jingleRumore_ = 0.0f;  // campione di rumore tenuto (sample & hold)
+    f32 jingleTenuta_ = 0.0f;  // fase del sample & hold
+    f32 sfxJingleRadio();
+    f32 duckJingle() const;    // 0..1: volume della musica mentre suona il jingle
+    // --- V49 soffio della scia (Andrea 13/12) ---
+    i32 sciaN_ = -1;            // campioni dall'inizio del soffio (-1 = zitto)
+    u16 sciaLfsr_ = 0xB5A3u;    // rumore deterministico
+    f32 sciaFiltro_ = 0.0f;     // passa-basso a un polo
+    f32 sfxScia();
+    // --- V49 splash del guado (Andrea 13/12) ---
+    i32 guadoN_ = -1;           // campioni dall'inizio dello splash (-1 = zitto)
+    u16 guadoLfsr_ = 0x4E21u;   // rumore deterministico
+    f32 guadoFiltro_ = 0.0f;    // passa-basso a un polo
+    f32 sfxGuado();
 };
 
 } // namespace sgl
