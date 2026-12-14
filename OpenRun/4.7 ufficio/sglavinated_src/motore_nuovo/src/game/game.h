@@ -386,7 +386,7 @@ public:
 private:
     bool menuDecorato_ = false, menuRadio_ = false, jingleRadio_ = false;
     SfondoMenu sfondoMenu_;
-    i32 routeMenu_ = 0;
+    i32 routeMenu_ = -1; // -1 = fondo semplice; >= 0 anteprima della route (SINGLE RACE)
     i32 sceltaRadio_ = -1;          // brano scelto nel menu (-1 = nessuno: radio di sempre)
     bool radioScelta_ = false;      // la gara in corso parte col brano scelto
     i32 tappaScelta_ = 0, radioGaraScelta_ = 0; // finche' non cambiano (tappa o tasto R)
@@ -631,6 +631,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     bool fondiVariabili_ = false, nelGuado_ = false;
     bool fondiLastricato_ = false, fondiGuado_ = false; // sotto-chiavi di fondi_variabili (Andrea 14/12)
     bool schermataCaricamento_ = false, caricamentoMostrato_ = false, inCaricamento_ = false; // V49 schermata_caricamento
+    bool uscitaPonte_ = false; // V49 uscita_ponte (game/paesaggio.cpp disponiUscitaPonte), dal prossimo caricaLivello
     bool pontiCinema_ = false; // V49 ponti_cinema (render/ponti_cinema.cpp)
     f32 spruzziS_ = 0.0f, spruzziV_ = 0.0f;
     void aggiornaGuado();

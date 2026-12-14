@@ -353,4 +353,58 @@ void disponiTerraPonte(const Road& road, const PezziPaesaggio& pz, const PezziPo
     }
 }
 
+void disponiUscitaPonte(const Road& road, const PezziPaesaggio& pz, const PezziPonte& pp, u32 seme,
+                        std::vector<SpriteInstance>& out) {
+    const auto& segs = road.segments();
+    const i32 n = (i32)segs.size();
+    if (n == 0) return;
+    constexpr f32 H_OMBRELLONE = 760.0f;
+    constexpr i32 OMBRELLONI_OGNI = 2;   // segmenti fra un ombrellone e l'altro (400 unita')
+    constexpr i32 ALBERI_OGNI = 7;       // viale: un albero ogni 1400 unita' per lato (arioso)
+    constexpr f32 FILA_1 = 1500.0f, FILA_2 = 2700.0f; // ombrelloni: distanza dal bordo strada
+    constexpr f32 VIALE = 1100.0f;       // alberi: distanza dal bordo strada
+    const f32 bordo = Road::ROAD_WIDTH * 0.5f;
+    Rng rnd(seme ^ 0x55534349u); // generatore a parte: il resto del paesaggio non cambia
+    auto caso = [&rnd]() { return (f32)rnd.next(10000) / 10000.0f; };
+    auto tra = [&caso](f32 a, f32 b) { return a + (b - a) * caso(); };
+    auto metti = [&](const Sprite* s, f32 lato, f32 z, f32 distanza, f32 altezza) {
+        if (!s) return;
+        const f32 scala = scalaPer(s, altezza);
+        SpriteInstance o;
+        o.worldZ = z;
+        o.worldX = lato * (bordo + distanza + 0.5f * (f32)s->width * Renderer::SPRITE_WORLD_PX * scala);
+        o.scale = scala;
+        o.sprite = s;
+        o.anima = 0;
+        o.fase = tra(0.0f, 6.28f);
+        out.push_back(o);
+    };
+    const Sprite* albero = pz.alberi.empty() ? nullptr : pz.alberi.front();     // un tipo solo: viale ordinato
+    const Sprite* cespuglio = pz.cespugli.empty() ? nullptr : pz.cespugli.front();
+    for (i32 e = 1; e < n; ++e) {
+        // Fine di un ponte: ultimo segmento d'acqua prima della discesa.
+        if (!(segs[(size_t)(e - 1)].acqua && !segs[(size_t)e].acqua && segs[(size_t)e].sospeso)) continue;
+        for (i32 i = e; i < n && segs[(size_t)i].sospeso && !segs[(size_t)i].acqua; ++i) {
+            const RoadSegment& sg = segs[(size_t)i];
+            const f32 z = (f32)i * (f32)Road::SEG_LEN;
+            const i32 riva = sg.riva;
+            const bool spiaggia = riva >= Road::RIVA_ACQUA + 2 && riva < Road::RIVA_ACQUA + Road::RIVA_SABBIA;
+            const bool prato = riva < 0 || riva >= Road::RIVA_ACQUA + Road::RIVA_SABBIA + Road::RIVA_SFUMA;
+            const i32 k = i - e;
+            for (i32 l = 0; l < 2; ++l) {
+                const f32 lato = l == 0 ? -1.0f : 1.0f;
+                if (spiaggia && k % OMBRELLONI_OGNI == 0) {
+                    // Stabilimento: due file parallele alla strada, sfalsate.
+                    metti(pp.ombrellone, lato, z, FILA_1, H_OMBRELLONE);
+                    metti(pp.ombrellone, lato, z + 0.5f * OMBRELLONI_OGNI * Road::SEG_LEN, FILA_2, H_OMBRELLONE);
+                } else if (prato && k % ALBERI_OGNI == 0) {
+                    // Viale fino in fondo alla discesa, stessa altezza, un cespuglio ai piedi.
+                    metti(albero, lato, z, VIALE, H_ALBERO);
+                    metti(cespuglio, lato, z + 0.4f * Road::SEG_LEN, VIALE + 500.0f, H_CESPUGLIO);
+                }
+            }
+        }
+    }
+}
+
 } // namespace sgl
