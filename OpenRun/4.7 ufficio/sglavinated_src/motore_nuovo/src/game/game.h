@@ -632,6 +632,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     bool fondiLastricato_ = false, fondiGuado_ = false; // sotto-chiavi di fondi_variabili (Andrea 14/12)
     bool schermataCaricamento_ = false, caricamentoMostrato_ = false, inCaricamento_ = false; // V49 schermata_caricamento
     bool uscitaPonte_ = false; // V49 uscita_ponte (game/paesaggio.cpp disponiUscitaPonte), dal prossimo caricaLivello
+    std::vector<u8> uscitaSeg_; // V49 uscita_ponte: discesa dopo il ponte per segmento (road/uscita_ponte.h)
     bool pontiCinema_ = false; // V49 ponti_cinema (render/ponti_cinema.cpp)
     f32 spruzziS_ = 0.0f, spruzziV_ = 0.0f;
     void aggiornaGuado();
