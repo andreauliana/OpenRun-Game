@@ -3,16 +3,16 @@
 > **Verifica Claude 13/12 sera (main 5e2e5cd, ciclo fermo per limite gratuito):** lavoro agenti 1-13/12 tutto tenuto. Build pulita, `ctest -j1` 28/28. Resa identica PROVATA: hash di 37.800 frame (6 livelli + gara, 90 s) uguali fra codice del 01/12 e di oggi, CRT compreso. `drawPlayerCar`/`drawHud` identici al 01/12. Paletti (`drawRoadsideMarkers`) ritoccati il 02-03/12 con micro-ottimizzazioni identiche: area chiusa, non ritoccarla piu'. Dettaglio e proposte di pulizia: `UFFICIO/archivio_per_claude/VERIFICA_AGENTI_13DIC.md` (per Andrea/Claude).
 > **Senza prova nel repo (segnalati, non modificati):** W3 chiuso con un frame lv_02 da 22,66 ms (soglia 16,7, non ripetuto); W4 solo nel diario; `Test area/gate_t1.log` e' fuori da git.
 
-> Scheda di avvio. Aggiornata: 2026-12-14 (Turno 1 ora 1/12, @capo). Fonti lette: TAPPE, ANDREA_REVIEW (prec. ass., D20 B chiusa, §7 nessuna APERTA), DIREZIONE_ARTISTICA, CONTROLLO, AGENTS, RICHIESTA_APERTA (V48 [~]), SCAMBIO_RECENTE (CHK auto 1-3 13/12), handoff ruoli, STATO_CORRENTE/REGISTRO. Legacy 08/11+vocabolario+drawPlayerCar/pose REGOLA BLOCCATA. 60 Hz solo. CHK SCAMBIO_RECENTE = controlli auto, non peer review. Gate non rieseguito dal capo.
+> Scheda di avvio. Aggiornata: 2026-12-14 (Turno 1 ora 0/12, @capo). Fonti lette: TAPPE, ANDREA_REVIEW (prec. ass., D20 B chiusa, §7 nessuna APERTA), DIREZIONE_ARTISTICA, CONTROLLO, AGENTS, RICHIESTA_APERTA (V48 [~]), SCAMBIO_RECENTE (CHK auto 1-3 13/12), handoff ruoli, STATO_CORRENTE/REGISTRO. Legacy 08/11+vocabolario+drawPlayerCar/pose REGOLA BLOCCATA. 60 Hz solo. CHK SCAMBIO_RECENTE = controlli auto, non peer review. Gate non rieseguito dal capo.
 
 | Campo | Stato |
 |---|---|
 | Fase | v4.7: **V48 [~] — Pi 400, RetroPie, 60 fps**. W1/W3/W4/WJ1/WJ3/WG1 dichiarati fatti; W2 fermo senza misure Pi 400 reali. V47 sostituito. Base legacy 08/11/vocabolario NON si toccano. |
 | Ultimo checkpoint | **CP-008 CHIUSO** (01/12). CP-002/003/004 APERTI (nessuna review indipendente; non chiudibili). |
-| Stato attività | T1 1/12: 0 CP chiudibili. Dev 14/12 09:04 verifica post-merge V49 (HEAD 19b5834): `gate_t1.sh` exit 0 (6/6, gara 4/4, replay IDENTICO, screenshot P1 OK, freq 60/50 OK), nessuna modifica codice/test/dati; W2 fermo in attesa misure Pi. Jr 14/12 09:07 WJ2 POS su dev 09:04 (prova_gate lv_05_spray smoke exit 0, replay IDENTICO). Gf 14/12 08:57 WG2 fermo, `vg3_controllo.py` exit 0. |
+| Stato attività | T1 0/12: 0 CP chiudibili. Dev 14/12 09:04 verifica post-merge V49 (HEAD 19b5834): `gate_t1.sh` exit 0 (6/6, gara 4/4, replay IDENTICO, screenshot P1 OK, freq 60/50 OK), nessuna modifica codice/test/dati; W2 fermo in attesa misure Pi. Jr 14/12 09:07 WJ2 POS su dev 09:04 (prova_gate lv_05_spray smoke exit 0, replay IDENTICO). Gf 14/12 08:57 WG2 fermo, `vg3_controllo.py` exit 0. |
 | Sorgenti attivi | `motore_nuovo/`, `GRAFICA/`, `UFFICIO/Officina/TOOL/`. Scrittura solo `UFFICIO/` e `motore_nuovo/` se richiesto. |
 | Ruoli | @capo, @developer, @developer-junior, @grafico (AGENTS.md). |
-| Review | Peer review dev↔jr. Jr 09:07 WJ2 POS copre dev 09:04 (post-merge, no-code). Backlog 08:40 già chiuso. Nessun passo dev non revisionato. |
+| Review | Peer review dev↔jr. Jr 09:07 WJ2 POS copre dev 09:04 (post-merge, no-code). Nessun passo dev non revisionato. |
 | Build/test | **Claude 13/12: ctest -j1 28/28, 37.800 frame identici al 01/12.** Dev 09:04 gate_t1 exit 0 (log `UFFICIO/Officina/Test area/gate_t1.log`, fuori git). Jr 09:07 prova_gate smoke lv_05_spray exit 0. Gf vg3 exit 0. CHK auto 13/12 gate T1/screenshot P1 OK (non peer review). Gate non rieseguito dal capo. 60 Hz solo. |
 | Limite prova | macOS/headless; Pi 400 non verificato; 60 Hz solo; `../pi/` fuori sglavinated_src. |
 
