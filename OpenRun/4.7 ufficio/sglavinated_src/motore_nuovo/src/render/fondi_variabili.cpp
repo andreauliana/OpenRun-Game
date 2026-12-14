@@ -85,6 +85,10 @@ bool Renderer::disegnaFondoRiga(u8 tipo, i32 lx, i32 rx, i32 y, f32 cx, f32 pxW,
         bool isolato = false;
         dIncrocio = fondi::incrocioVicinoD(roadCorr_->incroci(), z, (f32)roadCorr_->totalLength(), &isolato);
         tipo = fondi::tipoCitta(dIncrocio, isolato);
+        // Chiavi "fondi_guado" / "fondi_lastricato" (Andrea 14/12): spento il
+        // guado resta il lastricato che lo circonda, spento quello l'asfalto.
+        if (tipo == fondi::GUADO && !fondiGuado_) tipo = fondi::LASTRICATO;
+        if (tipo == fondi::LASTRICATO && !fondiLastricato_) tipo = fondi::NESSUNO;
     }
     if (tipo == fondi::NESSUNO) return false;
     const i32 x0 = std::max(0, lx);
