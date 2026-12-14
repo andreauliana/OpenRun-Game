@@ -166,3 +166,4 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-14 | — | T1@capo V48[~] jr08:40 WJ2 backlog POS chiude gap 20:16/09:42/12:05;0CP. Dev W3/W4 jr WJ2 prox gf fermo. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
 | 2026-12-14 | — | T1(1/12)@capo V48[~] dev09:04 post-merge V49 g_t1e0 jr09:07 WJ2 POS;W2 fermo noPi. 0CP. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
 | 2026-12-14 | — | T1(0/12)@capo V48[~] 0CP chiudibili;dev09:04 g_t1e0 jr09:07 WJ2 POS gf vg3e0. W2 fermo noPi. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-14 | — | T1(0/12)@capo coord: fonti lette,0CP chiudibili(no gate+review ind),deleghe confermate,V48[~]. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
