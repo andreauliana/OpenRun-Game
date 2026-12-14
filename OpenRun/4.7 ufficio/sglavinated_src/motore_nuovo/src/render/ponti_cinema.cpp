@@ -15,6 +15,11 @@
 // due teste il cavo si appoggia su un blocco d'ancoraggio (drawAncoraggio).
 // Prima la prima e l'ultima campata andavano verso torri che non esistono
 // (a meta' aria o da dietro la telecamera).
+// Dentro la strada (Andrea 14/12: "i piloni devono stare DENTRO la strada, non
+// esterni", "colonne di fine e inizio dentro l'area della strada"): torri,
+// blocchi d'ancoraggio e cavi stanno sul cordolo, col lato esterno sul bordo
+// della carreggiata (SUPPORTO_DISTANZA); prima le torri (drawPilone) erano a
+// 1.25 la mezza strada, sull'acqua. Con la chiave spenta drawPilone resta.
 // Ordine di disegno: ogni struttura (ancoraggio o torre) disegna il cavo fino
 // alla struttura dopo, insieme a se' (dal lontano al vicino, come il resto
 // della strada); il tratto fra la telecamera e la prima struttura davanti si
@@ -134,9 +139,9 @@ void Renderer::strutturaPonte(size_t i, bool torre, bool visibile) {
 }
 
 void Renderer::drawAncoraggio(const Road::ProjectedSeg& p) {
-    // Blocco d'ancoraggio ai due lati, dove arriva il cavo: poco sopra e poco
-    // sotto la strada (non scende fino all'acqua), largo come le torri,
-    // colori e filo di luce delle torri.
+    // Blocco d'ancoraggio ai due lati, dove arriva il cavo: sul cordolo, poco
+    // sopra e poco sotto la strada (non scende fino all'acqua), largo come le
+    // torri, colori e filo di luce delle torri.
     const i32 deck = (i32)p.screenY;
     if ((i32)p.acquaY <= deck + 2) return; // ponte a filo d'acqua: niente torri, niente cavi
     const f32 pxUnita = p.scale * (Framebuffer::WIDTH / 2.0f);
@@ -144,15 +149,42 @@ void Renderer::drawAncoraggio(const Road::ProjectedSeg& p) {
     const f32 pxY = p.scale * 112.0f;
     const i32 cima = deck - std::max(1, (i32)(ANCORA_SOPRA * pxY));
     const i32 base = std::min({(i32)p.acquaY, deck + std::max(1, (i32)(ANCORA_SOTTO * pxY)), Framebuffer::HEIGHT - 1});
-    const i32 w = std::clamp((i32)(pxUnita * TORRE_LARGHEZZA), 2, 60);
+    const i32 w = std::clamp((i32)(pxUnita * SUPPORTO_LARGHEZZA), 2, 40);
     const i32 w2 = w / 2;
     for (i32 lato = -1; lato <= 1; lato += 2) {
-        const i32 cx = (i32)(p.screenX + (f32)lato * hw * TORRE_DISTANZA);
+        const i32 cx = (i32)(p.screenX + (f32)lato * hw * SUPPORTO_DISTANZA);
         if (cx + w < 0 || cx - w >= Framebuffer::WIDTH) continue;
         fb_.fillRect(cx - w2, cima, cx + w2, base, 0xFF3C3C4Au);
         fb_.fillRect(cx - w2, cima, cx - w2 + std::max(0, w / 4), base, 0xFF707084u); // lato in luce
         fb_.hline(cx - w2, cx + w2, cima, tema_.rumbleAlt);                          // filo di luce in cima
     }
+}
+
+void Renderer::drawPiloneDentro(const Road::ProjectedSeg& p) {
+    // Come drawPilone (due torri unite in alto da una trave, si passa sotto un
+    // portale), ma le torri stanno sul cordolo: il lato esterno sul bordo della
+    // strada. Sotto l'impalcato scendono in acqua come prima; dove la strada
+    // passa davanti le fette piu' vicine le coprono.
+    const i32 deck = (i32)p.screenY;
+    const i32 base = std::min((i32)p.acquaY, Framebuffer::HEIGHT - 1);
+    if (base <= deck + 2) return; // ponte a filo d'acqua: niente torri
+    const f32 pxUnita = p.scale * (Framebuffer::WIDTH / 2.0f);
+    const f32 hw = pxUnita * Road::ROAD_HALF_WORLD * p.carr.fattore;
+    const f32 pxY = p.scale * 112.0f;
+    const i32 cima = deck - (i32)(TORRE_SOPRA * pxY);
+    const i32 w = std::clamp((i32)(pxUnita * SUPPORTO_LARGHEZZA), 1, 40);
+    const i32 xs[2] = {(i32)(p.screenX - hw * SUPPORTO_DISTANZA), (i32)(p.screenX + hw * SUPPORTO_DISTANZA)};
+    const i32 w2 = w / 2;
+    const i32 luceW = std::max(0, w / 4);
+    for (i32 cx : xs) {
+        if (cx + w < 0 || cx - w >= Framebuffer::WIDTH) continue;
+        fb_.fillRect(cx - w2, cima, cx + w2, base, 0xFF3C3C4Au);
+        fb_.fillRect(cx - w2, cima, cx - w2 + luceW, base, 0xFF707084u); // lato in luce
+        if (w >= 4) fb_.fillRect(cx, cima, cx, base, tema_.rumbleAlt);  // filo di luce del tema
+    }
+    const i32 trave = std::max(1, (i32)(TORRE_TRAVE * pxY));
+    fb_.fillRect(xs[0] - w2, cima, xs[1] + w2, cima + trave, 0xFF2E2E3Cu);
+    fb_.hline(xs[0] + w2, xs[1] - w2, cima + trave, tema_.rumbleAlt);
 }
 
 void Renderer::drawCampataPonte(size_t j0) {
@@ -167,7 +199,7 @@ void Renderer::drawCampataPonte(size_t j0) {
     const u32 cavo = tema_.rumbleAlt;
     i32 px[2], py[2];
     const f32 h0 = quotaCavo(s0);
-    for (i32 l = 0; l < 2; ++l) puntoCavo(p0, h0, l ? 1 : -1, TORRE_SOPRA, TORRE_DISTANZA, px[l], py[l]);
+    for (i32 l = 0; l < 2; ++l) puntoCavo(p0, h0, l ? 1 : -1, TORRE_SOPRA, SUPPORTO_DISTANZA, px[l], py[l]);
     for (size_t j = j0 + 1; j < projs_.size(); ++j) {
         const Road::ProjectedSeg& p = projs_[j];
         if (!p.acqua) break;
@@ -181,7 +213,7 @@ void Renderer::drawCampataPonte(size_t j0) {
         const bool tirante = !fine && confine && si % TIRANTE_OGNI_SEG == 0 && p.worldZ < TIRANTI_VISTA_Z;
         for (i32 l = 0; l < 2; ++l) {
             i32 x, y;
-            puntoCavo(p, h, l ? 1 : -1, TORRE_SOPRA, TORRE_DISTANZA, x, y);
+            puntoCavo(p, h, l ? 1 : -1, TORRE_SOPRA, SUPPORTO_DISTANZA, x, y);
             linea(fb_, px[l], py[l], x, y, cavo);
             if (tirante) drawTirante(p, l ? 1 : -1, x, y);
             px[l] = x; py[l] = y;
@@ -220,7 +252,7 @@ void Renderer::drawCampataVicina() {
                              p.worldZ > 300.0f && p.worldZ < TIRANTI_VISTA_Z;
         for (i32 l = 0; l < 2; ++l) {
             i32 x, y;
-            puntoCavo(p, h, l ? 1 : -1, TORRE_SOPRA, TORRE_DISTANZA, x, y);
+            puntoCavo(p, h, l ? 1 : -1, TORRE_SOPRA, SUPPORTO_DISTANZA, x, y);
             if (!primo) linea(fb_, px[l], py[l], x, y, cavo);
             if (tirante) drawTirante(p, l ? 1 : -1, x, y);
             px[l] = x; py[l] = y;
@@ -230,10 +262,10 @@ void Renderer::drawCampataVicina() {
 }
 
 void Renderer::drawTirante(const Road::ProjectedSeg& p, i32 lato, i32 x, i32 y) {
-    // Tirante dal cavo al bordo dell'impalcato e luce del tema in cima.
+    // Tirante dal cavo giu' al cordolo, sotto il cavo, e luce del tema in cima.
     const i32 deck = (i32)p.screenY;
     const i32 xd = (i32)(p.screenX + (f32)lato * p.scale * (Framebuffer::WIDTH / 2.0f) *
-                                         Road::ROAD_HALF_WORLD * p.carr.fattore * 1.02f);
+                                         Road::ROAD_HALF_WORLD * p.carr.fattore * SUPPORTO_DISTANZA);
     linea(fb_, x, y, xd, deck, 0xFF4A4A5Au);
     drawLampada(x, y, p.worldZ < 6000.0f ? 2 : 1, tema_.rumbleAlt, true);
 }

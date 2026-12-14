@@ -385,6 +385,10 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
                 drawOggettoTerra(o, cx, base, scl);
             }
         } // V48 W2: fine del guard "oggetti a terra pending"
+        // V49 uscita_ponte: barriera all'esterno della curva della discesa,
+        // sopra la sua fetta di strada e gli oggetti a terra della fetta.
+        if (uscitaSeg_ && lontano.screenY < vicino.screenY && vicino.screenY <= copertura_[i - 1] + 1.0f)
+            drawBarrieraUscita(vicino, lontano, confine);
         if (!confine) continue;
         const i32 idxL = (i32)lontano.index;
         if (idxL != idxLontanoPrec) {
@@ -417,7 +421,8 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
         // Piloni del ponte: al confine fra due segmenti, ogni PILONE_OGNI_SEG,
         // dai bordi dell'impalcato giu' fino all'acqua.
         if (vicino.acqua && lontano.acqua && restoPilone == 0) {
-            if (visibile) drawPilone(vicino);
+            // V49 ponti_cinema: torri sul cordolo, dentro la strada (Andrea 14/12).
+            if (visibile) { if (pontiCinema_) drawPiloneDentro(vicino); else drawPilone(vicino); }
             if (pontiCinema_) strutturaPonte(i, true, visibile); // V49: cavi fino alla struttura dopo
         }
         // Rampe del ponte: pile del viadotto fino al terreno basso.
@@ -2898,7 +2903,8 @@ void Renderer::drawRoadsideMarkers(f32 playerZ) {
         // le carreggiate sono due (feedback Andrea 23/10).
         if (p.carr.doppia) continue;
         // Ponte e rampe (Andrea 06/11): bordo aperto sul vuoto, niente paletti.
-        if (p.sospeso) continue;
+        // V49 uscita_ponte (Andrea 14/12): sulla discesa sopra spiaggia e prato si'.
+        if (p.sospeso && !palettiUscita(p.index)) continue;
         // PERC1 D4: dentro la galleria niente paletti.
         if (p.galleria) continue;
         // V9 ∞ (25/11, lv_04_cromo giro38b): `playerZ + p.worldZ` e' invariante
@@ -2951,7 +2957,9 @@ void Renderer::drawRoadsideMarkers(f32 playerZ) {
         const u32 palSxPaletto = pal_[1];
         const u32 palDxPaletto = pal_[14];
         const u32 palPuntaPaletto = pal_[5];
+        const i32 latoBarr = uscitaSeg_ ? latoBarriera(p.index) : 0; // V49: li' c'e' la barriera
         for (i32 side : {-1, 1}) {
+            if (side == latoBarr) continue;
             if (haPaliAbbattuti) {
                 bool abbattuto = false; // Andrea 18/11: il paletto abbattuto vola via, qui non c'e' piu'
                 for (i32 k = 0; k < nPaliAbbattuti_ && !abbattuto; ++k)
