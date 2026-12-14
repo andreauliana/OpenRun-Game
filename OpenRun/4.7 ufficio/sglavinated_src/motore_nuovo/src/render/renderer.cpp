@@ -166,6 +166,11 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
 
     // playerX del frame: drawSprites riusa la stessa proiezione della strada.
     lastPlayerX_ = playerX; // (riservato; drawSprites usa il centro strada proiettato)
+    if (pontiCinema_) { // V49 ponti_cinema: stato del frame per i cavi
+        zPonte_ = playerZ;
+        ponteRun_ = TrattoPonte{};
+        strutturaVicina_ = 0;
+    }
     giro_ = (f32)road.totalLength();
 
     // Cielo (parte superiore dello schermo) e terra (sotto l'orizzonte).
@@ -412,15 +417,15 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
         // Piloni del ponte: al confine fra due segmenti, ogni PILONE_OGNI_SEG,
         // dai bordi dell'impalcato giu' fino all'acqua.
         if (vicino.acqua && lontano.acqua && restoPilone == 0) {
-            if (visibile) {
-                drawPilone(vicino);
-                if (pontiCinema_) drawCampataPonte(i - 1); // V49: cavi fino alla torre dopo
-            }
+            if (visibile) drawPilone(vicino);
+            if (pontiCinema_) strutturaPonte(i, true, visibile); // V49: cavi fino alla struttura dopo
         }
         // Rampe del ponte: pile del viadotto fino al terreno basso.
         else if (visibile && vicino.worldZ < VIADOTTO_VISTA_Z && vicino.sospeso && lontano.sospeso && !lontano.acqua &&
                  restoPila == 0)
             drawPila(vicino);
+        // V49 ponti_cinema: ancoraggi dei cavi alle due teste del tratto d'acqua.
+        if (pontiCinema_ && vicino.acqua != lontano.acqua) strutturaPonte(i, false, visibile);
         if (visibile && lontano.luci >= 0 && restoLuci == 0 && !vicino.carr.doppia)
             drawLuciTerra(vicino);
         // V9 ∞ (20/11, lv_01_neon giro 24): road.segments() e' un getter inline
@@ -814,7 +819,7 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
     f32 fondoPassoInv = 0.0f;
     if (fondiVariabili_) {
         if (cur.acqua && next.acqua && rami == 1 && !galleria) fondoTrapezio = fondi::CEMENTO;
-        else if (calcolaIncrocio) fondoTrapezio = FONDO_CITTA;
+        else if (calcolaIncrocio && (fondiLastricato_ || fondiGuado_)) fondoTrapezio = FONDO_CITTA;
         if (fondoTrapezio) fondoPassoInv = (1.0f / cur.worldZ - 1.0f / next.worldZ) / (f32)std::max(1, dy);
     }
 

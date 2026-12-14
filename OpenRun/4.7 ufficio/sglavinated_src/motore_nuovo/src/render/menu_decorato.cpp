@@ -22,7 +22,6 @@ u32 scala(u32 c, f32 k) {
 
 // Scurimenti interi (niente float per pixel): x0.3125 e x0.25.
 inline u32 scuroPannello(u32 c) { return 0xFF000000u | (((c >> 2) & 0x3F3F3Fu) + ((c >> 4) & 0x0F0F0Fu)); }
-inline u32 scuroTicker(u32 c) { return 0xFF000000u | ((c >> 2) & 0x3F3F3Fu); }
 
 // Bayer 4x4 (soglie 0..15): lo stesso dithering ordinato dei cieli di Andrea.
 constexpr u8 BAYER[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
@@ -86,8 +85,8 @@ void SfondoMenu::carica(const std::vector<std::string>& percorsi) {
     }
 }
 
-void SfondoMenu::disegna(Renderer& ren, Framebuffer& fb, i32 route, f32 t,
-                         const Pannello& pan, const char* ticker) const {
+void SfondoMenu::disegna(Renderer& /*ren*/, Framebuffer& fb, i32 route, f32 t,
+                         const Pannello& pan) const {
     if (voci_.empty()) return;
     const i32 W = Framebuffer::WIDTH, H = Framebuffer::HEIGHT;
     const i32 r = std::clamp(route, 0, (i32)voci_.size() - 1);
@@ -128,20 +127,6 @@ void SfondoMenu::disegna(Renderer& ren, Framebuffer& fb, i32 route, f32 t,
                 if (bordo && ((x + y) & 1)) continue;
                 riga[x] = scuroPannello(riga[x]);
             }
-        }
-    }
-    // 4) Striscia della radio: linea d'accento e testo che scorre.
-    if (ticker && *ticker) {
-        for (i32 x = 0; x < W; ++x) d[(size_t)TICKER_Y * W + x] = s.accento;
-        for (i32 y = TICKER_Y + 1; y < H; ++y) {
-            u32* riga = d + (size_t)y * W;
-            for (i32 x = 0; x < W; ++x) riga[x] = scuroTicker(riga[x]);
-        }
-        const i32 lw = Renderer::larghezzaTesto(ticker, 1);
-        if (lw > 0) {
-            const i32 giro = lw + 24;
-            i32 x = -(i32)std::fmod(t * TICKER_PX_S, (f32)giro);
-            for (; x < W; x += giro) ren.drawTesto(x, TICKER_Y + 4, ticker, 0xFFE8E8E8u, 1, true);
         }
     }
 }
