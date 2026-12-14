@@ -915,6 +915,7 @@ void Game::caricaOggettiStrada(const std::string& livelloId) {
         const Sprite** dest[6] = {&pp.boa, &pp.barca, &pp.scoglio, &pp.faro, &pp.ombrellone, &pp.motoscafo};
         for (i32 q = 0; q < 6; ++q) *dest[q] = idxPonte[q] >= 0 ? ren_.oggettoSprite(idxPonte[q]) : nullptr;
         disponiTerraPonte(road_, pz, pp, seed_, oggettiTerra_);
+        if (uscitaPonte_) disponiUscitaPonte(road_, pz, pp, seed_, oggettiTerra_); // V49 uscita_ponte
         std::printf("paesaggio %s: %zu oggetti a zone\n", livelloId.c_str(), oggettiStrada_.size());
         return;
     }
@@ -1155,6 +1156,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("fondi_lastricato", fondiLastricato_);
         leggiSiNo("fondi_guado", fondiGuado_);
         leggiSiNo("schermata_caricamento", schermataCaricamento_);
+        leggiSiNo("uscita_ponte", uscitaPonte_);
         leggiSiNo("ponti_cinema", pontiCinema_);
         leggiSiNo("citta_viva", cittaViva_);
         leggiSiNo("coda_traffico", codaTraffico_);
@@ -3264,14 +3266,11 @@ void Game::render() {
         fb_.clear(pal_[7]);
         // V49 menu_decorato: splash e menu sopra lo skyline della route.
         const FaseId fase = fasi_.attuale();
-        if (menuDecorato() && !inCaricamento_ && (fase == FaseId::Splash || fase == FaseId::Menu)) {
-            const bool menu = fase == FaseId::Menu;
-            const bool radio = menuRadio();
-            SfondoMenu::Pannello pan;
-            if (menu) pan = {72, 90, 247, radio ? 189 : 176};
-            else pan = {112, 131, 207, 146}; // PRESS START
-            // Andrea 14/12: niente striscia in basso; skyline della route solo nel menu.
-            sfondoMenu_.disegna(ren_, fb_, menu ? routeMenu_ : 0, tempoGiocoS_, pan);
+        // Andrea 14/12: splash e menu sul fondo semplice di sempre; lo skyline
+        // della route solo su SINGLE RACE (routeMenu_ >= 0), come anteprima.
+        if (menuDecorato() && fase == FaseId::Menu && routeMenu_ >= 0) {
+            const SfondoMenu::Pannello pan = {72, 90, 247, menuRadio() ? 189 : 176};
+            sfondoMenu_.disegna(ren_, fb_, routeMenu_, tempoGiocoS_, pan); // niente striscia in basso (14/12)
         }
         fasi_.disegna(ren_, fb_);
         return;
