@@ -1,7 +1,7 @@
 # Direzione artistica — OpenRun (documento di Andrea 21/11)
 
 ## Mood
-Sci-fi, lo-fi, hip hop, jungle, urban, Pixel-Art, retro-game, pop culture, dreamy, alterated, absurd, psychedelic.
+Sci-fi, retro, lo-fi, hip hop, jungle, urban, Pixel-Art, retro-game, pop culture, dreamy, alterated, absurd, psychedelic.
 Inspirations: 'OutRun', 2YK, Road Race, GTA, City-Pop, London, Japan, India, Italy.
 
 ## Regole
