@@ -345,6 +345,14 @@ constexpr f32 VOCE_STERZO_PAUSA_S = 8.0f;
 // Le occasioni scartate contano come suonate (riarmo e pausa uguali), cosi'
 // la frequenza e' proprio il 15% di prima.
 constexpr u32 VOCE_STERZO_PROBABILITA = 15;
+// V49 voce_wicked_chiara (Andrea 13/12: "non si riesce a capire quando esce
+// fuori"): niente caso. La voce parte ogni volta che si tiene una sgommata
+// vera (gomme che stridono, SOGLIA) per WICKED_TENUTA_S di fila, sopra
+// WICKED_V della punta, restando in strada. Poi come prima: una volta per
+// curva e non prima di PAUSA_S. Misurato (pilota automatico, 6 livelli x 2
+// min): ~2 al minuto guidando al limite; il caso al 15% ne dava ~0.75.
+constexpr f32 WICKED_TENUTA_S = 1.0f;
+constexpr f32 WICKED_V = 0.85f;
 constexpr f32 AFFIANCATA_DX = 650.0f;          // auto "affiancata" per lo sterzo pieno della sportellata
 // Chi arriva da dietro passa accanto al giocatore a questa distanza laterale
 // (Andrea 08/11: prima si spostava sull'altro lato della strada e non lo si
@@ -683,6 +691,7 @@ void Game::caricaLivello(const std::string& livelloId) {
             }
         }
     }
+    applicaCittaViva(descs); // V49 citta_viva: un isolato in piu' (chiave spenta = nulla)
     // Paesaggio a zone (Andrea 06/11): zona di ogni tratto da livello.json
     // "paesaggio" (base + tratti, "nome#2" = seconda volta che il tratto
     // compare). Senza il campo resta il posizionamento sparso di prima.
@@ -1015,7 +1024,13 @@ void Game::aggiornaRadio() {
     // uno per tappa a giro; ogni nuova gara parte dal brano successivo.
     const FaseId f = fasi_.attuale();
     const bool inGara = f != FaseId::Splash && f != FaseId::Menu;
-    if (inGara && !radioInGara_) ++radioGara_;
+    if (inGara && !radioInGara_) {
+        ++radioGara_;
+        // V49 menu_radio: la gara parte col brano scelto nel menu.
+        radioScelta_ = menuRadio() && sceltaRadio_ >= 0;
+        tappaScelta_ = numeroTappa_;
+        radioGaraScelta_ = radioGara_;
+    }
     radioInGara_ = inGara;
     const i32 braniGara = numBraniGara_;
     i32 voluto = branoMenu_;
@@ -1027,7 +1042,50 @@ void Game::aggiornaRadio() {
         const Tappa* t = trovaTappa(tappaId_);
         if (t && t->sinistra.empty() && t->destra.empty()) voluto = branoUltimaTappa_;
     }
-    if (voluto >= 0 && voluto != mixer_.currentTrack()) mixer_.selezionaBrano(voluto);
+    // V49 menu_radio: nel menu suona il brano scelto; in gara resta finche'
+    // non cambia la tappa o si passa al prossimo col tasto R (poi radio di sempre).
+    if (menuRadio() && sceltaRadio_ >= 0) {
+        if (!inGara) voluto = sceltaRadio_;
+        else if (radioScelta_) {
+            if (numeroTappa_ != tappaScelta_ || radioGara_ != radioGaraScelta_) radioScelta_ = false;
+            else voluto = sceltaRadio_;
+        }
+    }
+    if (voluto >= 0 && voluto != mixer_.currentTrack()) {
+        if (jingleRadio_) mixer_.suonaJingleRadio(); // V49: jingle tra un brano e l'altro
+        mixer_.selezionaBrano(voluto);
+    }
+    if (menuRadio_ && tickerBrano_ != mixer_.currentTrack()) {
+        // Striscia del menu (Andrea 13/12: "una voce che dice you're listening to OpenRun Radio").
+        tickerBrano_ = mixer_.currentTrack();
+        tickerRadio_ = std::string("YOU'RE LISTENING TO OPENRUN RADIO -- ") + mixer_.titoloBrano(tickerBrano_);
+    }
+}
+
+void Game::radioMenuPasso(i32 passo) {
+    const i32 n = mixer_.numTracks();
+    if (n <= 0) return;
+    const i32 da = sceltaRadio_ >= 0 ? sceltaRadio_ : mixer_.currentTrack();
+    sceltaRadio_ = ((da + passo) % n + n) % n;
+}
+
+const char* Game::titoloRadioMenu() const {
+    return mixer_.titoloBrano(sceltaRadio_ >= 0 ? sceltaRadio_ : mixer_.currentTrack());
+}
+
+void Game::impostaMenuV49(bool decorato, bool radio, bool jingle) {
+    menuDecorato_ = decorato;
+    menuRadio_ = radio;
+    jingleRadio_ = jingle;
+    if (menuDecorato_) preparaSfondoMenu();
+}
+
+void Game::preparaSfondoMenu() {
+    if (sfondoMenu_.pronto()) return;
+    std::vector<std::string> percorsi;
+    for (const std::string& id : elencoTappe())
+        percorsi.push_back(percorsoDati("motore_nuovo/dati/sprite_raw/scenari/" + id + "/skyline.sglraw"));
+    sfondoMenu_.carica(percorsi);
 }
 
 void Game::init(const std::string& livelloId) {
@@ -1088,6 +1146,20 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("bande_lunghe", bandeLunghe_);
         leggiSiNo("pali_variabili", paliVariabili_);
         leggiSiNo("personaggi_fumetti", personaggiFumetti_);
+        leggiSiNo("menu_decorato", menuDecorato_);
+        leggiSiNo("menu_radio", menuRadio_);
+        leggiSiNo("jingle_radio", jingleRadio_);
+        leggiSiNo("voce_wicked_chiara", voceWickedChiara_);
+        leggiSiNo("botto_incidente", bottoIncidente_);
+        leggiSiNo("camera_mobile", cameraMobile_);
+        leggiSiNo("pubblico_incroci", pubblicoIncroci_);
+        leggiSiNo("effetti_rivali", effettiRivali_);
+        leggiSiNo("rivale_fuori", rivaleFuori_);
+        leggiSiNo("scia_visibile", sciaVisibile_);
+        leggiSiNo("fondi_variabili", fondiVariabili_);
+        leggiSiNo("ponti_cinema", pontiCinema_);
+        leggiSiNo("citta_viva", cittaViva_);
+        leggiSiNo("coda_traffico", codaTraffico_);
         // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
         JsonValue vcord;
         if (jsonGet(jsonAsObject(cfg.valore()), "cordoli", vcord) && jsonIsString(vcord)) {
@@ -1098,7 +1170,12 @@ void Game::init(const std::string& livelloId) {
     ren_.impostaBandeLunghe(bandeLunghe_);
     ren_.impostaPaliVariabili(paliVariabili_);
     ren_.impostaCordoli(cordoli_);
+    ren_.impostaFondiVariabili(fondiVariabili_); // V49 fondi_variabili
+    ren_.impostaPontiCinema(pontiCinema_);       // V49 ponti_cinema
     showManager_.impostaCoerente(personaggiFumetti_); // V49: show coerenti coi personaggi
+    if (menuDecorato_) preparaSfondoMenu();
+    road_.impostaCameraMobile(cameraMobile_); // V49 camera_mobile
+    preparaEffettiRivali(); // V49 effetti_rivali: sprite di scintille e fumo (chiave spenta = niente)
 
     gara_ = false;
     road_.impostaBivio(false);
@@ -1164,6 +1241,7 @@ void Game::init(const std::string& livelloId) {
     avvisoPareggio_ = 0.0f;
     voceSterzoArmata_ = true;
     voceSterzoAttesaS_ = 0.0f;
+    sgommataTenutaS_ = 0.0f;
     posaLivello_ = 0.0f;
     latoSovra_ = 1;
     testacodaS_ = 0.0f;
@@ -1604,6 +1682,10 @@ void Game::preparaBivio() {
 }
 
 void Game::inizializzaRivali() {
+    scintilleRiv_.fill(ScintilleRivale{}); // V49 effetti_rivali: niente scintille di una gara prima
+    rivaliFuori_ = 0;                       // V49 rivale_fuori
+    sciaSentita_ = false;
+    nelGuado_ = false; spruzziS_ = 0.0f;   // V49 fondi_variabili
     // Griglia di partenza: gli avversari partono davanti, in due file, e hanno
     // ognuno una velocita' di punta un po' sotto quella del giocatore.
     Rng rnd(seed_ ^ 0x52495641u);
@@ -1807,7 +1889,8 @@ void Game::aggiornaTraffico(f32 dt) {
         for (const Veicolo& a : traffico_) { // stessa corsia, piu' lento davanti: si accoda
             if (&a == &v || !a.attivo || std::abs(a.x - v.x) > 300.0f) continue;
             const f32 dz = a.z - v.z;
-            if (dz > 0.0f && dz < TRAFFICO_CODA) passo = std::min(passo, a.passo);
+            if (dz > 0.0f && dz < TRAFFICO_CODA)
+                passo = std::min(passo, codaTraffico_ && a.passoOra >= 0.0f ? a.passoOra : a.passo); // V49 coda_traffico
         }
         // Andrea 27/11 ("sbatto contro un'auto del traffico che non vedo"): chi
         // arriva da dietro non passa sotto l'auto del giocatore. Il traffico non
@@ -1833,6 +1916,7 @@ void Game::aggiornaTraffico(f32 dt) {
                 if (dz > 0.0f && dz < TRAFFICO_CODA) passo = std::min(passo, r.passo);
             }
         }
+        v.passoOra = passo; // V49 coda_traffico (letto solo con la chiave accesa)
         v.z += passo * dt;
         // Dove la strada si stringe la corsia esterna finisce: il veicolo
         // rientra guardando 1 s avanti, prima che il bordo lo raggiunga.
@@ -2954,6 +3038,7 @@ void Game::aggiornaGuida(f32 dt) {
                     }
                 }
                 sciaS_ = inScia ? sciaS_ + dt : std::max(0.0f, sciaS_ - dt * 2.0f);
+                if (sciaVisibile_) segnaScia(); // V49: soffio all'entrata in scia
                 if (sciaS_ >= 1.0f && !player_.offroad) {
                     player_.speed = std::min(player_.maxSpeed() * 1.02f, player_.speed + 50.0f * dt);
                 }
@@ -2961,6 +3046,7 @@ void Game::aggiornaGuida(f32 dt) {
                 sciaS_ = 0.0f;
             }
         } else if (trafficoAttivo_) spawnTraffic();
+        if (fondiVariabili_) aggiornaGuado(); // V49: splash e spruzzi nel tratto allagato (game/guado.cpp)
         // RIV (Andrea 27/10): separare il contatto con gli avversari (sprites_) da
         // quello con i cartelloni. Urto con un avversario = bump: spinta laterale
         // leggera + rallentamento (~ -15%), nessun ribaltamento, controlli sempre
@@ -3130,7 +3216,16 @@ void Game::aggiornaGuida(f32 dt) {
     // Voce dello sterzo (Andrea 18/11): insieme allo stridio, una volta per curva.
     voceSterzoAttesaS_ = std::max(0.0f, voceSterzoAttesaS_ - dt);
     if (sgommata_ < VOCE_STERZO_RIARMO) voceSterzoArmata_ = true;
-    if (voceSterzoArmata_ && voceSterzoAttesaS_ <= 0.0f && sgommata_ >= VOCE_STERZO_SOGLIA &&
+    if (voceWickedChiara_) {
+        const bool tiene = sgommata_ >= VOCE_STERZO_SOGLIA && !player_.offroad && !playerFlipping_ &&
+                           !arrivo_ && !inPartenza() && player_.speed >= WICKED_V * player_.maxSpeed();
+        sgommataTenutaS_ = tiene ? sgommataTenutaS_ + dt : 0.0f;
+        if (voceSterzoArmata_ && voceSterzoAttesaS_ <= 0.0f && sgommataTenutaS_ >= WICKED_TENUTA_S) {
+            mixer_.suonaVoceSterzo();
+            voceSterzoArmata_ = false;
+            voceSterzoAttesaS_ = VOCE_STERZO_PAUSA_S;
+        }
+    } else if (voceSterzoArmata_ && voceSterzoAttesaS_ <= 0.0f && sgommata_ >= VOCE_STERZO_SOGLIA &&
         std::abs(player_.sterzo()) >= VOCE_STERZO_MIN && !playerFlipping_ && !arrivo_ && !inPartenza()) {
         // Il frame del momento entra nel tiro: ogni partita e' diversa (dipende
         // da come si guida), ma con gli stessi input il risultato e' lo stesso.
@@ -3168,6 +3263,17 @@ void Game::render() {
     if (!scenaStrada()) {
         // Schermate di menu/risultati: niente strada, disegna la fase corrente.
         fb_.clear(pal_[7]);
+        // V49 menu_decorato: splash e menu sopra lo skyline della route.
+        const FaseId fase = fasi_.attuale();
+        if (menuDecorato() && (fase == FaseId::Splash || fase == FaseId::Menu)) {
+            const bool menu = fase == FaseId::Menu;
+            const bool radio = menuRadio();
+            SfondoMenu::Pannello pan;
+            if (menu) pan = {72, 90, 247, radio ? 189 : 176};
+            else pan = {112, 131, 207, 146}; // PRESS START
+            const char* ticker = menu && radio ? tickerRadio_.c_str() : nullptr;
+            sfondoMenu_.disegna(ren_, fb_, routeMenu_, tempoGiocoS_, pan, ticker);
+        }
         fasi_.disegna(ren_, fb_);
         return;
     }
@@ -3231,6 +3337,9 @@ void Game::render() {
         }
         aggiungiVisibili(supporto_);
     }
+    if (pubblicoIncroci_) aggiungiPubblicoIncroci(); // V49: gente ai marciapiedi degli incroci
+    if (cittaViva_) aggiungiFumoIncroci();           // V49: fumo dai capannelli degli incroci
+    if (effettiRivali_) aggiungiEffettiRivali();     // V49: scintille, fumo e polvere dei rivali
     ren_.drawSprites(scenaSprites_, road_.playerZ, (f32)road_.totalLength());
     const bool steeringLeft = !arrivo_ && (input_.held & Pad::Left) != 0;
     const bool steeringRight = !arrivo_ && (input_.held & Pad::Right) != 0;
@@ -3405,6 +3514,8 @@ void Game::render() {
                        player_.offroad && !playerFlipping_,
                        rollAngle + scodata, sollevamentoPx, frena, arrivo_ ? arrivoS_ : fumoFlipS, &danni,
                        posaGiocatore, km_ * 1000.0f, &fx);
+    if (fondiVariabili_) // V49: spruzzi dalle ruote nel tratto allagato (game/guado.cpp)
+        disegnaSpruzziGuado(player_.x - player_.centroCorsia + forzaCurva * CURVA_DERIVA_SCHERMO + derivaDerapata);
     // Paletti abbattuti (MIG1 D1, Andrea 08/11): coordinate mondo, proiettati
     // dal renderer con la stessa proiezione della strada: volano di lato dal
     // fianco dell'auto, atterrano sull'erba e scorrono via con la strada.
@@ -3430,6 +3541,7 @@ void Game::render() {
         ren_.drawDetriti(dr, n);
     }
     disegnaPremiazioneDavanti(fb_, ren_, premio);
+    if (sciaVisibile_) disegnaScia(); // V49: righe d'aria in scia (game/scia_visibile.cpp)
     if (urtoK > 0.0f) {
         const i32 dx = (i32)((urtoTraffico_ ? 4.0f : 2.0f) * urtoK * std::sin(urtoEffettoS_ * 70.0f));
         const i32 dy = urtoTraffico_ ? (i32)(2.0f * urtoK * std::cos(urtoEffettoS_ * 55.0f)) : 0;
@@ -3763,6 +3875,8 @@ void Game::urto(i32 fonte, f32 dx, bool tamponamento) {
         if (!tamponamento) r.sbandataS = 5.0f;
         // MIG1 D3: il rivale vendicativo, se colpito, cerca il giocatore.
         if (!tamponamento && r.carattere == RIV_CAR_VENDICATIVO) r.vendettaS = 8.0f;
+        if (effettiRivali_) segnaScintilleRivale(fonte, tamponamento ? 0 : (i32)lato); // V49: scintille sul rivale
+        if (rivaleFuori_ && !tamponamento) provaRivaleFuori(fonte, lato);               // V49: spinto fuori = incidente
     }
     ++urtiGara_;
     segnaBotta(tamponamento ? 0 : -(i32)lato); // lato e' la spinta: la botta arriva dall'altra parte
@@ -3899,6 +4013,10 @@ void Game::ribalta() {
     playerXIncidente_ = player_.x;
     player_.speed = 0.0f;
     offroadFrames_ = 0;
+    // V49 botto_incidente: ogni incidente ha la sua botta. Prima il cartellone
+    // preso forte, il fuori strada lungo e il secondo tocco del ciglio erano
+    // muti (solo radio che si ferma), mentre il cartellone preso piano suonava.
+    if (bottoIncidente_ && !mixer_.urtoInCorso()) mixer_.suonaUrto(false);
     mixer_.scuotiMusica(Mixer::URTO_FORZA_INCIDENTE); // la radio quasi si ferma (Andrea 07/11)
 }
 
@@ -3978,7 +4096,10 @@ void Game::ordinaSpriteFissi() {
     auto perZ = [](const SpriteInstance& a, const SpriteInstance& b) { return a.worldZ < b.worldZ; };
     std::stable_sort(cartelloni_.begin(), cartelloni_.end(), perZ);
     std::stable_sort(oggettiStrada_.begin(), oggettiStrada_.end(), perZ);
-    scenaSprites_.reserve(RIVALI + TRAFFICO + AUTO_INCROCIO + 8 + cartelloni_.size() + oggettiStrada_.size()); // zero alloc per frame
+    preparaPubblicoIncroci(); // V49 pubblico_incroci (game/pubblico_incroci.cpp); chiave spenta = vuoto
+    preparaCittaViva();       // V49 citta_viva (game/citta_viva.cpp); chiave spenta = vuoto
+    scenaSprites_.reserve(RIVALI + TRAFFICO + AUTO_INCROCIO + 8 + cartelloni_.size() + oggettiStrada_.size()
+                          + pubblicoIncrocio_.size() + (effettiRivali_ ? RIVALI * 12 : 0)); // zero alloc per frame
 }
 
 void Game::aggiungiVisibili(const std::vector<SpriteInstance>& fissi) {

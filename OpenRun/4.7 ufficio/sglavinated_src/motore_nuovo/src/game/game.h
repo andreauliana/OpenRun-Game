@@ -19,6 +19,7 @@
 #include "game/paesaggio.h"        // paesaggio a zone (Andrea 06/11)
 #include "render/partenza.h"        // conto alla rovescia della partenza (Andrea 08/11)
 #include "render/segnale_personaggi.h" // segnale dei personaggi da fermo (Andrea 11/11)
+#include "render/menu_decorato.h"     // V49 menu_decorato: sfondo con gli skyline di Andrea
 #include <array>
 #include <map>
 #include <string>
@@ -118,6 +119,7 @@ public:
         i32 ramo = 1;     // ramo preso al bivio (-1 / +1)
         i32 spriteIdx = -1;
         bool attivo = false;
+        f32 passoOra = -1.0f; // V49 coda_traffico: passo tenuto nell'ultimo aggiornamento (-1 = non ancora)
     };
     static constexpr i32 TRAFFICO = 4;
     const Veicolo& veicolo(i32 i) const { return traffico_[i]; }
@@ -345,6 +347,40 @@ public:
     // Per i gate: livello di escalation (0-3) e show in corso.
     i32 livelloEscalationShow() const { return showManager_.livelloEscalation(); }
     const DatiShow& showInCorso() const { return showManager_.datiShow(); }
+
+    // V49 menu (Andrea 13/12): chiavi "menu_decorato" (sfondo con lo skyline
+    // della route), "menu_radio" (voce OPENRUN RADIO: si sceglie il brano nel
+    // menu e la gara parte con quello) e "jingle_radio" (jingle 8 bit tra un
+    // brano e l'altro). Spente = menu e radio di sempre.
+    bool menuDecorato() const { return menuDecorato_ && sfondoMenu_.pronto(); }
+    bool menuRadio() const { return menuRadio_ && mixer_.numTracks() > 0; }
+    void impostaRouteMenu(i32 route) { routeMenu_ = route; }
+    void radioMenuPasso(i32 passo);            // LEFT/RIGHT sulla voce radio
+    const char* titoloRadioMenu() const;       // brano che si sente nel menu
+    void impostaMenuV49(bool decorato, bool radio, bool jingle); // come le chiavi, per i gate
+    void impostaAudioV49(bool wickedChiara, bool botto) { voceWickedChiara_ = wickedChiara; bottoIncidente_ = botto; }
+    void impostaCameraMobile(bool c) { cameraMobile_ = c; road_.impostaCameraMobile(c); }
+    void impostaPubblicoIncroci(bool p) { pubblicoIncroci_ = p; preparaPubblicoIncroci(); }
+    void impostaEffettiRivali(bool e) { effettiRivali_ = e; preparaEffettiRivali(); }
+    void impostaRivaleFuori(bool si) { rivaleFuori_ = si; }
+    void impostaSciaVisibile(bool v) { sciaVisibile_ = v; }
+    void impostaFondiVariabili(bool f) { fondiVariabili_ = f; ren_.impostaFondiVariabili(f); }
+    void impostaPontiCinema(bool p) { pontiCinema_ = p; ren_.impostaPontiCinema(p); }
+    void impostaCittaViva(bool c) { cittaViva_ = c; } // vale dal prossimo caricaLivello (tracciato)
+    void impostaCodaTraffico(bool c) { codaTraffico_ = c; }
+    bool nelGuado() const { return nelGuado_; } // V49 fondi_variabili: ruote nel tratto allagato
+    i32 rivaliMandatiFuori() const { return rivaliFuori_; } // V49 rivale_fuori: in questa gara
+    const std::vector<SpriteInstance>& pubblicoIncroci() const { return pubblicoIncrocio_; }
+private:
+    bool menuDecorato_ = false, menuRadio_ = false, jingleRadio_ = false;
+    SfondoMenu sfondoMenu_;
+    i32 routeMenu_ = 0;
+    i32 sceltaRadio_ = -1;          // brano scelto nel menu (-1 = nessuno: radio di sempre)
+    bool radioScelta_ = false;      // la gara in corso parte col brano scelto
+    i32 tappaScelta_ = 0, radioGaraScelta_ = 0; // finche' non cambiano (tappa o tasto R)
+    void preparaSfondoMenu();
+    std::string tickerRadio_;       // "YOU'RE LISTENING TO OPENRUN RADIO ..."
+    i32 tickerBrano_ = -2;          // brano a cui si riferisce tickerRadio_
 private:
 
     std::vector<SpriteInstance> folla_; // ordinata per worldZ
@@ -404,6 +440,12 @@ private:
     // Voce dello sterzo (Andrea 18/11): parte quando le gomme cominciano a
     // stridere sterzando forte; si riarma solo quando lo stridio si spegne.
     bool voceSterzoArmata_ = true;
+    bool voceWickedChiara_ = false; // V49: voce a regola fissa (vedi WICKED_* in game.cpp)
+    f32 sgommataTenutaS_ = 0.0f;    // V49: secondi di sgommata tenuta al limite
+    bool bottoIncidente_ = false;   // V49: ogni incidente suona la botta
+    bool cameraMobile_ = false;     // V49: orizzonte piu' mobile (road/camera_mobile.cpp)
+    bool pubblicoIncroci_ = false;  // V49: gruppi riciclati agli incroci (game/pubblico_incroci.cpp)
+    std::vector<SpriteInstance> pubblicoIncrocio_; // ordinata per worldZ
     f32 voceSterzoAttesaS_ = 0.0f; // secondi prima che possa ripartire
     Rng rndVoce_{0x2545F491u};     // tiro a sorte (mai riseminato: scorre tra le gare) della voce (evento raro, Andrea 18/11)
     f32 posaLivello_ = 0.0f;       // posa mostrata, -4..4: passa per le pose di mezzo (sx2/dx2)
@@ -559,6 +601,29 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
         bool disegnatoOra = false;
     };
     static constexpr i32 RIVALI = 7;
+    // V49 effetti_rivali (game/effetti_rivali.cpp): scintille dell'ultima
+    // sportellata di ogni rivale (t0 in tempoGiocoS_, lato -1/+1, 0 = dietro).
+    struct ScintilleRivale { f32 t0 = -1.0f; i32 lato = 0; };
+    std::array<ScintilleRivale, RIVALI> scintilleRiv_{};
+    std::vector<Sprite> spriteScintille_, spriteFumo_; // generati a init, chiave accesa
+    bool effettiRivali_ = false;
+    void preparaEffettiRivali();
+    void segnaScintilleRivale(i32 rivale, i32 lato);
+    void aggiungiEffettiRivali();
+    // V49 rivale_fuori (game/rivali_sfida.cpp)
+    bool rivaleFuori_ = false;
+    i32 rivaliFuori_ = 0; // rivali mandati fuori dal giocatore in questa gara
+    void provaRivaleFuori(i32 fonte, f32 lato);
+    // V49 scia_visibile (game/scia_visibile.cpp)
+    bool sciaVisibile_ = false, sciaSentita_ = false;
+    void segnaScia();
+    void disegnaScia();
+    // V49 fondi_variabili (game/guado.cpp; fondi disegnati da render/fondi_variabili.cpp)
+    bool fondiVariabili_ = false, nelGuado_ = false;
+    bool pontiCinema_ = false; // V49 ponti_cinema (render/ponti_cinema.cpp)
+    f32 spruzziS_ = 0.0f, spruzziV_ = 0.0f;
+    void aggiornaGuado();
+    void disegnaSpruzziGuado(f32 offsetX);
     const Tappa* trovaTappa(const std::string& id) const;
     i32 indiceTappa(const std::string& id) const;
     // Lunghezza del tracciato di una tappa (somma dei segmenti di livello.json,
@@ -626,6 +691,19 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     Rng rndIncrocio_{7u};
     void aggiornaIncroci(f32 dt);
     void aggiungiSpriteIncroci();
+    void preparaPubblicoIncroci();  // V49 pubblico_incroci
+    void aggiungiPubblicoIncroci();
+    // V49 citta_viva (game/citta_viva.cpp): isolato in piu' e fumo ai capannelli.
+    bool cittaViva_ = false;
+    // V49 coda_traffico: chi si accoda tiene il passo vero di chi ha davanti
+    // (prima quello di crociera: due auto finivano una dentro l'altra dietro
+    // un rivale lento, al limite della coda).
+    bool codaTraffico_ = false;
+    std::vector<Sprite> spriteCannone_;        // 4 sbuffi + brace accesa/spenta
+    std::vector<SpriteInstance> fumoIncroci_;  // capannelli che fumano, per worldZ
+    void applicaCittaViva(std::vector<Road::SegmentDesc>& descs) const;
+    void preparaCittaViva();
+    void aggiungiFumoIncroci();
     void urtoIncrocio(AutoIncrocio& a);
     // Pausa (Andrea 08/11): Start da solo (pad) o Invio (tastiera) in gara.
     // Si decide al rilascio di Start, cosi' Start+B (radio) e Select+Start

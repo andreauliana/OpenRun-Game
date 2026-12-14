@@ -155,6 +155,9 @@ public:
         livelli_ = gioco.elencoTappe();
         liv_ = 0;
         for (size_t i = 0; i < livelli_.size(); ++i) if (livelli_[i] == g_tappaSingola) liv_ = (i32)i;
+        radio_ = gioco.menuRadio(); // V49 menu_radio: voce OPENRUN RADIO in piu'
+        titoloRadio_ = radio_ ? gioco.titoloRadioMenu() : nullptr;
+        gioco.impostaRouteMenu(liv_);
     }
     void aggiorna(Game& gioco, f32 dt) override {
         (void)dt;
@@ -169,15 +172,30 @@ public:
             finita_ = true;
             return;
         }
-        if (p.pressed & Pad::Up)   sel_ = (sel_ + 2) % 3;
-        if (p.pressed & Pad::Down) sel_ = (sel_ + 1) % 3;
+        if (radio_) {
+            titoloRadio_ = gioco.titoloRadioMenu();
+            // V49: quattro voci, OPENRUN RADIO fra SINGLE RACE ed EXIT.
+            if (p.pressed & Pad::Up)   sel_ = (sel_ + 3) % 4;
+            if (p.pressed & Pad::Down) sel_ = (sel_ + 1) % 4;
+            if (sel_ == VOCE_RADIO) {
+                if (p.pressed & Pad::Left)  gioco.radioMenuPasso(-1);
+                if (p.pressed & Pad::Right) gioco.radioMenuPasso(1);
+            }
+        } else {
+            if (p.pressed & Pad::Up)   sel_ = (sel_ + 2) % 3;
+            if (p.pressed & Pad::Down) sel_ = (sel_ + 1) % 3;
+        }
         // Corsa singola: SINISTRA/DESTRA sceglie il livello.
         const i32 n = (i32)livelli_.size();
         if (sel_ == 1 && n > 0) {
             if (p.pressed & Pad::Left)  liv_ = (liv_ + n - 1) % n;
             if (p.pressed & Pad::Right) liv_ = (liv_ + 1) % n;
+            gioco.impostaRouteMenu(liv_); // V49 menu_decorato: lo skyline segue la route
         }
+        // V49 menu_radio: Start sulla radio non avvia nulla; EXIT e' la quarta voce.
+        if (radio_ && sel_ == VOCE_RADIO) return;
         if (p.pressed & (Pad::Start | Pad::A)) {
+            if (radio_ && sel_ == VOCE_RADIO + 1) { gioco.richiediUscita(); prossima_ = FaseId::Menu; finita_ = true; return; }
             switch (sel_) {
                 case 0: avviaSerie(gioco); break; // gara a tappe con bivi (Andrea 11/11: voce principale)
                 case 1: // corsa singola: una tappa a scelta, stessi rivali e tempo, poi arrivo
@@ -190,6 +208,7 @@ public:
         }
     }
     void disegna(Renderer& ren, Framebuffer& fb) const override {
+        if (radio_) { disegnaConRadio(ren); return; }
         // Logo segnaposto OPEN RUN (Andrea 08/11): solo la scritta, nient'altro.
         // Il PNG e' in GRAFICA/ui/logo/logo_openrun.png.
         // Logo ufficiale di Andrea (04/12): alto 78 px, da y=12 a y=90,
@@ -227,12 +246,47 @@ public:
     bool finita() const override { return finita_; }
     const char* nome() const override { return "Menu"; }
 private:
+    // V49 menu_radio: stesse voci, stessi colori e font, piu' OPENRUN RADIO
+    // col nome del brano sotto (come ROUTE sotto SINGLE RACE).
+    static constexpr i32 VOCE_RADIO = 2;
+    void disegnaConRadio(Renderer& ren) const {
+        if (ren.haLogo()) ren.drawLogo(160, 10);
+        else {
+            const char* titolo = "OPEN RUN";
+            const i32 w = ren.larghezzaTitolo(titolo, 2);
+            ren.drawTitolo(160 - w / 2, 48, titolo, 0xFFFFFFFFu, 2, true);
+        }
+        static const char* voci[4] = { "RACE SERIES", "SINGLE RACE", "OPENRUN RADIO", "EXIT" };
+        static constexpr i32 Y[4] = { 94, 109, 135, 161 };
+        for (i32 i = 0; i < 4; ++i) {
+            const i32 wi = ren.larghezzaTitolo(voci[i], 1);
+            const u32 colore = (i == sel_) ? 0xFFFFFFFFu : 0xFFA0A0A0u;
+            ren.drawTitolo(160 - wi / 2, Y[i], voci[i], colore, 1, true);
+            if (i == sel_) ren.drawTitolo(160 - wi / 2 - 12, Y[i], ">", 0xFFFFFFFFu, 1, true);
+        }
+        char buf[48];
+        if (!livelli_.empty()) {
+            if (sel_ == 1) std::snprintf(buf, sizeof(buf), "< ROUTE %d >", liv_ + 1);
+            else std::snprintf(buf, sizeof(buf), "ROUTE %d", liv_ + 1);
+            ren.drawTesto(160 - ren.larghezzaTesto(buf, 1) / 2, 124, buf, sel_ == 1 ? 0xFFB4F02Cu : 0xFF808080u, 1, true);
+        }
+        const char* brano = titoloRadio_ ? titoloRadio_ : "";
+        if (sel_ == VOCE_RADIO) std::snprintf(buf, sizeof(buf), "< %s >", brano);
+        else std::snprintf(buf, sizeof(buf), "%s", brano);
+        ren.drawTesto(160 - ren.larghezzaTesto(buf, 1) / 2, 150, buf, sel_ == VOCE_RADIO ? 0xFFB4F02Cu : 0xFF808080u, 1, true);
+        const char* aiuto = sel_ == 1 ? "LEFT/RIGHT: ROUTE  START: OK"
+                          : sel_ == VOCE_RADIO ? "LEFT/RIGHT: CHANGE STATION"
+                          : "UP/DOWN: CHOOSE  START: OK";
+        ren.drawTesto(160 - ren.larghezzaTesto(aiuto, 1) / 2, 180, aiuto, 0xFFA0A0A0u, 1, true);
+    }
     i32 sel_;
     bool finita_;
     FaseId prossima_;
     std::vector<std::string> livelli_;
     i32 liv_ = 0;
     f32 fermoS_ = 0.0f; // Demo (Andrea 04/12): secondi senza input nel menu
+    bool radio_ = false;
+    const char* titoloRadio_ = nullptr; // nome del brano (dal mixer, aggiornato in aggiorna)
 };
 
 // ---------------------------------------------------------------------------

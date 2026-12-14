@@ -12,5 +12,19 @@
   "bande_lunghe": true,
   "pali_variabili": true,
   "personaggi_fumetti": true,
-  "cordoli": "pieni"
+  "cordoli": "pieni",
+  "menu_decorato": true,
+  "menu_radio": true,
+  "jingle_radio": true,
+  "voce_wicked_chiara": true,
+  "botto_incidente": true,
+  "camera_mobile": true,
+  "pubblico_incroci": true,
+  "effetti_rivali": true,
+  "rivale_fuori": true,
+  "scia_visibile": true,
+  "fondi_variabili": true,
+  "ponti_cinema": true,
+  "citta_viva": true,
+  "coda_traffico": true
 }
