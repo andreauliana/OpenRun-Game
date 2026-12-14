@@ -352,6 +352,9 @@ public:
     // road/fondi_variabili.h): lastricato attorno agli incroci, cemento sul
     // ponte, tratto allagato prima dell'incrocio. Spenta: asfalto di sempre.
     void impostaFondiVariabili(bool attivi) { fondiVariabili_ = attivi; }
+    // V49 (Andrea 14/12: "rimuovi acqua e texture lastricato marrone per adesso"):
+    // lastricato e tratto allagato in citta', ognuno dietro la sua chiave.
+    void impostaFondiCitta(bool lastricato, bool guado) { fondiLastricato_ = lastricato; fondiGuado_ = guado; }
     // V49 chiave "ponti_cinema" (render/ponti_cinema.cpp): il ponte alto
     // diventa sospeso, cavi accesi e tiranti fra le torri. Spenta: come sempre.
     void impostaPontiCinema(bool attivi) { pontiCinema_ = attivi; }
@@ -424,9 +427,24 @@ private:
     // Torri del ponte alto (Andrea 31/10): dall'acqua a sopra la strada, con trave.
     void drawPilone(const Road::ProjectedSeg& p);
     // V49 ponti_cinema (render/ponti_cinema.cpp): cavi e tiranti del ponte sospeso.
-    void drawCampataPonte(size_t iTorre); // dalla torre disegnata su projs_[iTorre] alla prossima
-    void drawCampataVicina();             // dalla telecamera alla prima torre davanti
+    // Il cavo e' una funzione sola della posizione lungo il ponte (quotaCavo):
+    // sale dall'ancoraggio d'inizio alla prima torre, fa le campate fra le
+    // torri e ridiscende all'ancoraggio di fine (Andrea 14/12: "i cavi non
+    // partono e finiscono correttamente").
+    void drawCampataPonte(size_t j0);     // dal campione projs_[j0] (torre o ancoraggio) alla struttura dopo
+    void drawCampataVicina();             // dalla telecamera alla prima struttura davanti
     void drawTirante(const Road::ProjectedSeg& p, i32 lato, i32 x, i32 y);
+    void strutturaPonte(size_t i, bool torre, bool visibile); // confine projs_[i-1]/projs_[i]
+    void drawAncoraggio(const Road::ProjectedSeg& p);
+    bool trovaPonte(i32 idx);             // ponteRun_ = tratto d'acqua di idx; false se senza torri
+    f32 posPonte(const Road::ProjectedSeg& p) const; // posizione in segmenti (frazionaria)
+    f32 quotaCavo(f32 s) const;           // frazione di TORRE_SOPRA
+    f32 prossimaStruttura(f32 s) const;   // torre o ancoraggio dopo s
+    struct TrattoPonte { i32 a = -1, e = -1, t0 = 0, tn = -1; }; // acqua in [a, e), torri t0..tn
+    TrattoPonte ponteRun_;
+    f32 zPonte_ = 0.0f;                   // playerZ del frame
+    size_t strutturaVicina_ = 0;          // confine della struttura piu' vicina (0 = nessuna)
+    bool strutturaCavo_ = false, strutturaVista_ = false; // ne parte un cavo / e' stata disegnata
     bool pontiCinema_ = false;            // V49 chiave "ponti_cinema"
     static constexpr i32 PILONE_OGNI_SEG = 60;      // un portale ogni 60 segmenti (12000 unita')
     // Galleria (PERC1 D4, Claude 08/11): sezione larga come il portale (1.08 la
@@ -534,6 +552,7 @@ private:
     bool paliVariabili_ = false; // V49 chiave "pali_variabili"
     i32 cordoli_ = 0;            // V49 chiave "cordoli": 0 bianchi, 1 tema, 2 pieni
     bool fondiVariabili_ = false; // V49 chiave "fondi_variabili"
+    bool fondiLastricato_ = false, fondiGuado_ = false; // V49 chiavi "fondi_lastricato", "fondi_guado"
     static constexpr u8 FONDO_CITTA = 255; // trapezio in citta': il fondo si sceglie riga per riga
     // Riga di strada col fondo della zona; false = nessun fondo speciale qui
     // (il chiamante disegna l'asfalto di sempre).

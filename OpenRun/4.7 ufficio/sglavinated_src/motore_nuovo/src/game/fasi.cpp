@@ -19,6 +19,8 @@ namespace sgl {
 namespace {
 // Durate in secondi (frequenza indipendente, decisione Andrea 19 ott).
 constexpr f32 SPLASH_DURATA_S = 2.0f;   // logo, poi menu da solo o con un tasto
+constexpr f32 CARICAMENTO_S = 1.2f;     // V49 schermata_caricamento: la barra si riempie in questo tempo
+constexpr i32 CARICAMENTO_BLOCCHI = 12; // barra a blocchi, al posto di PRESS START
 constexpr f32 FINE_TEMPO_DURATA_S = 4.0f; // "TEMPO SCADUTO" visibile prima dei risultati
 // Arrivo (Andrea 29/10): l'auto frena e si ferma sulla strada, poi la
 // classifica compare sopra la scena. Tetto di sicurezza alla frenata.
@@ -96,13 +98,42 @@ void formattaTempo(char* buf, size_t n, f32 secondi) {
 class SplashFase : public Fase {
 public:
     SplashFase() : timerS_(0.0f), finita_(false) {}
-    void entra(Game&) override { timerS_ = 0.0f; finita_ = false; }
+    void entra(Game& gioco) override {
+        timerS_ = 0.0f; finita_ = false;
+        caricaS_ = gioco.iniziaCaricamento() ? 0.0f : -1.0f; // V49 schermata_caricamento
+    }
     void aggiorna(Game& gioco, f32 dt) override {
-        timerS_ += dt;
         const Pad& p = gioco.input();
+        if (caricaS_ >= 0.0f) {
+            // V49 schermata_caricamento: prima LOADING, poi logo e PRESS START
+            // (che restano i loro 2 s). Un tasto fa come sullo splash: menu.
+            caricaS_ += dt;
+            if (p.pressed != 0ull) { gioco.fineCaricamento(); finita_ = true; return; }
+            if (caricaS_ >= CARICAMENTO_S) { caricaS_ = -1.0f; gioco.fineCaricamento(); }
+            return;
+        }
+        timerS_ += dt;
         if (p.pressed != 0ull || timerS_ >= SPLASH_DURATA_S) finita_ = true;
     }
     void disegna(Renderer& ren, Framebuffer& fb) const override {
+        if (caricaS_ >= 0.0f) {
+            // V49 schermata_caricamento: LOADING e barra a blocchi nel colore
+            // del tema, alla riga di PRESS START. Fondo quello dello splash.
+            const char* testo = "LOADING";
+            ren.drawTesto(160 - ren.larghezzaTesto(testo, 1) / 2, 122, testo, 0xFFA0A0A0u, 1, true);
+            constexpr i32 BL = 8; // blocco 6 px + 2 di spazio
+            const i32 x0 = 160 - CARICAMENTO_BLOCCHI * BL / 2 - 2, x1 = x0 + CARICAMENTO_BLOCCHI * BL + 2;
+            const i32 y0 = 134, y1 = 142;
+            const u32 bordo = 0xFF505068u;
+            fb.fillRect(x0, y0, x1, y0, bordo);
+            fb.fillRect(x0, y1, x1, y1, bordo);
+            fb.fillRect(x0, y0, x0, y1, bordo);
+            fb.fillRect(x1, y0, x1, y1, bordo);
+            const i32 pieni = std::min(CARICAMENTO_BLOCCHI, (i32)(caricaS_ / CARICAMENTO_S * (f32)(CARICAMENTO_BLOCCHI + 1)));
+            for (i32 b = 0; b < pieni; ++b)
+                fb.fillRect(x0 + 2 + b * BL, y0 + 2, x0 + 2 + b * BL + BL - 3, y1 - 2, ren.tema().rumbleAlt);
+            return;
+        }
         // Logo ufficiale di Andrea (04/12) anche qui, al posto della scritta
         // segnaposto: centrato sopra PRESS START. Senza logo resta la scritta.
         if (ren.haLogo()) {
@@ -119,13 +150,14 @@ public:
         const char* premi = "PRESS START";
         ren.drawTesto(160 - ren.larghezzaTesto(premi, 1) / 2, 136, premi, 0xFFA0A0A0u, 1, true);
     }
-    void esci(Game&) override {}
+    void esci(Game& gioco) override { gioco.fineCaricamento(); }
     FaseId prossima() const override { return FaseId::Menu; }
     bool finita() const override { return finita_; }
     const char* nome() const override { return "Splash"; }
 private:
     f32 timerS_;
     bool finita_;
+    f32 caricaS_ = -1.0f; // V49 schermata_caricamento: secondi di LOADING (-1 = niente)
 };
 
 // ---------------------------------------------------------------------------
@@ -157,7 +189,7 @@ public:
         for (size_t i = 0; i < livelli_.size(); ++i) if (livelli_[i] == g_tappaSingola) liv_ = (i32)i;
         radio_ = gioco.menuRadio(); // V49 menu_radio: voce OPENRUN RADIO in piu'
         titoloRadio_ = radio_ ? gioco.titoloRadioMenu() : nullptr;
-        gioco.impostaRouteMenu(liv_);
+        gioco.impostaRouteMenu(0); // V49 menu_decorato: la citta' di casa finche' non si sceglie la route
     }
     void aggiorna(Game& gioco, f32 dt) override {
         (void)dt;
@@ -190,8 +222,10 @@ public:
         if (sel_ == 1 && n > 0) {
             if (p.pressed & Pad::Left)  liv_ = (liv_ + n - 1) % n;
             if (p.pressed & Pad::Right) liv_ = (liv_ + 1) % n;
-            gioco.impostaRouteMenu(liv_); // V49 menu_decorato: lo skyline segue la route
         }
+        // V49 menu_decorato (Andrea 14/12): lo sfondo del livello si vede solo
+        // su SINGLE RACE, come anteprima della route scelta; altrove la citta' di casa.
+        gioco.impostaRouteMenu(sel_ == 1 ? liv_ : 0);
         // V49 menu_radio: Start sulla radio non avvia nulla; EXIT e' la quarta voce.
         if (radio_ && sel_ == VOCE_RADIO) return;
         if (p.pressed & (Pad::Start | Pad::A)) {
