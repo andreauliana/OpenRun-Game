@@ -24,5 +24,7 @@
   "rivale_fuori": true,
   "scia_visibile": true,
   "fondi_variabili": true,
-  "ponti_cinema": true
+  "ponti_cinema": true,
+  "citta_viva": true,
+  "coda_traffico": true
 }

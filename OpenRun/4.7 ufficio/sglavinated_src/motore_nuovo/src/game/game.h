@@ -119,6 +119,7 @@ public:
         i32 ramo = 1;     // ramo preso al bivio (-1 / +1)
         i32 spriteIdx = -1;
         bool attivo = false;
+        f32 passoOra = -1.0f; // V49 coda_traffico: passo tenuto nell'ultimo aggiornamento (-1 = non ancora)
     };
     static constexpr i32 TRAFFICO = 4;
     const Veicolo& veicolo(i32 i) const { return traffico_[i]; }
@@ -365,6 +366,8 @@ public:
     void impostaSciaVisibile(bool v) { sciaVisibile_ = v; }
     void impostaFondiVariabili(bool f) { fondiVariabili_ = f; ren_.impostaFondiVariabili(f); }
     void impostaPontiCinema(bool p) { pontiCinema_ = p; ren_.impostaPontiCinema(p); }
+    void impostaCittaViva(bool c) { cittaViva_ = c; } // vale dal prossimo caricaLivello (tracciato)
+    void impostaCodaTraffico(bool c) { codaTraffico_ = c; }
     bool nelGuado() const { return nelGuado_; } // V49 fondi_variabili: ruote nel tratto allagato
     i32 rivaliMandatiFuori() const { return rivaliFuori_; } // V49 rivale_fuori: in questa gara
     const std::vector<SpriteInstance>& pubblicoIncroci() const { return pubblicoIncrocio_; }
@@ -690,6 +693,17 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     void aggiungiSpriteIncroci();
     void preparaPubblicoIncroci();  // V49 pubblico_incroci
     void aggiungiPubblicoIncroci();
+    // V49 citta_viva (game/citta_viva.cpp): isolato in piu' e fumo ai capannelli.
+    bool cittaViva_ = false;
+    // V49 coda_traffico: chi si accoda tiene il passo vero di chi ha davanti
+    // (prima quello di crociera: due auto finivano una dentro l'altra dietro
+    // un rivale lento, al limite della coda).
+    bool codaTraffico_ = false;
+    std::vector<Sprite> spriteCannone_;        // 4 sbuffi + brace accesa/spenta
+    std::vector<SpriteInstance> fumoIncroci_;  // capannelli che fumano, per worldZ
+    void applicaCittaViva(std::vector<Road::SegmentDesc>& descs) const;
+    void preparaCittaViva();
+    void aggiungiFumoIncroci();
     void urtoIncrocio(AutoIncrocio& a);
     // Pausa (Andrea 08/11): Start da solo (pad) o Invio (tastiera) in gara.
     // Si decide al rilascio di Start, cosi' Start+B (radio) e Select+Start

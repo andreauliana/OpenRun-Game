@@ -82,8 +82,9 @@ bool Renderer::disegnaFondoRiga(u8 tipo, i32 lx, i32 rx, i32 y, f32 cx, f32 pxW,
     f32 dIncrocio = 1e9f;
     if (tipo == FONDO_CITTA) {
         if (!roadCorr_) return false;
-        dIncrocio = fondi::incrocioVicinoD(roadCorr_->incroci(), z, (f32)roadCorr_->totalLength());
-        tipo = fondi::tipoCitta(dIncrocio);
+        bool isolato = false;
+        dIncrocio = fondi::incrocioVicinoD(roadCorr_->incroci(), z, (f32)roadCorr_->totalLength(), &isolato);
+        tipo = fondi::tipoCitta(dIncrocio, isolato);
     }
     if (tipo == fondi::NESSUNO) return false;
     const i32 x0 = std::max(0, lx);

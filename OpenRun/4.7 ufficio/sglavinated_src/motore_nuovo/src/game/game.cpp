@@ -691,6 +691,7 @@ void Game::caricaLivello(const std::string& livelloId) {
             }
         }
     }
+    applicaCittaViva(descs); // V49 citta_viva: un isolato in piu' (chiave spenta = nulla)
     // Paesaggio a zone (Andrea 06/11): zona di ogni tratto da livello.json
     // "paesaggio" (base + tratti, "nome#2" = seconda volta che il tratto
     // compare). Senza il campo resta il posizionamento sparso di prima.
@@ -1157,6 +1158,8 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("scia_visibile", sciaVisibile_);
         leggiSiNo("fondi_variabili", fondiVariabili_);
         leggiSiNo("ponti_cinema", pontiCinema_);
+        leggiSiNo("citta_viva", cittaViva_);
+        leggiSiNo("coda_traffico", codaTraffico_);
         // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
         JsonValue vcord;
         if (jsonGet(jsonAsObject(cfg.valore()), "cordoli", vcord) && jsonIsString(vcord)) {
@@ -1886,7 +1889,8 @@ void Game::aggiornaTraffico(f32 dt) {
         for (const Veicolo& a : traffico_) { // stessa corsia, piu' lento davanti: si accoda
             if (&a == &v || !a.attivo || std::abs(a.x - v.x) > 300.0f) continue;
             const f32 dz = a.z - v.z;
-            if (dz > 0.0f && dz < TRAFFICO_CODA) passo = std::min(passo, a.passo);
+            if (dz > 0.0f && dz < TRAFFICO_CODA)
+                passo = std::min(passo, codaTraffico_ && a.passoOra >= 0.0f ? a.passoOra : a.passo); // V49 coda_traffico
         }
         // Andrea 27/11 ("sbatto contro un'auto del traffico che non vedo"): chi
         // arriva da dietro non passa sotto l'auto del giocatore. Il traffico non
@@ -1912,6 +1916,7 @@ void Game::aggiornaTraffico(f32 dt) {
                 if (dz > 0.0f && dz < TRAFFICO_CODA) passo = std::min(passo, r.passo);
             }
         }
+        v.passoOra = passo; // V49 coda_traffico (letto solo con la chiave accesa)
         v.z += passo * dt;
         // Dove la strada si stringe la corsia esterna finisce: il veicolo
         // rientra guardando 1 s avanti, prima che il bordo lo raggiunga.
@@ -3333,6 +3338,7 @@ void Game::render() {
         aggiungiVisibili(supporto_);
     }
     if (pubblicoIncroci_) aggiungiPubblicoIncroci(); // V49: gente ai marciapiedi degli incroci
+    if (cittaViva_) aggiungiFumoIncroci();           // V49: fumo dai capannelli degli incroci
     if (effettiRivali_) aggiungiEffettiRivali();     // V49: scintille, fumo e polvere dei rivali
     ren_.drawSprites(scenaSprites_, road_.playerZ, (f32)road_.totalLength());
     const bool steeringLeft = !arrivo_ && (input_.held & Pad::Left) != 0;
@@ -4091,6 +4097,7 @@ void Game::ordinaSpriteFissi() {
     std::stable_sort(cartelloni_.begin(), cartelloni_.end(), perZ);
     std::stable_sort(oggettiStrada_.begin(), oggettiStrada_.end(), perZ);
     preparaPubblicoIncroci(); // V49 pubblico_incroci (game/pubblico_incroci.cpp); chiave spenta = vuoto
+    preparaCittaViva();       // V49 citta_viva (game/citta_viva.cpp); chiave spenta = vuoto
     scenaSprites_.reserve(RIVALI + TRAFFICO + AUTO_INCROCIO + 8 + cartelloni_.size() + oggettiStrada_.size()
                           + pubblicoIncrocio_.size() + (effettiRivali_ ? RIVALI * 12 : 0)); // zero alloc per frame
 }
