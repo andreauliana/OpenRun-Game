@@ -1,12 +1,10 @@
 # ULTIMO_TURNO developer (max 15 righe)
-- Data/ora: 13/12/2026 14:25 (V48, Turno 1).
-- Blocco/passo: W2 Pi 400 sotto 12 ms — hoist output-identico in render oggetti (funzione pesante: render; misura_pi prima/dopo).
-- File cambiati: `motore_nuovo/src/render/renderer.cpp` (drawOggettoTerra: `scalaSprite` calcolata una volta; faro anima 4 riusa lo stesso float; stessa formula/pixel/replay).
-- misura_pi prima (5s, tutti livelli+gara): `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/misura_pi_w2_1312" 5` exit 0; p99 max lv_03_foglie 2.55 ms (max 5.00), render 0.55.
-- misura_pi dopo (5s): `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/misura_pi_w2_1312_dopo" 5` exit 0; p99 max lv_04_cromo 1.05 ms, lv_03_foglie 1.05 (max 1.16), render 0.50. Nessun peggioramento (variazione entro rumore OS).
-- Comando: `cmake --build UFFICIO/Officina/build --target misura_pi` exit 0.
-- Comando: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 (ctest 28/28 PASS).
-- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh` (timeout 900000) exit 0; GATE T1: TUTTO OK 6/6, GATE PERCORSO OK, gara 4/4 replay IDENTICO, GATE SCREENSHOT P1 OK.
-- Gate eseguito in questo turno: 13/12/2026 14:25, gate_t1.sh exit 0.
-- Nessuna costante gameplay; drawPlayerCar/risolviPosa/pose/AUTO_GIOCATORE_*/SOLLEVAMENTO_*/SALTO_*/inclinazione curva, giocatore_pose/, sprite_raw/giocatore/pose/, GRAFICA, RICHIESTA.md, SCAMBIO.md intoccati.
-- Blocco residuo: W2 richiede misure Pi400 reali (riepilogo.txt) per ottimizzazione mirata; su Mac margine ampio.
+- Data/ora: 14/12/2026 09:04 (V48, Turno 1).
+- Blocco/passo: V48 verifica post-merge V49 (HEAD 19b5834, PR #152 14/12 08:00) — primo GATE T1 completo sul codice nuovo (terreno/ponti/citta/scia).
+- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh` (timeout 900000) — exit 0, `GATE T1: TUTTO OK`, `GATE PERCORSO OK` 6/6, gara 4/4 replay IDENTICO, `GATE SCREENSHOT P1 OK`, `GATE FREQUENZA 60 Hz OK` e 50 Hz OK.
+- Misure: lv_05_spray smoke max 18.820 ms (frame 318), medio 0.790; rerun `prova_gate ... lv_05_spray` exit 0: max 30.551 ms (frame 116), medio 0.942, replay IDENTICO => spike di jitter OS a frame diverso, non costo deterministico di codice. Caricamenti max 53.3 ms (gara lv_01), nessuno >1 s.
+- File cambiati: nessuno (solo output generati in `UFFICIO/Officina/build/` e `UFFICIO/Officina/Test area/`).
+- W1/W3/W4 restano chiusi; W2 fermo: `ls -d "UFFICIO/Officina/Test area"/*pi400*` exit 1 (nessuna misura Pi 400 di Andrea), `misura_pi` 14/12 senza funzioni pesanti (p99 max 1.95 ms, render max 0.73 ms su budget 16.67).
+- Vincoli: REGOLA BLOCCATA/D20, drawPlayerCar/risolviPosa/pose/AUTO_GIOCATORE_*/SOLLEVAMENTO_*/SALTO_*/inclinazione curva, giocatore_pose/, sprite_raw/giocatore/pose/, GRAFICA, RICHIESTA/SCAMBIO intoccati.
+- Gate eseguito in questo turno: 14/12/2026 09:04, gate_t1.sh exit 0 (log `UFFICIO/Officina/Test area/gate_t1.log`).
+- Blocco residuo: W2 richiede misure Pi 400 reali (`misure_pi400/<data>/riepilogo.txt`); su Mac margine ampio.
