@@ -3,6 +3,7 @@
 #include "render/premiazione.h" // festa all'arrivo (Andrea 07/11)
 #include "game/paesaggio.h"
 #include "road/paletti_variabili.h" // V49 pali_variabili: stessi paletti per disegno e urto
+#include "road/uscita_ponte.h"      // V49 uscita_ponte: paletti e barriera sulla discesa del ponte
 #include "render/scena_personaggi.h" // V49 personaggi_fumetti: personaggio e fumetto
 #include "render/font_hud.h"         // V49 personaggi_fumetti: metrica del fumetto
 #include "core/json_mini.h" // lettura livello.json (campo cartelloni_sponsor)
@@ -850,6 +851,11 @@ void Game::caricaOggettiStrada(const std::string& livelloId) {
     oggettiStrada_.clear();
     oggettiTerra_.clear();
     ren_.clearOggettoSprites();
+    // V49 uscita_ponte: discesa dopo il ponte, per paesaggio, paletti e barriera.
+    if (uscitaPonte_) {
+        segnaUscitaPonte(road_, uscitaSeg_);
+        ren_.impostaUscitaPonte(&uscitaSeg_);
+    }
     const i32 nOggetti = (i32)oggettiBordoStrada_.size();
     const f32 giro = (f32)road_.totalLength();
     // Indice sprite per ogni id: registra prima tutti gli sprite, cosi' i
@@ -915,7 +921,7 @@ void Game::caricaOggettiStrada(const std::string& livelloId) {
         const Sprite** dest[6] = {&pp.boa, &pp.barca, &pp.scoglio, &pp.faro, &pp.ombrellone, &pp.motoscafo};
         for (i32 q = 0; q < 6; ++q) *dest[q] = idxPonte[q] >= 0 ? ren_.oggettoSprite(idxPonte[q]) : nullptr;
         disponiTerraPonte(road_, pz, pp, seed_, oggettiTerra_);
-        if (uscitaPonte_) disponiUscitaPonte(road_, pz, pp, seed_, oggettiTerra_); // V49 uscita_ponte
+        if (uscitaPonte_) disponiUscitaPonte(road_, uscitaSeg_, pz, pp, seed_, oggettiTerra_); // V49 uscita_ponte
         std::printf("paesaggio %s: %zu oggetti a zone\n", livelloId.c_str(), oggettiStrada_.size());
         return;
     }
@@ -3907,11 +3913,16 @@ void Game::abbattiPali(f32 zPrima) {
     // PALO_PASSO): con l'auto oltre PALO_X dal centro corsia, ogni paletto
     // passato viene abbattuto e vola via di lato. Si perde un poco.
     const f32 z = road_.playerZ + PALO_AUTO_Z; // all'altezza dell'auto
-    if (playerFlipping_ || arrivo_ || road_.sospesoAt(z) || road_.galleriaAt(z) ||
+    // V49 uscita_ponte: sulla discesa sopra spiaggia e prato i paletti ci sono
+    // (Renderer::drawRoadsideMarkers), tranne dal lato della barriera.
+    const i32 iUscita = uscitaPonte_ ? road_.indiceSegmento(z) : -1;
+    const bool discesa = iUscita >= 0 && uscitaPonteA(uscitaSeg_, iUscita) == USCITA_TERRA;
+    if (playerFlipping_ || arrivo_ || (road_.sospesoAt(z) && !discesa) || road_.galleriaAt(z) ||
         std::fabs(road_.incrocioD(z)) < Road::INCROCIO_ZONA ||
         (road_.bivioAttivo() && z >= road_.bivioInizioZ())) return;
     const f32 xRel = player_.x - player_.centroCorsia;
     if (std::abs(xRel) < PALO_X * std::max(1.0f, player_.larghezzaCorsia)) return;
+    if (discesa && latoBarrieraUscita(road_, uscitaSeg_, iUscita) == (xRel > 0.0f ? 1 : -1)) return;
     zPrima += PALO_AUTO_Z;
     if (z <= zPrima) return;
     const i32 nPrima = (i32)std::floor(zPrima / PALO_PASSO), nOra = (i32)std::floor(z / PALO_PASSO);
