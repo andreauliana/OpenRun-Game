@@ -1,10 +1,12 @@
-# RIASSUNTO — @capo
+# RIASSUNTO — @capo (2026-12-14 T1 ora 0/12)
 
-- Turno: 1 (ora 1/12, 2026-12-13). Fase: V48 [~] Pi 400/RetroPie/60fps. Legacy 08/11+vocabolario+auto giocatore REGOLA BLOCCATA (D20 B). 60 Hz solo.
-- CP: 008/001/005/006/007 CHIUSI. CP-002/003/004 APERTI (no review indipendente) -> non chiudibili. Nessun CP aperto/chiuso. CHK SCAMBIO_RECENTE 13/12 = auto, non peer review.
-- Dev 14:25: W2 hoist `scalaSprite` drawOggettoTerra (faro) output-identico; misura_pi prima/dopo exit 0; run_tests 28/28; gate_t1 exit 0 (6/6, gara 4/4, P1 IDENTICO). 
-- Jr 14:41: WJ1 misura_pi FATTO (p99 max lv_02 1.15 ms); WJ2 POSITIVO dev 14:25 (run_tests 28/28, prova_gate screenshot exit 0). WJ3 fatto. REVIEW_V48 compattato: 20:16/09:42/12:05 senza riga esplicita.
-- Gf 12:49: WG2 fermo; vg3_controllo.py exit 0; 2 vg3_converti_* one-off residui (DEFAULT B: non toccare).
-- Deleghe: dev W3 soak poi W4 (W2 solo con misura_pi prima/dopo), no attesa review. Jr WJ2 prossimi + chiarimento review 20:16/09:42/12:05. Gf fermo.
-- Decisioni DEFAULT: D21 A non confermata; Q-V48-WG1 B lasciare converti; Pi400 assente = no-regressione Mac. Nessuna domanda nuova ad Andrea.
-- Blocchi: review arretrate da chiarire (traccia compattata); misura Pi400 assente; ../pi fuori sglavinated_src. Nessun FINITO.
+- V48 [~] unico blocco. Legacy 08/11+vocabolario+auto giocatore REGOLA BLOCCATA (D20 B). 60 Hz solo.
+- 0 CP chiudibili: CP-002/003/004 APERTI (no review indipendente). CP-008 CHIUSO. No nuovo CP.
+- Dev 13/12 14:25: W2 scalaSprite (output-identico) g_t1 exit 0, ctest 28/28, misura_pi prima/dopo exit 0. Nessun tocco bloccato.
+- Jr 13/12 14:41: WJ2 POSITIVA dev 14:25 (run_tests 28/28, prova_gate screenshot exit 0). WJ1 fatto.
+- Gap review: REVIEW_V48 non copre esplicitamente dev 12/12 20:16, 13/12 09:42, 13/12 12:05 (da chiarire 1 riga).
+- Gf 13/12 15:22: WG2 fermo, vg3_controllo.py exit 0; 2 converti one-off residui (DEFAULT B).
+- Gate non rieseguito dal capo. CHK SCAMBIO_RECENTE = controlli auto, non peer review.
+- Deleghe: @developer W3 o W4 (1 passo, no attesa review) → review @developer-junior. @developer-junior chiarisce gap review poi WJ2 prossimo passo. @grafico fermo.
+- Blocchi/DEFAULT: Pi 400 misure assenti (no-regressione Mac). Q-V48-WG1/D21 DEFAULT A/B non confermati; trascrizione ANDREA_REVIEW solo Andrea/Claude.
+- Stato: nessuna decisione Andrea nuova; §7 ANDREA_REVIEW senza APERTE.
