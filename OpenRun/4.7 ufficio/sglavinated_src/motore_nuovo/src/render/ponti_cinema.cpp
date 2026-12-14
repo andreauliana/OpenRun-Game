@@ -31,8 +31,9 @@ constexpr i32 TIRANTE_OGNI_SEG = 6;          // un tirante ogni 6 segmenti (1200
 constexpr f32 TIRANTI_VISTA_Z = 10000.0f;    // oltre, solo il cavo (tiranti e luci sarebbero un pettine)
 constexpr f32 CAVO_ALTO = 0.92f;             // attacco del cavo: frazione dell'altezza della torre
 constexpr f32 CAVO_BASSO = 0.10f;            // a meta' campata il cavo scende fin qui
-constexpr f32 CAVO_ANCORA = 0.13f;           // all'ancoraggio: sul blocco, poco sopra la strada
-constexpr f32 ANCORA_SOPRA = 520.0f;         // blocco d'ancoraggio: sopra la strada (unita' mondo)
+constexpr f32 CAVO_ANCORA = 0.12f;           // all'ancoraggio: sul blocco, poco sopra la strada
+constexpr f32 ANCORA_SOPRA = 440.0f;         // blocco d'ancoraggio: sopra la strada (unita' mondo)
+constexpr f32 ANCORA_SOTTO = 100.0f;         // e sotto: solo lo spessore dell'impalcato (Andrea 14/12: "meno profondi")
 constexpr f32 INIZIO_SU_SEG = 0.25f;         // ancoraggio d'inizio: primo campione del tratto d'acqua
 
 // Segmento di retta (Bresenham), pixel fuori schermo scartati.
@@ -133,16 +134,17 @@ void Renderer::strutturaPonte(size_t i, bool torre, bool visibile) {
 }
 
 void Renderer::drawAncoraggio(const Road::ProjectedSeg& p) {
-    // Blocco d'ancoraggio ai due lati, dove arriva il cavo: dall'acqua a poco
-    // sopra la strada, colori e filo di luce delle torri.
+    // Blocco d'ancoraggio ai due lati, dove arriva il cavo: poco sopra e poco
+    // sotto la strada (non scende fino all'acqua), largo come le torri,
+    // colori e filo di luce delle torri.
     const i32 deck = (i32)p.screenY;
-    const i32 base = std::min((i32)p.acquaY, Framebuffer::HEIGHT - 1);
-    if (base <= deck + 2) return; // ponte a filo d'acqua: niente torri, niente cavi
+    if ((i32)p.acquaY <= deck + 2) return; // ponte a filo d'acqua: niente torri, niente cavi
     const f32 pxUnita = p.scale * (Framebuffer::WIDTH / 2.0f);
     const f32 hw = pxUnita * Road::ROAD_HALF_WORLD * p.carr.fattore;
     const f32 pxY = p.scale * 112.0f;
     const i32 cima = deck - std::max(1, (i32)(ANCORA_SOPRA * pxY));
-    const i32 w = std::clamp((i32)(pxUnita * TORRE_LARGHEZZA * 1.6f), 2, 90);
+    const i32 base = std::min({(i32)p.acquaY, deck + std::max(1, (i32)(ANCORA_SOTTO * pxY)), Framebuffer::HEIGHT - 1});
+    const i32 w = std::clamp((i32)(pxUnita * TORRE_LARGHEZZA), 2, 60);
     const i32 w2 = w / 2;
     for (i32 lato = -1; lato <= 1; lato += 2) {
         const i32 cx = (i32)(p.screenX + (f32)lato * hw * TORRE_DISTANZA);
