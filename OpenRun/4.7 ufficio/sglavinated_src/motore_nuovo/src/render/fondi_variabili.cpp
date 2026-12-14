@@ -16,7 +16,6 @@ namespace {
 
 constexpr f32 LASTRA_X = 300.0f;        // lastricato: lastre larghe 300 ...
 constexpr f32 LASTRA_Z = 1600.0f;       // ... e lunghe 1600, file sfalsate di mezza lastra
-constexpr f32 CEMENTO_Z = 2000.0f;      // ponte: una lastra per corsia, giunto ogni 2000
 constexpr f32 GUADO_RIGA_Z = 700.0f;    // guado: riflessi a righe ogni 700 ...
 constexpr f32 GUADO_CELLA_X = 420.0f;   // ... a celle larghe 420
 constexpr f32 RIFLESSO_CELLA_X = 520.0f; // guado: riflessi delle luci a celle larghe 520 ...
@@ -126,11 +125,11 @@ bool Renderer::disegnaFondoRiga(u8 tipo, i32 lx, i32 rx, i32 y, f32 cx, f32 pxW,
         return true;
     }
     if (tipo == fondi::CEMENTO) {
-        // Impalcato del ponte: una lastra per corsia, giunti di dilatazione.
-        // Niente bande chiare/scure.
-        if (dz < GIUNTO_DZ_MAX && contiene(z, dz, CEMENTO_Z)) { fb_.hline(x0, x1, y, col.giunto); return true; }
-        const i32 fila = (i32)std::floor(z / CEMENTO_Z);
-        colonne(Road::ROAD_HALF_WORLD, 0.0f, fila);
+        // Impalcato del ponte: una lastra per corsia, tinta unita lungo tutto
+        // il ponte. Niente bande chiare/scure e niente giunti trasversali
+        // (Andrea 14/12: "attenzione a queste righe orizzontali"): erano una
+        // riga scura ogni 2000 unita' attraverso tutta la strada.
+        colonne(Road::ROAD_HALF_WORLD, 0.0f, 0);
         return true;
     }
     // GUADO: acqua bassa sull'asfalto, colore dell'acqua del tema; schiuma

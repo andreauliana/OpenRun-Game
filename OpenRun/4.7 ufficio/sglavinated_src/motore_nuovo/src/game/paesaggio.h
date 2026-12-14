@@ -66,13 +66,15 @@ struct PezziPonte {
 void disponiTerraPonte(const Road& road, const PezziPaesaggio& pz, const PezziPonte& pp, u32 seme,
                        std::vector<SpriteInstance>& out);
 
-// V49 uscita_ponte (Andrea 14/12: "verifica che la uscita dal ponte sia
-// piacevole, con elementi caricati e posizionati bene"): dopo ogni ponte, sul
-// terreno basso della discesa, oggetti in ordine ai due lati: due file di
-// ombrelloni sulla spiaggia e un viale di alberi del livello (con un
-// cespuglio ai piedi) sul prato fino in fondo alla rampa. Solo sprite che ci
-// sono gia'; si aggiungono in coda a out, gli oggetti di prima non si muovono.
-void disponiUscitaPonte(const Road& road, const PezziPaesaggio& pz, const PezziPonte& pp, u32 seme,
-                        std::vector<SpriteInstance>& out);
+// V49 uscita_ponte (Andrea 14/12: "elementi grafici troppo raggruppati in
+// una singola area, distribuire equamente con scala in base a distanza
+// percepita", "troppe palme consecutive", "aggiungere piu' elementi come
+// cespugli"): sulla terra della discesa dopo il ponte (segni di
+// road/uscita_ponte.h) toglie gli oggetti fermi di disponiTerraPonte e mette
+// una griglia regolare di cespugli, ciuffi, alberi, oggetti del tema,
+// ombrelloni e scogli, a fasce di distanza dal bordo, con le altezze di sempre
+// (la prospettiva li scala con la distanza). Solo sprite che ci sono gia'.
+void disponiUscitaPonte(const Road& road, const std::vector<u8>& segni, const PezziPaesaggio& pz,
+                        const PezziPonte& pp, u32 seme, std::vector<SpriteInstance>& out);
 
 } // namespace sgl
