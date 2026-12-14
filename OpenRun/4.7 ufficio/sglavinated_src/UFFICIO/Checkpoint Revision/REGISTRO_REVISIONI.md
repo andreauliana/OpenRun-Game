@@ -161,3 +161,4 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-13 | — | T3@capo V48[~]0CP dev12:05 W2 gabbiano g_t1e0 no rev;jr11:38 ctest28/28 WJ1 ritenta;gf12:49 vg3e0 WG1 defB. D21A | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-13 | — | T1(1/12)@capo V48[~]0CP:dev14:25 W2 scalaSprite g_t1e0 28/28+misura_pi;jr14:41 WJ2 POS+WJ1 ok;gf12:49 vg3e0. No CP chiud. D21A | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-13 | — | Claude: verifica lavoro agenti 01-13/12. ctest -j1 28/28, 37.800 frame identici al 01/12, drawPlayerCar/HUD intatti. W3/W4/WJ2 senza prova nel repo. | APERTO (V48 [~]) | archivio_per_claude/VERIFICA_AGENTI_13DIC.md |
+| 2026-12-14 | — | T1@capo V48[~]0CP dev14:25 g_t1e0 jr POS;WJ2 gap 20:16/09:42/12:05;gf vg3e0. No chiusure. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |

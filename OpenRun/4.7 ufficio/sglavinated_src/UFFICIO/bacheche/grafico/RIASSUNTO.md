@@ -1,10 +1,10 @@
-# RIASSUNTO — @grafico (13/12/2026 15:22, Turno 1, V48 WG2)
+# RIASSUNTO — @grafico (14/12/2026 08:07, Turno 1, V48 WG2)
 
-- **Blocco:** WG1 FATTO (vg3_controllo.py unico controllo; i due vg3_converti_* restano convertitori one-off 20/11). WG2 fermo: nessun PNG Andrea da convertire.
-- **Comando (13/12/2026 15:22):** `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py"` → exit 0 (sola lettura, eseguito in questo turno).
+- **Blocco:** WG1 FATTO (vg3_controllo.py unico controllo; i due vg3_converti_* restano convertitori one-off). WG2 fermo: nessun PNG Andrea da convertire.
+- **Comando (14/12/2026 08:07):** `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py"` → exit 0 (sola lettura, eseguito in questo turno).
 - **Controlli:** date_png_raw exit 0; png_non_catalogati exit 0; raw_senza_catalogo exit 0.
 - **Esito:** contenuto diverso 0; 79 PNG risalvataggi a pari contenuto; oggetti 80/80 e skyline 6/6 allineati; raw motore 155/155 0 senza voce; 0 non catalogati (3 noti non-asset); 4 refs raw mancanti noti area bloccata; 5 pose auto mancanti Andrea.
 - **Azioni:** nessuna conversione; nessuna modifica a GRAFICA/, raw, catalogo, script o codice.
 - **Licenze/Sega:** zero risorse esterne; zero materiale Sega.
-- **Gate t1:** gate non eseguito (13/12/2026 15:22).
+- **Gate t1:** gate non eseguito (14/12/2026 08:07).
 - **Prossimo passo:** WG2 resta fermo finche' Andrea non cambia un PNG; poi rieseguire vg3_controllo.py (exit atteso 0).
