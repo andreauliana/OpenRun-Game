@@ -3,13 +3,13 @@
 > **Verifica Claude 13/12 sera (main 5e2e5cd, ciclo fermo per limite gratuito):** lavoro agenti 1-13/12 tutto tenuto. Build pulita, `ctest -j1` 28/28. Resa identica PROVATA: hash di 37.800 frame (6 livelli + gara, 90 s) uguali fra codice del 01/12 e di oggi, CRT compreso. `drawPlayerCar`/`drawHud` identici al 01/12. Paletti (`drawRoadsideMarkers`) ritoccati il 02-03/12 con micro-ottimizzazioni identiche: area chiusa, non ritoccarla piu'. Dettaglio e proposte di pulizia: `UFFICIO/archivio_per_claude/VERIFICA_AGENTI_13DIC.md` (per Andrea/Claude).
 > **Senza prova nel repo (segnalati, non modificati):** W3 chiuso con un frame lv_02 da 22,66 ms (soglia 16,7, non ripetuto); W4 solo nel diario; `Test area/gate_t1.log` e' fuori da git.
 
-> Scheda di avvio. Aggiornata: 2026-12-14 (Turno 1 ora 0/12, @capo). Fonti lette: TAPPE, ANDREA_REVIEW (prec. ass., D20 B chiusa, §7 nessuna APERTA), DIREZIONE_ARTISTICA, CONTROLLO, AGENTS, RICHIESTA_APERTA (V48 [~]), SCAMBIO_RECENTE (CHK auto 1-3 13/12), handoff ruoli, STATO_CORRENTE/REGISTRO. Legacy 08/11+vocabolario+drawPlayerCar/pose REGOLA BLOCCATA. 60 Hz solo. CHK SCAMBIO_RECENTE = controlli auto, non peer review. Gate non rieseguito dal capo.
+> Scheda di avvio. Aggiornata: 2026-12-14 (Turno 1 ora 0/12, @capo, verifica). Fonti lette: TAPPE, ANDREA_REVIEW (prec. ass., D20 B chiusa, §7 nessuna APERTA), DIREZIONE_ARTISTICA, CONTROLLO, AGENTS, RICHIESTA_APERTA (V48 [~]), SCAMBIO_RECENTE (CHK auto 1-3 13/12, non peer review), handoff ruoli, STATO_CORRENTE/REGISTRO. Legacy 08/11+vocabolario+drawPlayerCar/pose REGOLA BLOCCATA. 60 Hz solo. Gate non rieseguito dal capo.
 
 | Campo | Stato |
 |---|---|
 | Fase | v4.7: **V48 [~] — Pi 400, RetroPie, 60 fps**. W1/W3/W4/WJ1/WJ3/WG1 dichiarati fatti; W2 fermo senza misure Pi 400 reali. V47 sostituito. Base legacy 08/11/vocabolario NON si toccano. |
 | Ultimo checkpoint | **CP-008 CHIUSO** (01/12). CP-002/003/004 APERTI (nessuna review indipendente; non chiudibili). |
-| Stato attività | T1 0/12: 0 CP chiudibili. Dev 14/12 09:04 verifica post-merge V49 (HEAD 19b5834): `gate_t1.sh` exit 0 (6/6, gara 4/4, replay IDENTICO, screenshot P1 OK, freq 60/50 OK), nessuna modifica codice/test/dati; W2 fermo in attesa misure Pi. Jr 14/12 09:07 WJ2 POS su dev 09:04 (prova_gate lv_05_spray smoke exit 0, replay IDENTICO). Gf 14/12 08:57 WG2 fermo, `vg3_controllo.py` exit 0. |
+| Stato attività | T1 0/12 (verifica): 0 CP chiudibili (CP-002/003/004 APERTI no review ind.). Dev 14/12 09:04 post-merge V49 no-code: `gate_t1.sh` exit 0 (6/6, gara 4/4, replay IDENTICO, P1 OK); W2 fermo senza Pi 400. Jr 14/12 09:07 WJ2 POS su dev 09:04 (smoke lv_05_spray exit 0). Gf 14/12 09:21 WG2 fermo, `vg3_controllo.py` exit 0. |
 | Sorgenti attivi | `motore_nuovo/`, `GRAFICA/`, `UFFICIO/Officina/TOOL/`. Scrittura solo `UFFICIO/` e `motore_nuovo/` se richiesto. |
 | Ruoli | @capo, @developer, @developer-junior, @grafico (AGENTS.md). |
 | Review | Peer review dev↔jr. Jr 09:07 WJ2 POS copre dev 09:04 (post-merge, no-code). Nessun passo dev non revisionato. |
@@ -17,16 +17,16 @@
 | Limite prova | macOS/headless; Pi 400 non verificato; 60 Hz solo; `../pi/` fuori sglavinated_src. |
 
 ## Handoff
-- Grafico: `UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md` (14/12 08:57, WG2 fermo; vg3 exit 0)
+- Grafico: `UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md` (14/12 09:21, WG2 fermo; vg3 exit 0)
 - Developer: `UFFICIO/out/developer/ULTIMO_TURNO.md` (14/12 09:04, verifica post-merge V49; gate_t1 exit 0; W2 fermo no Pi)
 - Developer-junior: `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` + `UFFICIO/out/developer-junior/REVIEW_V48.md` (14/12 09:07 WJ2 POS dev 09:04)
 - Officina: `UFFICIO/Officina/STATUS_OFFICINA.md` (agg. 14/12, coerente)
 
 ## Prossime azioni
-1. @developer: FERMO salvo misura Pi 400 di Andrea (`../pi/`) o hotspot reale da `misura_pi` con prima/dopo; nessuna micro-ottimizzazione.
-2. @developer-junior: WJ2 solo sul prossimo passo dev se/quando esce; altrimenti fermo.
-3. @grafico: WG2 fermo salvo PNG nuovo Andrea; non toccare converti one-off (DEFAULT B).
-4. @capo: nessun CP chiudibile; aprire/chiudere CP solo con evidenza gate+review indipendente richiesta.
+1. @developer: FERMO salvo misura Pi 400 Andrea (`../pi/`) o hotspot reale da `misura_pi` con prima/dopo; no micro-ottimizzazioni.
+2. @developer-junior: WJ2 solo su prossimo passo dev se/quando esce.
+3. @grafico: WG2 fermo salvo PNG nuovo Andrea; converti one-off non toccati (DEFAULT B).
+4. @capo: nessun CP chiudibile; aprire/chiudere CP solo con gate+review indipendente registrata.
 
 ## Blocchi / decisioni
 - **D21 (DEFAULT A, non confermato Andrea):** residui vg3 auto Andrea. Capo non edita ANDREA_REVIEW.
