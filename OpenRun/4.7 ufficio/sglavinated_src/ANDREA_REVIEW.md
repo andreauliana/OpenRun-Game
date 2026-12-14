@@ -12,7 +12,7 @@ Unico documento di Andrea che gli agenti leggono. **Precedenza assoluta**.Lo sto
 
 Se il tuo lavoro tocca guida, rivali, urti, tempi o fluidita': `REGOLE_AUTO_GIOCATORE.md` (numeri di guida e urti; in fondo il **riferimento di guida** dello studio del 18/11: metro della fisicita', non da copiare). Solo se il blocco lo chiede: `motore_nuovo/dati/tracciati/INDICE_TRACCIATI.md` (tracciati), `UFFICIO/Dipartimento Grafico/INVENTARIO_ASSET.md` (quali PNG e raw usa il gioco, dal 16/11), `CATALOGO_GRAFICO.json`.
 
-## 2. Base legacy 08/11 — fatto, approvato, NON si tocca
+## 2. Base legacy 08/11 — NON si tocca
 
 Andrea 08/11: "segna tutto come ok per me". Tutto quello che c'e' oggi nel gioco e' approvato. Si migliora solo **aggiungendo** con un blocco nuovo di RICHIESTA; non si rifa', non si "sistema", non si toglie.
 
@@ -20,14 +20,14 @@ Andrea 08/11: "segna tutto come ok per me". Tutto quello che c'e' oggi nel gioco
 - **Guida e partenza riviste da Andrea l'11/11** ("una sportiva incollata all'asfalto; in curva si corregge, ruote che pattinano, controsterzo"; "tenendo il gas al conto alla rovescia gli altri restavano tutti dietro"): la derapata dell'08/11 e' sostituita dal sovrasterzo, l'auto ha peso, la partenza dipende dai giri. **Non tornare indietro** ai valori o al codice di prima (`DERAPATA_*` non esiste piu').
 - **HUD** (`dati/ui/hud.json`, `drawHudDati`), spettro audio, **premiazione**, **musica e reazioni della musica**.
 - **Audio di oggi = standard** (urti, sportellate, paletti, stridio, clacson, bip della partenza, musica che reagisce): si possono solo AGGIUNGERE effetti nuovi.
-- **Tracciati**: vari e buoni (Andrea 08/11). Niente curve tolte, niente tratti spostati, niente tempi cambiati. Indice: `motore_nuovo/dati/tracciati/INDICE_TRACCIATI.md`.
-- **Ponte aperto** (mai parapetti), mare, riva, barche, gabbiani, faro; **galleria** di lv_02 e lv_05 (neon, luci rotte, graffito "OPEN RUN" dentro, imbocco senza scritte); ingresso graduale nelle citta'.
-- **Incroci a 90 gradi in citta'** (lv_05, tratto `citta`, campo `incroci` in `tratti.json`): un incrocio a meta' tratto: strada perpendicolare, marciapiedi, strisce pedonali, linee di stop, semafori sempre verdi, auto che passano di continuo (Claude e Andrea 08/11 notte). 11/11: un incrocio anche nella citta' degli altri livelli (campo `incroci` di `livello.json`) e un cartello triangolare di pericolo a destra prima di ognuno. Traffico comune piu' grande (scala 1.9).
+- **Tracciati**: ok (Andrea 08/11). Niente curve tolte, niente tratti spostati, niente tempi cambiati. Indice: `motore_nuovo/dati/tracciati/INDICE_TRACCIATI.md`.
+- **Ponte aperto** passaggio stradale graduale e cinematografico, mare, riva, sabbia, barche, gabbiani, granchi, faro, animazioni limitate leggere di pochi frame @grafico; **galleria** di lv_02 e lv_05 (neon, luci intermittenti, graffito "OPEN RUN" ascii dentro, imbocco); ingresso graduale nelle citta'.
+- **Incroci a 90 gradi in citta'** (lv_05, tratto `citta`, campo `incroci` in `tratti.json`): un incrocio a meta' tratto: strada perpendicolare, marciapiedi, strisce pedonali, pubblico in chill, linee di stop, semafori in azione, auto che passano regolarmente (Claude e Andrea 08/11 notte). 11/11: un incrocio anche nella citta' degli altri livelli (campo `incroci` di `livello.json`) e un cartello triangolare di pericolo a destra prima di ognuno. Traffico comune in scala 1.9 a scalare in base a prospettiva e posizione.
 - **Partenza** (griglia, pubblico, 3-2-1-START) se la PR #84 e' nel main.
-- **Menu**: logo SEGNAPOSTO "OPEN RUN" (`GRAFICA/ui/logo/logo_openrun.png`) + le voci. **Niente altre scritte, decorazioni o elementi**: il logo e il menu li fa Andrea.
+- **Menu**: logo ufficiale di Andrea "OPEN RUN" (`GRAFICA/ui/logo/logo_openrun.png`) + le voci.
 - **Cartelloni sponsor** (`GRAFICA/sponsor/`): **li tocca solo Andrea**. Il 09/11 ha fatto ripristinare gli originali; nessun agente li ridisegna, rigenera o ritocca (ne' PNG ne' raw). Se Andrea cambia un PNG, si converte in raw e basta.
-- **Pulizia grafica 16/11 (legacy, v4.7)**: gli originali grafici stanno in **`GRAFICA/`** (alla radice di `sglavinated_src/`, prima `UFFICIO/Dipartimento Grafico/Libreria/assets_originali/`); per livello `GRAFICA/scenari/<livello>/skyline.png` e `oggetti/obj_*.png`. Tolti gli asset e le cartelle che il gioco non usava (auto vecchia degli agenti e sua riserva nel codice, rivali di lato, parapetto, auto D5/D6, palette e skyline del blocco F, anteprime UI bianco e nero, font A/C, cartelle di scenario senza immagini, Libreria e Shared asset, vecchia `bacheche/` fuori da UFFICIO, script una tantum). Riferimento: `UFFICIO/Dipartimento Grafico/INVENTARIO_ASSET.md`. **Non si rigenerano** e non si creano varianti: un asset nuovo entra solo se il gioco lo carica, col suo PNG in `GRAFICA/` + raw + voce nel catalogo. L'auto e' solo quella di Andrea (`GRAFICA/sprite/giocatore_pose/`).
-- **Grafica di Andrea**: auto, logo, sfondi dei livelli e oggetti li ridisegna lui. Se un suo PNG cambia, lo si converte (`png_a_raw.py` o lo script indicato nel catalogo) e basta, senza ritoccarlo. Le vecchie varianti non usate (gruppo B) sono state cancellate da Andrea l'08/11: non si rigenerano.
+- **Pulizia grafica 16/11 (legacy, v4.7)**: gli originali grafici stanno in **`GRAFICA/`** (alla radice di `sglavinated_src/`, prima `UFFICIO/Dipartimento Grafico/Libreria/assets_originali/`); per livello `GRAFICA/scenari/<livello>/skyline.png` e `oggetti/obj_*.png`. Tolti gli asset e le cartelle che il gioco non usava.
+- **Grafica di Andrea**: auto player, logo OpenRun, sfondi dei livelli e oggetti li ridisegna lui. Se un suo PNG cambia, lo si converte (`png_a_raw.py` o lo script indicato nel catalogo).
 
 ## 3. Vocabolario di gioco (azioni definite e testate)
 
@@ -55,9 +55,9 @@ Queste azioni sono il linguaggio del gioco. **Restano come sono.** Una novita' s
 | Paletti | si abbattono passandoci sopra all'altezza dell'auto, volano sull'erba (si vedono, 18/11), -3% | `abbattiPali`, `PALO_X`, `PALO_AUTO_Z` |
 | Rivali (18/11) | si disegnano sul ramo che prendono davvero; chi non era in vista entra solo da lontano o da dietro; sbagliano le curve forti secondo carattere (vanno larghi, perdono velocita', a volte incidente); incidente anche prendendo in pieno un'auto dell'incrocio o tamponando il traffico (saltano, girano, si fermano a bordo strada e ripartono) | `aggiornaRivali`, `RIVALE_ERRORE_*`, `RIVALE_INCIDENTE_*` |
 | Cartelloni | sopra meta' punta incidente, sotto botta secca | game.cpp |
-| Incrocio | semaforo sempre verde: le auto di lato passano di continuo (aspettano solo il traffico normale). Prenderne una: sopra meta' punta incidente, sotto botta di traffico. Alla punta, sollevato, ci si passa sopra. Anche i rivali ci sbattono e rallentano | `aggiornaIncroci`, `urtoIncrocio` |
+| Incrocio | semaforo regolare: le auto di lato passano regolarmente. Prenderne una: sopra meta' punta incidente, sotto botta di traffico. Anche i rivali ci possono sbattere rallentando | `aggiornaIncroci`, `urtoIncrocio` |
 | Pausa | Start da solo sul pad, o Invio (anche del tastierino): tutto fermo, scritta PAUSE, musica ovattata; Start di nuovo riprende | `Game::update` |
-| Bivio | si sceglie il ramo, la tappa dopo cambia tema in 2 s | road, `percorso_gara.json` |
+| Bivio | si sceglie il ramo, la tappa dopo cambia tema gradualmente in 2.5 s | road, `percorso_gara.json` |
 | Checkpoint | (Andrea 11/11) cartelli a portale con le frecce sinistra/destra prima del bivio (niente nomi dei tragitti: restano interni), zebratura a V e cuspide dove i rami si staccano; a fine tappa portale CHECKPOINT con linea di check e due note; oltre la linea il terreno e' gia' della tappa scelta; nel livello nuovo solo cielo e skyline in dissolvenza, oggetti che entrano gradualmente (edifici per ultimi) | `Road::calcolaDintorni` (portali 5-7), `drawPortale`, `sfoltisciIngressoTappa` |
 | Tempo | `tempo_limite_s` per livello, +80% al cambio tappa | livello.json, config.json |
 | Partenza | auto ferme in griglia, gruppi di supporto ai lati che chiacchierano, GET READY, 3-2-1 con semaforo e bip, START!: musica dall'inizio, tutti partono insieme, ogni rivale col suo spunto (solo runner e libretro, i gate partono subito). In griglia il gas fa salire i giri (contagiri): giri giusti = partenza pulita, gas a fondo = ruote che pattinano, niente gas = motore seduto. Primi 3 s aderenza limitata per tutti (11/11) | `render/partenza.*`, `Game::preparaPartenza`, `avviaLancio`, `GIRI_*`, `LANCIO_*`, `PATTINA_*` |
@@ -87,7 +87,7 @@ Prove automatiche di `prova_gate` (`UFFICIO/Officina/build/prova_gate <out> <liv
 - **Fluidita' prima di tutto:** 60 Hz costanti (opzione 50 Hz), Pi 400 <= 12 ms/frame, niente allocazioni nel ciclo di gioco. Ogni effetto o animazione nuova si misura; se fa calare il frame, si semplifica.
 - **Portabile e leggero:** solo C++17 + SDL2 + libxmp-lite + PNG. macOS oggi; Raspberry Pi 400 / RetroPie (core libretro e runner SDL2); poi browser, Windows XP/98. Repo sotto i 20-25 MB (senza build e log).
 - **Grafica:** palette piccola condivisa + dithering (Bayer, Atkinson, halftone), dettagli in `DIREZIONE_ARTISTICA.md`. Visualizzatore solo sopra l'orizzonte, niente esplosioni nello spettro.
-- **Testi a schermo in inglese semplice.** Marchi e nomi sempre inventati.
+- **Testi a schermo in english.** Marchi e nomi inventati.
 - **Cartelle:** si scrive solo dentro `UFFICIO/` e in `motore_nuovo/` quando il blocco lo chiede. Niente cartelle nuove, niente file alla radice, niente documenti nuovi. Screenshot e log solo in `UFFICIO/Officina/Test area/`.
 
 ## 6. Dopo MIG1: avanti verso la v4.7, senza aspettare
