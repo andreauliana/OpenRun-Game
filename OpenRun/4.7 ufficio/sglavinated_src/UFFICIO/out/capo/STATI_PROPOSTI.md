@@ -1,27 +1,32 @@
-# STATI PROPOSTI — Capo (2026-12-14 Turno 1, ora 1/12)
+# STATI PROPOSTI — @capo (2026-12-14 Turno 1, ora 0/12)
 
-## Stato tappa/blocco
-- **V48 [~]** unico blocco (RICHIESTA_APERTA). Gate V48: p99 <= 12 ms su tutti i livelli su Pi 400 (misura Andrea); finche' manca, no-regressione p99 su Mac. W3: soak 6 livelli 60 Hz, nessun frame > 16,7 ms. 60 Hz solo.
-- Legacy 08/11/vocabolario/auto giocatore (`drawPlayerCar`, pose, costanti REGOLA BLOCCATA, D20 B) NON toccare. Nessuna RISPOSTA DI ANDREA nuova; D20 B vale.
-- Nessun CP chiudibile: CP-002/003/004 APERTI (no review indipendente). CP-008 CHIUSO. Nessun nuovo CP (no gate+review indipendente registrata insieme).
+## Tappa/blocco attivo
+- V48 [~] (Pi 400, RetroPie, 60 fps). Riferimento: RICHIESTA_APERTA.md. Legacy 08/11 + vocabolario + auto giocatore REGOLA BLOCCATA (D20 B chiusa). 60 Hz solo.
 
-## Evidenze lette (non rieseguite dal capo)
-- Dev `UFFICIO/out/developer/ULTIMO_TURNO.md` (14/12 09:04): verifica post-merge V49 (HEAD 19b5834). `gate_t1.sh` exit 0 (GATE T1 OK, 6/6, gara 4/4, replay IDENTICO, screenshot P1 OK, freq 60/50 OK). Nessuna modifica codice/test/dati; W1/W3/W4 chiusi, W2 fermo (manca misura Pi 400). Spike lv_05 18.82 ms non riprodotto (jitter OS, replay IDENTICO).
-- Junior `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` + `REVIEW_V48.md` (14/12 09:07): WJ2 su dev 09:04 POSITIVO 0 bloccanti; prova dedicata `prova_gate ... lv_05_spray smoke` exit 0 (replay IDENTICO, medio 0.681 max 4.074 ms). Backlog precedente già chiuso (08:40).
-- Grafico `UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md` (14/12 08:57): WG2 fermo; `vg3_controllo.py` exit 0 (sola lettura). Nessun asset/licenza esterna.
-- Officina `UFFICIO/Officina/STATUS_OFFICINA.md` (agg. 14/12 righe dev/jr): coerente con handoff sopra.
-- SCAMBIO_RECENTE CHK 1-3 (13/12) = controlli auto, non peer review. Gate non rieseguito dal capo.
+## Checkpoint
+- CP-002/003/004: APERTI, nessuna review indipendente registrata -> **non chiudibili** (restano APERTI).
+- CP-008: CHIUSO (01/12). Nessun nuovo CP apribile/chiudibile: nessun gate+review indipendente nuovo registrato.
 
-## Deleghe (1 passo per turno)
+## Verifiche (handoff letti, capo non riesegue gate)
+- @developer 14/12 09:04 (ULTIMO_TURNO): verifica post-merge V49 (HEAD 19b5834), nessuna modifica codice/dati. `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 (6/6, gara 4/4, replay IDENTICO, screenshot P1 OK, freq 60/50 OK). Log: `UFFICIO/Officina/Test area/gate_t1.log` (fuori git). W2 fermo (no misure Pi 400).
+- @developer-junior 14/12 09:07 (ULTIMO_TURNO + REVIEW_V48): WJ2 POS su dev 09:04. `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/wj2_v48_dev0904_1412" lv_05_spray smoke` exit 0, replay IDENTICO. 0 bloccanti.
+- @grafico 14/12 08:57 (STATUS_GRAFICO_PER_CAPO): WG2 fermo. `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py"` exit 0 (14/12 09:21). 0 risorse esterne. Handoff, non approvazione.
+- SCAMBIO_RECENTE CHK 1-3 13/12: controlli automatici, **non peer review**.
 
-| Ruolo | Task | Percorsi scrivibili | Criterio completamento | Revisore |
+## Gate V48 (stato)
+- W1/W3/W4/WJ1/WJ3/WG1: dichiarati fatti dagli handoff; W3/W4 senza prova ripetibile nel repo (segnalato STATO_CORRENTE/VERIFICA 13/12) -> non dichiarare chiusi dal capo oltre lo stato handoff.
+- W2: BLOCCATO da assenza misure Pi 400 reali (`misure_pi400/<data>/riepilogo.txt`). DEFAULT: no-regressione Mac + `misura_pi` prima/dopo solo se hotspot reale.
+
+## Deleghe (ruoli 4.7 AGENTS.md)
+| Task | Responsabile | Revisore indipendente | Percorsi (task) | Criterio completamento |
 |---|---|---|---|---|
-| @developer | W2 solo se Andrea porta `../pi/` misure Pi 400 (`riepilogo.txt`) o se `misura_pi` Mac indica funzione pesante: 1 funzione/turno, prima/dopo, replay/resa IDENTICI. Altrimenti FERMO (non fare micro-ottimizzazioni). | `motore_nuovo/src/**`, `UFFICIO/Officina/TOOL/**`, `UFFICIO/out/developer/`, `UFFICIO/bacheche/developer/` | misura prima/dopo + comando+exit; nessun tocco REGOLA BLOCCATA/D20; 60 Hz solo | @developer-junior |
-| @developer-junior | WJ2 sul prossimo passo dev quando esce (1 riga in `REVIEW_V48.md`: passo, esito, prova). Se nessun passo nuovo: fermo. | `motore_nuovo/test/*.cpp`, `UFFICIO/Officina/TOOL/**`, `UFFICIO/out/developer-junior/`, `UFFICIO/bacheche/developer-junior/` | riga per passo con esito e prova (comando+exit) o "niente da revisionare"; nessuna modifica codice prodotto | @developer (peer) |
-| @grafico | WG2 fermo. Nessuna azione salvo PNG nuovo di Andrea. | `GRAFICA/**`, `UFFICIO/Dipartimento Grafico/**`, `UFFICIO/out/grafico/`, `UFFICIO/bacheche/grafico/` | se nessun PNG nuovo: 1 riga diario e stop; se conversione: solo `png_a_raw.py` + catalogo + vg3 exit 0 | @developer-junior (se asset cambia) |
+| W2 solo con misura Pi 400 Andrea o hotspot reale da `misura_pi` (prima/dopo, 1 funzione/turno, no drawPlayerCar) | @developer | @developer-junior | `motore_nuovo/src/**`, `UFFICIO/Officina/TOOL/**`, `UFFICIO/out/developer/`, `UFFICIO/Officina/STATUS_OFFICINA.md` | misura prima/dopo in ULTIMO_TURNO + gate_t1 exit 0 + review jr POS; senza Pi 400: FERMO |
+| WJ2 su prossimo passo dev (se esce) | @developer-junior | @developer (peer) | `motore_nuovo/test/*.cpp` (solo se serve), `UFFICIO/out/developer-junior/`, `UFFICIO/Officina/STATUS_OFFICINA.md` | comando+exit code+misure in REVIEW_V48; 0 bloccanti o NEG motivato |
+| WG2: convertire solo se Andrea cambia PNG | @grafico | @developer o @developer-junior (review indipendente se consegna) | `GRAFICA/**`, `UFFICIO/Dipartimento Grafico/**`, `motore_nuovo/dati/sprite_raw/**` (solo png_a_raw.py), `UFFICIO/out/grafico/` | vg3_controllo.py exit 0 + provenienza/licenza; altrimenti fermo |
 
-## Blocchi / decisioni per Andrea (DEFAULT, proseguo senza attesa)
-- Q-V48-WG1: 2 `vg3_converti_*` one-off. DEFAULT B = lasciare fermi. Non confermato da Andrea; capo non modifica ANDREA_REVIEW (da trascrivere da Andrea/Claude).
-- D21 residui vg3 auto Andrea: DEFAULT A. Non confermato.
-- Misure Pi 400 assenti: gate V48 p99 non chiudibile; DEFAULT no-regressione Mac + `misura_pi`. W2 resta fermo finche' non arrivano misure Pi o un hotspot misurato.
-- Nessuna domanda con RISPOSTA DI ANDREA nuova. §7 ANDREA_REVIEW senza voci [APERTA].
+## Blocchi / decisioni necessarie (Andrea/Claude)
+- Misure Pi 400 assenti: W2 non chiudibile. **DEFAULT:** nessuna micro-ottimizzazione senza numero.
+- D21 DEFAULT A (residui vg3 auto Andrea) non confermato da Andrea. Capo non edita ANDREA_REVIEW.
+- Q-V48-WG1 (2 `vg3_converti_*` one-off): DEFAULT B lasciare fermi. Trascrizione in ANDREA_REVIEW solo Andrea/Claude.
+- `../pi/` fuori `sglavinated_src/`: non creare/modificare (DEFAULT usare solo se leggibile).
+- Nessuna domanda nuova con RISPOSTA DI ANDREA; §7 ANDREA_REVIEW = "Nessuna aperta". Non creo FINITO (V48 [~]).
