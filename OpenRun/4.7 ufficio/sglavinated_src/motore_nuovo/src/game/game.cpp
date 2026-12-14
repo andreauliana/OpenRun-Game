@@ -1055,11 +1055,6 @@ void Game::aggiornaRadio() {
         if (jingleRadio_) mixer_.suonaJingleRadio(); // V49: jingle tra un brano e l'altro
         mixer_.selezionaBrano(voluto);
     }
-    if (menuRadio_ && tickerBrano_ != mixer_.currentTrack()) {
-        // Striscia del menu (Andrea 13/12: "una voce che dice you're listening to OpenRun Radio").
-        tickerBrano_ = mixer_.currentTrack();
-        tickerRadio_ = std::string("YOU'RE LISTENING TO OPENRUN RADIO -- ") + mixer_.titoloBrano(tickerBrano_);
-    }
 }
 
 void Game::radioMenuPasso(i32 passo) {
@@ -1157,6 +1152,9 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("rivale_fuori", rivaleFuori_);
         leggiSiNo("scia_visibile", sciaVisibile_);
         leggiSiNo("fondi_variabili", fondiVariabili_);
+        leggiSiNo("fondi_lastricato", fondiLastricato_);
+        leggiSiNo("fondi_guado", fondiGuado_);
+        leggiSiNo("schermata_caricamento", schermataCaricamento_);
         leggiSiNo("ponti_cinema", pontiCinema_);
         leggiSiNo("citta_viva", cittaViva_);
         leggiSiNo("coda_traffico", codaTraffico_);
@@ -1171,6 +1169,7 @@ void Game::init(const std::string& livelloId) {
     ren_.impostaPaliVariabili(paliVariabili_);
     ren_.impostaCordoli(cordoli_);
     ren_.impostaFondiVariabili(fondiVariabili_); // V49 fondi_variabili
+    ren_.impostaFondiCitta(fondiLastricato_, fondiGuado_);
     ren_.impostaPontiCinema(pontiCinema_);       // V49 ponti_cinema
     showManager_.impostaCoerente(personaggiFumetti_); // V49: show coerenti coi personaggi
     if (menuDecorato_) preparaSfondoMenu();
@@ -3046,7 +3045,7 @@ void Game::aggiornaGuida(f32 dt) {
                 sciaS_ = 0.0f;
             }
         } else if (trafficoAttivo_) spawnTraffic();
-        if (fondiVariabili_) aggiornaGuado(); // V49: splash e spruzzi nel tratto allagato (game/guado.cpp)
+        if (fondiVariabili_ && fondiGuado_) aggiornaGuado(); // V49: splash e spruzzi nel tratto allagato (game/guado.cpp)
         // RIV (Andrea 27/10): separare il contatto con gli avversari (sprites_) da
         // quello con i cartelloni. Urto con un avversario = bump: spinta laterale
         // leggera + rallentamento (~ -15%), nessun ribaltamento, controlli sempre
@@ -3265,14 +3264,14 @@ void Game::render() {
         fb_.clear(pal_[7]);
         // V49 menu_decorato: splash e menu sopra lo skyline della route.
         const FaseId fase = fasi_.attuale();
-        if (menuDecorato() && (fase == FaseId::Splash || fase == FaseId::Menu)) {
+        if (menuDecorato() && !inCaricamento_ && (fase == FaseId::Splash || fase == FaseId::Menu)) {
             const bool menu = fase == FaseId::Menu;
             const bool radio = menuRadio();
             SfondoMenu::Pannello pan;
             if (menu) pan = {72, 90, 247, radio ? 189 : 176};
             else pan = {112, 131, 207, 146}; // PRESS START
-            const char* ticker = menu && radio ? tickerRadio_.c_str() : nullptr;
-            sfondoMenu_.disegna(ren_, fb_, routeMenu_, tempoGiocoS_, pan, ticker);
+            // Andrea 14/12: niente striscia in basso; skyline della route solo nel menu.
+            sfondoMenu_.disegna(ren_, fb_, menu ? routeMenu_ : 0, tempoGiocoS_, pan);
         }
         fasi_.disegna(ren_, fb_);
         return;
@@ -3514,7 +3513,7 @@ void Game::render() {
                        player_.offroad && !playerFlipping_,
                        rollAngle + scodata, sollevamentoPx, frena, arrivo_ ? arrivoS_ : fumoFlipS, &danni,
                        posaGiocatore, km_ * 1000.0f, &fx);
-    if (fondiVariabili_) // V49: spruzzi dalle ruote nel tratto allagato (game/guado.cpp)
+    if (fondiVariabili_ && fondiGuado_) // V49: spruzzi dalle ruote nel tratto allagato (game/guado.cpp)
         disegnaSpruzziGuado(player_.x - player_.centroCorsia + forzaCurva * CURVA_DERIVA_SCHERMO + derivaDerapata);
     // Paletti abbattuti (MIG1 D1, Andrea 08/11): coordinate mondo, proiettati
     // dal renderer con la stessa proiezione della strada: volano di lato dal
@@ -3541,7 +3540,6 @@ void Game::render() {
         ren_.drawDetriti(dr, n);
     }
     disegnaPremiazioneDavanti(fb_, ren_, premio);
-    if (sciaVisibile_) disegnaScia(); // V49: righe d'aria in scia (game/scia_visibile.cpp)
     if (urtoK > 0.0f) {
         const i32 dx = (i32)((urtoTraffico_ ? 4.0f : 2.0f) * urtoK * std::sin(urtoEffettoS_ * 70.0f));
         const i32 dy = urtoTraffico_ ? (i32)(2.0f * urtoK * std::cos(urtoEffettoS_ * 55.0f)) : 0;
