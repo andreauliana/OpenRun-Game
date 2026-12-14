@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "game/paesaggio.h"
 #include "core/rng.h"
+#include "road/uscita_ponte.h" // V49 uscita_ponte: USCITA_TERRA
 #include <algorithm>
 #include <cmath>
 
@@ -353,23 +354,63 @@ void disponiTerraPonte(const Road& road, const PezziPaesaggio& pz, const PezziPo
     }
 }
 
-void disponiUscitaPonte(const Road& road, const PezziPaesaggio& pz, const PezziPonte& pp, u32 seme,
-                        std::vector<SpriteInstance>& out) {
+void disponiUscitaPonte(const Road& road, const std::vector<u8>& segni, const PezziPaesaggio& pz,
+                        const PezziPonte& pp, u32 seme, std::vector<SpriteInstance>& out) {
     const auto& segs = road.segments();
     const i32 n = (i32)segs.size();
-    if (n == 0) return;
-    constexpr f32 H_OMBRELLONE = 760.0f;
-    constexpr i32 OMBRELLONI_OGNI = 2;   // segmenti fra un ombrellone e l'altro (400 unita')
-    constexpr i32 ALBERI_OGNI = 7;       // viale: un albero ogni 1400 unita' per lato (arioso)
-    constexpr f32 FILA_1 = 1500.0f, FILA_2 = 2700.0f; // ombrelloni: distanza dal bordo strada
-    constexpr f32 VIALE = 1100.0f;       // alberi: distanza dal bordo strada
+    if (n == 0 || (i32)segni.size() != n) return;
+    // 1. Via gli oggetti fermi che disponiTerraPonte aveva messo sulla terra
+    //    della discesa (sparsi e boschetti). Restano mare, barche, boe,
+    //    gabbiani e pesci (anima != 0), e tutto il resto del giro.
+    auto suTerra = [&](f32 z) {
+        i32 i = (i32)std::floor(z / (f32)Road::SEG_LEN) % n;
+        if (i < 0) i += n;
+        return segni[(size_t)i] == USCITA_TERRA;
+    };
+    out.erase(std::remove_if(out.begin(), out.end(),
+                             [&](const SpriteInstance& o) { return o.anima == 0 && suTerra(o.worldZ); }),
+              out.end());
+
+    // 2. Al loro posto una griglia regolare: celle di PASSO segmenti per fasce
+    //    di distanza dal bordo, al piu' un oggetto per cella, spostato a caso
+    //    dentro la cella. Niente gruppi, niente vuoti: ogni oggetto ha la sua
+    //    altezza vera di sempre (H_*), quindi la prospettiva lo rimpicciolisce
+    //    con la distanza. In ogni fascia lo stesso tipo non si ripete due volte
+    //    di fila (Andrea: "troppe palme consecutive").
+    constexpr i32 PASSO = 4; // segmenti per cella (800 unita')
+    constexpr f32 H_OMBRELLONE = 760.0f, H_SCOGLIO = 560.0f;
+    struct Fascia { f32 da, a, prob; };
+    constexpr Fascia FASCE[5] = {{400.0f, 1300.0f, 0.55f},
+                                 {1800.0f, 3600.0f, 0.50f},
+                                 {4200.0f, 7000.0f, 0.45f},
+                                 {8000.0f, 12000.0f, 0.40f},
+                                 {13500.0f, 19000.0f, 0.35f}};
+    enum Tipo : i32 { CESPUGLIO, CIUFFO, ALBERO, TEMA, OMBRELLONE, SCOGLIO };
     const f32 bordo = Road::ROAD_WIDTH * 0.5f;
     Rng rnd(seme ^ 0x55534349u); // generatore a parte: il resto del paesaggio non cambia
     auto caso = [&rnd]() { return (f32)rnd.next(10000) / 10000.0f; };
     auto tra = [&caso](f32 a, f32 b) { return a + (b - a) * caso(); };
-    auto metti = [&](const Sprite* s, f32 lato, f32 z, f32 distanza, f32 altezza) {
+    std::vector<const Sprite*> tema = pz.arredo;
+    tema.insert(tema.end(), pz.lampioni.begin(), pz.lampioni.end());
+    // Varianti dello stesso tipo a giro, cosi' anche due cespugli vicini sono diversi.
+    i32 giro[6] = {0, 0, 0, 0, 0, 0};
+    auto prendi = [&](const std::vector<const Sprite*>& v, i32 t) -> const Sprite* {
+        if (v.empty()) return nullptr;
+        return v[(size_t)(giro[t]++ % (i32)v.size())];
+    };
+    auto metti = [&](i32 t, f32 lato, f32 z, f32 distanza) {
+        const Sprite* s = nullptr;
+        f32 h = 0.0f;
+        switch (t) {
+        case CESPUGLIO: s = prendi(pz.cespugli, t); h = H_CESPUGLIO; break;
+        case CIUFFO: s = prendi(pz.ciuffi, t); h = H_CIUFFO; break;
+        case ALBERO: s = prendi(pz.alberi, t); h = H_ALBERO; break;
+        case TEMA: s = prendi(tema, t); if (s) h = (f32)s->height * Renderer::SPRITE_WORLD_PX * scalaArredo(s); break;
+        case OMBRELLONE: s = pp.ombrellone; h = H_OMBRELLONE; break;
+        default: s = pp.scoglio; h = H_SCOGLIO; break;
+        }
         if (!s) return;
-        const f32 scala = scalaPer(s, altezza);
+        const f32 scala = scalaPer(s, h * tra(0.95f, 1.05f));
         SpriteInstance o;
         o.worldZ = z;
         o.worldX = lato * (bordo + distanza + 0.5f * (f32)s->width * Renderer::SPRITE_WORLD_PX * scala);
@@ -379,28 +420,64 @@ void disponiUscitaPonte(const Road& road, const PezziPaesaggio& pz, const PezziP
         o.fase = tra(0.0f, 6.28f);
         out.push_back(o);
     };
-    const Sprite* albero = pz.alberi.empty() ? nullptr : pz.alberi.front();     // un tipo solo: viale ordinato
-    const Sprite* cespuglio = pz.cespugli.empty() ? nullptr : pz.cespugli.front();
-    for (i32 e = 1; e < n; ++e) {
-        // Fine di un ponte: ultimo segmento d'acqua prima della discesa.
-        if (!(segs[(size_t)(e - 1)].acqua && !segs[(size_t)e].acqua && segs[(size_t)e].sospeso)) continue;
-        for (i32 i = e; i < n && segs[(size_t)i].sospeso && !segs[(size_t)i].acqua; ++i) {
-            const RoadSegment& sg = segs[(size_t)i];
-            const f32 z = (f32)i * (f32)Road::SEG_LEN;
-            const i32 riva = sg.riva;
-            const bool spiaggia = riva >= Road::RIVA_ACQUA + 2 && riva < Road::RIVA_ACQUA + Road::RIVA_SABBIA;
-            const bool prato = riva < 0 || riva >= Road::RIVA_ACQUA + Road::RIVA_SABBIA + Road::RIVA_SFUMA;
-            const i32 k = i - e;
+    // Tipi per terreno e fascia, col loro peso (in ordine: a parita' si ruota).
+    struct Scelta { i32 tipo; f32 peso; };
+    auto tipi = [](i32 terreno, i32 fascia, Scelta* v) -> i32 {
+        if (terreno == 0) { // spiaggia
+            v[0] = {OMBRELLONE, fascia == 0 ? 0.7f : 0.55f};
+            v[1] = {SCOGLIO, fascia == 0 ? 0.3f : 0.45f};
+            return 2;
+        }
+        if (terreno == 1 || fascia == 0) { // sabbia che sfuma nel prato, o accanto alla strada
+            v[0] = {CESPUGLIO, 0.6f};
+            v[1] = {CIUFFO, 0.4f};
+            return 2;
+        }
+        if (fascia == 1) {
+            v[0] = {CESPUGLIO, 0.5f};
+            v[1] = {ALBERO, 0.2f};
+            v[2] = {CIUFFO, 0.15f};
+            v[3] = {TEMA, 0.15f};
+            return 4;
+        }
+        v[0] = {CESPUGLIO, 0.65f};
+        v[1] = {ALBERO, 0.35f};
+        return 2;
+    };
+    i32 ultimo[2][5];
+    // Alberi: al piu' uno per lato ogni due celle (1600 unita'), mai a gruppi.
+    i32 cellaAlbero[2] = {-2, -2};
+    for (i32 i0 = 0; i0 < n; ++i0) {
+        if (segni[(size_t)i0] != USCITA_TERRA || (i0 > 0 && segni[(size_t)(i0 - 1)] == USCITA_TERRA)) continue;
+        i32 i1 = i0;
+        while (i1 < n && segni[(size_t)i1] == USCITA_TERRA) ++i1;
+        for (auto& l : ultimo) for (i32& t : l) t = -1;
+        cellaAlbero[0] = cellaAlbero[1] = -2;
+        for (i32 c = i0, cella = 0; c < i1; c += PASSO, ++cella) {
+            const i32 riva = segs[(size_t)c].riva;
+            const i32 terreno = (riva >= 0 && riva < Road::RIVA_ACQUA + Road::RIVA_SABBIA) ? 0
+                              : (riva >= 0 && riva < Road::RIVA_ACQUA + Road::RIVA_SABBIA + Road::RIVA_SFUMA) ? 1 : 2;
+            const f32 z0 = (f32)c * (f32)Road::SEG_LEN;
+            const f32 lunga = (f32)(std::min(PASSO, i1 - c) * Road::SEG_LEN);
             for (i32 l = 0; l < 2; ++l) {
                 const f32 lato = l == 0 ? -1.0f : 1.0f;
-                if (spiaggia && k % OMBRELLONI_OGNI == 0) {
-                    // Stabilimento: due file parallele alla strada, sfalsate.
-                    metti(pp.ombrellone, lato, z, FILA_1, H_OMBRELLONE);
-                    metti(pp.ombrellone, lato, z + 0.5f * OMBRELLONI_OGNI * Road::SEG_LEN, FILA_2, H_OMBRELLONE);
-                } else if (prato && k % ALBERI_OGNI == 0) {
-                    // Viale fino in fondo alla discesa, stessa altezza, un cespuglio ai piedi.
-                    metti(albero, lato, z, VIALE, H_ALBERO);
-                    metti(cespuglio, lato, z + 0.4f * Road::SEG_LEN, VIALE + 500.0f, H_CESPUGLIO);
+                for (i32 f = 0; f < 5; ++f) {
+                    const Fascia& fa = FASCE[f];
+                    const f32 p = caso(), dz = tra(0.1f, 0.9f), dx = tra(fa.da, fa.a), r = caso();
+                    if (p >= fa.prob) continue;
+                    Scelta v[4];
+                    const i32 k = tipi(terreno, f, v);
+                    f32 somma = 0.0f;
+                    i32 scelto = k - 1;
+                    for (i32 q = 0; q < k; ++q) {
+                        somma += v[q].peso;
+                        if (r < somma) { scelto = q; break; }
+                    }
+                    if (v[scelto].tipo == ultimo[l][f]) scelto = (scelto + 1) % k; // mai due uguali di fila
+                    if (v[scelto].tipo == ALBERO && cella - cellaAlbero[l] < 2) scelto = 0; // albero troppo vicino: cespuglio
+                    if (v[scelto].tipo == ALBERO) cellaAlbero[l] = cella;
+                    ultimo[l][f] = v[scelto].tipo;
+                    metti(v[scelto].tipo, lato, z0 + dz * lunga, dx);
                 }
             }
         }

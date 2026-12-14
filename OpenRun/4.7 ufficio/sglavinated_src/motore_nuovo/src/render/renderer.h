@@ -358,6 +358,11 @@ public:
     // V49 chiave "ponti_cinema" (render/ponti_cinema.cpp): il ponte alto
     // diventa sospeso, cavi accesi e tiranti fra le torri. Spenta: come sempre.
     void impostaPontiCinema(bool attivi) { pontiCinema_ = attivi; }
+    // V49 chiave "uscita_ponte" (render/uscita_ponte.cpp, segni in
+    // road/uscita_ponte.h): sulla discesa dopo il ponte, sopra spiaggia e
+    // prato, paletti ai lati e barriera all'esterno della curva. nullptr
+    // (chiave spenta): discesa senza paletti, come sempre.
+    void impostaUscitaPonte(const std::vector<u8>* segni) { uscitaSeg_ = segni; }
     const Sprite* risolviPosa(i32 posa, bool& specchia, f32& sterzoResiduo) const;
     void clearGiocatoreSprite() {
         for (Sprite& s : giocatoreSprites_) s = Sprite{};
@@ -436,6 +441,12 @@ private:
     void drawTirante(const Road::ProjectedSeg& p, i32 lato, i32 x, i32 y);
     void strutturaPonte(size_t i, bool torre, bool visibile); // confine projs_[i-1]/projs_[i]
     void drawAncoraggio(const Road::ProjectedSeg& p);
+    // Torri del ponte sospeso dentro la strada (Andrea 14/12: "i piloni devono
+    // stare DENTRO la strada, non esterni"): sul cordolo, al posto di drawPilone.
+    void drawPiloneDentro(const Road::ProjectedSeg& p);
+    // Torri, ancoraggi e cavi: lato esterno sul bordo della strada.
+    static constexpr f32 SUPPORTO_LARGHEZZA = 150.0f;  // unita' mondo (il cordolo e' largo 168)
+    static constexpr f32 SUPPORTO_DISTANZA = 1.0f - 0.5f * SUPPORTO_LARGHEZZA / Road::ROAD_HALF_WORLD;
     bool trovaPonte(i32 idx);             // ponteRun_ = tratto d'acqua di idx; false se senza torri
     f32 posPonte(const Road::ProjectedSeg& p) const; // posizione in segmenti (frazionaria)
     f32 quotaCavo(f32 s) const;           // frazione di TORRE_SOPRA
@@ -550,6 +561,10 @@ private:
     i32 nPaliAbbattuti_ = 0;
     bool bandeLunghe_ = false;   // V49 chiave "bande_lunghe"
     bool paliVariabili_ = false; // V49 chiave "pali_variabili"
+    const std::vector<u8>* uscitaSeg_ = nullptr; // V49 chiave "uscita_ponte"
+    bool palettiUscita(i32 idx) const;           // paletti sulla discesa del ponte (sopra la terra)
+    i32 latoBarriera(i32 idx) const;             // lato della barriera sulla discesa, 0 nessuna
+    void drawBarrieraUscita(const Road::ProjectedSeg& vicino, const Road::ProjectedSeg& lontano, bool confine);
     i32 cordoli_ = 0;            // V49 chiave "cordoli": 0 bianchi, 1 tema, 2 pieni
     bool fondiVariabili_ = false; // V49 chiave "fondi_variabili"
     bool fondiLastricato_ = false, fondiGuado_ = false; // V49 chiavi "fondi_lastricato", "fondi_guado"
