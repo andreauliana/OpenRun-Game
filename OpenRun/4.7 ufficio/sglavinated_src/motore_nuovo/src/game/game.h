@@ -166,6 +166,15 @@ public:
     // Apre lo Splash (poi Menu): il runner lo chiama all'avvio, dopo avviaGara().
     // Senza questa chiamata init()/avviaGara() partono subito in Gara (gate, --subito).
     void mostraMenu() { fasi_.cambia(FaseId::Splash, *this); }
+    // V49 schermata_caricamento (Andrea 14/12: lo splash "dovrebbe essere dopo
+    // il 'loading time'"): al primo Splash, prima di logo e PRESS START, la
+    // schermata LOADING con la barra (game/fasi.cpp). Una volta per partita.
+    bool iniziaCaricamento() {
+        if (!schermataCaricamento_ || caricamentoMostrato_) return false;
+        caricamentoMostrato_ = inCaricamento_ = true;
+        return true;
+    }
+    void fineCaricamento() { inCaricamento_ = false; }
     // Voce ESCI del menu: il runner legge il flag e chiude la finestra.
     void richiediUscita() { uscitaRichiesta_ = true; }
     bool uscitaRichiesta() const { return uscitaRichiesta_; }
@@ -365,6 +374,9 @@ public:
     void impostaRivaleFuori(bool si) { rivaleFuori_ = si; }
     void impostaSciaVisibile(bool v) { sciaVisibile_ = v; }
     void impostaFondiVariabili(bool f) { fondiVariabili_ = f; ren_.impostaFondiVariabili(f); }
+    void impostaFondiCitta(bool lastricato, bool guado) {
+        fondiLastricato_ = lastricato; fondiGuado_ = guado; ren_.impostaFondiCitta(lastricato, guado);
+    }
     void impostaPontiCinema(bool p) { pontiCinema_ = p; ren_.impostaPontiCinema(p); }
     void impostaCittaViva(bool c) { cittaViva_ = c; } // vale dal prossimo caricaLivello (tracciato)
     void impostaCodaTraffico(bool c) { codaTraffico_ = c; }
@@ -379,8 +391,6 @@ private:
     bool radioScelta_ = false;      // la gara in corso parte col brano scelto
     i32 tappaScelta_ = 0, radioGaraScelta_ = 0; // finche' non cambiano (tappa o tasto R)
     void preparaSfondoMenu();
-    std::string tickerRadio_;       // "YOU'RE LISTENING TO OPENRUN RADIO ..."
-    i32 tickerBrano_ = -2;          // brano a cui si riferisce tickerRadio_
 private:
 
     std::vector<SpriteInstance> folla_; // ordinata per worldZ
@@ -617,9 +627,10 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // V49 scia_visibile (game/scia_visibile.cpp)
     bool sciaVisibile_ = false, sciaSentita_ = false;
     void segnaScia();
-    void disegnaScia();
     // V49 fondi_variabili (game/guado.cpp; fondi disegnati da render/fondi_variabili.cpp)
     bool fondiVariabili_ = false, nelGuado_ = false;
+    bool fondiLastricato_ = false, fondiGuado_ = false; // sotto-chiavi di fondi_variabili (Andrea 14/12)
+    bool schermataCaricamento_ = false, caricamentoMostrato_ = false, inCaricamento_ = false; // V49 schermata_caricamento
     bool pontiCinema_ = false; // V49 ponti_cinema (render/ponti_cinema.cpp)
     f32 spruzziS_ = 0.0f, spruzziV_ = 0.0f;
     void aggiornaGuado();
