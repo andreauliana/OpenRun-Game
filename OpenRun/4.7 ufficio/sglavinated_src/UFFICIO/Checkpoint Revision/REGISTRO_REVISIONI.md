@@ -168,3 +168,12 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-14 | — | T1(0/12)@capo V48[~] 0CP chiudibili;dev09:04 g_t1e0 jr09:07 WJ2 POS gf vg3e0. W2 fermo noPi. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
 | 2026-12-14 | — | T1(0/12)@capo coord: fonti lette,0CP chiudibili(no gate+review ind),deleghe confermate,V48[~]. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
 | 2026-12-14 | — | T1(0/12)@capo:V48[~] 0CP chiudibili;dev09:04 g_t1e0 jr09:36 WJ2 PR#154 POS gf09:39 vg3e0. W2 fermo noPi. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-14 | — | T1(0/12)@capo coord: fonti lette,0CP chiudibili,CHK auto no peer,gate no;deleghe conf V48[~] D21A defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-14 | — | T1(0/12)@capo:V48[~] fonti lette,0CP chiudibili(no peer/gate). Deleghe conf dev fermo noPi/jr WJ2 prox/gf WG2. D21A+WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-14 | — | T1(0/12)@capo:V48[~] 0CP chiudibili;dev09:04 g_t1e0 jr19:25 WJ2 PR154 POS. W2 fermo noPi. D21A+WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-14 | — | T1(1/12)@capo:V48[~] 0CP(no gate+rev ind). Dev09:04 g_t1e0 jr19:25 WJ2 PR154 POS gf09:44 vg3e0. W2 fermo noPi. D21A+WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-14 | — | T1@capo coord:0CP chiudibili. Dev W2 fermo noPi/jr WJ2 on-demand/gf WG2 fermo. D21A+Q-WG1 defB. V48[~]. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-14 | — | T1@capo: scritto RIEPILOGO_MATTINA in Checkpoint Revision (no root);0CP chiudibili;D21/Q-WG1 default non conf. | APERTO (V48 [~]) | RIEPILOGO_MATTINA.md;STATO_CORRENTE |
+| 2026-12-15 | — | T5(8/12)@capo V48[~] 0CP;CHK auto no peer;gate no. Inv dev09:04/jr19:25/gf09:44. W2 noPi. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-15 | — | T5(8/12)@capo: conferma 0CP chiudibili(no gate+rev ind);STATI/STATO/RIASS/diario agg;deleghe conf. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-15 | — | T5(8/12)@capo coord:0CP chiudibili(no gate+rev ind);CHK auto no peer;handoff inv;deleghe conf. D21A+WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
