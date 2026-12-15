@@ -1,11 +1,11 @@
-# RIASSUNTO — @developer-junior (14/12/2026 09:36, turno 1 V48)
-- Ruolo review/test; no src/CMake/CFG; REGOLA BLOCCATA auto giocatore intoccata (D20). Nessun codice/test/dati prodotto.
-- WJ1 FATTO (13/12 13:40): `misura_pi` 5s 6 livelli+gara exit 0. p99 ms lv01 1.02 lv02 1.15 lv03 1.02 lv04 1.10 lv05 0.95 lv06 1.09 gara 1.10 (max 2.62); >budget 0%.
-- WJ2 backlog CHIUSO (14/12 08:40) e verifiche post-merge V49 dev 09:04 e PR #154 09:36 in `REVIEW_V48.md`: tutti POSITIVI, 0 bloccanti. PR #154 (HEAD 9a17f0c): no drawPlayerCar/risolviPosa/pose/costanti AUTO_GIOCATORE/SOLLEVAMENTO/SALTO/inclinazione curva, no GRAFICA.
-- Passo dev: fermo 14/12 09:04 (verifica post-merge PR #152 HEAD 19b5834, gate_t1 exit 0 dichiarato); nessun nuovo passo W1-W4. Gate_t1 su HEAD 9a17f0c non ancora eseguito dal developer.
-- Verifica turno 14/12 09:36: build `prova_gate` exit 0; smoke lv_03_foglie exit 0 GATE OK replay IDENTICO medio 0.674 max 3.188 ms, paesaggio 4041 oggetti; smoke lv_05_spray exit 0 GATE OK replay IDENTICO medio 0.609 max 2.984 ms. gate_t1.sh/run_tests non eseguiti da me.
-- WJ3 fatto 13/12 09:49 (core libretro build exit 0; `../pi/*` percorsi/target OK). Script pi/ non modificati.
-- W2 residuo (developer): serve misura Pi400 reale (`misure_pi400/*/riepilogo.txt` assente) per ottimizzazione mirata; misure dev p99 max 1.95 ms, nessuna funzione pesante indicata.
-- Nota non bloccante: menu/LOADING della PR #154 non esercitati dallo smoke; verifica visiva/gate resta al developer.
-- Bloccanti: nessuno. Prossimo: WJ2 solo su nuovi passi dev W1-W4 quando compaiono (dev fermo su W2 senza misure Pi400).
-- File turno: `diario.md` (+1), `RIASSUNTO.md`, `ULTIMO_TURNO.md`, `REVIEW_V48.md`, `UFFICIO/Officina/STATUS_OFFICINA.md` (riga junior).
+# RIASSUNTO — @developer-junior (14/12/2026 19:25, turno 1 V48)
+- Ruolo review/test; no src/CMake/CFG; REGOLA BLOCCATA auto giocatore intoccata (D20).
+- WJ1 FATTO (13/12 13:40): misura_pi 5s 6 livelli+gara exit 0, p99 max 1.15 ms, >budget 0%.
+- WJ3 FATTO (13/12 09:49): core libretro build exit 0; `../pi/*` percorsi/target OK, script pi/ non toccati.
+- WJ2 FATTO (14/12 19:10): tutti i passi dev revisionati (W2/W3/W4, passi 12-13/12, verifiche 09:04, PR #154, PR #155), tutti POSITIVO 0 bloccanti, in `UFFICIO/out/developer-junior/REVIEW_V48.md`.
+- Questo turno: nessun nuovo passo dev (ultimo commit src a64a3f1 gia' rivisto; `git diff 2415436..HEAD -- motore_nuovo` vuoto; ULTIMO_TURNO dev fermo 09:04, diario dev 19:18 nessun blocco azionabile).
+- gate_t1.sh 14/12 19:25 sul HEAD post-merge PR #154/#155: exit 0, GATE T1 TUTTO OK, percorso 6/6, gara 4/4 replay IDENTICO, frequenza 60/50 OK, screenshot P1 OK, smoke max 2.817-3.044 ms, caricamenti max 21.6 ms.
+- Nessuna modifica codice/test/dati; run_tests non rieseguito (gia' exit 0 30/30 alle 19:10).
+- Passo dev: fermo; W2 residuo (developer): serve misura Pi400 reale (`misure_pi400/*/riepilogo.txt` assente); misure Mac p99 max 1.95 ms, nessuna funzione pesante.
+- Bloccanti: nessuno. Prossimo: WJ2 su nuovi passi dev W1-W4; gate_t1 rieseguito a ogni HEAD nuovo.
+- File turno: `diario.md` (+1), `RIASSUNTO.md`, `ULTIMO_TURNO.md`, `STATUS_OFFICINA.md` (riga junior). Nessuna review chiesta dal blocco: REVIEW_V48 invariato.

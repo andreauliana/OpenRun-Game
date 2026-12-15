@@ -1,29 +1,28 @@
-# RIEPILOGO_MATTINA — 05/12/2026 (@capo)
+# Riepilogo mattina — 2026-12-14 (Capo, V48)
 
-Fonti: STATO_CORRENTE 05/12 T4(7/12 agg), REGISTRO 120-147, ANDREA_REVIEW (D20 CHIUSA, §7 nessuna APERTA), RICHIESTA V48 [~], handoff dev/jr/gf/Officina. Gate non rieseguito dal capo.
-
-## Cosa fatto (per blocco/agente)
-- **V48 @developer (W2, output-identico):** 04/12 drawTerraSospesa hash/cache per cella (gate_t1 exit 0, ctest 28/28, replay IDENTICO). 05/12 00:45 cerchiFoglie (premiazione.cpp, lv_03) output-identico; gate_t1 exit 0 6/6 gara 4/4 P1 OK, ctest 28/28 (133.79s), log `UFFICIO/Officina/Test area/gate_t1.log`. W1 pad SNES/PS1 dichiarato fatto in turni precedenti (non riverificato ora).
-- **V48 @developer-junior (WJ2):** review continue su working tree. 04/12 21:55 POSITIVO 0 bloccanti (chiuso segnaTubo swap dx galleria). 05/12 00:52 POSITIVO 0 bloccanti (copre crtMaschera+cerchiFoglie+altri); ctest 28/28 exit 0, prova_gate gara lv_03 exit 0 IDENTICO; gate_t1/misura_pi non eseguiti da jr.
-- **V48 @grafico (WG2):** fermo, nessun PNG Andrea nuovo/modificato. 04/12 23:38 vg3_controllo exit 0 (0 conv, 0 non catalogati, 0 raw senza voce). Residui noti auto/Andrea non toccati.
-- **@capo:** T4 coordinamento/registro; nessun CP aperto/chiuso. CP-008 CHIUSO (01/12); CP-001/005/006/007 CHIUSI.
+## Cosa e' stato fatto (per blocco/agente)
+- **V48 (Pi 400/RetroPie/60fps, unico blocco attivo):** base tenuta; ctest -j1 28/28 e 37.800 frame identici al 01/12 (verifica Claude 13/12, main 5e2e5cd). 60 Hz solo.
+- **@developer (14/12 09:04):** verifica post-merge V49 (HEAD 19b5834). `gate_t1.sh` exit 0 (6/6, gara 4/4, replay IDENTICO, screenshot P1 OK). W1/W3/W4 dichiarati chiusi; W2 fermo (manca misura Pi 400). Nessuna modifica codice/test/dati.
+- **@developer-junior (14/12 19:25):** WJ2 fino a PR #154/#155 (HEAD a64a3f1) POS 0 bloccanti; `gate_t1.sh` exit 0; backlog WJ2 chiuso (14/12 08:40). WJ1/WJ3 fatti in precedenza.
+- **@grafico (14/12 09:44):** WG2 fermo, nessun PNG Andrea da convertire. `vg3_controllo.py` exit 0 (contenuto diverso 0, 79 pari, 0 non catalogati noti; 5 pose mancanti Andrea). WG1 fatto.
+- **@capo:** coordinamento; 0 CP chiudibili (manca gate+review indipendente per nuovi CP). CP-008 CHIUSO (01/12). D20 B registrata chiusa.
 
 ## Cosa non funziona / blocchi
-- **Pi 400 senza misure:** gate V48 (p99 <= 12 ms) non chiudibile; `misure_pi400/<data>/riepilogo.txt` assente; `../pi/` fuori perimetro (non leggibile/modificabile da qui).
-- **60 Hz solo:** 50 Hz non si prova (regola V48). Nessuna prova hardware Pi/pad.
-- **Drift handoff:** STATUS_OFFICINA riga dev stale (21:52) vs ULTIMO_TURNO dev 00:45 (riga jr aggiornata). Capo non corregge handoff dev.
+- **Pi 400 non misurato:** W2 e gate V48 (p99<=12ms su Pi) non chiudibili; limite prova macOS/headless. `../pi/` fuori perimetro (solo lettura se esiste).
+- **Prove non ripetibili nel repo:** W3 ha un frame lv_02 22,66ms (soglia 16,7) non ripetuto; W4 solo nel diario; `Test area/gate_t1.log` fuori da git (segnalati 13/12, non modificati).
 - **CP-002/003/004 APERTI:** nessuna review indipendente/chiusura registrata; non chiudibili.
-- **Non bloccanti (jr):** `segnaTubo` = correzione correttezza, non output-identico vs main (deterministico, non perf); `visualizzatore.cpp:111-121` `soglieRiga[4]`.
-- **Residui grafici noti (Andrea, bloccati):** logo sorgente senza raw; 3 PNG auto non-asset; 4 raw mancanti auto bloccata; 5 pose auto mancanti.
+- **Nessun passo dev nuovo da revisionare:** jr in attesa; dev fermo senza misura Pi reale.
+- **CHK SCAMBIO_RECENTE:** controlli automatici, non peer review.
 
-## Decisioni aperte in ANDREA_REVIEW.md (3 più importanti)
-- **Nessuna decisione APERTA in ANDREA_REVIEW.md** (§7 = "Nessuna aperta"; D20 CHIUSA 27/11, opzione B tenuta).
-- **D21 (traccia stato/capo, non voce ANDREA_REVIEW):** DEFAULT A — vg3 exit 0 e skyline 6/6; residui noti auto Andrea restano. Serve conferma Andrea/Claude.
-- **Gate V48 Pi 400:** DEFAULT no-regressione Mac finché mancano misure Pi; serve decisione Andrea quando porta `misure_pi400/.../riepilogo.txt`.
-- **CP-002/003/004:** APERTI senza review indipendente; serve assegnazione review o decisione Andrea (capo non chiude).
+## Decisioni aperte in ANDREA_REVIEW.md (le 3 piu' importanti)
+- **§7 = "Nessuna aperta".** D20 (drawPlayerCar ottimizzazioni) e' **CHIUSA** (27/11, risposta Andrea: B, si tengono; drawPlayerCar/pose restano REGOLA BLOCCATA).
+- **D21 (DEFAULT A, non confermato da Andrea):** residui vg3 (contenuto diverso/PNG non catalogati noti). Capo non edita ANDREA_REVIEW; proseguire con DEFAULT A finche' Andrea non risponde.
+- **Q-V48-WG1 (DEFAULT B, da trascrivere in ANDREA_REVIEW da Andrea/Claude):** 2 `vg3_converti_*` one-off da lasciare fermi o fondere. Proseguire con DEFAULT B.
+- **Dipendenza decisionale pratica (blocco):** misura Pi 400 di Andrea (`misure_pi400/<data>/riepilogo.txt` o `../pi/`) necessaria per chiudere W2/gate V48.
 
 ## Prossimo passo consigliato
-1. **@developer:** prossimo micro-step W2 output-identico (1 funzione pesante/turno, no drawPlayerCar/pose/REGOLA BLOCCATA) + `run_tests.sh` + `gate_t1.sh`; aggiornare riga dev in STATUS_OFFICINA.
-2. **@developer-junior:** WJ2 review indipendente del prossimo diff dev (replay/no REGOLA BLOCCATA), registrare in `REVIEW_V48.md` + handoff.
-3. **@grafico:** WG2 fermo salvo nuovo PNG Andrea; rieseguire vg3 solo se arriva materiale.
-4. **@capo:** non aprire/chiudere CP senza review indipendente+evidenza; a misura Pi 400 disponibile, verifica dedicata con criterio p99 <= 12 ms.
+1. **Andrea:** eseguire misura su Pi 400 (`../pi/`/RetroPie) e fornire `riepilogo.txt`; confermare/chiudere D21 e Q-V48-WG1 in ANDREA_REVIEW.
+2. **@developer:** restare FERMO; al dato Pi, un solo hotspot reale da `misura_pi` con confronto prima/dopo (no micro-ottimizzazioni, no drawPlayerCar/pose).
+3. **@developer-junior:** WJ2 solo sul prossimo passo dev reale (rebuild + prova dedicata + riga in REVIEW_V48).
+4. **@grafico:** WG2 fermo salvo PNG nuovo di Andrea.
+5. **@capo:** nessun CP chiudibile ora; aprire/avanzare CP solo con gate+review indipendente registrata. | Stato V48: APERTO.
