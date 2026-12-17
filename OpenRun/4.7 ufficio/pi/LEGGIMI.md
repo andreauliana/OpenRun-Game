@@ -8,9 +8,9 @@ Aggiunge solo il file `~/RetroPie/roms/ports/OpenRun.sh`: emulatori, SDL2 di Ret
 1. Sul Pi apri il terminale: **F4** da EmulationStation (oppure `ssh pi@retropie.local` dal Mac).
 2. Scrivi e premi Invio:
 
-   `curl -sL https://raw.githubusercontent.com/andreauliana/OpenRun-Game/main/install_retropie.sh | bash`
+   `curl -sL https://raw.githubusercontent.com/andreauliana/OpenRun-Game/main/OpenRun/4.7%20ufficio/pi/install_retropie.sh | bash`
 
-Lo script (`install_retropie.sh`, nella radice del repo) scarica l'ultima `main` (la versione del Mac) in `~/OpenRun-Game`,
+Lo script (`install_retropie.sh`, in questa cartella `pi/`) scarica l'ultima `main` (la versione del Mac) in `~/OpenRun-Game`,
 la compila (5-15 minuti la prima volta), aggiunge OpenRun a Ports e alla fine stampa come si gioca.
 Per aggiornare si rilancia la stessa riga: i salvataggi del Pi restano. Se c'e' un problema si ferma con una riga **ERRORE:**.
 
