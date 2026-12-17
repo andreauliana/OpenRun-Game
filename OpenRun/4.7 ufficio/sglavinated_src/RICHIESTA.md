@@ -88,12 +88,54 @@ Nuovo blocco: `## BLOCCO <NOME> — @ruolo ...`, righe `| Compito |`, `| Vincoli
 - **WG1 Un solo controllo.** Unisci `vg3_date_png_raw.py`, `vg3_png_non_catalogati.py` e `vg3_raw_senza_catalogo.py` in **un** script con gli stessi controlli ed exit code; cancella i tre vecchi e i `_tmp_*.py`. **Fine:** un solo script vg3 in `Dipartimento Grafico/TOOLS/`, exit 0 sul main.
 - **WG2 Poi fermo.** Converti solo quando Andrea cambia un PNG. Se non c'è nulla: una riga nel diario e ti fermi. Gli script non si riscrivono più.
 
-| Chi tocca adesso | (Claude 13/12 sera) @developer: W1, W3, W4 fatti; W2 solo con le misure del Pi 400 di Andrea, altrimenti fermo · @developer-junior: WJ1 e WJ3 fatti; manca WJ2 su W3, W4 e sui passi dev 12/12 20:16, 13/12 09:42 e 12:05 (una riga ciascuno in `REVIEW_V48.md`) · @grafico WG2 fermo finche' Andrea non cambia un PNG · prossimo blocco: lo decide Andrea |
+| Chi tocca adesso | (Claude 17/12) nessuno: V48 chiuso da Andrea. Si lavora sul BLOCCO V49 qui sotto. |
 |---|---|
-| Stato | [~] | (Claude 27/11, deciso con Andrea) |
+| Stato | [x] | (Andrea 17/12: "definiamolo come ok") |
+
+## BLOCCO V49 — rivali con carattere, pausa e menu, gioco, tempi e resa @developer @developer-junior @grafico @capo
+
+**Andrea 17/12:** V48 e' chiuso. Ora si lavora su rivali con carattere, pausa che torna al menu e sulle funzioni extra di gioco, di guida, di tempi e di ottimizzazione. Si verifica che funzionino il Mac (principale), il Raspberry Pi e il browser.
+
+**Regola 1 — Additivo, sempre (Andrea 13/12).** Ogni novita' sta in file nuovi o funzioni nuove, accesa da una **chiave nuova di `motore_nuovo/dati/config.json`**. Con la chiave spenta il gioco e' identico: stessi pixel e stesso replay (`gara` IDENTICO). Nel codice esistente entra solo la riga che chiama la funzione nuova, dentro `if (config.<chiave>)`. Base legacy 08/11, `drawPlayerCar` e pose, HUD, paletti: non si toccano (ANDREA_REVIEW.md ha la precedenza). Solo 60 Hz.
+
+**Regola 2 — Resa.** Ogni passo misura `misura_pi` prima e dopo, chiave spenta e accesa (`./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v49_<passo>" 5`). Tetto: p99 +0,10 ms su ogni livello e su `gara`. Nessuna allocazione nel ciclo di gioco. I numeri vanno nella riga di ULTIMO_TURNO.
+
+**Un motore, tre uscite (Andrea 17/12).** Il motore in C++ (`sglavinated_core`) e' il nucleo e non si intacca per una piattaforma. Le uscite sono tre: **macOS** (runner SDL2, la principale), **RetroPie** sul Raspberry Pi 400 (runner in Ports + core libretro) e **browser** (WebAssembly). Android e' un porting successivo (gia' una prova in `motore_nuovo/android/`), stesse regole. Un'uscita passa i tasti e riceve immagine e audio: niente logica di gioco copiata.
+
+**Piattaforme.** A ogni push su main GitHub prova da solo le tre uscite (workflow "Piattaforme (Mac, Pi, Browser)" in `.github/workflows/piattaforme.yml`): Mac con `ctest -j1`, Debian Buster ARM con GCC 8 come il Pi 400 (runner + core libretro + `ctest -j1`), browser con Emscripten e 10 s di gioco in Chromium. Gli agenti non lo toccano; Andrea e Claude leggono il risultato. Sul Mac il junior prova quello che puo' (J4).
+
+**Quando non c'e' niente di nuovo:** il @capo scrive UNA riga nel suo diario e si ferma (non riscrive STATI_PROPOSTI, STATO_CORRENTE, REGISTRO). Gli altri passano al passo successivo della propria lista: ogni ruolo ha lavoro fino in fondo alla lista.
+
+### @developer (un passo per turno, in quest'ordine)
+- **V1 Pausa che torna al menu, chiave `pausa_menu`.** Accesa: in pausa due voci, `CONTINUE` e `MENU` (font e colori della pausa di oggi), su/giu' per scegliere, Start o gas per confermare; `MENU` torna al menu con la dissolvenza gia' usata dalla demo (`demo.cpp`), senza salvare il punteggio della corsa interrotta. Spenta: pausa identica a oggi (solo la scritta, Andrea 08/11). Stesse voci nel runner SDL, nel core libretro e nel browser (tutti passano da `Game`). File nuovi `game/pausa_menu.h/.cpp`. **Fine:** `gara` IDENTICO a chiave spenta; con chiave accesa una prova scriptata (pausa, MENU) arriva al menu entro 2 s; `ctest -j1` verde.
+- **V2 Rivali con carattere, chiave `carattere_rivali`.** Ogni rivale ha un profilo di guida: carogna (chiude la porta, cerca la sportellata), tontolone (frena tardi, va lungo, ogni tanto si gira da solo), regolare, veloce e pulito, rilassato (piu' lento, nuvoletta dal finestrino). Il profilo e' scritto in un file dati nuovo `dati/rivali_carattere.json` (nome rivale -> profilo), non dipende dalla provenienza. File nuovi `game/carattere_rivali.h/.cpp`. **Fine:** su 3 gare, numeri per profilo in ULTIMO_TURNO (sportellate cercate, uscite lunghe, testacoda); `gara` IDENTICO a chiave spenta; un rivale puo' ancora incidentarsi con probabilita' (regola di Andrea).
+- **V3 Tempi: misura, non cambia.** Con la demo/bot gia' esistente fai 3 stili di guida (pulito, medio, disordinato) su tutte le tappe e scrivi in ULTIMO_TURNO il margine di tempo all'arrivo di ogni tappa. Il 14/12 un guidatore disordinato andava in TIME UP alla tappa 1. Proponi un valore per la chiave esistente `tempo_extra_fattore` con i numeri, ma NON cambiarla: la decide Andrea (domanda in ANDREA_REVIEW.md con DEFAULT = valore di oggi).
+- **V4 Curva pulita, chiave `curva_pulita`.** Curva forte tenuta al limite senza ciglio, fuori strada o testacoda = un suono breve nuovo (solo effetto nuovo, mono). Spenta = identico.
+- **V5 Guida leggibile, chiave `guida_leggibile` (spenta di serie).** Accesa: stridio solo vicino al limite con sterzo a fondo; oltre il limite prima si allarga, il testacoda arriva solo insistendo con sterzo e gas. Peso, sovrasterzo e controsterzo restano. Confronto con la sezione "Riferimento di guida" di `REGOLE_AUTO_GIOCATORE.md`, numeri prima/dopo per pista.
+- **V6 Cielo che segue la musica, chiave `cielo_musica`.** Finestre dello skyline che si accendono sul battito e fascia di cielo che pulsa coi colori del tema, solo sopra l'orizzonte, usando `InfoMusica`. File nuovi `render/cielo_musica.h/.cpp`. Rischio resa medio: solo righe intere, solo dove cambia.
+- **V7 Resa di tutto il V49.** `misura_pi` con tutte le chiavi V49 accese e spente. Se una chiave supera il tetto, alleggerisci la sua funzione nuova (mai codice legacy). Poi misura i caricamenti (log CARICAMENTO): se uno supera 1 s sul Mac, togli letture doppie.
+
+### @developer-junior
+- **J1 ctest completo ogni giorno.** Al primo turno della giornata: `sh UFFICIO/Officina/TOOL/run_tests.sh` (ctest -j1, oggi 30/30). Dopo i test `salvataggi/giocatore.json` risulta cambiato: e' normale, non toccarlo. Una riga in `UFFICIO/out/developer-junior/REVIEW_V49.md` con data, risultato e test rossi. Un test rosso per un file mancante in GRAFICA: una riga in `PER_CLAUDE.md`, non correggere.
+- **J2 Review dei passi V1-V7.** In un turno rivedi TUTTI i passi del @developer non ancora rivisti: ricompila, prova dedicata, confronto `misura_pi` prima/dopo, chiave spenta = `gara` IDENTICO. Una riga per passo in `REVIEW_V49.md` (POSITIVA / NEGATIVA con il motivo).
+- **J3 Il core RetroPie da' lo stesso gioco (U2-PARI).** Prova nuova `test/prova_core_pari.cpp`: stessi tasti registrati, motore diretto e core libretro (`retro_run`): immagine e replay devono coincidere su 2 livelli e `gara`. La registra in ctest il @developer (CMakeLists.txt) nel suo turno successivo. Se non coincidono, elenco delle differenze in `REVIEW_V49.md`, senza correggere il core.
+- **J4 Piattaforme dal Mac.** Compila anche il core RetroPie: `cmake -S motore_nuovo -B UFFICIO/Officina/build_libretro -DBUILD_LIBRETRO=ON` e `cmake --build UFFICIO/Officina/build_libretro`; esito in `REVIEW_V49.md`. Browser e Pi li prova GitHub: scrivi "browser e Pi: provati da GitHub" e passa oltre. Non modificare `../pi/` ne' `.github/`.
+
+### @grafico (Andrea 17/12: "la parte grafica degli oggetti puo' essere migliorata")
+- **G1 Inventario (una volta, sola lettura).** Andrea sta controllando gli asset. Scrivi `UFFICIO/out/grafico/REVIEW_V49.md`: tabella livello x oggetto (`obj_*.png` in `GRAFICA/scenari/<livello>/oggetti/` e `GRAFICA/scenari/comuni/oggetti/`) con dimensioni, se ha il suo `.sglraw`, e quali PNG sono identici byte per byte fra livelli (oggi: albero lv_01 = lv_02, voluto da Andrea; bidone lv_05 = lv_06). Gli stessi nomi in livelli diversi sono voluti: ogni livello ha la sua versione dell'oggetto. Elenca a parte le copie di riserva (`_bk`, `_og`). Non rinominare, non spostare, non cancellare nulla in `GRAFICA/`.
+- **G2 Proposte di grafica alternativa, un oggetto per turno.** Per gli oggetti che si ripetono in tutti i livelli (albero, cespuglio, ciuffo, edificio basso/medio/alto, bidone) disegna **una** variante per livello, stesse dimensioni, palette e stile del livello (DIREZIONE_ARTISTICA.md, palette piccola e dithering), in `UFFICIO/Dipartimento Grafico/proposte_v49/<livello>/obj_<nome>_alt.png`, piu' un foglio di confronto originale/variante `proposte_v49/confronto_<nome>.png`. Sono proposte: NON vanno in `GRAFICA/` e non si convertono in `.sglraw`. Andrea sceglie e le copia lui. Sponsor, auto e personaggi li disegna solo Andrea: non proporli.
+- **G3 Ottimizzazioni (sola lettura).** In `REVIEW_V49.md`: PNG piu' grandi del necessario (bordi vuoti, colori fuori palette), PNG presenti ma mai usati dal catalogo, `.sglraw` senza PNG. Solo elenco con la proposta, nessuna modifica.
+- **G4 Conversione.** Quando Andrea cambia un PNG in `GRAFICA/`: `converti_oggetti_raw.py`. Finiti G1-G3 e senza PNG nuovi: una riga nel diario e ti fermi.
+
+### @capo
+- Una riga di registro solo quando un passo cambia stato o un gate viene eseguito. Se nulla e' cambiato: una riga nel diario e basta.
+
+| Chi tocca adesso | (Claude 17/12) @developer V1 · @developer-junior J1 poi J2 su ogni passo · @grafico G1, G2 (proposte grafiche), G3, poi G4 · @capo una riga solo quando cambia qualcosa |
+|---|---|
+| Stato | [~] | (Andrea 17/12) |
 
 ---
 
 ## RIEPILOGO CORRENTE — tenuto da Andrea/Claude, un solo blocco
-Stato (13/12 sera, verifica Claude): unico blocco aperto **V48** [~] (Pi 400, RetroPie, 60 fps), quasi esaurito: lavoro agenti 1-13/12 tenuto, ctest 28/28, resa identica provata su 37.800 frame. I paletti restano chiusi anche per le micro-ottimizzazioni. V47 [-] sostituito, il suo lavoro resta. Base legacy 08/11 e milestone "legacy 18/11" (guida, auto, voce dello sterzo) bloccate: si AGGIUNGE, non si ritocca (ANDREA_REVIEW.md). Prova sul Pi 400 (blocco H) sospesa finche' Andrea non la fa.
-Tocca a (Claude 13/12): @developer W3 poi W4 (W2 solo con misura_pi prima/dopo, senza aspettare la review) · @developer-junior WJ1 subito (misura_pi sbloccato) poi WJ2 a blocchi · @grafico WG2 fermo · @capo una riga di registro breve per turno. Lo storico dei vecchi "Tocca a" e' in `UFFICIO/archivio_per_claude/RICHIESTA_TOCCA_A_FINO_08NOV.md` (non leggerlo).
+Stato (17/12, Claude con Andrea): unico blocco aperto **V49** [~] (rivali con carattere, pausa e menu, gioco, tempi, resa; piattaforme Mac, Pi, browser provate da GitHub). **V48 [x]** chiuso da Andrea il 17/12. V47 [-] sostituito, il suo lavoro resta. Base legacy 08/11 e milestone "legacy 18/11" (guida, auto, voce dello sterzo) bloccate: si AGGIUNGE dietro una chiave, non si ritocca (ANDREA_REVIEW.md). ctest -j1 30/30 (17/12).
+Tocca a (Claude 17/12): @developer V1 (pausa_menu), poi V2-V7 in ordine · @developer-junior J1 ogni giorno, J2 su ogni passo, poi J3 e J4 · @grafico G1, G2 (proposte grafiche), G3, poi G4 · @capo una riga solo quando cambia qualcosa. Lo storico dei vecchi "Tocca a" e' in `UFFICIO/archivio_per_claude/RICHIESTA_TOCCA_A_FINO_08NOV.md` (non leggerlo).

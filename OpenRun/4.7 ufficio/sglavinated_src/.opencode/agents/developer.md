@@ -26,6 +26,7 @@ permission:
     "motore_nuovo/dati/punteggio.json": allow
     "motore_nuovo/dati/classifica_finta.json": allow
     "motore_nuovo/dati/finali.json": allow
+    "motore_nuovo/dati/rivali_carattere.json": allow
     "motore_nuovo/docs/FORMATI_DATI.md": allow
     "motore_nuovo/docs/SVILUPPATORI.md": allow
     "motore_nuovo/docs/FLUSSO_GIOCO.md": allow
