@@ -1,10 +1,13 @@
-# ULTIMO_TURNO developer (max 15 righe)
-- Data/ora: 14/12/2026 09:04 (V48, Turno 1).
-- Blocco/passo: V48 verifica post-merge V49 (HEAD 19b5834, PR #152 14/12 08:00) — primo GATE T1 completo sul codice nuovo (terreno/ponti/citta/scia).
-- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh` (timeout 900000) — exit 0, `GATE T1: TUTTO OK`, `GATE PERCORSO OK` 6/6, gara 4/4 replay IDENTICO, `GATE SCREENSHOT P1 OK`, `GATE FREQUENZA 60 Hz OK` e 50 Hz OK.
-- Misure: lv_05_spray smoke max 18.820 ms (frame 318), medio 0.790; rerun `prova_gate ... lv_05_spray` exit 0: max 30.551 ms (frame 116), medio 0.942, replay IDENTICO => spike di jitter OS a frame diverso, non costo deterministico di codice. Caricamenti max 53.3 ms (gara lv_01), nessuno >1 s.
-- File cambiati: nessuno (solo output generati in `UFFICIO/Officina/build/` e `UFFICIO/Officina/Test area/`).
-- W1/W3/W4 restano chiusi; W2 fermo: `ls -d "UFFICIO/Officina/Test area"/*pi400*` exit 1 (nessuna misura Pi 400 di Andrea), `misura_pi` 14/12 senza funzioni pesanti (p99 max 1.95 ms, render max 0.73 ms su budget 16.67).
-- Vincoli: REGOLA BLOCCATA/D20, drawPlayerCar/risolviPosa/pose/AUTO_GIOCATORE_*/SOLLEVAMENTO_*/SALTO_*/inclinazione curva, giocatore_pose/, sprite_raw/giocatore/pose/, GRAFICA, RICHIESTA/SCAMBIO intoccati.
-- Gate eseguito in questo turno: 14/12/2026 09:04, gate_t1.sh exit 0 (log `UFFICIO/Officina/Test area/gate_t1.log`).
-- Blocco residuo: W2 richiede misure Pi 400 reali (`misure_pi400/<data>/riepilogo.txt`); su Mac margine ampio.
+# ULTIMO TURNO — developer
+- Data/ora: 17/12/2026 09:40 (Turno 1, V48 W2).
+- Blocco/passo: V48 W2 (Pi 400 sotto i 12 ms) — misura sul Mac con `misura_pi`, nessuna funzione pesante.
+- File cambiati (produzione): nessuno (misura). Solo bacheca/out developer + riga STATUS_OFFICINA.
+- Comandi ed exit code (exit 0):
+  cmake --build UFFICIO/Officina/build --target misura_pi
+  ./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/misura_w2" 5
+  ./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/misura_w2b" 10 lv_01_neon
+- Misure (5 s, 6 livelli + gara): p99 1.39-2.28 ms su 5 livelli + gara; lv_01_neon p99 5.42 max 25.37 (0.4% frame oltre budget).
+- lv_01_neon ri-misurato 10 s: p99 1.45 max 1.75 0% oltre budget; frame 265-266 e 286 gonfiano update+render+crt insieme = jitter OS, non funzione di gioco.
+- Funzioni (media): update 0.09, render 0.51, crt 0.29 ms -> nessuna funzione pesante da ottimizzare, p99 Mac sotto 12 ms.
+- W2 resta aperto solo per `misure_pi400/<data>/riepilogo.txt` del Pi 400 (Andrea): nessun file trovato.
+- Gate: non eseguito in questo turno. Ultimo gate verde 14/12/2026 09:04, exit 0.

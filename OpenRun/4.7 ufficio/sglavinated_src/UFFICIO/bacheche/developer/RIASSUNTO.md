@@ -1,8 +1,9 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 14/12/2026 09:04 (Turno 1, V48).
-- Verifica post-merge V49 (HEAD 19b5834, PR #152 14/12 08:00): `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0, GATE T1 TUTTO OK, GATE PERCORSO OK 6/6, gara 4/4 replay IDENTICO, screenshot P1 OK, frequenza 60/50 OK.
-- lv_05 smoke max 18.820 ms (frame 318) non riprodotto in rerun (30.551 ms, frame 116, medio 0.942, replay IDENTICO): jitter OS, non costo di codice; nessuna modifica.
-- W1/W3/W4 chiusi. W2 fermo: nessuna `misure_pi400` di Andrea (`ls -d` exit 1); misura_pi 14/12 p99 max 1.95 ms, render max 0.73 ms, nessuna funzione pesante.
-- Prossimo: W2 solo con `misure_pi400/<data>/riepilogo.txt`; altrimenti serve un blocco nuovo da Andrea/Claude.
-- Vincoli: REGOLA BLOCCATA/D20, drawPlayerCar/risolviPosa/pose/AUTO_GIOCATORE_*/SOLLEVAMENTO_*/SALTO_*/inclinazione curva, giocatore_pose/, sprite_raw/giocatore/pose/, GRAFICA, RICHIESTA.md, SCAMBIO.md intoccati.
-- Gate eseguito in questo turno: 14/12/2026 09:04, exit 0.
+- Data/ora: 17/12/2026 09:40 (Turno 1, V48 W2).
+- W2 sul Mac con `misura_pi` (sbloccato 13/12), 6 livelli + gara, 5 s: p99 1.39-2.28 ms su 5 livelli + gara.
+- lv_01_neon p99 5.42 al primo run, ma ri-run 10 s: p99 1.45 max 1.75, 0% oltre budget; i 3 frame spike gonfiano update+render+crt insieme = jitter OS, non funzione.
+- Funzioni (media): update 0.09, render 0.51, crt 0.29 ms -> nessuna funzione indicata pesante, nessuna micro-ottimizzazione (regola del blocco).
+- W2 resta in attesa di `misure_pi400/<data>/riepilogo.txt` dal Pi 400 di Andrea; p99 Mac senza peggiorare.
+- W1/W3/W4 fatti. Checkpoint run.sh fuori perimetro (@developer non scrive ../run.sh / ../strumenti/verifica.sh) -> @capo/Andrea.
+- Nessuna modifica codice/test/dati. REGOLA BLOCCATA/D20, pose/auto giocatore, GRAFICA intoccati.
+- Gate: non eseguito in questo turno. Ultimo gate verde 14/12/2026 09:04, exit 0.

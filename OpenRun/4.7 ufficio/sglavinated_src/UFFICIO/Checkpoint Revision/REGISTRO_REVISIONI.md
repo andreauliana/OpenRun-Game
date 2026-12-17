@@ -177,3 +177,21 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-15 | — | T5(8/12)@capo V48[~] 0CP;CHK auto no peer;gate no. Inv dev09:04/jr19:25/gf09:44. W2 noPi. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
 | 2026-12-15 | — | T5(8/12)@capo: conferma 0CP chiudibili(no gate+rev ind);STATI/STATO/RIASS/diario agg;deleghe conf. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
 | 2026-12-15 | — | T5(8/12)@capo coord:0CP chiudibili(no gate+rev ind);CHK auto no peer;handoff inv;deleghe conf. D21A+WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-16 | — | T1(0/12)@capo:V48[~] D20B §7 0;CHK1-4 auto no peer;gate no. 0CP chiudibili. Handoff inv. Deleghe conf. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-16 | — | T1(0/12)@capo coord conferma:0CP chiudibili,no gate/rev ind. V48[~] dev fermo noPi/jr WJ2 on-demand/gf WG2 fermo. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-16 | — | T1(0/12)@capo:0CP chiudibili. Gf 16/12 vg3 exit1 residui(dec Andrea,0 conv). Dev/jr inv. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-16 | — | T1(0/12)@capo:V48[~] 0CP(no gate+rev ind). Dev09:04 jr19:25 gf16/12 vg3e1. Deleghe conf. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-16 | — | T1(0/12)@capo coord: fonti lette,0CP chiudibili,gate no. Handoff dev09:04/jr19:25/gf16/12 vg3e1. Deleghe conf. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-16 | — | T1(1/12)@capo:V48[~] 0CP chiudibili(no gate+rev ind). Dev09:04 g_t1e0 jr19:25 WJ2 POS gf16/12 vg3e1. Deleghe conf. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-16 | — | T1(1/12)@capo coord:0CP chiudibili(no gate+rev ind). Dev09:04/jr19:25/gf16/12 vg3e1 conf. V48[~] deleghe invar. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-16 | — | T1(1/12)@capo:0CP chiudibili(no gate+rev ind). Dev09:04/jr19:25/gf16/12 vg3e1. Deleghe invar. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-16 | — | T1(1/12)@capo coord:0CP chiudibili(no gate/rev ind). V48[~] dev fermo noPi,jr WJ2 on-demand,gf WG2 fermo. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-16 | — | T2(2/12)@capo:0CP chiudibili. Dev segnala ../run.sh assente(fuori perimetro)->DEFAULT Andrea/Claude. Handoff inv. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-16 | — | T2(2/12)@capo coord2:0CP chiudibili. CHK run.sh ERRORE confermato fuori perimetro;DEFAULT A/Claude. Handoff inv. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-17 | — | T1(0/12)@capo:V48[~] 0CP chiudibili;CHK 16/12 run.sh ERRORE non peer,fuori perimetro. Handoff inv. Deleghe invar. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-17 | — | T1(0/12)@capo coord2: fonti lette,0CP chiudibili(no gate+rev ind). D20B;D21A+Q-WG1 defB. ../run.sh fuori perimetro DEFAULT A/Claude. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-17 | — | T1(0/12)@capo coord3: V48[~] 0CP chiudibili(no gate+rev ind). Handoff inv dev09:04/jr19:25/gf vg3e1. Deleghe invar. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-17 | — | T1(0/12)@capo: V48[~] 0CP chiudibili(no gate+rev ind). CHK auto no peer. Handoff inv; deleghe invar. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-17 | — | T1(1/12)@capo:0CP chiudibili.V48[~] dev W3soak17/12 e0 jr19:25 gf vg3e1. run.sh fuori perim DEFAULT A/Claude. D21A+Q-WG1B. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-17 | — | T1(1/12)@capo coord6:0CP chiudibili.V48[~] dev17/12 soak e0/jr19:25/gf vg3e1. run.sh fuori perim DEF A/Cl. D21A+Q-WG1B. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-17 | — | T1(0/12)@capo coord7:V48[~] 0CP chiudibili;CHK17/12 no peer(run.sh fuori perim DEF). Handoff inv. D21A+Q-WG1B. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
