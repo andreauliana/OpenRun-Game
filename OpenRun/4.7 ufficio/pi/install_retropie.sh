@@ -2,7 +2,7 @@
 # OpenRun: installatore per Raspberry Pi 400 con RetroPie.
 #
 # Una riga sola, dal terminale del Pi (F4 da EmulationStation, oppure ssh):
-#   curl -sL https://raw.githubusercontent.com/andreauliana/OpenRun-Game/main/install_retropie.sh | bash
+#   curl -sL https://raw.githubusercontent.com/andreauliana/OpenRun-Game/main/OpenRun/4.7%20ufficio/pi/install_retropie.sh | bash
 #
 # Cosa fa:
 #   1. installa con apt solo i pacchetti che mancano, senza aggiornare quelli presenti
