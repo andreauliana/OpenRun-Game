@@ -1,0 +1,92 @@
+# Prova delle tre uscite principali (V49, Claude 17/12, chiesto da Andrea):
+#   Mac      = macOS con SDL2 di Homebrew: compila tutto e lancia ctest -j1
+#   Pi 400   = Debian Buster (GCC 8, SDL2 2.0.9, cmake 3.13, come RetroPie) su ARM:
+#              compila runner e core libretro con gli stessi comandi di pi/install_retropie.sh, poi ctest -j1
+#   Browser  = Emscripten: web/build_web.sh, poi il gioco gira 10 s in Chromium senza errori
+# Parte a ogni push su main e a ogni PR che toccano il gioco, oppure a mano da Actions.
+# Non cambia nessun file del repo: i risultati sono nella pagina Actions (e negli artifact).
+name: Piattaforme (Mac, Pi, Browser)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'OpenRun/4.7 ufficio/sglavinated_src/motore_nuovo/**'
+      - 'OpenRun/4.7 ufficio/sglavinated_src/GRAFICA/**'
+      - 'OpenRun/4.7 ufficio/pi/**'
+      - '.github/workflows/piattaforme.yml'
+  pull_request:
+    paths:
+      - 'OpenRun/4.7 ufficio/sglavinated_src/motore_nuovo/**'
+      - 'OpenRun/4.7 ufficio/sglavinated_src/GRAFICA/**'
+      - 'OpenRun/4.7 ufficio/pi/**'
+      - '.github/workflows/piattaforme.yml'
+
+permissions:
+  contents: read
+
+env:
+  MOTORE: OpenRun/4.7 ufficio/sglavinated_src/motore_nuovo
+
+jobs:
+  mac:
+    name: Mac (macOS, ctest -j1)
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: SDL2
+        run: brew install sdl2 sdl2_image
+      - name: Compila
+        run: |
+          cmake -S "$MOTORE" -B build_mac -DCMAKE_BUILD_TYPE=Release
+          cmake --build build_mac -j 3
+      - name: ctest -j1
+        run: cd build_mac && ctest -j1 --output-on-failure
+
+  pi:
+    name: Pi 400 (Debian Buster ARM, GCC 8)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compila e prova dentro Buster
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo debian:buster bash -ec '
+            sed -i "s|deb.debian.org|archive.debian.org|g; s|security.debian.org|archive.debian.org|g; /buster-updates/d" /etc/apt/sources.list
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends git cmake g++ make pkg-config libsdl2-dev libsdl2-image-dev python3 >/dev/null
+            g++ --version | head -1; cmake --version | head -1; sdl2-config --version
+            M="/repo/$MOTORE"
+            # Stessa forma di pi/install_retropie.sh (cmake vecchi, -- -j2)
+            mkdir -p /tmp/build_pi && cd /tmp/build_pi && cmake "$M" -DCMAKE_BUILD_TYPE=Release -DBUILD_LIBRETRO=ON
+            cmake --build . -- -j2
+            test -x sglavinated_runner
+            ls *libretro* 
+            ctest -j1 --output-on-failure
+          '
+        env:
+          MOTORE: ${{ env.MOTORE }}
+
+  browser:
+    name: Browser (Emscripten + Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymindstorm/setup-emsdk@v14
+      - name: Compila la versione browser
+        run: sh "$MOTORE/web/build_web.sh"
+      - name: Il gioco gira 10 s in Chromium
+        run: |
+          cd "$MOTORE/web/sito" && (python3 -m http.server 8000 >/dev/null 2>&1 &)
+          cd "$GITHUB_WORKSPACE" && npm install --no-save --silent playwright@1 && npx playwright install --with-deps chromium >/dev/null
+          node "$MOTORE/web/prova_browser.js" http://localhost:8000/404.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser
+          path: |
+            prova_browser.png
+            ${{ env.MOTORE }}/web/sito/

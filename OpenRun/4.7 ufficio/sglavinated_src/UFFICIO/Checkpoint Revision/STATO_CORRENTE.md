@@ -1,5 +1,7 @@
 # Stato corrente — OpenRun 4.7
 
+> **Claude 17/12 (con Andrea):** V48 CHIUSO [x]. Nuovo blocco **V49** in RICHIESTA.md (pausa che torna al menu, rivali con carattere, tempi, curva pulita, guida leggibile, cielo musicale, resa). Corretti: bidone e cespuglio lv_05, `run.sh` ora in `../strumenti/`, link dell'installer in `../pi/`. `ctest -j1` 30/30. Tolte 34 righe ripetute del registro (riassunte in 2). Mac, Pi (Buster ARM) e browser li prova GitHub a ogni push (workflow Piattaforme). Se nulla cambia: il capo scrive una riga nel diario e si ferma.
+
 > **Verifica Claude 13/12 sera (main 5e2e5cd, ciclo fermo per limite gratuito):** lavoro agenti 01-13/12 tutto tenuto. Build pulita, `ctest -j1` 28/28. Resa identica PROVATA: hash di 37.800 frame (6 livelli + gara, 90 s) uguali fra codice del 01/12 e di oggi, CRT compreso. `drawPlayerCar`/`drawHud` identici al 01/12. Paletti (`drawRoadsideMarkers`) ritoccati il 02-03/12 con micro-ottimizzazioni identiche: area chiusa, non ritoccarla piu'. Dettaglio e proposte di pulizia: `UFFICIO/archivio_per_claude/VERIFICA_AGENTI_13DIC.md` (per Andrea/Claude).
 > **Senza prova nel repo (segnalati, non modificati):** W3 chiuso con un frame lv_02 da 22,66 ms (soglia 16,7, non ripetuto); W4 solo nel diario; `Test area/gate_t1.log` e' fuori da git.
 

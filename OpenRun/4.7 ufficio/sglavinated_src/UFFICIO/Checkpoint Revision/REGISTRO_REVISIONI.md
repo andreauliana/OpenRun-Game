@@ -161,37 +161,6 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-13 | — | T3@capo V48[~]0CP dev12:05 W2 gabbiano g_t1e0 no rev;jr11:38 ctest28/28 WJ1 ritenta;gf12:49 vg3e0 WG1 defB. D21A | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-13 | — | T1(1/12)@capo V48[~]0CP:dev14:25 W2 scalaSprite g_t1e0 28/28+misura_pi;jr14:41 WJ2 POS+WJ1 ok;gf12:49 vg3e0. No CP chiud. D21A | APERTO (V48 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-13 | — | Claude: verifica lavoro agenti 01-13/12. ctest -j1 28/28, 37.800 frame identici al 01/12, drawPlayerCar/HUD intatti. W3/W4/WJ2 senza prova nel repo. | APERTO (V48 [~]) | archivio_per_claude/VERIFICA_AGENTI_13DIC.md |
-| 2026-12-14 | — | T1@capo V48[~]0CP dev14:25 g_t1e0 jr POS;WJ2 gap 20:16/09:42/12:05;gf vg3e0. No chiusure. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-14 | — | T1(0/12)@capo:V48[~] fonti lette;0CP chiudibili;CHK auto no peer;gate no. Deleghe confermate. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-14 | — | T1@capo V48[~] jr08:40 WJ2 backlog POS chiude gap 20:16/09:42/12:05;0CP. Dev W3/W4 jr WJ2 prox gf fermo. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-14 | — | T1(1/12)@capo V48[~] dev09:04 post-merge V49 g_t1e0 jr09:07 WJ2 POS;W2 fermo noPi. 0CP. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-14 | — | T1(0/12)@capo V48[~] 0CP chiudibili;dev09:04 g_t1e0 jr09:07 WJ2 POS gf vg3e0. W2 fermo noPi. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-14 | — | T1(0/12)@capo coord: fonti lette,0CP chiudibili(no gate+review ind),deleghe confermate,V48[~]. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-14 | — | T1(0/12)@capo:V48[~] 0CP chiudibili;dev09:04 g_t1e0 jr09:36 WJ2 PR#154 POS gf09:39 vg3e0. W2 fermo noPi. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-14 | — | T1(0/12)@capo coord: fonti lette,0CP chiudibili,CHK auto no peer,gate no;deleghe conf V48[~] D21A defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-14 | — | T1(0/12)@capo:V48[~] fonti lette,0CP chiudibili(no peer/gate). Deleghe conf dev fermo noPi/jr WJ2 prox/gf WG2. D21A+WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-14 | — | T1(0/12)@capo:V48[~] 0CP chiudibili;dev09:04 g_t1e0 jr19:25 WJ2 PR154 POS. W2 fermo noPi. D21A+WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-14 | — | T1(1/12)@capo:V48[~] 0CP(no gate+rev ind). Dev09:04 g_t1e0 jr19:25 WJ2 PR154 POS gf09:44 vg3e0. W2 fermo noPi. D21A+WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-14 | — | T1@capo coord:0CP chiudibili. Dev W2 fermo noPi/jr WJ2 on-demand/gf WG2 fermo. D21A+Q-WG1 defB. V48[~]. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-14 | — | T1@capo: scritto RIEPILOGO_MATTINA in Checkpoint Revision (no root);0CP chiudibili;D21/Q-WG1 default non conf. | APERTO (V48 [~]) | RIEPILOGO_MATTINA.md;STATO_CORRENTE |
-| 2026-12-15 | — | T5(8/12)@capo V48[~] 0CP;CHK auto no peer;gate no. Inv dev09:04/jr19:25/gf09:44. W2 noPi. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-15 | — | T5(8/12)@capo: conferma 0CP chiudibili(no gate+rev ind);STATI/STATO/RIASS/diario agg;deleghe conf. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-15 | — | T5(8/12)@capo coord:0CP chiudibili(no gate+rev ind);CHK auto no peer;handoff inv;deleghe conf. D21A+WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-16 | — | T1(0/12)@capo:V48[~] D20B §7 0;CHK1-4 auto no peer;gate no. 0CP chiudibili. Handoff inv. Deleghe conf. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-16 | — | T1(0/12)@capo coord conferma:0CP chiudibili,no gate/rev ind. V48[~] dev fermo noPi/jr WJ2 on-demand/gf WG2 fermo. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-16 | — | T1(0/12)@capo:0CP chiudibili. Gf 16/12 vg3 exit1 residui(dec Andrea,0 conv). Dev/jr inv. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-16 | — | T1(0/12)@capo:V48[~] 0CP(no gate+rev ind). Dev09:04 jr19:25 gf16/12 vg3e1. Deleghe conf. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-16 | — | T1(0/12)@capo coord: fonti lette,0CP chiudibili,gate no. Handoff dev09:04/jr19:25/gf16/12 vg3e1. Deleghe conf. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-16 | — | T1(1/12)@capo:V48[~] 0CP chiudibili(no gate+rev ind). Dev09:04 g_t1e0 jr19:25 WJ2 POS gf16/12 vg3e1. Deleghe conf. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-16 | — | T1(1/12)@capo coord:0CP chiudibili(no gate+rev ind). Dev09:04/jr19:25/gf16/12 vg3e1 conf. V48[~] deleghe invar. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-16 | — | T1(1/12)@capo:0CP chiudibili(no gate+rev ind). Dev09:04/jr19:25/gf16/12 vg3e1. Deleghe invar. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-16 | — | T1(1/12)@capo coord:0CP chiudibili(no gate/rev ind). V48[~] dev fermo noPi,jr WJ2 on-demand,gf WG2 fermo. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-16 | — | T2(2/12)@capo:0CP chiudibili. Dev segnala ../run.sh assente(fuori perimetro)->DEFAULT Andrea/Claude. Handoff inv. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-16 | — | T2(2/12)@capo coord2:0CP chiudibili. CHK run.sh ERRORE confermato fuori perimetro;DEFAULT A/Claude. Handoff inv. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-17 | — | T1(0/12)@capo:V48[~] 0CP chiudibili;CHK 16/12 run.sh ERRORE non peer,fuori perimetro. Handoff inv. Deleghe invar. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-17 | — | T1(0/12)@capo coord2: fonti lette,0CP chiudibili(no gate+rev ind). D20B;D21A+Q-WG1 defB. ../run.sh fuori perimetro DEFAULT A/Claude. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-17 | — | T1(0/12)@capo coord3: V48[~] 0CP chiudibili(no gate+rev ind). Handoff inv dev09:04/jr19:25/gf vg3e1. Deleghe invar. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-17 | — | T1(0/12)@capo: V48[~] 0CP chiudibili(no gate+rev ind). CHK auto no peer. Handoff inv; deleghe invar. D21A+Q-WG1 defB. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-17 | — | T1(1/12)@capo:0CP chiudibili.V48[~] dev W3soak17/12 e0 jr19:25 gf vg3e1. run.sh fuori perim DEFAULT A/Claude. D21A+Q-WG1B. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-17 | — | T1(1/12)@capo coord6:0CP chiudibili.V48[~] dev17/12 soak e0/jr19:25/gf vg3e1. run.sh fuori perim DEF A/Cl. D21A+Q-WG1B. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
-| 2026-12-17 | — | T1(0/12)@capo coord7:V48[~] 0CP chiudibili;CHK17/12 no peer(run.sh fuori perim DEF). Handoff inv. D21A+Q-WG1B. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-14 | — | Riassunto Claude 17/12 di 21 righe del capo 14-15/12 (tutte "0 CP chiudibili"): dev 14/12 09:04 gate_t1 exit 0 dopo merge V49; jr 14/12 08:40-19:25 WJ2 POSITIVA su passi dev 12-13/12 e PR #154/#155; gf vg3 exit 0; capo scrive RIEPILOGO_MATTINA in Checkpoint Revision. Nessun CP chiuso. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-16 | — | Riassunto Claude 17/12 di 13 righe del capo 16-17/12 (tutte "0 CP chiudibili"): gf 16/12 vg3 exit 1 (bidone lv_05 cancellato, cespuglio .png.png, copie _bk/_og); CHK auto 16/12 ERRORE run.sh (tolto il 15/12); dev 17/12 W3 soak 30000 frame 6 livelli exit 0 replay IDENTICO, misura_pi p99 Mac 1,4-2,3 ms. Nessun CP chiuso. | APERTO (V48 [~]) | STATI_PROPOSTI;STATO_CORRENTE |
+| 2026-12-17 | — | Claude (Andrea 17/12): V48 CHIUSO [x]. Corretti bidone e cespuglio lv_05, run.sh in strumenti/, link installer pi/. ctest -j1 30/30. Nuovo blocco V49 in RICHIESTA.md. | CHIUSO (V48 [x]) | RICHIESTA.md |
