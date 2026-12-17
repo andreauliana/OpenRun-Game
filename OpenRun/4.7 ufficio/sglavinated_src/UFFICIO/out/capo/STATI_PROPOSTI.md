@@ -1,5 +1,5 @@
-# STATI PROPOSTI — capo (Turno 1 ora 1/12 coord6, 2026-12-17, V48)
-Tappa attiva: **V48 [~] Pi 400/RetroPie/60fps** (RICHIESTA_APERTA). Gate V48: p99<=12ms su Pi 400 reale (`../pi/`, mancante) OPPURE no-regressione Mac+`misura_pi` (DEFAULT). 60 Hz solo. Gate T1 ultimo verde: dev 14/12 09:04 `gate_t1.sh` exit 0; CHK auto 16/12 gate T1/screenshot P1 OK (non peer review). Gate non rieseguito dal capo.
+# STATI PROPOSTI — capo (Turno 1 ora 0/12 coord7, 2026-12-17, V48)
+Tappa attiva: **V48 [~] Pi 400/RetroPie/60fps** (RICHIESTA_APERTA). Gate V48: p99<=12ms su Pi 400 reale (`../pi/`, mancante) OPPURE no-regressione Mac+`misura_pi` (DEFAULT). 60 Hz solo. Gate T1 ultimo verde: dev 14/12 09:04 `gate_t1.sh` exit 0; CHK auto 16-17/12 gate/screenshot OK ma non peer review. Gate non rieseguito dal capo.
 Legacy 08/11, vocabolario, `drawPlayerCar`/pose/AUTO_GIOCATORE_* bloccati (D20 RISPOSTA B). G1 sponsor annullato.
 
 ## Stati checkpoint
@@ -27,7 +27,7 @@ Legacy 08/11, vocabolario, `drawPlayerCar`/pose/AUTO_GIOCATORE_* bloccati (D20 R
 | Coord/checkpoint | @capo | — (no auto-review tecnica) | `UFFICIO/Checkpoint Revision/**`, `UFFICIO/out/capo/STATI_PROPOSTI.md` | stati/evidenze tracciati; CP chiuso solo con gate+review indipendente+decisione |
 
 ## Blocchi / decisioni (DEFAULT, si prosegue)
-- `../run.sh` assente (CHK auto 16/12 09:42+12:16; fuori perimetro). **DEFAULT:** Andrea/Claude ripristina `../run.sh` o adegua `../strumenti/verifica.sh`.
+- `../run.sh` assente (CHK auto 16-17/12; fuori perimetro). **DEFAULT:** Andrea/Claude ripristina `../run.sh` o adegua `../strumenti/verifica.sh`.
 - D21 residui vg3: **DEFAULT A** (non confermato) — non convertire/catalogare/cancellare; attendere Andrea.
 - Q-V48-WG1 due `vg3_converti_*`: **DEFAULT B** (non confermato) — lasciare fermi.
 - W2 fermo: nessuna misura Pi 400 reale. **DEFAULT:** no micro-ottimizzazioni.
