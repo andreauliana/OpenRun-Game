@@ -1,9 +1,10 @@
-# STATUS — @grafico per @capo (15/12/2026 03:27, Turno 5)
+# STATUS_GRAFICO_PER_CAPO — @grafico (17/12/2026 08:31, Turno 1, V48 WG2)
 
-- **Stato:** V48 WG1 fatto, WG2 fermo in attesa di un PNG cambiato da Andrea.
-- **Materiali creati/modificati:** nessuna modifica a GRAFICA/, raw, catalogo, script o codice; aggiornati diario, RIASSUNTO, ULTIMO_TURNO e questo STATUS.
-- **Catalogo e licenze:** catalogo invariato; zero risorse esterne; zero materiale Sega.
-- **Controllo:** `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py"` exit 0 (15/12/2026 03:27, sola lettura): contenuto diverso da convertire 0; oggetti 80/80; skyline 6/6; raw motore 155/155 con voce; 0 non catalogati.
-- **Lacune/blocchi:** 4 refs raw mancanti noti (area bloccata auto di Andrea); 5 pose auto mancanti (Andrea).
-- **Gate t1:** gate non eseguito (15/12/2026 03:27).
-- **Review richiesta:** nessuna; WG2 riprende solo se Andrea cambia un PNG.
+- Stato: WG1 fatto; WG2 fermo, nessun PNG di Andrea cambiato. Gate non eseguito (17/12/2026 08:31).
+- Controllo: `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py"` exit 1 (sola lettura, 17/12/2026 08:31).
+- Esito: contenuto diverso da convertire 0 (71 png piu' nuovi a pari contenuto); skyline 6/6; png_non_catalogati exit 0; raw_senza_catalogo exit 0 (155/155, 4 refs noti auto bloccata).
+- Materiali: nessuna conversione; nessuna modifica a GRAFICA/, catalogo, raw, script o codice.
+- Resta da decidere (Andrea): 2 raw lv05 senza PNG (bidone, cespuglio) e 6 PNG senza raw/non catalogati (lv05 albero_bk, cassonetto_bk, cespuglio.png.png, cespuglio_og; lv06 bidone, cespuglio_bk) — non convertiti/catalogati/rinominati/cancellati.
+- Auto giocatore: area bloccata, 5 pose *_b mancanti (Andrea), nessuna conversione.
+- Licenze/Sega: zero risorse esterne; zero materiale Sega.
+- Review richiesta: nessuna; attende decisione Andrea/Claude sui 6 PNG senza raw e sui 2 raw lv05 senza PNG.

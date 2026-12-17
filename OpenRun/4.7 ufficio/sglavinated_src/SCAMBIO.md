@@ -4159,3 +4159,102 @@ bacheche controllate, limite 5.0 MB
 blocchi fatti [x]: 0 · in corso [~]: 1 · da fare [ ]: 0
 
 OK (controlli automatici verdi: review del modello saltata, zero crediti)
+
+### CHECKPOINT 1 | REVIEWER | 2026-12-16 09:42 | [APERTA]
+OK      sintassi ciclo.sh
+OK      sintassi modelli.sh
+OK      sintassi modo_locale.sh
+OK      sintassi set_model.sh
+OK      sintassi start_process_brains.sh
+OK      sintassi verifica.sh
+OK      sintassi vivo.sh
+ERRORE  sintassi run.sh
+OK      nessuna ROM Sega presente
+OK      opencode installato
+OK      comando claude presente (review automatica possibile)
+== CI SONO ERRORI ==
+GATE SCREENSHOT P1 OK
+GATE T1: TUTTO OK
+catalogo: 11 righe, 2 cartelle
+  senza licenza aperta: GRAFICA/font/born2bsporty/Born2bSportyV2.ttf (CC0-1.0 (pubblico dominio))
+quota open: 99.4% (8788136 di 8843668 byte), soglia 50.0%
+bacheche controllate, limite 5.0 MB
+blocchi fatti [x]: 0 · in corso [~]: 1 · da fare [ ]: 0
+
+[0m
+> developer-junior · iceman-free
+[0m$ [0mtail -n 20 "UFFICIO/Officina/Test area/verifica.log"
+tail: UFFICIO/Officina/Test area/verifica.log: No such file or directory
+[0m$ [0mtail -n 20 "UFFICIO/Officina/Test area/gate_t1.log"
+CARICAMENTO livello lv_01_neon 4.7 ms
+CARICAMENTO init lv_01_neon 18.5 ms
+frequenza 60 Hz: runA=33.15 s (ms/frame medio=0.84 max=20.01) runB=33.15 s (ms/frame medio=0.69 max=3.83) replay IDENTICO diff=0.00%
+GATE FREQUENZA 60 Hz OK
+paesaggio lv_01_neon: 2558 oggetti a zone
+CARICAMENTO livello lv_01_neon 4.8 ms
+CARICAMENTO init lv_01_neon 17.7 ms
+paesaggio lv_01_neon: 2558 oggetti a zone
+CARICAMENTO livello lv_01_neon 4.6 ms
+CARICAMENTO init lv_01_neon 15.8 ms
+frequenza 50 Hz: runA=33.14 s (ms/frame medio=0.68 max=3.09) runB=33.14 s (ms/frame medio=0.67 max=2.78) replay IDENTICO diff=0.00%
+GATE FREQUENZA 50 Hz OK
+prova_gate: cartelloni sponsor 21/21 caricati
+sprite rivali caricati: 7/7
+cartelloni sulla pista: 419 (da file sì, densita ~9.2% del percorso)
+paesaggio lv_01_neon: 2558 oggetti a zone
+CARICAMENTO livello lv_01_neon 5.4 ms
+CARICAMENTO init lv_01_neon 18.8 ms
+screenshot P1: curva frame 2300 (scarto 188 px), sponsor frame 2005 (66595 px), personaggio+fumetto frame 387
+GATE SCREENSHOT P1 OK
+> developer-junior · iceman-free
+CORREGGI: ERRORE sintassi run.sh (verifica.sh) -> @developer.
+
+### CHECKPOINT 2 | REVIEWER | 2026-12-16 12:16 | [APERTA]
+OK      sintassi ciclo.sh
+OK      sintassi modelli.sh
+OK      sintassi modo_locale.sh
+OK      sintassi set_model.sh
+OK      sintassi start_process_brains.sh
+OK      sintassi verifica.sh
+OK      sintassi vivo.sh
+ERRORE  sintassi run.sh
+OK      nessuna ROM Sega presente
+OK      opencode installato
+OK      comando claude presente (review automatica possibile)
+== CI SONO ERRORI ==
+GATE SCREENSHOT P1 OK
+GATE T1: TUTTO OK
+catalogo: 11 righe, 2 cartelle
+  senza licenza aperta: GRAFICA/font/born2bsporty/Born2bSportyV2.ttf (CC0-1.0 (pubblico dominio))
+quota open: 99.4% (8788136 di 8843668 byte), soglia 50.0%
+bacheche controllate, limite 5.0 MB
+blocchi fatti [x]: 0 · in corso [~]: 1 · da fare [ ]: 0
+
+REVIEW FALLITA (exit 1): [0m
+> developer-junior · subq-savant-1.4-free
+[91m[1mError: [0mFree usage limit reached. Free models work in OpenCode (https://opencode.ai); subscribe to OpenCode Go to keep going: https://opencode.ai/go?utm_source=gateway&utm_medium=refusal&utm_campaign=free-limit
+
+### CHECKPOINT 1 | REVIEWER | 2026-12-17 09:44 | [APERTA]
+OK      sintassi ciclo.sh
+OK      sintassi modelli.sh
+OK      sintassi modo_locale.sh
+OK      sintassi set_model.sh
+OK      sintassi start_process_brains.sh
+OK      sintassi verifica.sh
+OK      sintassi vivo.sh
+ERRORE  sintassi run.sh
+OK      nessuna ROM Sega presente
+OK      opencode installato
+OK      comando claude presente (review automatica possibile)
+== CI SONO ERRORI ==
+GATE SCREENSHOT P1 OK
+GATE T1: TUTTO OK
+catalogo: 11 righe, 2 cartelle
+  senza licenza aperta: GRAFICA/font/born2bsporty/Born2bSportyV2.ttf (CC0-1.0 (pubblico dominio))
+quota open: 99.4% (8788136 di 8843668 byte), soglia 50.0%
+bacheche controllate, limite 5.0 MB
+blocchi fatti [x]: 0 · in corso [~]: 1 · da fare [ ]: 0
+
+REVIEW FALLITA (exit 1): [0m
+> developer-junior · iceman-free
+[91m[1mError: [0mFree usage limit reached. Free models work in OpenCode (https://opencode.ai); subscribe to OpenCode Go to keep going: https://opencode.ai/go?utm_source=gateway&utm_medium=refusal&utm_campaign=free-limit
