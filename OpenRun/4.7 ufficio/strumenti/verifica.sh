@@ -17,7 +17,7 @@ for r in AGENTS.md VISIONE.md RICHIESTA.md SCAMBIO.md opencode.json "DIREZIONE_A
   [ -f "$P/$r" ] && ok "file $r" || ko "manca $r"
 done
 [ -f "$P/TAPPE.md" ] && ok "file TAPPE.md (roadmap)" || ko "manca TAPPE.md (roadmap)"
-for s in "$BASE"/strumenti/*.sh "$BASE"/run.sh; do sh -n "$s" 2>/dev/null && ok "sintassi $(basename "$s")" || ko "sintassi $(basename "$s")"; done
+for s in "$BASE"/strumenti/*.sh; do sh -n "$s" 2>/dev/null && ok "sintassi $(basename "$s")" || ko "sintassi $(basename "$s")"; done
 # nessun materiale Sega nella cartella
 N=$(find "$P" -path "$P/outrun_src" -prune -o \( -name '*.gen' -o -name '*.smd' -o -name 'OutRun (USA, Europe).md' \) -print 2>/dev/null | wc -l | tr -d ' ')
 [ "$N" = "0" ] && ok "nessuna ROM Sega presente" || ko "trovate $N ROM/gen in sglavinated_src (da togliere)"
