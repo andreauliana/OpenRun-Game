@@ -1,3 +1,4 @@
 2026-12-17 Claude (Andrea 17/12): tolte 35 righe del capo 14-17/12, tutte "0 CP chiudibili, deleghe invariate"; il riassunto e' in REGISTRO_REVISIONI. V48 chiuso, nuovo blocco V49 in RICHIESTA.md. Regola nuova: se nulla e' cambiato, una riga sola qui e niente altro.
 2026-12-18 T1(0/12)@capo: V49 [~] attivo; nessun ULTIMO_TURNO nuovo (dev 17/12 V48, jr 14/12 V48, gf 17/12 V48), nessun gate nuovo, nessun passo che cambia stato. CHK auto 16-17/12 non peer. Nessuna azione; mi fermo.
 2026-12-18 T1(0/12)@capo: rilevati ULTIMO_TURNO nuovi dev V1+V8 e jr J1/J2 NEG V1/J3/J4; gf invariato. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO/RIASSUNTO. 0 CP chiudibili.
+2026-12-18 T1(1/12)@capo: jr J2 V2 NEGATIVA (7 rilievi, prova gara+misura_pi chiave spenta exit 0); V1 resta NEG; V8 incompleto. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO/RIASSUNTO. 0 CP chiudibili.
