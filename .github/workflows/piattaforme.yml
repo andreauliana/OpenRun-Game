@@ -1,11 +1,10 @@
-# Prova delle tre uscite principali (V49, Claude 17/12, chiesto da Andrea):
-#   Mac      = macOS con SDL2 di Homebrew: compila tutto (solo compilazione; i test ctest girano una volta sola, nel job Pi)
-#   Pi 400   = Debian Buster (GCC 8, SDL2 2.0.9, cmake 3.13, come RetroPie) su ARM:
-#              compila runner e core libretro con gli stessi comandi di pi/install_retropie.sh, poi ctest -j1
-#   Browser  = Emscripten: web/build_web.sh, poi il gioco gira 10 s in Chromium senza errori
+# Un solo controllo automatico (Andrea 18/12): Pi 400 = Debian Buster (GCC 8,
+#   SDL2 2.0.9, cmake 3.13, come RetroPie) su ARM: compila runner e core libretro
+#   con gli stessi comandi di pi/install_retropie.sh, poi ctest -j1.
+# Mac e browser tolti (il Mac lo prova Andrea in locale, il browser a mano).
 # Parte a ogni push su main e a ogni PR che toccano il gioco, oppure a mano da Actions.
-# Non cambia nessun file del repo: i risultati sono nella pagina Actions (e negli artifact).
-name: Piattaforme (Mac, Pi, Browser)
+# Non cambia nessun file del repo: i risultati sono nella pagina Actions.
+name: Piattaforme (Pi 400)
 
 on:
   workflow_dispatch:
@@ -30,19 +29,6 @@ env:
   MOTORE: OpenRun/4.7 ufficio/sglavinated_src/motore_nuovo
 
 jobs:
-  mac:
-    name: Mac (macOS, compilazione)
-    runs-on: macos-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - name: SDL2
-        run: brew install sdl2 sdl2_image
-      - name: Compila
-        run: |
-          cmake -S "$MOTORE" -B build_mac -DCMAKE_BUILD_TYPE=Release
-          cmake --build build_mac -j 3
-
   pi:
     name: Pi 400 (Debian Buster ARM, GCC 8)
     runs-on: ubuntu-24.04-arm
@@ -66,25 +52,3 @@ jobs:
           '
         env:
           MOTORE: ${{ env.MOTORE }}
-
-  browser:
-    name: Browser (Emscripten + Chromium)
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - uses: mymindstorm/setup-emsdk@v14
-      - name: Compila la versione browser
-        run: sh "$MOTORE/web/build_web.sh"
-      - name: Il gioco gira 10 s in Chromium
-        run: |
-          cd "$MOTORE/web/sito" && (python3 -m http.server 8000 >/dev/null 2>&1 &)
-          cd "$GITHUB_WORKSPACE" && npm install --no-save --silent playwright@1 && npx playwright install --with-deps chromium >/dev/null
-          node "$MOTORE/web/prova_browser.js" http://localhost:8000/404.html
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: browser
-          path: |
-            prova_browser.png
-            ${{ env.MOTORE }}/web/sito/
