@@ -117,7 +117,7 @@ CROutput aggiornaCarattereRivali(CarattereRivaliStato& st, const CRInput& in) {
                 ++c.usciteLunghe;
                 st.cooldown[idx] = COOLDOWN_EVENTO_S;
             }
-            if (in.dado % 6000u == 0u) {
+            if (in.dado % 1500u == 0u) {
                 out.testacoda = true;
                 ++c.testacoda;
                 st.cooldown[idx] = COOLDOWN_EVENTO_S;
