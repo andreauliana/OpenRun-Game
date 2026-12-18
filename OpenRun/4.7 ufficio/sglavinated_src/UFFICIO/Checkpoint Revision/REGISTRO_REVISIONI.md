@@ -170,3 +170,4 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-18 | — | T1(4/12)@capo V49: dev V4 curva_pulita g_t1 e0 ct32/32 replay ID no rev; jr V4 NEG(no commit/trigger/misura_pi). V1/V2 no re-rev. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-18 | — | T1(5/12)@capo V49: dev V6+V8scene e0;jr J2 V5/V6 NEG(no commit/misura_pi on). gf G1-G3 fatto. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-18 | — | T1(6/12)@capo V49: dev V9 scenografia ct34/34 g_t1 e0 + V7 misura_pi ok; jr V9 NEG; gf G5 fatto. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-18 | — | T1(7/12)@capo V49: gf G4 fatto(2 sponsor raw riallineati,exit0)+CHK auto 14:59 gate_t1 OK. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |

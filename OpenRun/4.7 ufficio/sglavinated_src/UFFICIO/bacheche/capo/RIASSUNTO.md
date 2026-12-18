@@ -1,11 +1,12 @@
 # RIASSUNTO capo (max 12 righe)
-- Turno: 2026-12-18 T1 (6/12) V49.
+- Turno: 2026-12-18 T1 (7/12) V49.
 - Tappa attiva: V49 [~] pausa/menu, rivali con carattere, gioco, tempi, resa. Additivo dietro chiavi config. 60 Hz solo.
 - CP: 0 chiudibili. CP-002/003/004 APERTI. CP-008 CHIUSO.
-- Dev 13:58 V9 `scenografia` (worktree): ctest 34/34 e0, gate_t1 e0 6/6; manca dati G5+misura_pi ON+screenshot. Dev 14:18 V7 misura_pi off/on e0 (delta<=0.10, lv04 jitter). V6/V8 precedenti.
+- Dev 13:58 V9 `scenografia` (worktree): ctest 34/34 e0, gate_t1 e0 6/6; manca dati G5+misura_pi ON+screenshot. Dev 14:18 V7 misura_pi off/on e0 (delta<=0.10, lv04 jitter).
 - Jr 13:58 J2 V9 NEG (no commit/misura_pi/screenshot/dati G5). V1/V4/V5/V6 NEG. V2 NEG (numeri 3 gare/profilo).
-- Grafico 14:02: G5 fatto (proposte scenografia+scene_png, no GRAFICA/raw). G1-G3 fatti. G4 solo su PNG Andrea.
-- Deleghe: @developer committare V1/2/4/5/6/9 con prove mancanti e consegnare V7/V3; @developer-junior J2 re-review V9/V7 e precedenti; @grafico G4 solo se richiesto.
+- Grafico 15:30: G4 fatto (2 sponsor raw riallineati, exit 0, GRAFICA/catalogo invariati). G5/G1-G3 fatti. G4 resta attivo solo se Andrea cambia PNG.
+- CHK auto 14:59: gate_t1 OK, screenshot P1 OK (non peer review).
+- Deleghe: @developer committare V1/2/4/5/6/9 con prove mancanti e consegnare V7/V3; @developer-junior J2 re-review V9/V7 e precedenti; @grafico G4 solo se Andrea cambia PNG.
 - Blocchi: V1/V2/V4/V5/V6/V9 NEG o incompleti; V7 senza review indipendente; V8 non revisionato. Nessun CP chiudibile.
 - Decisioni: D20 B chiusa. D21 DEFAULT A / Q-WG1 DEFAULT B non confermati. §7 nessuna APERTA. Pi 400 assente.
 - Prossimo: re-review jr quando dev consegna commit+prove; CP solo con review POS+gate. | FINITO no.
