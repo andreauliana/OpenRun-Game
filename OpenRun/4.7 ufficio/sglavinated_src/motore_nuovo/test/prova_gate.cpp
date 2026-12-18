@@ -32,6 +32,8 @@
 //                       incidenti, fuori strada, velocita' media, angolo massimo)
 //                scenografia (V49 V9: campo "scenografia" letto solo con la chiave,
 //                       oggetti sempre a |x| > 900, chiave spenta = stessa simulazione)
+//                carattere (V49 V2: profili rivali da rivali_carattere.json e
+//                       uscite del modulo nuovo, review J2)
 // Esegue la stessa simulazione 2 volte (seed e input fissi) e verifica:
 //   1. partenza: playerSpeed > 0 al frame 60 (smoke/soak)
 //   2. determinismo: frameHash identico ogni 60 frame fra run A e run B
@@ -4384,6 +4386,101 @@ static bool verificaCurvaPulita(const std::string& livello) {
     return errori == 0;
 }
 
+// --- V49 V2 carattere_rivali (review J2): profili letti da rivali_carattere.json
+// --- e uscite del modulo nuovo. E' la prova unit prova_carattere_rivali.cpp
+// --- (non registrata in ctest) eseguita da qui, che e' gia' nel gate.
+static bool verificaCarattereRivali() {
+    i32 errori = 0;
+    auto viola = [&](const char* m) { std::printf("carattere: VIOLAZIONE %s\n", m); ++errori; };
+    const char* nomi[7] = {"BOOGIE", "SPUTN", "RASTA", "KAZOMI", "DJEMBE", "BLIPPO", "CHIDO"};
+    CarattereRivaliStato st;
+    std::ifstream f("motore_nuovo/dati/rivali_carattere.json");
+    if (!f.is_open()) { std::printf("carattere: FALLITO rivali_carattere.json non trovato\n"); return false; }
+    std::stringstream ss;
+    ss << f.rdbuf();
+    const std::string testo = ss.str();
+    const int riconosciuti = caricaCarattereRivali(st, testo.c_str(), nomi, 7);
+    std::printf("carattere: profili caricati %d/7\n", riconosciuti);
+    for (int i = 0; i < 7; ++i)
+        std::printf("  %s -> %s\n", nomi[i], nomeProfiloCR(st.profilo(i)));
+    if (riconosciuti != 7) viola("json rivali_carattere: 7 nomi riconosciuti");
+    if (st.profilo(0) != ProfiloCR::Carogna) viola("BOOGIE = carogna");
+    if (st.profilo(1) != ProfiloCR::VelocePulito) viola("SPUTN = veloce_pulito");
+    if (st.profilo(2) != ProfiloCR::Rilassato) viola("RASTA = rilassato");
+    if (st.profilo(3) != ProfiloCR::Tontolone) viola("KAZOMI = tontolone");
+    if (!(st.profilo(4) == ProfiloCR::Regolare && st.profilo(5) == ProfiloCR::Regolare))
+        viola("DJEMBE/BLIPPO = regolare");
+    if (st.profilo(6) != ProfiloCR::Carogna) viola("CHIDO = carogna");
+
+    const f32 dt = 1.0f / 60.0f;
+    // Carogna: giocatore a destra (xRel +200) -> porta l'obiettivo sulla sua linea.
+    {
+        CRInput in;
+        in.profilo = ProfiloCR::Carogna;
+        in.indice = 0;
+        in.dt = dt;
+        in.distacco = 500.0f;
+        in.x = 0.0f;
+        in.dxGiocRel = in.x - 200.0f;
+        in.passo = in.passoMax = 3000.0f;
+        in.inGioco = true;
+        in.dado = 7u;
+        const CROutput o = aggiornaCarattereRivali(st, in);
+        std::printf("carattere carogna: spostaX=%d xObiettivo=%.0f\n",
+                    (int)o.spostaX, (double)o.xObiettivo);
+        if (!(o.spostaX && std::fabs(o.xObiettivo - 200.0f) < 1.0f)) viola("carogna non chiude la porta");
+    }
+    // Tontolone: in curva sposta il lato e cala il passo; testacoda dal dado.
+    {
+        CRInput in;
+        in.profilo = ProfiloCR::Tontolone;
+        in.indice = 1;
+        in.dt = dt;
+        in.x = 100.0f;
+        in.passo = in.passoMax = 3000.0f;
+        in.curva = 0.001f;
+        in.inGioco = true;
+        in.dado = 1500u; // 1500 % 1500 == 0
+        const CROutput o = aggiornaCarattereRivali(st, in);
+        std::printf("carattere tontolone: spostaX=%d impostaPasso=%d passo=%.0f testacoda=%d\n",
+                    (int)o.spostaX, (int)o.impostaPasso, (double)o.passo, (int)o.testacoda);
+        if (!(o.spostaX && o.impostaPasso && o.passo <= in.passoMax * 0.95f))
+            viola("tontolone in curva: lato e passo non calati");
+        if (!o.testacoda) viola("tontolone: dado % 1500 == 0 senza testacoda");
+        in.dado = 1501u;
+        if (aggiornaCarattereRivali(st, in).testacoda) viola("tontolone: testacoda con dado diverso");
+    }
+    // VelocePulito e Rilassato: solo passo.
+    {
+        CRInput in;
+        in.profilo = ProfiloCR::VelocePulito;
+        in.indice = 2;
+        in.dt = dt;
+        in.passo = in.passoMax = 3000.0f;
+        in.inGioco = true;
+        const CROutput o = aggiornaCarattereRivali(st, in);
+        if (!(o.impostaPasso && std::fabs(o.passo - 3000.0f) < 0.01f)) viola("veloce_pulito: passo != max");
+        in.profilo = ProfiloCR::Rilassato;
+        in.indice = 3;
+        const CROutput o3 = aggiornaCarattereRivali(st, in);
+        std::printf("carattere rilassato: passo=%.0f (0.90*max)\n", (double)o3.passo);
+        if (!(o3.impostaPasso && std::fabs(o3.passo - 2700.0f) < 1.0f)) viola("rilassato: passo != 0.90*max");
+    }
+    // Regolare: nessuna uscita.
+    {
+        CRInput in;
+        in.profilo = ProfiloCR::Regolare;
+        in.indice = 0;
+        in.dt = dt;
+        in.x = 50.0f;
+        in.passo = in.passoMax = 3000.0f;
+        in.inGioco = true;
+        const CROutput o = aggiornaCarattereRivali(st, in);
+        if (o.spostaX || o.impostaPasso || o.testacoda) viola("regolare: aggiunta inattesa");
+    }
+    return errori == 0;
+}
+
 // --- Test espansione tracciato: carica ogni livello, legge il campo "tracciato"
 // --- di livello.json, somma le lunghezze dei tratti da tratti.json e verifica
 // --- che l'espansione (road().segments()) sia un multiplo esatto di quella somma
@@ -5641,7 +5738,7 @@ int main(int argc, char** argv) {
     // "--help" & co. are not an output folder (an agent created "--help/" by mistake).
     if (argc > 1 && argv[1][0] == '-') {
         std::printf("uso: prova_gate [cartella_out=UFFICIO/out/debugger] [livello=lv_01_neon] [modo=smoke] [hz=60]\n");
-        std::printf("modi: smoke percorso gara curve sterzo crash accelerazione screenshot scene pali sportellata frequenza frequenza_confronto soak motore json replay crt partenza paesaggio personaggi pausa tempi guida cielo scenografia curva_pulita\n");
+        std::printf("modi: smoke percorso gara curve sterzo crash accelerazione screenshot scene pali sportellata frequenza frequenza_confronto soak motore json replay crt partenza paesaggio personaggi pausa tempi guida cielo scenografia curva_pulita carattere\n");
         return 0;
     }
     const std::string outDir = argc > 1 ? argv[1] : "UFFICIO/out/debugger";
@@ -5695,6 +5792,13 @@ int main(int argc, char** argv) {
         const bool ok = verificaCurvaPulita(livello);
         std::printf("%s\n", ok ? "GATE CURVA PULITA OK" : "FALLITO: curva pulita non conforme");
         return ok ? 0 : 19;
+    }
+
+    if (modo == "carattere") {
+        // V49 V2: profili e uscite del modulo carattere_rivali (review J2).
+        const bool ok = verificaCarattereRivali();
+        std::printf("%s\n", ok ? "GATE CARATTERE RIVALI OK" : "FALLITO: carattere rivali non conforme");
+        return ok ? 0 : 45;
     }
 
     if (modo == "percorso") {
