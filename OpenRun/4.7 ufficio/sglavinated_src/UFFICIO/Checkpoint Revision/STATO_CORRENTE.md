@@ -1,36 +1,35 @@
 # Stato corrente — OpenRun 4.7
 
 > **Claude 17/12 (con Andrea):** V48 CHIUSO [x]. Blocco attivo **V49** (RICHIESTA_APERTA). Base legacy 08/11, vocabolario, drawPlayerCar/pose REGOLA BLOCCATA. 60 Hz solo. Additivo dietro chiavi config.
-> Aggiornato: 2026-12-18 (T1 7/12 coord, @capo). Fonti: TAPPE/ANDREA_REVIEW(prec.ass.,§7 nessuna aperta;D20 B)/DIREZIONE_ARTISTICA/CONTROLLO/AGENTS/RICHIESTA_APERTA V49/SCAMBIO_RECENTE+handoff. CHK auto 14:59: gate_t1 OK (non peer). Gate V49 non rieseguito dal capo.
+> Aggiornato: 2026-12-18 (T1 8/12 coord, @capo). Fonti: TAPPE/ANDREA_REVIEW(prec.ass.,§7 nessuna aperta;D20 B)/DIREZIONE_ARTISTICA/CONTROLLO/AGENTS/RICHIESTA_APERTA V49/SCAMBIO_RECENTE+handoff. CHK auto 14:59: gate_t1 OK (non peer). Gate V49/ctest post-HEAD non rieseguiti dal capo.
 
 | Campo | Stato |
 |---|---|
 | Fase | v4.7: **V49 [~] — pausa/menu, rivali con carattere, gioco, tempi, resa** (V48 [x]). |
 | Ultimo checkpoint | **CP-008 CHIUSO** (01/12). CP-002/003/004 APERTI. Nessun CP chiudibile. |
-| Stato attività | Dev 18/12 13:58 V9 `scenografia` (worktree): ctest 34/34 e0, gate_t1 e0 6/6, gate_scenografia; manca riempimento dati G5+misura_pi ON+ screenshot prima/dopo. Dev 14:18 V7 `misura_pi` off/on e0 (p99 delta<=0.10, lv04 jitter ripetuto +0.04-0.06); carichi max 18.4ms. Dev V6/V8 precedenti. Jr 13:58 J2 V9 NEG (no commit/misura_pi on/screenshot/dati G5). Jr V1/V4/V5/V6 NEG, V2 NEG (numeri 3 gare/profilo). Gf 15:30 G4 fatto (2 sponsor raw riallineati: canna_bis_neon, green_box_neon; converti_sponsor_raw.py exit 0; GRAFICA/catalogo invariati). G5/G1-G3 fatti. |
+| Stato attività | Jr 16:01 J2 su HEAD 5c140d5: V1/V3/V5/V6/V7/V8 POSITIVE; V2 PARZIALE (numeri profilo solo diario dev, non ULTIMO_TURNO); V4 PARZIALE/NEG (trigger suono non provato); V9 tolto da Andrea (chiave assente). ctest J1 30/30 09:10 ma non rieseguito post-HEAD; gate_t1 non eseguito da jr. Dev ultimo 14:18 V7 (misura_pi off/on e0, lv04 jitter +0.04-0.06). Gf 16:10 G6 cespuglio (proposta prove_2); G4 fatto 15:30. |
 | Sorgenti attivi | `motore_nuovo/`, `GRAFICA/`, `UFFICIO/Officina/TOOL/`. Scrittura solo `UFFICIO/` e `motore_nuovo/` se richiesto. |
 | Ruoli | @capo, @developer, @developer-junior, @grafico (AGENTS.md). |
-| Review | Peer review dev↔jr. V9 NEG (jr 13:58). V1/V4/V5/V6 NEG. V2 NEG/PARZIALE (numeri 3 gare/profilo). V7 misura eseguita da dev, review indipendente mancante. V8 non revisionato. G4/G5 output grafico, non peer review codice. |
-| Build/test | Dev dich.: V9 ctest 34/34 e0 + gate_t1 e0 6/6 (18/12 13:58). V7 misura_pi off/on e0 (18/12 14:18). CHK auto 14:59 gate_t1 OK. Gate V49 non rieseguito dal capo. |
+| Review | Peer review dev↔jr. Jr J2 16:01: V1/V3/V5/V6/V7/V8 POS; V2 PARZ; V4 PARZ/NEG (trigger). V9 tolto. Prove jr: build/gara/cielo/guida/tempi/scene exit 0; misura_pi spenta exit 0 (gara p99 10.76 outlier). ctest post-HEAD/gate_t1 non rieseguiti da jr. |
+| Build/test | Jr dich. 16:01: build prova_gate+misura_pi e0; gara/pausa/cielo/guida/tempi/scene e0. CHK auto 14:59 gate_t1 OK (non peer). Capo non ha eseguito gate. |
 | Limite prova | macOS/headless; Pi 400 non verificato; 60 Hz solo; `../pi/` fuori sglavinated_src. |
 
 ## Handoff
-- Grafico: `UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md` + `ULTIMO_TURNO.md` (18/12 15:30, G4)
+- Grafico: `UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md` (18/12 16:10 G6 cespuglio)
 - Developer: `UFFICIO/out/developer/ULTIMO_TURNO.md` (18/12 14:18 V7) + STATUS_OFFICINA (13:58 V9)
-- Developer-junior: `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` + `REVIEW_V49.md` (18/12 13:58 J2 V9 NEG)
-- Officina: `UFFICIO/Officina/STATUS_OFFICINA.md` (dev 13:58 V9; jr 12:35 V5 NEG)
+- Developer-junior: `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` + `REVIEW_V49.md` (18/12 16:01 J2 HEAD 5c140d5)
+- Officina: `UFFICIO/Officina/STATUS_OFFICINA.md`
 
 ## Prossime azioni
-1. @developer: committare V1/V2/V4/V5/V6/V9 con prove mancanti (V9 dati G5+misura_pi ON+screenshot prima/dopo; V5/V6 misura_pi ON+prima/dopo; V4 trigger; V2 numeri 3 gare/profilo; V1 commit). Poi V3. V7 ha misure ma serve consegna reviewabile.
-2. @developer-junior: J2 re-review V9/V7 e passi precedenti quando committati/con prove; verificare V8 scene vs criteri V8.
-3. @grafico: G4 resta attivo solo se Andrea cambia PNG; nessuna altra azione senza richiesta.
+1. @developer: chiudere V4 (prova trigger suono curva_pulita o chiarire prova) e V2 (riportare numeri 3 gare/profilo in ULTIMO_TURNO); confermare ctest/gate su HEAD corrente. Poi V3 follow-up solo se serve.
+2. @developer-junior: rieseguire `ctest -j1` e `gate_t1.sh` su HEAD 5c140d5 (mancano post-commit); re-review V4 quando prova trigger disponibile.
+3. @grafico: G6 ciuffo/bidone se prosegue; G4 solo se Andrea cambia PNG.
 4. @capo: nessun CP chiudibile; chiudere solo con gate+review indipendente positiva registrata.
 
 ## Blocchi / decisioni
-- **V1/V4/V5/V6/V9 NEGATIVE** (non committati/prove incomplete; V9 manca dati G5, misura_pi ON, screenshot prima/dopo).
-- **V2 NEG/PARZIALE** (mancano numeri 3 gare/profilo).
-- **V7** misure dichiarate dal dev, nessuna review indipendente.
-- **V8** scene prodotte ma non revisionate.
+- **V4 PARZIALE/NEGATIVA** (trigger suono non provato indipendentemente). V2 PARZIALE (numeri profilo non in ULTIMO_TURNO).
+- **ctest post-HEAD 5c140d5 e gate_t1** non rieseguiti da jr/capo in questo ciclo.
+- **V9 tolto** da Andrea (18/12): non rimettere scenografia.
 - **D20 B chiusa. D21 DEFAULT A / Q-WG1 DEFAULT B non confermati** (si prosegue). §7 nessuna APERTA.
 - **Pi 400 misure assenti:** DEFAULT no-regressione Mac+misura_pi.
 - **CP-002/003/004 APERTI.**
