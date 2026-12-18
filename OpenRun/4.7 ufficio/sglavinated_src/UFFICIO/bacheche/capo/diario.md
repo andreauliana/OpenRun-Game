@@ -8,3 +8,4 @@
 2026-12-18 T1(5/12)@capo: dev V6 cielo_musica(13:12 ct33/33 g_t1 e0 misura_pi off/on) + V8 scene 6/6 e0; jr J2 V5/V6 NEG (no commit/misura_pi ON). gf G1-G3 fatto. 0 CP chiudibili.
 2026-12-18 T1(6/12)@capo: nuovi dev V9 scenografia (13:58 ct34/34 g_t1 e0, manca dati G5/misura_pi+screenshot) e V7 resa misura_pi off/on e0 delta<=0.10; jr V9 NEG 13:58; gf G5 fatto 14:02. 0 CP chiudibili.
 2026-12-18 T1(7/12)@capo: nuovo gf G4 15:30 (2 sponsor raw riallineati, exit0, GRAFICA/catalogo invariati) + CHK auto 14:59 gate_t1 OK. Nessun altro cambio stato. 0 CP chiudibili.
+2026-12-18 T1(8/12)@capo: jr J2 16:01 HEAD5c140d5 (V1/3/5/6/7/8 POS, V2 PARZ, V4 PARZ/NEG trigger, V9 tolto) + gf G6 cespuglio 16:10. Aggiornati STATI_PROPOSTI/STATO/REGISTRO/RIASSUNTO. 0 CP chiudibili.

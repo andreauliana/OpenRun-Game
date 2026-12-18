@@ -1,12 +1,12 @@
 # RIASSUNTO capo (max 12 righe)
-- Turno: 2026-12-18 T1 (7/12) V49.
+- Turno: 2026-12-18 T1 (8/12) V49.
 - Tappa attiva: V49 [~] pausa/menu, rivali con carattere, gioco, tempi, resa. Additivo dietro chiavi config. 60 Hz solo.
 - CP: 0 chiudibili. CP-002/003/004 APERTI. CP-008 CHIUSO.
-- Dev 13:58 V9 `scenografia` (worktree): ctest 34/34 e0, gate_t1 e0 6/6; manca dati G5+misura_pi ON+screenshot. Dev 14:18 V7 misura_pi off/on e0 (delta<=0.10, lv04 jitter).
-- Jr 13:58 J2 V9 NEG (no commit/misura_pi/screenshot/dati G5). V1/V4/V5/V6 NEG. V2 NEG (numeri 3 gare/profilo).
-- Grafico 15:30: G4 fatto (2 sponsor raw riallineati, exit 0, GRAFICA/catalogo invariati). G5/G1-G3 fatti. G4 resta attivo solo se Andrea cambia PNG.
+- Jr J2 16:01 (HEAD 5c140d5): V1/V3/V5/V6/V7/V8 POSITIVE; V2 PARZIALE (numeri profilo solo diario dev); V4 PARZIALE/NEG (trigger suono non provato). V9 tolto da Andrea (chiave assente). ctest post-HEAD/gate_t1 non rieseguiti da jr.
+- Prove jr exit 0: build, gara IDENTICO, pausa/cielo/guida/tempi/scene. misura_pi spenta p99 lv 1.45/1.11/1.25/1.10/1.13/1.17, gara 10.76 outlier.
+- Dev ultimo 14:18 V7 misura_pi off/on e0 (delta<=0.10, lv04 jitter). Gf 16:10 G6 cespuglio (proposta prove_2); G4 fatto 15:30.
 - CHK auto 14:59: gate_t1 OK, screenshot P1 OK (non peer review).
-- Deleghe: @developer committare V1/2/4/5/6/9 con prove mancanti e consegnare V7/V3; @developer-junior J2 re-review V9/V7 e precedenti; @grafico G4 solo se Andrea cambia PNG.
-- Blocchi: V1/V2/V4/V5/V6/V9 NEG o incompleti; V7 senza review indipendente; V8 non revisionato. Nessun CP chiudibile.
+- Deleghe: @developer chiudere V4 trigger+V2 numeri e confermare ctest/gate; @developer-junior rieseguire ctest/gate post-HEAD e re-review V4; @grafico G6 ciuffo/bidone o G4 solo se PNG Andrea.
+- Blocchi: V4 trigger non provato; V2 numeri non in ULTIMO_TURNO; ctest/gate post-HEAD mancanti. Nessun CP chiudibile.
 - Decisioni: D20 B chiusa. D21 DEFAULT A / Q-WG1 DEFAULT B non confermati. §7 nessuna APERTA. Pi 400 assente.
-- Prossimo: re-review jr quando dev consegna commit+prove; CP solo con review POS+gate. | FINITO no.
+- Prossimo: ctest+gate post-HEAD poi re-review V4; CP solo con review POS+gate. | FINITO no.
