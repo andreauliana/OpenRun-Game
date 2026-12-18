@@ -1,10 +1,10 @@
 # ULTIMO TURNO developer
-- Turno 1, 18/12/2026 12:19 - blocco V49, passo V5 "Guida leggibile".
-- Fatto: chiave `guida_leggibile` (false di serie) in `motore_nuovo/dati/config.json`; modulo nuovo `motore_nuovo/src/game/guida_leggibile.h/.cpp`; hook in `game/game.h`/`game.cpp` solo dentro `if (guidaLeggibile_)`; `CMakeLists.txt`; modo `guida` in `test/prova_gate.cpp` (misura, non un gate).
-- Regola: chiave spenta = nessuna chiamata, gioco identico. Accesa: tetto all'angolo della coda che sale solo insistendo (1.2 s, sterzo dentro + gas oltre il limite) -> prima si allarga, testacoda solo dopo; stridio di curva solo con l'avviso del pareggio. Peso, sovrasterzo e controsterzo invariati.
-- Comando: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 (32/32).
-- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v49_guida" lv_01_neon guida` exit 0.
-- Numeri 45 s per pista, bot provocatore, spenta->accesa: testacoda 0/1/2/1/4/1 -> 0/0/0/0/4/0; angoloMax 0.57/0.98/0.99/1.00/1.00/1.00 -> 0.57/0.77/0.87/0.93/1.00/0.95; offroad 290/94/192/290/0/337 -> 290/103/305/357/0/392 frame; vmedia 193/220/193/191/198/187 -> 193/210/184/188/197/187.
-- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 GATE T1: TUTTO OK (6/6 GATE PERCORSO OK; GATE GARA OK replay IDENTICO a chiave spenta).
-- Resa: misura_pi 5 s p99 spenta 0.89-1.03 / accesa 0.90-1.18 ms (gara ripetuta accesa 1.00), entro +0.10 salvo una run di jitter.
-- RESTA: V6 (cielo musica), V9 (scenografia), V7 (resa finale).
+- Blocco V49 | Passo V7 "Resa di tutto il V49" (18/12/2026 14:18)
+- File cambiati: nessun sorgente/dato di gioco; `motore_nuovo/dati/config.json` acceso (6 chiavi V49) per la misura e ripristinato spento. Output generati in `UFFICIO/Officina/Test area/v49_resa/`.
+- Comando: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v49_resa/spenta" 5` -> exit 0
+- Comando: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v49_resa/accesa" 5` -> exit 0
+- Comandi: 3 run singole lv_04 (2 accese, 1 spenta) -> exit 0
+- p99 ms (spenta -> accesa): lv_01 0.93->0.98, lv_02 0.91->0.92, lv_03 0.94->0.96, lv_04 1.00->1.23, lv_05 0.95->0.96, lv_06 0.91->1.00, gara 1.05->1.00.
+- lv_04 ripetuto: accesa 1.05/1.03 vs spenta 0.99 = +0.04-0.06 (la run 1.23 era jitter). Tutti gli scarti entro il tetto +0.10: nessuna chiave da alleggerire.
+- Caricamenti sul Mac (log CARICAMENTO): max livello 6.5 ms, init 18.4 ms, gara 16.9 ms - nessuno sopra 1 s, nessuna lettura doppia da togliere.
+- Gate non eseguito in questo turno.

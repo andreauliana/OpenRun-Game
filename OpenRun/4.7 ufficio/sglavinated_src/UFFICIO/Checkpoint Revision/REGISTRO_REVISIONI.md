@@ -168,3 +168,4 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-18 | — | T1(1/12)@capo V49: jr J2 V2 NEG (7 rilievi; build/gara replay/misura_pi spenta exit 0). V1 NEG. V8 incompleto. 0 CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md;REVIEW_V49.md |
 | 2026-12-18 | — | T1(3/12)@capo V49: dev fix V2+core_pari in ctest (ctest30/30,core_pari1/1,gara replay ID spenta) exit0; jr core_pari PASS 3/3. J2 V2/V1 re-rev manca. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-18 | — | T1(4/12)@capo V49: dev V4 curva_pulita g_t1 e0 ct32/32 replay ID no rev; jr V4 NEG(no commit/trigger/misura_pi). V1/V2 no re-rev. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-18 | — | T1(5/12)@capo V49: dev V6+V8scene e0;jr J2 V5/V6 NEG(no commit/misura_pi on). gf G1-G3 fatto. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |

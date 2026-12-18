@@ -1,0 +1,7 @@
+Log G3 superato il 18/12/2026: dopo la prima esecuzione il mapping degli skyline
+e' stato corretto nello script, quindi la vecchia sezione "raw senza PNG" non vale piu'.
+
+Dati correnti: rilanciare
+  python3 "UFFICIO/Dipartimento Grafico/TOOLS/ottimizzazioni_v49.py"
+
+Riepilogo G3: UFFICIO/out/grafico/REVIEW_V49.md

@@ -30,6 +30,8 @@
 //                guida (V49 V5: misura, non un gate - bot provocatore su ogni
 //                       pista, chiave guida_leggibile spenta e accesa: testacoda,
 //                       incidenti, fuori strada, velocita' media, angolo massimo)
+//                scenografia (V49 V9: campo "scenografia" letto solo con la chiave,
+//                       oggetti sempre a |x| > 900, chiave spenta = stessa simulazione)
 // Esegue la stessa simulazione 2 volte (seed e input fissi) e verifica:
 //   1. partenza: playerSpeed > 0 al frame 60 (smoke/soak)
 //   2. determinismo: frameHash identico ogni 60 frame fra run A e run B
@@ -1899,6 +1901,139 @@ static Pad guidaBivio(const Game& game, const char* scelte) {
     if (s.playerX > obiettivo + 120.0f) pad.held |= (u64)Pad::Left;
     else if (s.playerX < obiettivo - 120.0f) pad.held |= (u64)Pad::Right;
     return pad;
+}
+
+// --- V49 V8: foto dei punti di passaggio per il @grafico (G5) ---
+// Un giro per livello con la guida automatica; salva solo i punti interessanti
+// (entrata/uscita ponte, curva piu' forte dopo il ponte, entrata in citta',
+// incrocio) con il segmento nel nome del file. Il bivio esiste solo in gara:
+// una passata di gara (solo lv_01_neon, la prima tappa) ne salva uno.
+bool salvaScreenshotScene(const std::string& outDir, const std::string& livello,
+                          bool scenografiaAccesa = false) {
+    Game game(12345u);
+    caricaSponsor(game); caricaRivali(game);
+    // V49 V9: con "accesa" le foto mostrano anche il campo "scenografia" di
+    // livello.json (prima/dopo per il @grafico); di serie la chiave e' spenta.
+    if (scenografiaAccesa) game.impostaScenografia(true);
+    game.init(livello);
+    const Road& road = game.road();
+    const f32 giro = (f32)road.totalLength();
+    const i32 FRAME_MAX = 30000;
+    f32 percorso = 0.0f, zPrima = 0.0f;
+    bool inPonte = false, fotoPonteIn = false, fotoPonteOut = false;
+    bool fotoCitta = false, fotoIncrocio = false, giroFinito = false;
+    f32 curvaMax = 0.0f;
+    i32 curvaSeg = -1;
+    std::vector<u32> curvaPx(Framebuffer::WIDTH * Framebuffer::HEIGHT);
+    Zona zonaPrima = Zona::Nessuna;
+
+    for (i32 frame = 0; frame < FRAME_MAX; ++frame) {
+        Pad pad;
+        pad.held = (u64)Pad::A;
+        const f32 x = game.state().playerX;
+        if (x > 120.0f) pad.held |= (u64)Pad::Left;
+        else if (x < -120.0f) pad.held |= (u64)Pad::Right;
+        game.setInput(pad);
+        game.update();
+
+        const GameState& s = game.state();
+        const f32 z = s.playerZ;
+        f32 dz = z - zPrima;
+        if (dz < 0.0f) dz += giro;
+        percorso += dz;
+        zPrima = z;
+        const i32 seg = road.indiceSegmento(z);
+
+        const char* nomi[3];
+        i32 nNomi = 0;
+        const bool sospeso = road.sospesoAt(z);
+        if (sospeso && !inPonte) {
+            inPonte = true;
+            if (!fotoPonteIn) { fotoPonteIn = true; nomi[nNomi++] = "ponte_entrata"; }
+        } else if (!sospeso && inPonte) {
+            inPonte = false;
+            if (!fotoPonteOut) {
+                fotoPonteOut = true;
+                nomi[nNomi++] = "ponte_uscita";
+            }
+        }
+        const Zona zona = game.zonaPaesaggioAt(z);
+        if (!fotoCitta && zona == Zona::Citta && zonaPrima != Zona::Citta) {
+            fotoCitta = true;
+            nomi[nNomi++] = "entrata_citta";
+        }
+        zonaPrima = zona;
+        if (!fotoIncrocio) {
+            const f32 d = road.incrocioD(z);
+            if (d > -800.0f && d < 0.0f) { fotoIncrocio = true; nomi[nNomi++] = "incrocio"; }
+        }
+
+        const bool inFinestra = fotoPonteOut;
+        if (nNomi > 0) game.render();
+        for (i32 k = 0; k < nNomi; ++k) {
+            char path[512];
+            std::snprintf(path, sizeof(path), "%s/%s_s%d.ppm", outDir.c_str(), nomi[k], seg);
+            salvaPPM(path, game.fb().data(), Framebuffer::WIDTH, Framebuffer::HEIGHT);
+            std::printf("scene %s: %s (frame %d)\n", livello.c_str(), path, frame);
+        }
+        if (inFinestra) {
+            // Curva piu' marcata vista dopo il ponte: scarto fra il centro strada
+            // in alto e in basso (come P1), piu' affidabile della curva del segmento.
+            game.render();
+            const f32 cAlto = centroStrada(game.fb().data(), 125);
+            const f32 cBasso = centroStrada(game.fb().data(), 195);
+            if (cAlto >= 0.0f && cBasso >= 0.0f) {
+                const f32 c = std::abs(cAlto - cBasso);
+                if (c > curvaMax) {
+                    curvaMax = c;
+                    curvaSeg = seg;
+                    std::copy(game.fb().data(), game.fb().data() + curvaPx.size(), curvaPx.begin());
+                }
+            }
+        }
+        if (percorso >= giro) { giroFinito = true; break; }
+    }
+    if (curvaSeg >= 0) {
+        char path[512];
+        std::snprintf(path, sizeof(path), "%s/curva_dopo_ponte_s%d.ppm", outDir.c_str(), curvaSeg);
+        salvaPPM(path, curvaPx.data(), Framebuffer::WIDTH, Framebuffer::HEIGHT);
+        std::printf("scene %s: %s (curva %.2f)\n", livello.c_str(), path, curvaMax);
+    }
+    std::printf("scene %s: giro %s, ponte %d/%d, citta %d, incrocio %d, curva max %.0f px\n",
+                livello.c_str(), giroFinito ? "finito" : "NON finito",
+                fotoPonteIn ? 1 : 0, fotoPonteOut ? 1 : 0, fotoCitta ? 1 : 0, fotoIncrocio ? 1 : 0,
+                curvaMax);
+
+    // Bivio: solo in gara e una volta (la prima tappa finisce col bivio).
+    if (livello == "lv_01_neon") {
+        Game gara(12345u);
+        caricaSponsor(gara); caricaRivali(gara);
+        if (scenografiaAccesa) gara.impostaScenografia(true);
+        if (gara.avviaGara()) {
+            std::string base = outDir;
+            const size_t p = base.find_last_of('/');
+            if (p != std::string::npos) base = base.substr(0, p);
+            for (i32 frame = 0; frame < 60000; ++frame) {
+                gara.setInput(guidaBivio(gara, "D"));
+                gara.update();
+                const GameState& s = gara.state();
+                const Road& r = gara.road();
+                if (r.bivioAttivo() && s.latoBivio == 0 &&
+                    s.playerZ > r.bivioInizioZ() + 0.4f * (r.bivioBloccoZ() - r.bivioInizioZ())) {
+                    gara.render();
+                    const std::string dir = base + "/" + gara.tappaCorrente();
+                    std::filesystem::create_directories(dir);
+                    char path[512];
+                    std::snprintf(path, sizeof(path), "%s/bivio_s%d.ppm", dir.c_str(),
+                                  r.indiceSegmento(s.playerZ));
+                    salvaPPM(path, gara.fb().data(), Framebuffer::WIDTH, Framebuffer::HEIGHT);
+                    std::printf("scene bivio: %s (frame %d)\n", path, frame);
+                    break;
+                }
+            }
+        }
+    }
+    return giroFinito;
 }
 
 // --- Gate bivio_centro (prova di Andrea 27/10 sera: "l'auto tende a incastrarsi nel mezzo") ---
@@ -3988,6 +4123,177 @@ bool verificaGuidaLeggibile() {
     return true;
 }
 
+// --- V49 V6: cielo_musica (chiave config) ---
+// Stessa corsa scriptata (gas pieno, 10 s) due volte: chiave spenta e accesa.
+// La chiave e' solo disegno: la simulazione deve restare identica (frameHash)
+// e due corse accese devono essere uguali fra loro. Rispetto alla corsa
+// spenta i pixel possono cambiare SOLO sopra l'orizzonte (fascia e finestre):
+// sotto la strada resta uguale, pixel per pixel.
+struct CorsaCielo {
+    std::vector<u32> stato; // hash dello stato di gioco a ogni frame (la chiave e' solo disegno)
+    std::vector<u32> fb;    // fotogramma all'ultimo frame
+    bool musica = false;
+    f32 battito = 0.0f, energia = 0.0f;
+};
+
+static CorsaCielo corsaCielo(bool acceso, const char* livello) {
+    CorsaCielo c;
+    Game game(12345u);
+    caricaSponsor(game); caricaRivali(game); caricaSkyline(game, livello);
+    game.init(livello);
+    game.impostaCieloMusica(acceso); // chiave accesa senza toccare dati/config.json
+    for (i32 f = 0; f < 10 * 60; ++f) {
+        Pad pad{};
+        pad.held = Pad::A; // gas pieno: la macchina attraversa lo scenario
+        game.setInput(pad);
+        game.update();
+        game.render();
+        // frameHash include il framebuffer (cambia apposta): qui serve lo stato.
+        const GameState& s = game.state();
+        u32 h = 0x811c9dc5u;
+        auto mescola = [&h](u32 v) { h ^= v; h *= 0x01000193u; };
+        mescola(s.frame);
+        mescola((u32)s.playerSpeed);
+        mescola((u32)s.playerX);
+        mescola((u32)s.playerZ);
+        mescola(s.playerOffroad ? 1u : 0u);
+        mescola(s.playerFlipping ? 1u : 0u);
+        mescola(s.playerFlipFrame);
+        c.stato.push_back(h);
+    }
+    c.musica = game.musica().attiva;
+    c.battito = game.musica().battito;
+    c.energia = game.musica().energia;
+    c.fb.assign(game.fb().data(), game.fb().data() + Framebuffer::WIDTH * Framebuffer::HEIGHT);
+    return c;
+}
+
+static bool verificaCieloMusica(const std::string& outDir, const char* livello) {
+    std::filesystem::create_directories(outDir);
+    const CorsaCielo spenta = corsaCielo(false, livello);
+    const CorsaCielo accesa = corsaCielo(true, livello);
+    const CorsaCielo accesa2 = corsaCielo(true, livello);
+    i32 errori = 0;
+    auto viola = [&](const char* m) { std::printf("cielo: VIOLAZIONE %s\n", m); ++errori; };
+    if (!accesa.musica) viola("la musica non suona: la prova non direbbe nulla");
+    if (spenta.stato != accesa.stato) viola("la chiave cambia la simulazione");
+    if (accesa.stato != accesa2.stato) viola("due corse accese diverse (non deterministico)");
+    if (spenta.fb == accesa.fb) viola("chiave accesa ma nessun pixel cambiato");
+    // Riga dell'orizzonte: HORIZON_Y (renderer.h). Il beccheggio la sposta di
+    // pochi pixel, quindi 'sotto' si controlla 28 righe piu' giu'.
+    constexpr i32 ORIZZONTE = 112;
+    i32 sopra = 0, sotto = 0;
+    for (i32 y = 0; y < Framebuffer::HEIGHT; ++y)
+        for (i32 x = 0; x < Framebuffer::WIDTH; ++x) {
+            const size_t i = (size_t)y * Framebuffer::WIDTH + (size_t)x;
+            if (spenta.fb[i] == accesa.fb[i]) continue;
+            if (y < ORIZZONTE) ++sopra;
+            else if (y >= ORIZZONTE + 28) ++sotto;
+        }
+    if (sopra < 100) viola("pochi pixel accesi sopra l'orizzonte (fascia o finestre assenti)");
+    if (sotto > 0) viola("pixel cambiati sotto l'orizzonte (la strada non si tocca)");
+    salvaPPM(outDir + "/cielo_spenta.ppm", spenta.fb.data(), Framebuffer::WIDTH, Framebuffer::HEIGHT);
+    salvaPPM(outDir + "/cielo_accesa.ppm", accesa.fb.data(), Framebuffer::WIDTH, Framebuffer::HEIGHT);
+    std::printf("cielo %s: musica %s (battito %.2f, energia %.2f), %d pixel cambiati sopra l'orizzonte, %d sotto, simulazione %s\n",
+                livello, accesa.musica ? "attiva" : "muta", accesa.battito, accesa.energia, sopra, sotto,
+                spenta.stato == accesa.stato ? "IDENTICA" : "DIVERSA");
+    return errori == 0;
+}
+
+// --- V49 V9: scenografia (campo nuovo di livello.json, chiave config) ---
+// 1) lettura del campo: voci valide tenute, voci rotte scartate;
+// 2) disposizione su strada sintetica: conteggio, |worldX| > 900 sempre,
+//    stessa disposizione a ogni chiamata (deterministica);
+// 3) nel gioco vero, chiave accesa senza dati: stessa simulazione della spenta.
+struct CorsaScenografia {
+    std::vector<u32> stato; // hash dello stato di gioco a ogni frame
+};
+
+static CorsaScenografia corsaScenografia(bool acceso, const char* livello) {
+    CorsaScenografia c;
+    Game game(12345u);
+    caricaSponsor(game); caricaRivali(game); caricaSkyline(game, livello);
+    game.impostaScenografia(acceso); // prima di init: la disposizione avviene al caricamento
+    game.init(livello);
+    for (i32 f = 0; f < 10 * 60; ++f) {
+        Pad pad{};
+        pad.held = Pad::A; // gas pieno
+        game.setInput(pad);
+        game.update();
+        const GameState& s = game.state();
+        u32 h = 0x811c9dc5u;
+        auto mescola = [&h](u32 v) { h ^= v; h *= 0x01000193u; };
+        mescola(s.frame);
+        mescola((u32)s.playerSpeed);
+        mescola((u32)s.playerX);
+        mescola((u32)s.playerZ);
+        mescola(s.playerOffroad ? 1u : 0u);
+        mescola(s.playerFlipping ? 1u : 0u);
+        mescola(s.playerFlipFrame);
+        c.stato.push_back(h);
+    }
+    return c;
+}
+
+static bool verificaScenografia() {
+    i32 errori = 0;
+    auto viola = [&](const char* m) { std::printf("scenografia: VIOLAZIONE %s\n", m); ++errori; };
+
+    // 1) Lettura del campo: 2 voci valide, 2 rotte scartate.
+    JsonReader jr(R"({"scenografia":[
+        {"oggetto":"oggetto.lv_01_neon.albero","lato":"destro","segmento":100,"quanti":2,"ogni":10,"distanza":0.5},
+        {"oggetto":"oggetto.lv_01_neon.cespuglio","lato":"entrambi","segmento":50},
+        {"oggetto": 5},
+        {"lato":"sinistro"}]})");
+    if (!jr.parse()) viola("json di prova illeggibile");
+    std::vector<VoceScenografia> voci;
+    if (!leggiScenografia(&jr.valore(), voci) || voci.size() != 2) viola("voci valide attese 2");
+    if (voci.size() == 2) {
+        if (voci[0].lato != 1 || voci[0].quanti != 2 || voci[0].ogni != 10) viola("prima voce letta male");
+        if (voci[1].lato != 0) viola("lato 'entrambi' letto male");
+    }
+    std::vector<VoceScenografia> vuote;
+    if (leggiScenografia(nullptr, vuote) || !vuote.empty()) viola("radice nulla: attese zero voci");
+
+    // 2) Disposizione su una strada sintetica (nessun dato di gioco toccato).
+    Framebuffer fb;
+    Palette pal;
+    Renderer ren(fb, pal);
+    Sprite s;
+    s.width = 48; s.height = 96; // oggetto alto come un albero
+    const i32 idx = ren.aggiungiOggettoSprite(std::move(s));
+    const std::vector<i32> idxVoci = {idx, idx};
+    std::vector<Road::SegmentDesc> descs(10);
+    for (Road::SegmentDesc& d : descs) d.lunghezza = 100;
+    Road road(7u);
+    road.build(descs, 7u);
+    std::vector<SpriteInstance> a, b;
+    const i32 na = disponiScenografia(road, voci, idxVoci, ren, a);
+    const i32 nb = disponiScenografia(road, voci, idxVoci, ren, b);
+    // voce 1: 2 oggetti su un lato; voce 2: 1 oggetto per lato = 2 -> 4 in tutto.
+    if (na != 4 || nb != 4 || a.size() != 4) viola("conteggio oggetti atteso 4");
+    if (a.size() != b.size()) viola("disposizione non ripetibile");
+    f32 xMin = 1.0e9f;
+    for (size_t i = 0; i < a.size(); ++i) {
+        xMin = std::min(xMin, std::fabs(a[i].worldX));
+        if (std::fabs(a[i].worldX) <= 900.0f) viola("oggetto raggiungibile dall'auto (|x| <= 900)");
+        if (i < b.size() && (a[i].worldX != b[i].worldX || a[i].worldZ != b[i].worldZ))
+            viola("posizioni diverse fra due chiamate (non deterministico)");
+    }
+    const std::vector<i32> idxMancante = {-1, -1};
+    std::vector<SpriteInstance> c;
+    if (disponiScenografia(road, voci, idxMancante, ren, c) != 0 || !c.empty())
+        viola("sprite mancante: nessun oggetto atteso");
+
+    // 3) Gioco vero: chiave accesa senza dati = stessa simulazione della spenta.
+    const CorsaScenografia spenta = corsaScenografia(false, "lv_01_neon");
+    const CorsaScenografia accesa = corsaScenografia(true, "lv_01_neon");
+    if (spenta.stato != accesa.stato) viola("la chiave cambia la simulazione senza dati");
+    std::printf("scenografia: %zu voci lette, %d oggetti disposti, |x| minimo %.0f, simulazione %s\n",
+                voci.size(), na, (double)xMin, spenta.stato == accesa.stato ? "IDENTICA" : "DIVERSA");
+    return errori == 0;
+}
+
 // --- Test espansione tracciato: carica ogni livello, legge il campo "tracciato"
 // --- di livello.json, somma le lunghezze dei tratti da tratti.json e verifica
 // --- che l'espansione (road().segments()) sia un multiplo esatto di quella somma
@@ -5245,7 +5551,7 @@ int main(int argc, char** argv) {
     // "--help" & co. are not an output folder (an agent created "--help/" by mistake).
     if (argc > 1 && argv[1][0] == '-') {
         std::printf("uso: prova_gate [cartella_out=UFFICIO/out/debugger] [livello=lv_01_neon] [modo=smoke] [hz=60]\n");
-        std::printf("modi: smoke percorso gara curve sterzo crash accelerazione screenshot pali sportellata frequenza frequenza_confronto soak motore json replay crt partenza paesaggio personaggi pausa tempi guida\n");
+        std::printf("modi: smoke percorso gara curve sterzo crash accelerazione screenshot scene pali sportellata frequenza frequenza_confronto soak motore json replay crt partenza paesaggio personaggi pausa tempi guida cielo scenografia\n");
         return 0;
     }
     const std::string outDir = argc > 1 ? argv[1] : "UFFICIO/out/debugger";
@@ -5280,6 +5586,20 @@ int main(int argc, char** argv) {
         return ok ? 0 : 16;
     }
 
+    if (modo == "cielo") {
+        // V49 V6: cielo_musica, chiave spenta = identico, accesa solo sopra l'orizzonte.
+        const bool ok = verificaCieloMusica(outDir, livello.c_str());
+        std::printf("%s\n", ok ? "GATE CIELO MUSICA OK" : "FALLITO: cielo musica non conforme");
+        return ok ? 0 : 17;
+    }
+
+    if (modo == "scenografia") {
+        // V49 V9: campo nuovo di livello.json + chiave, nessun oggetto raggiungibile.
+        const bool ok = verificaScenografia();
+        std::printf("%s\n", ok ? "GATE SCENOGRAFIA OK" : "FALLITO: scenografia non conforme");
+        return ok ? 0 : 18;
+    }
+
     if (modo == "percorso") {
         const bool ok = verificaPercorso(livello);
         std::printf("%s\n", ok ? "GATE PERCORSO OK" : "FALLITO: percorso poco vario o non guidabile");
@@ -5290,6 +5610,15 @@ int main(int argc, char** argv) {
         const bool ok = salvaScreenshotP1(outDir, livello);
         std::printf("%s\n", ok ? "GATE SCREENSHOT P1 OK" : "FALLITO: screenshot P1 incompleti");
         return ok ? 0 : 12;
+    }
+
+    if (modo == "scene") {
+        // V49 V8: foto dei punti di passaggio per G5 (non un gate: solo immagini).
+        // Quarto argomento "accesa" (V9): foto con la chiave scenografia accesa.
+        const bool accesa = argc > 4 && std::string(argv[4]) == "accesa";
+        const bool ok = salvaScreenshotScene(outDir, livello, accesa);
+        std::printf("%s\n", ok ? "GATE SCREENSHOT SCENE OK" : "FALLITO: giro non completato");
+        return ok ? 0 : 21;
     }
 
     if (modo == "crash") {

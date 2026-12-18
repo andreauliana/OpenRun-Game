@@ -1,11 +1,11 @@
 # RIASSUNTO capo (max 12 righe)
-- Turno: 2026-12-18 T1 (4/12) V49.
+- Turno: 2026-12-18 T1 (5/12) V49.
 - Tappa attiva: V49 [~] pausa/menu, rivali con carattere, gioco, tempi, resa. Additivo dietro chiavi config. 60 Hz solo.
 - CP: 0 chiudibili. CP-002/003/004 APERTI. CP-008 CHIUSO.
-- Dev 18/12 11:43: V4 curva_pulita (worktree non committato) ctest 32/32, gate_t1 exit 0, gara replay IDENTICO off/on, misura_pi p99 0.93-1.13/0.89-1.07 (exit 0). V1 fix/V8 incompleto restano.
-- Jr 18/12 11:57: J2 V4 NEG (no commit/trigger/misura_pi). V2 PARZIALE (mancano numeri 3 gare/profilo). V1 NEG (fix non committato).
-- Grafico 17/12: WG2 fermo, vg3 exit 1. G1 V49 non iniziato.
-- Deleghe: @developer committare V1/V4+prove mancanti, numeri V2, poi V3/V5; @developer-junior J2 re-review V1/V2/V4/V8; @grafico G1.
-- Blocchi: V1/V4 NEG (non committati/prove). V2 PARZIALE. V8 incompleto. Nessun CP chiudibile.
-- Decisioni: D21 DEFAULT A / Q-WG1 DEFAULT B non confermati. §7 nessuna APERTA. Pi 400 assente.
-- Prossimo: re-review jr quando dev consegna V1/V2/V4 con prove; poi V3. | FINITO no.
+- Dev 13:12 V6 `cielo_musica` (worktree): ctest 33/33 e0, gate_t1 e0, prova_gate cielo e0, misura_pi off 0.91-1.00/on 0.91-1.22. Dev 13:16 V8 scene 6/6 e0 (punti ponte/curva/citta/incrocio/bivio).
+- Jr 13:07 J2 V6 NEG (no commit/misura_pi ON); 12:35 V5 NEG. V4/V1 NEG. V2 PARZIALE (mancano numeri 3 gare/profilo).
+- Grafico 18/12 13:30: G1-G2-G3 fatti. G5 pronto su foto V8; G4 solo su PNG Andrea.
+- Deleghe: @developer committare V1/V4/V5/V6+prove mancanti e numeri V2, poi V3; @developer-junior J2 re-review V1/2/4/5/6+verifica V8; @grafico G5 poi G4.
+- Blocchi: V1/V4/V5/V6 NEG non committati/prove; V2 PARZIALE; V8 non revisionato. Nessun CP chiudibile.
+- Decisioni: D20 B chiusa. D21 DEFAULT A / Q-WG1 DEFAULT B non confermati. §7 nessuna APERTA. Pi 400 assente.
+- Prossimo: re-review jr quando dev consegna commit+prove; poi eventuale CP solo con review POS+gate. | FINITO no.

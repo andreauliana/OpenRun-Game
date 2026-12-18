@@ -24,6 +24,7 @@
 #include "game/carattere_rivali.h"    // V49 V2 carattere_rivali: profili aggiuntivi
 #include "game/curva_pulita.h"        // V49 V4 curva_pulita: suono di curva tenuta al limite
 #include "game/guida_leggibile.h"     // V49 V5 guida_leggibile: stridio e testacoda leggibili
+#include "game/scenografia.h"         // V49 V9 scenografia: oggetti in piu' da livello.json (chiave)
 #include <array>
 #include <map>
 #include <string>
@@ -379,6 +380,10 @@ public:
     void impostaSciaVisibile(bool v) { sciaVisibile_ = v; }
     void impostaCurvaPulita(bool c) { curvaPulita_ = c; } // V49 V4: chiave accesa senza toccare config.json
     void impostaGuidaLeggibile(bool c) { guidaLeggibile_ = c; } // V49 V5: come la chiave
+    void impostaCieloMusica(bool c) { cieloMusica_ = c; ren_.impostaCieloMusica(c); } // V49 V6: come la chiave
+    // V49 V9: come la chiave, ma da chiamare PRIMA di init (la disposizione
+    // degli oggetti avviene al caricamento del livello).
+    void impostaScenografia(bool c) { scenografia_ = c; scenografiaForzata_ = true; }
     void impostaFondiVariabili(bool f) { fondiVariabili_ = f; ren_.impostaFondiVariabili(f); }
     void impostaFondiCitta(bool lastricato, bool guado) {
         fondiLastricato_ = lastricato; fondiGuado_ = guado; ren_.impostaFondiCitta(lastricato, guado);
@@ -518,6 +523,9 @@ private:
     void leggiTemaDaFile(const JsonValue* radice);
     void leggiHud(); // dati/ui/hud.json -> Renderer (una volta)
     void caricaOggettiStrada(const std::string& livelloId); // DECO1 2c: carica sprite oggetti bordo strada
+    // V49 V9: registra gli sprite del campo "scenografia" e li dispone (solo
+    // con la chiave accesa; vedi game/scenografia.h).
+    void caricaScenografia(const std::string& livelloId);
     // Paesaggio a zone (Andrea 06/11): livello.json "paesaggio" (paesaggio.h).
     void leggiPaesaggio(const JsonValue* radice);
     bool paesaggioAttivo_ = false;
@@ -653,6 +661,14 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // il testacoda arriva solo insistendo con sterzo e gas.
     bool guidaLeggibile_ = false;
     GuidaLeggibileStato guidaLeggibileStato_;
+    // V49 V6 cielo_musica (chiave config, spenta di serie): finestre e fascia
+    // di cielo che seguono la musica. Solo disegno: la guida non cambia.
+    bool cieloMusica_ = false;
+    // V49 V9 scenografia (chiave config, spenta di serie): oggetti di scenario
+    // in piu' dal campo "scenografia" di livello.json. Chiave spenta = oggi.
+    bool scenografia_ = false;
+    bool scenografiaForzata_ = false; // impostaScenografia prima di init
+    std::vector<VoceScenografia> scenografiaVoci_; // voci della tappa caricata
     // V49 fondi_variabili (game/guado.cpp; fondi disegnati da render/fondi_variabili.cpp)
     bool fondiVariabili_ = false, nelGuado_ = false;
     bool fondiLastricato_ = false, fondiGuado_ = false; // sotto-chiavi di fondi_variabili (Andrea 14/12)

@@ -34,5 +34,7 @@
   "pausa_menu": false,
   "carattere_rivali": false,
   "curva_pulita": false,
-  "guida_leggibile": false
+  "guida_leggibile": false,
+  "cielo_musica": false,
+  "scenografia": false
 }

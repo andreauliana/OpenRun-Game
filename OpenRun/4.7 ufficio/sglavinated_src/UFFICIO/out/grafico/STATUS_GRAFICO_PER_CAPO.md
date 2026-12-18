@@ -1,10 +1,9 @@
-# STATUS_GRAFICO_PER_CAPO — @grafico (17/12/2026 08:31, Turno 1, V48 WG2)
+# STATUS_GRAFICO_PER_CAPO — @grafico (18/12/2026 13:30, Turno 2, V49 G3)
 
-- Stato: WG1 fatto; WG2 fermo, nessun PNG di Andrea cambiato. Gate non eseguito (17/12/2026 08:31).
-- Controllo: `python3 "UFFICIO/Dipartimento Grafico/TOOLS/vg3_controllo.py"` exit 1 (sola lettura, 17/12/2026 08:31).
-- Esito: contenuto diverso da convertire 0 (71 png piu' nuovi a pari contenuto); skyline 6/6; png_non_catalogati exit 0; raw_senza_catalogo exit 0 (155/155, 4 refs noti auto bloccata).
-- Materiali: nessuna conversione; nessuna modifica a GRAFICA/, catalogo, raw, script o codice.
-- Resta da decidere (Andrea): 2 raw lv05 senza PNG (bidone, cespuglio) e 6 PNG senza raw/non catalogati (lv05 albero_bk, cassonetto_bk, cespuglio.png.png, cespuglio_og; lv06 bidone, cespuglio_bk) — non convertiti/catalogati/rinominati/cancellati.
-- Auto giocatore: area bloccata, 5 pose *_b mancanti (Andrea), nessuna conversione.
+- Stato: G1, G2 (tutti gli oggetti ripetuti) e G3 fatti. Restano G5 (serve V8 del developer) e G4 (solo quando Andrea cambia PNG). Gate non eseguito (18/12/2026 13:30).
+- Comando: `python3 "UFFICIO/Dipartimento Grafico/TOOLS/ottimizzazioni_v49.py"` exit 0 (18/12/2026 13:30).
+- Materiali: elenco G3 in `UFFICIO/out/grafico/REVIEW_V49.md`; dettaglio del turno in `UFFICIO/out/grafico/ULTIMO_TURNO.md`.
+- Proposte, non approvate: nessuna modifica a GRAFICA/, raw o catalogo; Andrea decide su ritagli, PNG non catalogati e voci senza file.
+- Auto giocatore: area bloccata, solo segnalazioni.
 - Licenze/Sega: zero risorse esterne; zero materiale Sega.
-- Review richiesta: nessuna; attende decisione Andrea/Claude sui 6 PNG senza raw e sui 2 raw lv05 senza PNG.
+- Review richiesta: scelta di Andrea sulle proposte G2/G3.
