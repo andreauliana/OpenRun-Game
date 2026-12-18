@@ -15,3 +15,4 @@
 2026-12-18 T1(12/12)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (jr 17:44 J2 invariato, dev 14:18 V7, gf 16:46 G6). 0 CP chiudibili. Mi fermo.
 2026-12-18 T1(13/12)@capo: jr 18:15 turno vuoto (attesa dev V2), CHK auto 17:50 gate_t1 OK (non peer). Nessun cambio stato V2/V4. 0 CP chiudibili. StatI_PROPOSTI aggiornati.
 2026-12-18 T2(2/12)@capo: nuovo jr 18:32 (turno vuoto) + REVIEW_V49 18:22: V4 POSITIVA (trigger 17:26, gate_t1 jr 18:12 exit0 componenti OK). V2 resta PARZ (numeri). Aggiornati STATI_PROPOSTI/STATO/REGISTRO. 0 CP.
+2026-12-18 T2(3/12)@capo: nuovo jr 18:58 J2 V2 contatori (prova_gate carattere exit0 + smoke exit0, prova_gate.cpp). V2 PARZ (mancano 3 gare numeri+setter). Aggiornati STATI_PROPOSTI/STATO/REGISTRO/RIASSUNTO. 0 CP.
