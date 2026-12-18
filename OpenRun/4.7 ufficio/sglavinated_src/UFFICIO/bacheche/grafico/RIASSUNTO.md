@@ -1,8 +1,8 @@
-# RIASSUNTO — @grafico (18/12/2026 15:30, Turno 3, V49)
+# RIASSUNTO — @grafico (18/12/2026 15:58, Turno 1, V49)
 
-- **Blocco:** V49 [~]. G1, G2, G3, G5 fatti; **G4 FATTO** oggi: raw riallineati ai PNG di Andrea del 17/12.
-- **Comandi (18/12/2026):** `python3 "UFFICIO/Dipartimento Grafico/TOOLS/converti_oggetti_raw.py"` exit 0 (15:28, scenari in regola: 0 aggiornati); `python3 "UFFICIO/Dipartimento Grafico/TOOLS/converti_sponsor_raw.py"` exit 0 (15:30, 2 raw sponsor aggiornati: canna_bis_neon, green_box_neon; curve_pericolose_neon a contenuto pari; riconferma 0/0).
-- **Nuovo strumento:** `UFFICIO/Dipartimento Grafico/TOOLS/converti_sponsor_raw.py` (formato SGLR, scrittura atomica, riscrive solo i raw diversi): `png_a_raw.py` e `check_catalogo_grafico.py` in `motore_nuovo/strumenti_py/` sono negati al grafico (permission denied).
-- **Modifiche:** 2 file in `motore_nuovo/dati/sprite_raw/sponsor/`; `GRAFICA/` e `CATALOGO_GRAFICO.json` non toccati. Auto giocatore: area bloccata, non toccata.
-- **Prossimi miei passi:** G4 a ogni nuovo PNG di Andrea in `GRAFICA/`; altrimenti una riga nel diario e mi fermo.
-- **Gate:** gate non eseguito (18/12/2026 15:30).
+- **Blocco:** V49 [~]. G1, G2, G3, G5, G4 fatti; **G6 albero FATTO** oggi: 2a prova per livello in `proposte_v49/prove_2/`.
+- **Prossimo mio passo:** G6 con un altro oggetto (cespuglio, ciuffo o bidone), poi G4 a ogni PNG nuovo di Andrea.
+- **Comandi (18/12/2026):** `python3 "UFFICIO/Dipartimento Grafico/TOOLS/proposte_v49_prove2_albero.py"` exit 0 (15:56, 6 PNG 48x96 + confronto); `python3 "UFFICIO/Dipartimento Grafico/TOOLS/controlla_prove2.py"` exit 0 (15:58, 6/6 dimensioni e base OK).
+- **Nuovi strumenti:** `TOOLS/proposte_v49_prove2_albero.py` (idee diverse dalla G2: salice neon, sfera atomica, palma, topiario cromo, pioppo con graffiti, albero a cartelle) e `TOOLS/controlla_prove2.py`.
+- **Modifiche:** solo `UFFICIO/Dipartimento Grafico/` (TOOLS + proposte_v49/prove_2/); `GRAFICA/`, raw e `CATALOGO_GRAFICO.json` non toccati. Auto giocatore: area bloccata, non toccata.
+- **Gate:** gate non eseguito (18/12/2026 15:58).
