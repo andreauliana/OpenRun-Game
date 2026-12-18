@@ -1,5 +1,5 @@
-# STATI PROPOSTI — capo (T1 6/12, 2026-12-18, V49)
-Tappa attiva: **V49 [~]** (RICHIESTA_APERTA). Gate V49: `misura_pi` prima/dopo (p99 +0,10 ms/livello+gara), chiave spenta = `gara` IDENTICO, `ctest -j1` verde, nessuna alloc ciclo. 60 Hz. Gate non rieseguito dal capo.
+# STATI PROPOSTI — capo (T1 7/12, 2026-12-18, V49)
+Tappa attiva: **V49 [~]** (RICHIESTA_APERTA). Gate V49: `misura_pi` prima/dopo (p99 +0,10 ms/livello+gara), chiave spenta = `gara` IDENTICO, `ctest -j1` verde, nessuna alloc ciclo. 60 Hz. Gate non rieseguito dal capo (CHK auto 14:59: gate_t1 OK, non peer).
 Legacy 08/11, vocabolario, `drawPlayerCar`/pose/AUTO_GIOCATORE_* bloccati (D20 B). Sponsor solo Andrea.
 
 ## Stati checkpoint
@@ -16,7 +16,8 @@ Legacy 08/11, vocabolario, `drawPlayerCar`/pose/AUTO_GIOCATORE_* bloccati (D20 B
 - Dev `UFFICIO/out/developer/ULTIMO_TURNO.md` (18/12 14:18): V7 misura_pi 5s spenta/accesa exit 0; p99 spenta->accesa lv01 0.93->0.98, lv02 0.91->0.92, lv03 0.94->0.96, lv04 1.00->1.23, lv05 0.95->0.96, lv06 0.91->1.00, gara 1.05->1.00; lv04 ripetuto +0.04-0.06 (jitter). Carichi max 18.4ms. Gate non eseguito.
 - Dev `UFFICIO/Officina/STATUS_OFFICINA.md` (18/12 13:58): V9 `scenografia` worktree. `ctest 34/34` exit 0; `gate_t1.sh` exit 0 (6/6, ms/frame 0.607-0.664). Mancano dati G5 in livello.json + misura_pi ON+ screenshot prima/dopo.
 - Jr `UFFICIO/out/developer-junior/REVIEW_V49.md` (18/12 13:58): V9 NEG (no commit, no misura_pi prima/dopo, no screenshot prima/dopo, no dati G5). V1/V4/V5/V6 NEG; V2 NEG (mancano numeri 3 gare/profilo).
-- Grafico `UFFICIO/out/grafico/ULTIMO_TURNO.md` (18/12 14:02): G5 fatto (proposte scenografia, schema, 40 scene PNG). Nessuna modifica GRAFICA/raw/catalogo. Non peer review.
+- Grafico `UFFICIO/out/grafico/ULTIMO_TURNO.md` + `STATUS_GRAFICO_PER_CAPO.md` (18/12 15:30): G4 fatto (2 sponsor raw riallineati: canna_bis_neon, green_box_neon; `converti_sponsor_raw.py` exit 0; scenari convertiti exit 0; `GRAFICA/` e catalogo invariati). G5/G1-G3 fatti. Non peer review.
+- CHK auto (SCAMBIO_RECENTE 2026-12-18 14:59): gate_t1 OK, gate screenshot P1 OK (automatico, non peer review).
 
 ## Deleghe (ruoli 4.7 AGENTS.md)
 | Task | Responsabile | Revisore indipendente | Percorsi | Criterio completamento |
