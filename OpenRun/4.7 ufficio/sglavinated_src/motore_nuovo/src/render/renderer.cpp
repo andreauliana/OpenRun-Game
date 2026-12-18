@@ -717,6 +717,9 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
     auto cordolo = [&](bool b, u32 alt) -> u32 {
         if (cordoli_ == 1) return b ? lerpColore(alt, 0xFF000000u, 0.35f) : alt;
         if (cordoli_ == 2) return alt;
+        // V50 "righe" (Andrea 18/12): a bande come prima, ma il colore chiaro
+        // e' smorzato verso il grigio: niente bianco abbagliante, niente tinta piatta.
+        if (cordoli_ == 3) return b ? lerpColore(alt, 0xFFB8B8C4u, 0.45f) : alt;
         return b ? pal_[5] : alt;
     };
     const u32 rumbleQui = sospeso ? (band ? pal_[5] : 0xFF9A9AA6) : cordolo(band, tema_.rumbleAlt);
@@ -3280,8 +3283,15 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
         }
         if (z >= Road::Z_NEAR) spriteOrd_[nVis++] = {z, i};
     }
+    // V50 (18/12, Andrea: "elementi che sfarfallano e si trapassano" nelle gare
+    // lente): a parita' di profondita' l'ordine dipende ora dalla posizione
+    // laterale (fissa per ogni oggetto), non dall'indice nel buffer, che cambia
+    // di fotogramma in fotogramma quando entrano o escono oggetti dalla vista.
     std::sort(spriteOrd_.begin(), spriteOrd_.begin() + nVis,
-              [](const auto& a, const auto& b) { return a.first > b.first; });
+              [&sprites](const auto& a, const auto& b) {
+                  if (a.first != b.first) return a.first > b.first;
+                  return sprites[a.second].worldX < sprites[b.second].worldX;
+              });
     // projs_ e' ordinato per worldZ crescente (distanza relativa alla telecamera).
     // V48 W2 (02/12, Pi 400): spriteOrd_ e' ordinato per z decrescente, quindi il
     // lower_bound su projs_ (primo segmento con worldZ >= zRel) scorre solo
