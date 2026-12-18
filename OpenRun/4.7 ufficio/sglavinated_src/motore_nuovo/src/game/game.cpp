@@ -1168,6 +1168,8 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("coda_traffico", codaTraffico_);
         leggiSiNo("pausa_menu", pausaMenu_); // V49 V1
         leggiSiNo("carattere_rivali", carattereRivali_); // V49 V2
+        leggiSiNo("curva_pulita", curvaPulita_); // V49 V4
+        leggiSiNo("guida_leggibile", guidaLeggibile_); // V49 V5
         // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
         JsonValue vcord;
         if (jsonGet(jsonAsObject(cfg.valore()), "cordoli", vcord) && jsonIsString(vcord)) {
@@ -1249,6 +1251,8 @@ void Game::init(const std::string& livelloId) {
     sovrasterzo_ = 0.0f;
     centrifuga_ = 0.0f;
     avvisoPareggio_ = 0.0f;
+    curvaPulitaStato_ = CurvaPulitaStato{}; // V49 V4
+    guidaLeggibileStato_ = GuidaLeggibileStato{}; // V49 V5
     voceSterzoArmata_ = true;
     voceSterzoAttesaS_ = 0.0f;
     sgommataTenutaS_ = 0.0f;
@@ -2608,17 +2612,24 @@ void Game::update() {
     if (demo_) aggiornaDemo(dt); // Demo dal menu (Andrea 04/12): guida il pilota automatico
     // Pausa (Andrea 08/11): solo in gara, a corsa aperta.
     if (fasi_.attuale() == FaseId::Gara && !arrivo_ && !tempoScaduto_) {
-        if (input_.pressed & Pad::Start) startSolo_ = true;
-        if (input_.held & (Pad::B | Pad::Select)) startSolo_ = false;
-        if ((input_.released & Pad::Start) && startSolo_) {
-            if (pausaMenu_) {
-                // V49 V1 pausa_menu: Start apre la pausa (non la chiude a toggle).
-                if (!pausa_) { pausa_ = true; pausaMenuStato_ = PausaMenuStato{}; }
-                // Se gia' in pausa, la conferma la gestisce aggiornaPausaMenu sotto.
-            } else {
-                pausa_ = !pausa_;
-            }
+        if (pausaMenu_ && pausa_) {
+            // V49 V1 pausa_menu: a pausa aperta Start/A li gestisce
+            // aggiornaPausaMenu (sotto). Qui niente toggle, altrimenti il
+            // rilascio di Start riaprirebbe subito la pausa (review J2).
             startSolo_ = false;
+        } else {
+            if (input_.pressed & Pad::Start) startSolo_ = true;
+            if (input_.held & (Pad::B | Pad::Select)) startSolo_ = false;
+            if ((input_.released & Pad::Start) && startSolo_) {
+                if (pausaMenu_) {
+                    // V49 V1: Start apre la pausa (non la chiude a toggle).
+                    pausa_ = true;
+                    pausaMenuStato_ = PausaMenuStato{};
+                } else {
+                    pausa_ = !pausa_;
+                }
+                startSolo_ = false;
+            }
         }
     } else {
         pausa_ = false;
@@ -2947,6 +2958,23 @@ void Game::aggiornaGuida(f32 dt) {
             derapata_ = visivo > derapata_ ? std::min(visivo, derapata_ + dt / 0.15f)
                                            : std::max(visivo, derapata_ - dt / 0.30f);
         }
+        // V49 V5 guida_leggibile (chiave config, spenta di serie): oltre il
+        // limite prima si allarga. Il tetto all'angolo della coda lascia il
+        // muso meno tirato dentro (SOVRA_LAT) e l'auto va larga; il testacoda
+        // (angolo 1) arriva solo dopo aver insistito con sterzo e gas. Il tetto
+        // e' un massimo: peso, sovrasterzo e recupero col controsterzo restano.
+        if (guidaLeggibile_) {
+            GuidaLeggibileIngresso gl;
+            gl.guida = !arrivo_ && !inPartenza() && !playerFlipping_ && testacodaS_ <= 0.0f &&
+                       assistenzaBivio_ <= 0.0f;
+            gl.offroad = player_.offroad;
+            gl.oltreLimite = std::abs(curvaQui) * vRel * vRel > PRESA_LIMITE;
+            gl.sterzo = player_.sterzo();
+            gl.curva = curvaQui;
+            gl.gas = player_.gas();
+            const GuidaLeggibileUscita gu = aggiornaGuidaLeggibile(guidaLeggibileStato_, gl, dt);
+            sovrasterzo_ = std::clamp(sovrasterzo_, -gu.limiteAngolo, gu.limiteAngolo);
+        }
         const f32 spinta = CURVA_SPINTA_V2 * vRel * vRel * (player_.offroad ? CURVA_SPINTA_OFFROAD_FACTOR : 1.0f) *
                            (1.0f + CENTRIFUGA_EXTRA * centrifuga_);
         // Verso l'ESTERNO (Andrea 08/11): curva > 0 = curva a destra, spinge a
@@ -3200,6 +3228,20 @@ void Game::aggiornaGuida(f32 dt) {
         // rivali o cartelloni).
         if (offroadFrames_ >= (u32)(OFFROAD_CRASH_S * (f32)frequenzaHz_) && !playerFlipping_ && !playerBump_ && !arrivo_)
             ribalta();
+
+        // V49 V4 curva_pulita (chiave config, spenta di serie): un suono breve
+        // quando una curva forte e' tenuta al limite senza ciglio, fuori strada
+        // o testacoda. Solo un effetto nuovo: la guida non cambia.
+        if (curvaPulita_) {
+            CurvaPulitaIngresso ci;
+            ci.guida = !arrivo_ && !inPartenza() && !playerFlipping_ && testacodaS_ <= 0.0f;
+            ci.pulita = !player_.offroad && !player_.sulBordo && ciglioMemoriaS_ <= 0.0f;
+            ci.curva = curvaQui;
+            ci.limite = avvisoPareggio_;
+            ci.velocitaRel = vRel;
+            ci.scivolata = derapata_;
+            if (aggiornaCurvaPulita(curvaPulitaStato_, ci, dt)) mixer_.suonaCurvaPulita();
+        }
     }
 
     // 5) Personaggi/gameplay (blocco D): fatti del frame -> stato show.
@@ -3243,6 +3285,11 @@ void Game::aggiornaGuida(f32 dt) {
     mixer_.setOvattato(playerFlipping_ ? 1.0f : (player_.offroad ? 0.75f : 0.0f));
     mixer_.setSgommata(playerFlipping_ ? 0.0f : std::max({derapata_, 0.8f * pattinamento_, CURVA_STRIDIO * sgommata_,
                                                          PAREGGIO_STRIDIO * avvisoPareggio_})); // gomme che stridono in derapata
+    // V49 V5 guida_leggibile (chiave config): stridio della curva solo vicino al
+    // limite con sterzo a fondo (l'avviso del pareggio); derapata e pattinamento restano.
+    if (guidaLeggibile_)
+        mixer_.setSgommata(stridioGuidaLeggibile(CURVA_STRIDIO * sgommata_, PAREGGIO_STRIDIO * avvisoPareggio_,
+                                                derapata_, 0.8f * pattinamento_, playerFlipping_));
     // Voce dello sterzo (Andrea 18/11): insieme allo stridio, una volta per curva.
     voceSterzoAttesaS_ = std::max(0.0f, voceSterzoAttesaS_ - dt);
     if (sgommata_ < VOCE_STERZO_RIARMO) voceSterzoArmata_ = true;

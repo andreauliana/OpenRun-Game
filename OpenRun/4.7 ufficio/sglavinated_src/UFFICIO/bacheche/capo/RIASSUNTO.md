@@ -1,10 +1,11 @@
 # RIASSUNTO capo (max 12 righe)
-- Turno: 2026-12-18 T1 (1/12) V49.
+- Turno: 2026-12-18 T1 (4/12) V49.
 - Tappa attiva: V49 [~] pausa/menu, rivali con carattere, gioco, tempi, resa. Additivo dietro chiavi config. 60 Hz solo.
-- CP: 0 chiudibili. CP-002/003/004 APERTI (no review indipendente). CP-008 CHIUSO. V1/V2 NEGATIVE -> no CP.
-- Dev 18/12: V1 fatto; V2 commit 7a30e8e..1674d3f (ULTIMO_TURNO non aggiornato); V8 screenshot 6 livelli exit 0 ma solo P1 auto PPM.
-- Jr 18/12 10:10: J2 V2 NEGATIVA (7 rilievi: carogna lato/sportellata, rilassato nuvoletta, veloce/tontolone loop+segno curva, fopen/percorsoDati, numeri profilo, config, J3 non in ctest). J2 V1 NEGATIVA (2 rilievi). J1 ctest 30/30. J3 syntax ok non in ctest. J4 libretro build exit 0.
-- Grafico 17/12: WG2 fermo, vg3 exit 1 (residui decisione Andrea). G1 V49 non iniziato.
-- Deleghe: @developer fix V1+V2+completa V8+aggiorna ULTIMO_TURNO poi V3. @developer-junior re-review V1/V2 e review V8. @grafico G1.
-- Blocchi: V1/V2 J2 NEGATIVE (qualità). V8 incompleto. D21 DEF A / Q-WG1 DEF B non confermati. Pi 400 assente. §7 nessuna APERTA.
-- Prossimo: fix V1/V2 + re-review jr; poi V3. | FINITO no.
+- CP: 0 chiudibili. CP-002/003/004 APERTI. CP-008 CHIUSO.
+- Dev 18/12 11:43: V4 curva_pulita (worktree non committato) ctest 32/32, gate_t1 exit 0, gara replay IDENTICO off/on, misura_pi p99 0.93-1.13/0.89-1.07 (exit 0). V1 fix/V8 incompleto restano.
+- Jr 18/12 11:57: J2 V4 NEG (no commit/trigger/misura_pi). V2 PARZIALE (mancano numeri 3 gare/profilo). V1 NEG (fix non committato).
+- Grafico 17/12: WG2 fermo, vg3 exit 1. G1 V49 non iniziato.
+- Deleghe: @developer committare V1/V4+prove mancanti, numeri V2, poi V3/V5; @developer-junior J2 re-review V1/V2/V4/V8; @grafico G1.
+- Blocchi: V1/V4 NEG (non committati/prove). V2 PARZIALE. V8 incompleto. Nessun CP chiudibile.
+- Decisioni: D21 DEFAULT A / Q-WG1 DEFAULT B non confermati. §7 nessuna APERTA. Pi 400 assente.
+- Prossimo: re-review jr quando dev consegna V1/V2/V4 con prove; poi V3. | FINITO no.

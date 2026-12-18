@@ -3,3 +3,5 @@
 2026-12-18 T1(0/12)@capo: rilevati ULTIMO_TURNO nuovi dev V1+V8 e jr J1/J2 NEG V1/J3/J4; gf invariato. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO/RIASSUNTO. 0 CP chiudibili.
 2026-12-18 T1(1/12)@capo: jr J2 V2 NEGATIVA (7 rilievi, prova gara+misura_pi chiave spenta exit 0); V1 resta NEG; V8 incompleto. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO/RIASSUNTO. 0 CP chiudibili.
 2026-12-18 T1(2/12)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev 09:15 V8, jr 10:10 V2 NEG, gf 17/12). 0 CP chiudibili. Mi fermo.
+2026-12-18 T1(3/12)@capo: nuovi handoff dev 11:05 (V2 fix+core_pari ctest30/30, gara replay ID, misura_pi delta+0.08ms exit0) e jr 10:48 (core_pari PASS 3/3, J2 V2 re-review manca). V1 resta NEG. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO/RIASSUNTO. 0 CP chiudibili.
+2026-12-18 T1(4/12)@capo: dev 11:43 V4 curva_pulita (g_t1 exit0, ct32/32, gara replay ID, misura_pi p99 0.93-1.13/0.89-1.07) ma worktree non committato; jr 11:57 J2 V4 NEG (no commit/trigger/misura_pi). V1/V2 senza re-review. 0 CP chiudibili.

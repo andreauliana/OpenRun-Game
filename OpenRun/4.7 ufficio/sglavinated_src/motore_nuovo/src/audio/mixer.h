@@ -87,6 +87,11 @@ public:
     // Rumore che parte aperto e si chiude scendendo (0.6 s), mono, sintetizzato.
     void suonaGuado() { guadoN_ = 0; }
     static constexpr f32 GUADO_DURATA_S = 0.6f;
+    // V49 curva_pulita (Andrea 17/12): curva forte tenuta al limite senza
+    // ciglio, fuori strada o testacoda. Due note morbide che salgono (una
+    // quinta), mono, sintetizzate: solo un effetto nuovo.
+    void suonaCurvaPulita() { curvaPulitaN_ = 0; }
+    static constexpr f32 CURVA_PULITA_DURATA_S = 0.24f;
     // Musica ferma durante il conto alla rovescia: al ritorno (false) il brano
     // riparte dall'inizio, cosi' la traccia comincia insieme allo START.
     void setMusicaFerma(bool ferma) {
@@ -206,6 +211,9 @@ private:
     u16 guadoLfsr_ = 0x4E21u;   // rumore deterministico
     f32 guadoFiltro_ = 0.0f;    // passa-basso a un polo
     f32 sfxGuado();
+    // --- V49 curva pulita (Andrea 17/12) ---
+    i32 curvaPulitaN_ = -1;    // campioni dall'inizio del suono (-1 = zitto)
+    f32 sfxCurvaPulita();
 };
 
 } // namespace sgl

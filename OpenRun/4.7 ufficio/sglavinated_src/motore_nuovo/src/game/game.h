@@ -22,6 +22,8 @@
 #include "render/menu_decorato.h"     // V49 menu_decorato: sfondo con gli skyline di Andrea
 #include "game/pausa_menu.h"          // V49 V1 pausa_menu: voci CONTINUE/MENU in pausa
 #include "game/carattere_rivali.h"    // V49 V2 carattere_rivali: profili aggiuntivi
+#include "game/curva_pulita.h"        // V49 V4 curva_pulita: suono di curva tenuta al limite
+#include "game/guida_leggibile.h"     // V49 V5 guida_leggibile: stridio e testacoda leggibili
 #include <array>
 #include <map>
 #include <string>
@@ -375,6 +377,8 @@ public:
     void impostaEffettiRivali(bool e) { effettiRivali_ = e; preparaEffettiRivali(); }
     void impostaRivaleFuori(bool si) { rivaleFuori_ = si; }
     void impostaSciaVisibile(bool v) { sciaVisibile_ = v; }
+    void impostaCurvaPulita(bool c) { curvaPulita_ = c; } // V49 V4: chiave accesa senza toccare config.json
+    void impostaGuidaLeggibile(bool c) { guidaLeggibile_ = c; } // V49 V5: come la chiave
     void impostaFondiVariabili(bool f) { fondiVariabili_ = f; ren_.impostaFondiVariabili(f); }
     void impostaFondiCitta(bool lastricato, bool guado) {
         fondiLastricato_ = lastricato; fondiGuado_ = guado; ren_.impostaFondiCitta(lastricato, guado);
@@ -639,6 +643,16 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // V49 scia_visibile (game/scia_visibile.cpp)
     bool sciaVisibile_ = false, sciaSentita_ = false;
     void segnaScia();
+    // V49 V4 curva_pulita (chiave config, spenta di serie): un suono breve
+    // quando una curva forte e' tenuta al limite senza ciglio, fuori strada o
+    // testacoda. Solo un effetto nuovo: la guida non cambia.
+    bool curvaPulita_ = false;
+    CurvaPulitaStato curvaPulitaStato_;
+    // V49 V5 guida_leggibile (chiave config, spenta di serie): stridio solo
+    // vicino al limite con sterzo a fondo; oltre il limite prima si allarga e
+    // il testacoda arriva solo insistendo con sterzo e gas.
+    bool guidaLeggibile_ = false;
+    GuidaLeggibileStato guidaLeggibileStato_;
     // V49 fondi_variabili (game/guado.cpp; fondi disegnati da render/fondi_variabili.cpp)
     bool fondiVariabili_ = false, nelGuado_ = false;
     bool fondiLastricato_ = false, fondiGuado_ = false; // sotto-chiavi di fondi_variabili (Andrea 14/12)
@@ -740,6 +754,9 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     PausaMenuStato pausaMenuStato_;
 public:
     bool inPausa() const { return pausa_; }
+    // V49 V1: prova scriptata (prova_gate ... pausa). Accende la chiave
+    // pausa_menu senza toccare dati/config.json.
+    void impostaPausaMenu(bool acceso) { pausaMenu_ = acceso; }
 private:
     f32 zCorsiaIncrocio(i32 verso) const;
     i32 nSpriteTraffico_ = 0;

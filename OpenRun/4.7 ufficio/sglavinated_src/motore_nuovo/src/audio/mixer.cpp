@@ -451,6 +451,21 @@ f32 Mixer::sfxGuado() {
     return 4200.0f * guadoFiltro_ * inv;
 }
 
+// V49 curva_pulita: due note morbide che salgono (la -> mi, una quinta),
+// mono. Onda sinusoidale con attacco e rilascio brevi: nessun click ai bordi.
+f32 Mixer::sfxCurvaPulita() {
+    const f32 t = (f32)curvaPulitaN_ / (f32)sampleRate_;
+    if (++curvaPulitaN_ > (i32)(CURVA_PULITA_DURATA_S * (f32)sampleRate_)) curvaPulitaN_ = -1;
+    constexpr f32 NOTA = 0.10f;
+    const i32 k = t < NOTA ? 0 : 1;
+    const f32 tn = t - (f32)k * NOTA;
+    const f32 durata = k == 0 ? NOTA : CURVA_PULITA_DURATA_S - NOTA;
+    const f32 f = k == 0 ? 880.0f : 1318.5f;
+    const f32 onda = std::sin(2.0f * PI * f * tn);
+    const f32 inv = std::min(1.0f, tn / 0.006f) * std::min(1.0f, (durata - tn) / 0.04f);
+    return 1400.0f * onda * std::max(0.0f, inv);
+}
+
 // V47 V1: sorpasso al pelo, blip breve e leggero (effetto nuovo).
 f32 Mixer::sfxSorpasso() {
     const f32 t = (f32)sorpassoN_ / (f32)sampleRate_;
@@ -552,6 +567,7 @@ void Mixer::mix(i16* out, i32 frames, f32 engineRpm) {
         if (jingleN_ >= 0) { duck = duckJingle(); const f32 j = sfxJingleRadio(); l += j; r += j; }
         if (sciaN_ >= 0) { const f32 sc = sfxScia(); l += sc; r += sc; }
         if (guadoN_ >= 0) { const f32 sg = sfxGuado(); l += sg; r += sg; }
+        if (curvaPulitaN_ >= 0) { const f32 cp = sfxCurvaPulita(); l += cp; r += cp; }
         if (musica) {
             // Lettura del nastro con interpolazione lineare tra due campioni.
             const f32 passo = tonoT_ >= 0.0f ? rapportoTono(tonoT_) : 1.0f;

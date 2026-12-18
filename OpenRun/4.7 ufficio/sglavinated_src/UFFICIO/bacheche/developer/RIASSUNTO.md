@@ -1,8 +1,7 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 18/12/2026 09:15 (Turno 1, V49 V8 foto passaggi).
-- V1 (fatto, 09:00): `pausa_menu` (default false) + `motore_nuovo/src/game/pausa_menu.h/.cpp`; hook in game.h/game.cpp/fasi.cpp/CMakeLists.txt. Spenta=pausa identica; accesa=CONTINUE/MENU, MENU->dissolvenza menu. `run_tests.sh` exit 0 (30/30). misura_pi 5s: spenta p99 1.45-1.70 (gara 1.62) / accesa p99 1.43-3.77 (gara 2.71, jitter OS).
-- V8 (questo turno): screenshot P1 per i 6 livelli con `prova_gate ... screenshot` (exit 0 ciascuno) in `UFFICIO/Officina/Test area/v49_scene/<livello>/` (3 PPM: curva, sponsor, personaggio+fumetto). Nessun codice toccato.
-- Limite V8: il modo screenshot di prova_gate produce solo P1 automatico, non i punti mirati richiesti (entrata/uscita ponte, curve dopo ponte, bivi, incroci, entrata citta). Serve estendere prova_gate o un modo dedicato (vincolo: V8 dice "nessun codice toccato").
-- Limite V1: prova scriptata pausa->MENU non automatizzata.
-- Prossimo passo V49: estendere cattura scene per V8 (se autorizzato) oppure V2 carattere_rivali; poi V3-V6,V9,V7.
-- REGOLA BLOCCATA/D20, pose/auto giocatore, GRAFICA intoccati. Gate: non eseguito in questo turno.
+- Data/ora: 18/12/2026 12:19 (Turno 1, V49 V5 guida_leggibile).
+- V5: chiave `guida_leggibile` false di serie + modulo `game/guida_leggibile.h/.cpp`: il tetto all'angolo della coda sale solo insistendo (sterzo dentro + gas oltre il limite) -> prima si allarga, testacoda solo dopo 1.2 s; stridio di curva solo vicino al limite con sterzo a fondo. Peso, sovrasterzo e controsterzo invariati.
+- Prova: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 (32/32); `prova_gate ... guida` exit 0 (per pista spenta->accesa: testacoda 9->4 in totale, angoloMax giu' su 5 piste, piu' fuori strada); `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 GATE T1: TUTTO OK (6/6 GATE PERCORSO OK).
+- Resa: misura_pi 5 s p99 spenta 0.89-1.03 / accesa 0.90-1.18 ms (gara ripetuta accesa 1.00), entro +0.10 salvo jitter.
+- Fatto prima: V1, V8 (solo P1), V2, V3, V4. Prossimo: V6 (cielo musica).
+- REGOLA BLOCCATA/D20, pose/auto giocatore, GRAFICA intoccati.

@@ -23,6 +23,13 @@
 //                      velocita' > 0 dopo l'urto, controlli attivi entro 1.5 s;
 //                      AUTO1 J-A1: pose dell'auto - dritto, sterzo pieno sx/dx,
 //                      ribaltamento - con screenshot in Test area/auto1/)
+//                pausa (V49 V1: chiave pausa_menu - Start apre, CONTINUE/MENU
+//                       confermano, il rilascio non riapre, MENU entro 2 s)
+//                tempi (V49 V3: misura, non un gate - 3 stili di guida pulito/
+//                       medio/disordinato sulla gara SS: margine di tempo per tappa)
+//                guida (V49 V5: misura, non un gate - bot provocatore su ogni
+//                       pista, chiave guida_leggibile spenta e accesa: testacoda,
+//                       incidenti, fuori strada, velocita' media, angolo massimo)
 // Esegue la stessa simulazione 2 volte (seed e input fissi) e verifica:
 //   1. partenza: playerSpeed > 0 al frame 60 (smoke/soak)
 //   2. determinismo: frameHash identico ogni 60 frame fra run A e run B
@@ -34,9 +41,12 @@
 // Exit code: 0 OK | 1 niente partenza | 2 replay non deterministico | 3 troppo lento |
 //            4 cwd errata | 5 caso di prova non superato | 11 espansione tracciato non coerente |
 //            13 percorso poco vario o non guidabile | 14 gara a tappe non completa
+//            15 misura dei tempi non eseguita (V49 V3)
+//            16 misura della guida leggibile non eseguita (V49 V5)
 //            19 urto con avversario non superato
 //            42 personaggi e fumetti (V49 personaggi_fumetti) non superato
 //            43 rivale mandato fuori (V49 rivale_fuori) non superato
+//            44 menu pausa (V49 pausa_menu) non superato
 #include <cstdint>
 using i32 = std::int32_t;
 #include "game/game.h"
@@ -3764,6 +3774,220 @@ bool verificaGara() {
     return ok;
 }
 
+// --- V49 V3: tempi per stile di guida (misura, non cambia niente) ---
+// Tre stili (pulito, medio, disordinato) sulla stessa gara a 3 tappe (scelte SS:
+// lv_01_neon -> lv_02_atomico -> lv_04_cromo). Lo stile cambia solo il modo di
+// guidare del bot, non le regole del gioco:
+//   pulito     = molla il gas e frena in curva, tiene il centro strada;
+//   medio      = guida automatica gia' usata da `gara` (gas pieno, schiva);
+//   disordinato= gas pieno e mira che oscilla (va fuori strada e sbanda).
+// Per ogni tappa stampa il tempo residuo all'ingresso (dopo il bonus del
+// checkpoint), il margine alla fine (residuo PRIMA del bonus: se <= 0 la tappa
+// non si passa) e la durata. Serve a proporre un valore per tempo_extra_fattore
+// senza cambiarlo: decide Andrea (default = valore di oggi, 0.8).
+struct EsitoTempi {
+    std::vector<std::string> tappe;
+    std::vector<f32> ingresso; // residuo quando la tappa diventa corrente (post bonus)
+    std::vector<f32> margine;  // residuo all'ultimo frame della tappa (pre bonus)
+    std::vector<f32> durata;   // secondi passati nella tappa
+    bool partita = false;
+    bool arrivo = false;
+    bool scaduto = false;
+    u32 frame = 0;
+    u32 incidenti = 0;
+    u32 frameOffroad = 0;
+    i32 posizione = 0;
+    f32 residuoFine = 0.0f;
+    f32 zFine = 0.0f;        // posizione sul giro quando il tempo scade
+    f32 zIngresso = 0.0f;    // posizione all'ingresso della tappa corrente
+    f32 lunghezzaGiro = 0.0f; // lunghezza del giro della tappa
+    f32 velocitaFine = 0.0f;  // unita'/frame all'ultimo frame
+    f32 velocitaMedia = 0.0f; // unita'/frame medi della tappa corrente
+};
+
+EsitoTempi corriTempi(const char* stile, const char* scelte) {
+    EsitoTempi e;
+    Game game(12345u);
+    caricaSponsor(game); caricaRivali(game);
+    if (!game.avviaGara()) return e;
+    e.partita = true;
+    const std::string st(stile);
+    const f32 hz = (f32)game.frequenzaHz();
+    e.tappe.push_back(game.tappaCorrente());
+    e.ingresso.push_back(game.tempoResiduoS());
+    e.margine.push_back(0.0f);
+    e.durata.push_back(0.0f);
+    u32 frameTappa = 0;
+    bool ribaltato = false;
+    u32 rng = 0x9E3779B9u;
+    for (i32 frame = 0; frame < 15000; ++frame) {
+        const GameState& s = game.state();
+        if (s.arrivo || s.tempoScaduto) break;
+        const Road& road = game.road();
+        f32 obiettivo = 0.0f;
+        const i32 indice = s.tappa - 1;
+        const i32 lato = indice < (i32)std::strlen(scelte) && scelte[indice] == 'S' ? -1 : 1;
+        if (road.bivioAttivo() && s.latoBivio == 0 && s.playerZ > road.bivioInizioZ())
+            obiettivo = (f32)lato * Road::BIVIO_DIST;
+        for (const SpriteInstance& t : game.traffico()) {
+            const f32 dz = t.worldZ - s.playerZ;
+            if (dz > 0.0f && dz < 5000.0f && std::abs(t.worldX - s.playerX) < 380.0f)
+                obiettivo = t.worldX + (t.worldX > obiettivo ? -650.0f : 650.0f);
+        }
+        // Curva davanti (media su ~1 s di strada): 0.45-0.85 sono le curve vere.
+        f32 curvaDavanti = 0.0f;
+        for (i32 k = 0; k < 5; ++k) curvaDavanti += road.curvaAt(s.playerZ + (f32)k * 400.0f);
+        curvaDavanti /= 5.0f;
+        Pad pad;
+        pad.held = (u64)Pad::A;
+        if (st == "pulito") {
+            if (std::fabs(curvaDavanti) > 0.60f && s.playerSpeed > 300.0f) pad.held &= ~(u64)Pad::A; // molla il gas in curva
+            if (std::fabs(curvaDavanti) > 0.80f && s.playerSpeed > 450.0f) pad.held |= (u64)Pad::Down;
+            if (s.playerX > obiettivo + 60.0f) pad.held |= (u64)Pad::Left;
+            else if (s.playerX < obiettivo - 60.0f) pad.held |= (u64)Pad::Right;
+        } else if (st == "disordinato") {
+            rng = rng * 1664525u + 1013904223u;
+            f32 mira = (f32)((rng >> 8) % 1400u) - 700.0f; // mira che salta: fuori strada e sbanda
+            if (road.bivioAttivo() && s.latoBivio == 0 && s.playerZ > road.bivioInizioZ())
+                mira = obiettivo; // al bivio segue la scelta, come gli altri stili
+            if (s.playerX > mira + 160.0f) pad.held |= (u64)Pad::Left;
+            else if (s.playerX < mira - 160.0f) pad.held |= (u64)Pad::Right;
+        } else {
+            if (s.playerX > obiettivo + 120.0f) pad.held |= (u64)Pad::Left;
+            else if (s.playerX < obiettivo - 120.0f) pad.held |= (u64)Pad::Right;
+        }
+        const f32 prima = game.tempoResiduoS();
+        game.setInput(pad);
+        game.update();
+        ++frameTappa;
+        if (game.state().playerFlipping && !ribaltato) ++e.incidenti;
+        ribaltato = game.state().playerFlipping;
+        if (game.state().playerOffroad) ++e.frameOffroad;
+        if (game.tappaCorrente() != e.tappe.back()) {
+            e.margine.back() = prima; // residuo prima del bonus: margine della tappa
+            e.durata.back() = (f32)frameTappa / hz;
+            e.tappe.push_back(game.tappaCorrente());
+            e.ingresso.push_back(game.tempoResiduoS());
+            e.zIngresso = game.state().playerZ;
+            e.margine.push_back(0.0f);
+            e.durata.push_back(0.0f);
+            frameTappa = 0;
+        }
+    }
+    e.arrivo = game.state().arrivo;
+    e.scaduto = game.state().tempoScaduto;
+    e.margine.back() = game.tempoResiduoS();
+    e.durata.back() = (f32)frameTappa / hz;
+    e.residuoFine = game.tempoResiduoS();
+    e.zFine = game.state().playerZ;
+    e.lunghezzaGiro = (f32)game.road().totalLength();
+    e.velocitaFine = game.state().playerSpeed;
+    e.velocitaMedia = e.durata.back() > 0.0f ? (e.zFine - e.zIngresso) / (e.durata.back() * hz) : 0.0f;
+    e.frame = game.state().frameGara;
+    e.posizione = game.state().posizione;
+    return e;
+}
+
+bool verificaTempi() {
+    const char* stili[] = {"pulito", "medio", "disordinato"};
+    bool ok = true;
+    for (const char* stile : stili) {
+        const EsitoTempi e = corriTempi(stile, "SS");
+        if (!e.partita) { std::printf("tempi %s: FALLITO avvio gara\n", stile); ok = false; continue; }
+        for (size_t i = 0; i < e.tappe.size(); ++i) {
+            const bool ultima = i + 1 == e.tappe.size();
+            const char* nota = ultima ? (e.arrivo ? " (arrivo)" : (e.scaduto ? " (TIME UP)" : " (in corso)")) : "";
+            std::printf("tempi %s: tappa %d %s: ingresso %.1f s, margine %+.1f s, durata %.1f s%s\n",
+                        stile, (int)i + 1, e.tappe[i].c_str(), e.ingresso[i], e.margine[i], e.durata[i], nota);
+        }
+        std::printf("tempi %s: totale %.1f s (gara), posizione %d/8, incidenti %u, offroad %u frame, %s\n",
+                    stile, (f32)e.frame / 60.0f, e.posizione, e.incidenti, e.frameOffroad,
+                    e.arrivo ? "ARRIVO" : (e.scaduto ? "TIME UP" : "non finita"));
+        if (e.scaduto) {
+            const f32 restanti = e.lunghezzaGiro - e.zFine;
+            // Velocita' media della tappa, non quella dell'istante: dopo un
+            // incidente l'auto e' ferma e la stima sarebbe 0.
+            const f32 stima = e.velocitaFine > 1.0f ? restanti / e.velocitaFine
+                             : (e.velocitaMedia > 1.0f ? restanti / e.velocitaMedia : 0.0f);
+            std::printf("tempi %s: al TIME UP z %.0f/%.0f (%.0f%%), velocita' %.0f/frame (media %.0f), stima %.1f s per il checkpoint\n",
+                        stile, e.zFine, e.lunghezzaGiro, 100.0f * e.zFine / e.lunghezzaGiro, e.velocitaFine, e.velocitaMedia, stima);
+        }
+    }
+    return ok;
+}
+
+// --- V49 V5: guida leggibile, numeri prima/dopo per pista (misura) ---
+// Stesso bot provocatore su ogni livello, chiave spenta e accesa: gas pieno e
+// sterzo pieno DENTRO ogni curva vera (e' cosi' che la coda parte), centro
+// strada nei rettilinei. Conta testacoda, incidenti, frame fuori strada,
+// velocita' media, massimo angolo della coda e quando arriva il primo testacoda.
+// Serve al confronto con il "Riferimento di guida" (REGOLE_AUTO_GIOCATORE.md):
+// lo stridio e' un avviso vicino al limite, il testacoda arriva solo insistendo.
+struct EsitoGuida {
+    u32 testacoda = 0, incidenti = 0, frameOffroad = 0, frame = 0;
+    f32 velocitaMedia = 0.0f;
+    f32 angoloMax = 0.0f;
+    f32 secondiPrimoTestacoda = -1.0f;
+};
+
+EsitoGuida corriGuida(const char* livello, bool leggibile) {
+    EsitoGuida e;
+    Game game(12345u);
+    game.init(livello);
+    game.impostaGuidaLeggibile(leggibile); // chiave accesa senza toccare dati/config.json
+    const f32 hz = (f32)game.frequenzaHz();
+    const i32 frameTot = (i32)(45.0f * hz); // ~45 s: un giro di pista
+    bool testacodaPrima = false, flippingPrima = false;
+    f32 sommaVelocita = 0.0f;
+    for (i32 frame = 0; frame < frameTot; ++frame) {
+        const GameState& s = game.state();
+        const Road& road = game.road();
+        f32 curvaDavanti = 0.0f;
+        for (i32 k = 0; k < 5; ++k) curvaDavanti += road.curvaAt(s.playerZ + (f32)k * 400.0f);
+        curvaDavanti /= 5.0f;
+        Pad pad;
+        pad.held = (u64)Pad::A; // gas pieno
+        if (std::fabs(curvaDavanti) > 0.45f) {
+            // Sterzo pieno dentro la curva: e' cosi' che la coda parte.
+            pad.held |= (u64)(curvaDavanti > 0.0f ? Pad::Right : Pad::Left);
+        } else if (s.playerX > 120.0f) {
+            pad.held |= (u64)Pad::Left;
+        } else if (s.playerX < -120.0f) {
+            pad.held |= (u64)Pad::Right;
+        }
+        game.setInput(pad);
+        game.update();
+        ++e.frame;
+        const bool testaOra = game.testacoda();
+        if (testaOra && !testacodaPrima) {
+            ++e.testacoda;
+            if (e.secondiPrimoTestacoda < 0.0f) e.secondiPrimoTestacoda = (f32)frame / hz;
+        }
+        testacodaPrima = testaOra;
+        if (s.playerFlipping && !flippingPrima) ++e.incidenti;
+        flippingPrima = s.playerFlipping;
+        if (s.playerOffroad) ++e.frameOffroad;
+        sommaVelocita += s.playerSpeed;
+        e.angoloMax = std::max(e.angoloMax, std::fabs(game.sovrasterzo()));
+    }
+    e.velocitaMedia = e.frame > 0 ? sommaVelocita / (f32)e.frame : 0.0f;
+    return e;
+}
+
+bool verificaGuidaLeggibile() {
+    const char* livelli[] = {"lv_01_neon", "lv_02_atomico", "lv_03_foglie",
+                             "lv_04_cromo", "lv_05_spray", "lv_06_desktop"};
+    for (const char* lv : livelli) {
+        const EsitoGuida a = corriGuida(lv, false);
+        const EsitoGuida b = corriGuida(lv, true);
+        std::printf("guida %s: spenta testacoda %u incidenti %u offroad %u frame vmedia %.0f angoloMax %.2f primoTestacoda %.2f s\n",
+                    lv, a.testacoda, a.incidenti, a.frameOffroad, a.velocitaMedia, a.angoloMax, a.secondiPrimoTestacoda);
+        std::printf("guida %s: accesa testacoda %u incidenti %u offroad %u frame vmedia %.0f angoloMax %.2f primoTestacoda %.2f s\n",
+                    lv, b.testacoda, b.incidenti, b.frameOffroad, b.velocitaMedia, b.angoloMax, b.secondiPrimoTestacoda);
+    }
+    return true;
+}
+
 // --- Test espansione tracciato: carica ogni livello, legge il campo "tracciato"
 // --- di livello.json, somma le lunghezze dei tratti da tratti.json e verifica
 // --- che l'espansione (road().segments()) sia un multiplo esatto di quella somma
@@ -4906,6 +5130,54 @@ static bool verificaPersonaggiFumetti(const std::string& outDir) {
 //    subito dopo; 2) il pilota automatico avanza davvero; 3) un tasto chiude
 //    la demo e torna al menu entro 1 s senza avviare una gara; 4) lasciata
 //    andare, la demo torna al menu da sola; mai i risultati (niente salvataggi).
+// --- V49 V1 (chiave pausa_menu): prova scriptata pausa -> CONTINUE / MENU ---
+// Start apre la pausa; a pausa aperta Start/A confermano la voce scelta e il
+// loro rilascio NON deve riaprire la pausa (bug segnalato dalla review J2).
+// Con MENU la dissolvenza deve portare al Menu entro 2 s.
+static bool verificaPausaMenu(const std::string& outDir) {
+    std::filesystem::create_directories(outDir);
+    Game game(12345u);
+    caricaSponsor(game); caricaRivali(game);
+    if (!game.avviaGara()) { std::printf("pausa: FALLITO (avviaGara)\n"); return false; }
+    game.impostaPausaMenu(true); // chiave accesa senza toccare dati/config.json
+    const i32 hz = game.frequenzaHz();
+    auto passo = [&](u64 held, u64 pressed, u64 released) {
+        Pad pad{};
+        pad.held = held; pad.pressed = pressed; pad.released = released;
+        game.setInput(pad);
+        game.update();
+        game.render();
+    };
+    bool ok = true;
+    for (i32 k = 0; k < hz; ++k) passo(Pad::A, 0, 0); // gara avviata e in movimento
+    // 1) Start apre la pausa (al rilascio, come oggi).
+    passo(Pad::Start, Pad::Start, 0);
+    passo(0, 0, Pad::Start);
+    if (!game.inPausa()) { std::printf("pausa: FALLITO (Start non apre la pausa)\n"); ok = false; }
+    // 2) CONTINUE: Start conferma; il rilascio non riapre la pausa.
+    passo(Pad::Start, Pad::Start, 0);
+    passo(0, 0, Pad::Start);
+    if (game.inPausa()) { std::printf("pausa: FALLITO (CONTINUE: il rilascio di Start riapre)\n"); ok = false; }
+    // 3) Riapre, giu' -> MENU, Start conferma.
+    passo(Pad::Start, Pad::Start, 0);
+    passo(0, 0, Pad::Start);
+    passo(Pad::Down, Pad::Down, 0);
+    passo(0, 0, 0);
+    salvaPPM(outDir + "/pausa_menu.ppm", game.fb().data(), Framebuffer::WIDTH, Framebuffer::HEIGHT);
+    passo(Pad::Start, Pad::Start, 0);
+    passo(0, 0, Pad::Start); // rilascio: non deve riaprire ne' fermare la dissolvenza
+    if (game.inPausa()) { std::printf("pausa: FALLITO (MENU: il rilascio di Start riapre)\n"); ok = false; }
+    // 4) Il Menu arriva entro 2 s.
+    const i32 tetto = 2 * hz;
+    i32 frame = 0;
+    while (frame < tetto && game.faseCorrente() != FaseId::Menu) { passo(0, 0, 0); ++frame; }
+    const bool alMenu = game.faseCorrente() == FaseId::Menu;
+    std::printf("pausa: menu raggiunto in %d frame su %d | %s\n", frame, tetto, alMenu ? "OK" : "FALLITO");
+    ok = ok && alMenu;
+    salvaPPM(outDir + "/pausa_menu_dopo.ppm", game.fb().data(), Framebuffer::WIDTH, Framebuffer::HEIGHT);
+    return ok;
+}
+
 static bool verificaDemo(const std::string& outDir) {
     std::filesystem::create_directories(outDir);
     Game game(12345u);
@@ -4973,7 +5245,7 @@ int main(int argc, char** argv) {
     // "--help" & co. are not an output folder (an agent created "--help/" by mistake).
     if (argc > 1 && argv[1][0] == '-') {
         std::printf("uso: prova_gate [cartella_out=UFFICIO/out/debugger] [livello=lv_01_neon] [modo=smoke] [hz=60]\n");
-        std::printf("modi: smoke percorso gara curve sterzo crash accelerazione screenshot pali sportellata frequenza frequenza_confronto soak motore json replay crt partenza paesaggio personaggi\n");
+        std::printf("modi: smoke percorso gara curve sterzo crash accelerazione screenshot pali sportellata frequenza frequenza_confronto soak motore json replay crt partenza paesaggio personaggi pausa tempi guida\n");
         return 0;
     }
     const std::string outDir = argc > 1 ? argv[1] : "UFFICIO/out/debugger";
@@ -4992,6 +5264,20 @@ int main(int argc, char** argv) {
         const bool ok = verificaGara();
         std::printf("%s\n", ok ? "GATE GARA OK" : "FALLITO: gara a tappe non completa");
         return ok ? 0 : 14;
+    }
+
+    if (modo == "tempi") {
+        // V49 V3: misura (non un gate) - margini di tempo per 3 stili di guida.
+        const bool ok = verificaTempi();
+        std::printf("%s\n", ok ? "MISURA TEMPI OK" : "FALLITO: tempi non misurati");
+        return ok ? 0 : 15;
+    }
+
+    if (modo == "guida") {
+        // V49 V5: misura (non un gate) - numeri prima/dopo per pista.
+        const bool ok = verificaGuidaLeggibile();
+        std::printf("%s\n", ok ? "MISURA GUIDA LEGGIBILE OK" : "FALLITO: guida non misurata");
+        return ok ? 0 : 16;
     }
 
     if (modo == "percorso") {
@@ -5201,6 +5487,12 @@ int main(int argc, char** argv) {
         const bool ok = verificaDemo(outDir);
         std::printf("%s\n", ok ? "GATE DEMO OK" : "FALLITO: demo dal menu non verificata");
         return ok ? 0 : 41;
+    }
+
+    if (modo == "pausa") {
+        const bool ok = verificaPausaMenu(outDir);
+        std::printf("%s\n", ok ? "GATE PAUSA OK" : "FALLITO: menu pausa non verificato");
+        return ok ? 0 : 44;
     }
 
     if (modo == "tratti") {
