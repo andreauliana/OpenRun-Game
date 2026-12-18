@@ -44,7 +44,7 @@ struct CRInput {
     float x = 0.0f;           // laterale corrente del rivale
     float passo = 0.0f;
     float passoMax = 0.0f;
-    float curva = 0.0f;       // |curvatura| del tratto corrente
+    float curva = 0.0f;       // curvatura con segno del tratto corrente (+ = destra)
     bool inGioco = true;      // non KO / incidente / sbandata / errore curva
     unsigned dado = 0;        // seme deterministico (frame, rivale, seed)
 };

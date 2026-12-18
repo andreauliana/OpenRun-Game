@@ -2,8 +2,9 @@
 """G2 V49 - albero alternativo, una variante per livello (48x96).
 
 Legge in sola lettura i PNG oggetti di GRAFICA/scenari/<livello>/oggetti/:
-la palette dell'albero viene dal suo obj_albero.png, l'accento dal colore piu'
-saturo del livello. Disegna una variante e salva:
+chioma e tronco vengono dai colori del suo obj_albero.png separati per tinta,
+l'accento da un colore del livello non gia' usato dall'albero. Disegna una
+variante e salva:
   UFFICIO/Dipartimento Grafico/proposte_v49/<livello>/obj_albero_alt.png
   UFFICIO/Dipartimento Grafico/proposte_v49/confronto_albero.png
 Sono PROPOSTE: non tocca GRAFICA/ e non scrive .sglraw.
@@ -49,27 +50,56 @@ def colori_png(png):
     return [col for col, _ in conta.most_common(16)]
 
 
+def e_marrone(c):
+    r, g, b = c[:3]
+    return r >= g >= b and r > 40 and r - b >= 12
+
+
 def ruoli(cartella):
-    """Palette dell'albero per i toni; accento dal colore piu' saturo del livello."""
-    propria = sorted(set(colori_png(cartella / "obj_albero.png")), key=luminanza)
-    n = len(propria)
-
-    def at(i):
-        return propria[max(0, min(n - 1, i))]
-
+    """Chioma e tronco dai colori principali, separati per tinta; accento dal livello."""
+    propria = colori_png(cartella / "obj_albero.png")
+    principale = propria[:8]
+    tronco = [c for c in principale if e_marrone(c)]
+    chioma = [c for c in principale if c not in tronco and saturazione(c) >= 20]
+    if len(chioma) < 3:
+        chioma = [c for c in principale if c not in tronco]
+    if len(chioma) < 3:  # albero secco: qualche tono di foglia viene dal tronco chiaro
+        chioma = sorted(set(chioma + tronco[-2:]), key=luminanza)
+    if not tronco:
+        tronco = chioma
+    chioma = sorted(chioma, key=luminanza)
+    tronco = sorted(tronco, key=luminanza)
+    medio = min(chioma, key=lambda c: principale.index(c) if c in principale else 99)
     colori_livello = []
     for png in sorted(cartella.glob("*.png")):
         colori_livello.extend(colori_png(png))
-    accento = max(colori_livello, key=saturazione)
-    if saturazione(at(n - 1)) > saturazione(accento):
-        accento = at(n - 1)
+    accenti = [c for c in colori_livello if c not in principale]
+    fuori = [c for c in propria if c not in chioma and c not in tronco]
+    accento = None
+    if fuori and saturazione(max(fuori, key=saturazione)) >= 40:
+        accento = max(fuori, key=saturazione)
+    if accento is None:
+        accento = max(accenti or colori_livello, key=saturazione)
+
+    def e_verde(c):
+        rosso, verde, blu = c[:3]
+        return verde > rosso + 20 and verde > blu + 20
+
+    non_verdi = [c for c in colori_livello if not e_verde(c)]
+
+    def punteggio_caldo(c):
+        rosso, verde, _blu = c[:3]
+        return (saturazione(c) >= 40, rosso - verde, saturazione(c))
+
+    caldo = max(non_verdi or colori_livello, key=punteggio_caldo)
     return {
-        "cont": at(0),
-        "scuro": at(max(1, n // 4)),
-        "medio": at(n // 2),
-        "chiaro": at(n - 2),
-        "lume": at(n - 1),
+        "cont": min(propria, key=luminanza),
+        "lume": max(propria, key=luminanza),
+        "chioma": chioma,
+        "medio": medio,
+        "tronco": tronco,
         "accento": accento,
+        "caldo": caldo,
     }
 
 
@@ -124,45 +154,57 @@ class Tela:
                         break
 
 
+def toni(r):
+    ch, tr = r["chioma"], r["tronco"]
+    return (
+        ch[0],
+        r["medio"],
+        ch[-1],
+        tr[0],
+        tr[-1],
+    )
+
+
 # --- una variante per livello --------------------------------------------
 
 
 def albero_neon(r):
-    """Palma neon: tronco ad anelli curvato, fronde piene con punte luminose."""
+    """Palma neon: tronco ad anelli curvato, corona di fronde frastagliate."""
     t = Tela(48, 96)
-    scuro, medio, chiaro = r["scuro"], r["medio"], r["chiaro"]
+    scuro, medio, chiaro, tr, trc = toni(r)
     for y in range(28, 96):
         f = (96 - y) / 68
         x = 27 - int(6 * f * f)
-        t.rett(x - 3, y, x + 4, y + 1, scuro)
-        t.rett(x - 1, y, x + 2, y + 1, medio)
+        t.rett(x - 3, y, x + 4, y + 1, tr)
+        t.p(x + 4, y, trc)
         if y % 6 == 0:
-            t.rett(x - 3, y, x + 4, y + 1, chiaro)
-        t.p(x + 4, y, r["cont"])
+            t.rett(x - 3, y, x + 4, y + 1, scuro)
     cx, cy = 21, 28
-    fronde = ((-24, -3), (-18, -9), (-10, -14), (-2, -16), (7, -14), (15, -9), (21, -2), (24, 6))
+    fronde = ((-22, 3), (-19, -5), (-13, -12), (-6, -16), (2, -17), (10, -13), (17, -7), (22, 0), (22, 8))
     for dx, dy in fronde:
-        for k in range(24):
-            f = k / 23
-            x = cx + dx * f
-            y = cy + dy * f + 17 * f * f
+        for k in range(23):
+            f = k / 22
+            x = int(cx + dx * f)
+            y = int(cy + dy * f + 9 * f * f)
             sp = max(1, int(round(5 * (1 - f) + 1)))
-            t.rett(int(x) - sp // 2, int(y), int(x) - sp // 2 + sp, int(y) + 2, medio)
-            t.rett(int(x) - sp // 2, int(y) + 2, int(x) - sp // 2 + sp, int(y) + 3, scuro)
+            t.rett(x, y, x + sp, y + 1, medio)
+            t.p(x + (0 if k % 2 else sp - 1), y + 1, scuro)
             if k % 3 == 0:
-                t.p(int(x), int(y) - 1, chiaro)
-    t.ellisse(cx + 3, cy + 2, 5, 4, scuro)
-    t.p(cx, cy + 5, chiaro)
-    t.p(cx + 6, cy + 5, chiaro)
+                t.p(x + sp // 2, y - 1, chiaro)
+    t.ellisse(cx + 2, cy + 2, 5, 4, scuro)
+    t.ellisse(cx, cy + 4, 2, 2, tr)
+    t.ellisse(cx + 5, cy + 5, 2, 2, tr)
+    for x, y in ((cx - 18, cy + 4), (cx - 10, cy - 10), (cx + 16, cy - 6), (cx + 22, cy + 3)):
+        t.p(x, y, r["caldo"])
     t.contorno(r["cont"])
     return t
 
 
 def albero_atomico(r):
-    """Saguaro con tre braccia, coste, spine e fiore in cima."""
+    """Saguaro con braccia arrotondate, coste, spine e fiore in cima."""
     t = Tela(48, 96)
-    scuro, medio, chiaro = r["scuro"], r["medio"], r["chiaro"]
-    acc = r["accento"]
+    scuro, medio, chiaro, tr, trc = toni(r)
+    acc = r["caldo"]
     t.rett(18, 22, 31, 96, medio)
     t.rett(18, 22, 21, 96, scuro)
     t.rett(29, 24, 31, 96, chiaro)
@@ -173,6 +215,7 @@ def albero_atomico(r):
         t.rett(x0, y0, x0 + 9, y1, medio)
         t.rett(x0, y0, x0 + 2, y1, scuro)
         t.ellisse(x0 + 4, y0, 4, 3, medio)
+        t.ellisse(x0 + 3, y0 - 1, 2, 2, chiaro)
     t.rett(5, 56, 19, 62, medio)
     t.rett(5, 59, 19, 62, scuro)
     t.rett(30, 50, 44, 56, medio)
@@ -186,6 +229,7 @@ def albero_atomico(r):
     t.ellisse(24, 13, 5, 4, acc)
     t.ellisse(24, 13, 2, 2, chiaro)
     t.ellisse(11, 33, 3, 3, acc)
+    t.p(11, 33, chiaro)
     t.contorno(r["cont"])
     return t
 
@@ -193,11 +237,11 @@ def albero_atomico(r):
 def albero_foglie(r):
     """Albero tondo pieno con frutti e liana, pochi toni netti."""
     t = Tela(48, 96)
-    scuro, medio, chiaro = r["scuro"], r["medio"], r["chiaro"]
-    tr = r["cont"]
-    t.rett(21, 54, 28, 96, tr)
-    t.rett(22, 54, 25, 96, medio)
-    t.ellisse(24, 93, 12, 3, tr)
+    scuro, medio, chiaro, tr, trc = toni(r)
+    t.rett(21, 54, 28, 96, r["cont"])
+    t.rett(22, 54, 26, 96, tr)
+    t.rett(22, 54, 24, 96, trc)
+    t.ellisse(24, 93, 12, 3, r["cont"])
     clumps = ((24, 26, 19), (12, 40, 10), (37, 40, 10), (24, 12, 11), (16, 20, 12), (33, 21, 13))
     for cx, cy, rr in clumps:
         t.ellisse(cx, cy, rr, rr * 0.9, scuro)
@@ -212,7 +256,7 @@ def albero_foglie(r):
     for x, y in ((14, 30), (22, 18), (31, 25), (35, 35), (18, 38)):
         t.ellisse(x, y, 2, 2, r["accento"])
     for y in range(40, 68):
-        t.p(32 + (1 if y > 54 else 0), y, tr)
+        t.p(32 + (1 if y > 54 else 0), y, r["cont"])
     for x, y in ((31, 47), (33, 53), (31, 60)):
         t.p(x, y, medio)
     t.contorno(r["cont"])
@@ -222,11 +266,11 @@ def albero_foglie(r):
 def albero_cromo(r):
     """Conifera cromata a piani con lama di luce centrale e base neon."""
     t = Tela(48, 96)
-    scuro, medio, chiaro = r["scuro"], r["medio"], r["chiaro"]
+    scuro, medio, chiaro, tr, trc = toni(r)
     acc = r["accento"]
     t.rett(21, 70, 27, 96, r["cont"])
-    t.rett(22, 70, 25, 96, medio)
-    t.rett(22, 70, 23, 96, chiaro)
+    t.rett(22, 70, 25, 96, tr)
+    t.rett(22, 70, 23, 96, trc)
     piani = ((4, 22, 8), (20, 40, 13), (38, 60, 18), (56, 78, 22))
     for y0, y1, raggio in piani:
         for y in range(y0, y1):
@@ -249,19 +293,18 @@ def albero_cromo(r):
 def albero_spray(r):
     """Albero secco urbano: tronco storto, corvo, targa verniciata, foglie rade."""
     t = Tela(48, 96)
-    scuro, medio, chiaro = r["scuro"], r["medio"], r["chiaro"]
-    tr = r["cont"]
+    scuro, medio, chiaro, tr, trc = toni(r)
     nodi = ((25, 96), (22, 66), (27, 44), (23, 26), (26, 10))
     for (x0, y0), (x1, y1) in zip(nodi, nodi[1:]):
-        t.linea(x0, y0, x1, y1, tr, 6)
-        t.linea(x0 - 1, y0, x1 - 1, y1, medio, 3)
-        t.linea(x0 - 2, y0, x1 - 2, y1, chiaro, 1)
+        t.linea(x0, y0, x1, y1, r["cont"], 6)
+        t.linea(x0 - 1, y0, x1 - 1, y1, tr, 3)
+        t.linea(x0 - 2, y0, x1 - 2, y1, trc, 1)
     rami = ((25, 60, 5, 46), (25, 52, 43, 42), (26, 42, 7, 26),
             (24, 34, 41, 20), (24, 25, 13, 7), (27, 36, 32, 30))
     for x0, y0, x1, y1 in rami:
-        t.linea(x0, y0, x1, y1, tr, 4)
-        t.linea(x0, y0 - 1, x1, y1 - 1, medio, 2)
-        t.linea(x0, y0 - 2, x1, y1 - 2, chiaro, 1)
+        t.linea(x0, y0, x1, y1, r["cont"], 4)
+        t.linea(x0, y0 - 1, x1, y1 - 1, tr, 2)
+        t.linea(x0, y0 - 2, x1, y1 - 2, trc, 1)
         t.ellisse(x1, y1, 3, 2, medio)
         t.p(x1 - 1, y1 - 1, chiaro)
     for x, y in ((8, 30), (14, 12), (36, 20), (40, 44), (18, 20), (30, 32)):
@@ -269,8 +312,8 @@ def albero_spray(r):
     t.rett(20, 70, 30, 77, r["accento"])
     t.rett(21, 71, 23, 74, chiaro)
     t.rett(26, 74, 29, 76, scuro)
-    t.ellisse(37, 41, 3, 2, tr)
-    t.p(40, 40, tr)
+    t.ellisse(37, 41, 3, 2, r["cont"])
+    t.p(40, 40, r["cont"])
     t.p(36, 39, scuro)
     t.contorno(r["cont"])
     return t
@@ -279,19 +322,19 @@ def albero_spray(r):
 def albero_desktop(r):
     """Albero icona stile sistema operativo: contorno netto, tinte piatte."""
     t = Tela(48, 96)
-    scuro, medio, chiaro = r["scuro"], r["medio"], r["chiaro"]
-    tr = r["cont"]
-    t.rett(19, 52, 29, 96, tr)
-    t.rett(20, 52, 25, 96, medio)
-    t.rett(20, 52, 22, 96, chiaro)
-    t.rett(17, 92, 33, 96, tr)
+    scuro, medio, chiaro, tr, _ = toni(r)
+    trc = tr[len(tr) // 2]
+    t.rett(19, 52, 29, 96, r["cont"])
+    t.rett(20, 52, 25, 96, tr)
+    t.rett(20, 52, 22, 96, trc)
+    t.rett(17, 92, 33, 96, r["cont"])
     for cx, cy, rr in ((24, 28, 20), (13, 41, 10), (35, 40, 10), (24, 12, 11)):
-        t.ellisse(cx, cy, rr, rr * 0.92, tr)
+        t.ellisse(cx, cy, rr, rr * 0.92, r["cont"])
     for cx, cy, rr in ((24, 28, 18), (13, 40, 8), (35, 39, 8), (24, 12, 9)):
         t.ellisse(cx, cy, rr, rr * 0.9, medio)
     for cx, cy, rr in ((18, 20, 10), (11, 35, 5), (29, 16, 6), (24, 7, 5)):
         t.ellisse(cx, cy, rr, rr * 0.85, chiaro)
-    for y in range(28, 48):
+    for y in range(30, 48):
         for x in range(10, 42):
             if t.px[x, y] == medio and (x + y) % 2 == 0 and y > 34:
                 t.px[x, y] = scuro

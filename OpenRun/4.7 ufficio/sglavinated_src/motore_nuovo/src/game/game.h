@@ -627,8 +627,10 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // dell'obiettivo laterale/passo dei rivali, mai dell'auto del giocatore.
     bool carattereRivali_ = false;
     CarattereRivaliStato carattereCR_;
+    Sprite nuvolaCR_; // V49 V2: nuvoletta dal finestrino del rilassato (segnaposto)
     void preparaCarattereRivali(const char* const* nomi, int n);
     void aggiornaCarattereRivaliV2(f32 dt);
+    void aggiungiCarattereRivali();
     void stampaContatoriCarattere() const;
     // V49 rivale_fuori (game/rivali_sfida.cpp)
     bool rivaleFuori_ = false;

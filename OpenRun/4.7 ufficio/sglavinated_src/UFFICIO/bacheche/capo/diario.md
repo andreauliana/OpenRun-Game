@@ -2,3 +2,4 @@
 2026-12-18 T1(0/12)@capo: V49 [~] attivo; nessun ULTIMO_TURNO nuovo (dev 17/12 V48, jr 14/12 V48, gf 17/12 V48), nessun gate nuovo, nessun passo che cambia stato. CHK auto 16-17/12 non peer. Nessuna azione; mi fermo.
 2026-12-18 T1(0/12)@capo: rilevati ULTIMO_TURNO nuovi dev V1+V8 e jr J1/J2 NEG V1/J3/J4; gf invariato. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO/RIASSUNTO. 0 CP chiudibili.
 2026-12-18 T1(1/12)@capo: jr J2 V2 NEGATIVA (7 rilievi, prova gara+misura_pi chiave spenta exit 0); V1 resta NEG; V8 incompleto. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO/RIASSUNTO. 0 CP chiudibili.
+2026-12-18 T1(2/12)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev 09:15 V8, jr 10:10 V2 NEG, gf 17/12). 0 CP chiudibili. Mi fermo.
