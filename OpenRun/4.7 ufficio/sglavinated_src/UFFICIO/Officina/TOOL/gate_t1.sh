@@ -16,7 +16,7 @@ BUILD_DIR="UFFICIO/Officina/build"
 . ./UFFICIO/Officina/TOOL/prepara_build.sh 2>> "$LOG"
 
 echo "== configurazione (cmake)"
-cmake -S motore_nuovo -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release >> "$LOG" 2>&1 || {
+cmake -S motore_nuovo -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release -DBUILD_LIBRETRO=OFF >> "$LOG" 2>&1 || {
   echo "CMAKE CONFIGURE FALLITO (exit 10). Ultime righe di $LOG:"; tail -n 15 "$LOG"; exit 10; }
 
 echo "== compilazione (cmake --build)"
