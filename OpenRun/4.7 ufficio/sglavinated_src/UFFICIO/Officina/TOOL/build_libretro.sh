@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: MIT
 # Compila il core libretro (target sglavinated_libretro) per il blocco V6.
 # Uso: sh UFFICIO/Officina/TOOL/build_libretro.sh
-# Env opzionale: BUILD_DIR (predefinita UFFICIO/Officina/build_libretro).
-# UFFICIO/Officina/build e' riservata ai test macOS (runner, ctest, gate): il core
-# RetroPie va in una cartella sua, cosi' non cambia la cache CMake dei test Mac.
+# Env opzionale: BUILD_DIR (predefinita UFFICIO/Officina/build_libretro, separata:
+# mai la build standard, altrimenti BUILD_LIBRETRO=ON resta nella sua cache e il
+# core .dylib si ricompila a ogni build del gioco sul Mac. Andrea 18/12).
 cd "$(dirname "$0")/../../.." || exit 9  # TOOL -> Officina -> UFFICIO -> radice
 
 BUILD_DIR="${BUILD_DIR:-UFFICIO/Officina/build_libretro}"
