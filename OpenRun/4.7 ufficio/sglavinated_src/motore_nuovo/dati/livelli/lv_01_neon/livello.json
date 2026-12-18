@@ -443,13 +443,5 @@
       "lato": "destro",
       "sponsor_id": "curve_pericolose"
     }
-  ],
-  "scenografia": [
-    {"oggetto": "oggetto.lv_01_neon.albero", "lato": "destro", "segmento": 3628, "quanti": 3, "ogni": 28, "distanza": 0.25},
-    {"oggetto": "oggetto.lv_01_neon.cespuglio", "lato": "destro", "segmento": 3628, "quanti": 2, "ogni": 40, "distanza": 0.15},
-    {"oggetto": "oggetto.lv_01_neon.ciuffo", "lato": "destro", "segmento": 3628, "quanti": 6, "ogni": 12, "distanza": 0.05},
-    {"oggetto": "oggetto.lv_01_neon.edificio_basso", "lato": "destro", "segmento": 3141, "quanti": 2, "ogni": 60, "distanza": 1.0},
-    {"oggetto": "oggetto.lv_01_neon.ciuffo", "lato": "destro", "segmento": 3141, "quanti": 4, "ogni": 15, "distanza": 0.05},
-    {"oggetto": "oggetto.lv_01_neon.bidone", "lato": "entrambi", "segmento": 1456, "quanti": 1, "ogni": 30, "distanza": 0.1}
   ]
 }
