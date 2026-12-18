@@ -3696,7 +3696,10 @@ void Game::render() {
     // c'e' prende il posto del segnale. Chiave spenta: showDisegnato = false.
     const bool showDisegnato = personaggiFumetti_ && !pausa_ && disegnaShowPersonaggi();
     // Segnale dei personaggi da fermo (Andrea 11/11): sovrimpressione a parte.
-    if (!pausa_ && segnaleK_ > 0.0f && !showDisegnato) disegnaSegnalePersonaggi(fb_, segnaleT_, segnaleK_);
+    // Con i personaggi veri (Andrea 18/12: "Gianni al posto della animazione
+    // del quadrato") i cubetti non si disegnano piu': da fermo arriva lo show.
+    if (!pausa_ && segnaleK_ > 0.0f && !showDisegnato && !personaggiFumetti_)
+        disegnaSegnalePersonaggi(fb_, segnaleT_, segnaleK_);
     // Conto alla rovescia (Andrea 08/11): sovrimpressione a parte, non HUD.
     if (partenzaT_ >= 0.0f && partenzaT_ < PARTENZA_FINE_S) disegnaPartenza(fb_, ren_, partenzaT_);
     if (fasi_.attuale() == FaseId::FineTempo) fasi_.disegna(ren_, fb_); // blocco R2: "TEMPO SCADUTO"
