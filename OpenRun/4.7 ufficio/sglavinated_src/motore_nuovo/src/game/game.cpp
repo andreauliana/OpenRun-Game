@@ -1167,6 +1167,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("citta_viva", cittaViva_);
         leggiSiNo("coda_traffico", codaTraffico_);
         leggiSiNo("pausa_menu", pausaMenu_); // V49 V1
+        leggiSiNo("carattere_rivali", carattereRivali_); // V49 V2
         // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
         JsonValue vcord;
         if (jsonGet(jsonAsObject(cfg.valore()), "cordoli", vcord) && jsonIsString(vcord)) {
@@ -1184,6 +1185,7 @@ void Game::init(const std::string& livelloId) {
     if (menuDecorato_) preparaSfondoMenu();
     road_.impostaCameraMobile(cameraMobile_); // V49 camera_mobile
     preparaEffettiRivali(); // V49 effetti_rivali: sprite di scintille e fumo (chiave spenta = niente)
+    if (carattereRivali_) preparaCarattereRivali(NOMI_RIVALI, RIVALI); // V49 V2
 
     gara_ = false;
     road_.impostaBivio(false);
@@ -2303,6 +2305,8 @@ void Game::aggiornaRivali() {
         if (zLocale >= giro + 60000.0f) continue;
         aggiungiSpriteRivale(r, i, zLocale);
     }
+    // V49 V2: overlay dei profili di guida, solo con chiave accesa.
+    if (carattereRivali_) aggiornaCarattereRivaliV2(dt);
     for (Rivale& r : rivali_) r.mostrato = r.disegnatoOra;
 }
 
