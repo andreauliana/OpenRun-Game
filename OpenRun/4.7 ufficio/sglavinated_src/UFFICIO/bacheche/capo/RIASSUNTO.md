@@ -1,12 +1,12 @@
 # RIASSUNTO capo (max 12 righe)
-- Turno: 2026-12-18 T1 (11/12) V49.
+- Turno: 2026-12-18 T2 (3/12) V49.
 - Tappa attiva: V49 [~] pausa/menu, rivali con carattere, gioco, tempi, resa. Additivo dietro chiavi config. 60 Hz solo.
 - CP: 0 chiudibili. CP-002/003/004 APERTI. CP-008 CHIUSO.
-- Jr J1 17:33 (HEAD 8bc5923): `run_tests.sh` exit 0, ctest 34/34 (169.84s). Nota: `prova_curva_pulita.cpp` non registrato in CMakeLists (serve @developer). J2 16:01 invariato.
-- Review jr J2: V1/V3/V5/V6/V7/V8 POS; V2 PARZ (numeri profilo non in ULTIMO_TURNO); V4 PARZ/NEG (trigger non provato); V9 tolto.
-- Dev ultimo 14:18 V7 misura_pi off/on e0 (delta<=0.10, lv04 jitter). Gf 16:46 G6 ciuffo (prove_2; resta bidone); G4 15:30.
-- CHK auto 14:59: gate_t1 OK, screenshot P1 OK (non peer review). gate_t1 post-HEAD 8bc5923 mancante.
-- Deleghe: @developer registra prova_curva_pulita in CMakeLists + chiude V4 trigger e V2 numeri + conferma gate_t1; @developer-junior gate_t1 post-HEAD e re-review V4; @grafico G6 bidone o G4 solo se PNG Andrea.
-- Blocchi: V4 trigger non provato + prova non in CMakeLists; V2 numeri mancanti; gate_t1 post-HEAD mancante.
-- Decisioni: D20 B chiusa. D21 DEFAULT A / Q-WG1 DEFAULT B non confermati. §7 nessuna APERTA. Pi 400 assente.
-- Prossimo: dev registra prova V4/chiude V2; jr gate_t1 post-HEAD; CP solo con review POS+gate. | FINITO no.
+- Jr 18:58 J2 V2 contatori: `prova_gate ... carattere` exit 0 (carogna/tontolone/regolare OK) + smoke exit 0; mod `prova_gate.cpp` (test). V2 resta PARZ (mancano 3 gare numeri/profilo in ULTIMO_TURNO dev + setter `impostaCarattereRivali`).
+- Review jr J2 18:22: V1/V3/V4/V5/V6/V7/V8 POS; V2 PARZ; V4 trigger provato 17:26, gate jr 18:12 exit 0. J1 17:33 ctest 34/34 exit 0.
+- Dev ultimo 14:18 V7 misura_pi off/on e0 (delta<=+0.10). Gf 16:46 G6 ciuffo (prove_2; resta bidone).
+- CHK auto 17:50: gate_t1 OK (non peer). Capo non ha eseguito gate.
+- Deleghe: @developer chiude V2 (numeri 3 gare/profilo + setter/prova ripetibile; opzionale CMakeLists test standalone) · @jr re-review V2 · @grafico G6 bidone/G4 se PNG Andrea.
+- Blocchi: V2 numeri/3gare+setter mancanti; test standalone V4/V2 non in CMakeLists. V9 tolto.
+- Decisioni: D20 B chiusa. D21/Q-WG1 DEFAULT non confermati. §7 nessuna APERTA. Pi 400 assente.
+- Prossimo: attendere consegna dev V2; poi J2 re-review V2. | FINITO no.
