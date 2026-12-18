@@ -31,5 +31,6 @@
   "uscita_ponte": true,
   "citta_viva": true,
   "coda_traffico": true,
-  "pausa_menu": false
+  "pausa_menu": false,
+  "carattere_rivali": true
 }

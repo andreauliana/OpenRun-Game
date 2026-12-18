@@ -4083,6 +4083,7 @@ void Game::calcolaClassifica() {
                      [](const Classificato& a, const Classificato& b) { return a.tempoS < b.tempoS; });
     for (size_t i = 0; i < classifica_.size(); ++i)
         if (classifica_[i].giocatore) posizioneArrivo_ = (i32)i + 1;
+    if (carattereRivali_) stampaContatoriCarattere(); // V49 V2 diagnostica una volta a gara
 }
 
 void Game::drawMusica() {
