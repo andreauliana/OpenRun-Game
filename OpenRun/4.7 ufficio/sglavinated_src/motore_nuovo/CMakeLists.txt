@@ -90,6 +90,8 @@ add_library(sglavinated_core
     src/game/demo.cpp
     src/game/pausa_menu.h
     src/game/pausa_menu.cpp
+    src/game/carattere_rivali.h
+    src/game/carattere_rivali.cpp
     src/game/salvataggi.h
     src/game/salvataggi.cpp
     src/game/paesaggio.h
