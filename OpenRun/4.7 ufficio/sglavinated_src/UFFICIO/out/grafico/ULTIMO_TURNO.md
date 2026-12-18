@@ -1,11 +1,11 @@
 # ULTIMO TURNO — @grafico
 
-- Data: 18/12/2026 15:30 · Turno 3
-- Blocco: V49 [~] · **G4 FATTO** (conversione PNG cambiati da Andrea il 17/12)
-- File cambiati: `UFFICIO/Dipartimento Grafico/TOOLS/converti_sponsor_raw.py` (nuovo), `motore_nuovo/dati/sprite_raw/sponsor/canna_bis_neon.sglraw`, `motore_nuovo/dati/sprite_raw/sponsor/green_box_neon.sglraw`, `diario.md` (1 riga)
-- Comando: `python3 "UFFICIO/Dipartimento Grafico/TOOLS/converti_oggetti_raw.py"` → exit 0 (18/12/2026 15:28: 0 aggiornati, 0 errori — scenari gia' in regola)
-- Comando: `python3 "UFFICIO/Dipartimento Grafico/TOOLS/converti_sponsor_raw.py"` → exit 0 (18/12/2026 15:30: 2 raw sponsor aggiornati, 0 mancanti, 0 errori; rilancio di verifica: 0 aggiornati, 0 errori)
-- `GRAFICA/` e `CATALOGO_GRAFICO.json`: nessuna modifica (percorsi raw invariati)
-- Nota: script in `motore_nuovo/strumenti_py/` negati al grafico (permission denied su `png_a_raw.py` e `check_catalogo_grafico.py`) → convertitore proprio in TOOLS
-- Gate: gate non eseguito (18/12/2026 15:30)
+- Data: 18/12/2026 15:58 · Turno 1
+- Blocco: V49 [~] · **G6 albero FATTO** (2a prova per livello, idea diversa dalla G2)
+- File cambiati: `UFFICIO/Dipartimento Grafico/TOOLS/proposte_v49_prove2_albero.py` (nuovo), `UFFICIO/Dipartimento Grafico/TOOLS/controlla_prove2.py` (nuovo), `proposte_v49/prove_2/<livello>/obj_albero_alt.png` x6, `proposte_v49/prove_2/confronto_albero.png`, `diario.md` (1 riga)
+- Comando: `python3 "UFFICIO/Dipartimento Grafico/TOOLS/proposte_v49_prove2_albero.py"` → exit 0 (18/12/2026 15:56: 6 PNG 48x96 + foglio di confronto)
+- Comando: `python3 "UFFICIO/Dipartimento Grafico/TOOLS/controlla_prove2.py"` → exit 0 (18/12/2026 15:58: 6/6 OK, 48x96 e base sull'ultima riga)
+- Idee per livello: lv_01 salice neon, lv_02 sfera atomica su asta, lv_03 palma caraibica, lv_04 topiario cromo, lv_05 pioppo con graffiti, lv_06 albero a cartelle
+- `GRAFICA/`, raw e `CATALOGO_GRAFICO.json`: nessuna modifica (PROPOSTE, Andrea le sceglie e le copia lui)
+- Gate: gate non eseguito (18/12/2026 15:58)
 - Licenza: nessuna risorsa esterna; materiale originale, zero Sega
