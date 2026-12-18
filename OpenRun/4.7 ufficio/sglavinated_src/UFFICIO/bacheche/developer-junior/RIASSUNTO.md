@@ -1,10 +1,12 @@
-# RIASSUNTO — @developer-junior (18/12/2026 09:35, turno 1 V49)
+# RIASSUNTO — @developer-junior (18/12/2026 10:10, turno 1 V49)
 - Ruolo review/test; no src/CMake/CFG; REGOLA BLOCCATA auto giocatore intoccata (D20).
 - J1 (18/12 09:10): `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0, ctest -j1 30/30 PASSED (161.82 s), 0 rossi.
-- J2 V1 `pausa_menu` (55ba014): NEGATIVA in `REVIEW_V49.md` — bug `startSolo_` non azzerato alla conferma (Start rilascio riapre la pausa), manca prova scriptata pausa->MENU entro 2 s.
-- J2 V2-V7, V8, V9: non ancora prodotti dal @developer (nessun commit dopo 55ba014).
-- J4 (18/12 09:28): build core RetroPie da Mac OK — `cmake -S motore_nuovo -B UFFICIO/Officina/build_libretro -DBUILD_LIBRETRO=ON` exit 0 + `cmake --build UFFICIO/Officina/build_libretro` exit 0; `sglavinated_libretro.dylib` 889416 byte. Browser e Pi: provati da GitHub.
-- J3 (18/12 09:35): nuovo `motore_nuovo/test/prova_core_pari.cpp` (diretto vs core `retro_run`, pixel+audio per frame, 2 livelli+gara, stessi tasti). `clang++ -fsyntax-only -Wall -Wextra` exit 0; non eseguito: registrazione ctest in CMakeLists.txt demandata al @developer.
-- gate_t1.sh / misura_pi: non eseguiti in questo turno (gate non eseguito).
-- File turno: `motore_nuovo/test/prova_core_pari.cpp` (nuovo), `REVIEW_V49.md` (+J3/J4), `diario.md` (+1), `RIASSUNTO.md`, `ULTIMO_TURNO.md`, `STATUS_OFFICINA.md` (riga junior).
-- Critici: V1 da correggere (2 rilievi); J2 su V8/V2-V6/V9/V7 appena il dev li produce; J3 in ctest al prossimo turno dev.
+- J2 V1 `pausa_menu` (55ba014): NEGATIVA (bug `startSolo_`, manca prova scriptata pausa->MENU).
+- J2 V2 `carattere_rivali` (7a30e8e,e65f190,d5328a9,1674d3f): NEGATIVA in `REVIEW_V49.md` — Carogna va lato opposto (`xObiettivo=-xGiocRel`), manca nuvoletta rilassato, VelocePulito/Tontolone scavallano lentaCurva/elastico, Tontolone perde segno curva, path JSON senza `percorsoDati` (libretro/Pi), mancano numeri profili in ULTIMO_TURNO dev, `config.json` worktree `carattere_rivali=false` non committato, J3 non in CMakeLists.
+- Verifiche V2: `cmake --build UFFICIO/Officina/build --target sglavinated_core prova_gate` exit 0; `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/review_v2_jr_spenta" lv_01_neon gara` exit 0 (SS/SD/DS/DD replay IDENTICO, chiave spenta); `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/review_v2_jr_mis" 5` exit 0 (p99 1.49-2.77 ms, gara 1.68 ms, chiave spenta).
+- Nuovo test mio: `motore_nuovo/test/prova_carattere_rivali.cpp` (contatori/profili + uscite modulo V2; sul bug Carogna esce 1) — `clang++ -std=c++17 -fsyntax-only -Wall -Wextra -I motore_nuovo/src ...` exit 0; link/esecuzione rifiutati dalla shell.
+- J3 `motore_nuovo/test/prova_core_pari.cpp` (09:35): syntax exit 0; esecuzione ancora bloccata dalla registrazione ctest (@developer).
+- J4 (09:28): `cmake -S motore_nuovo -B UFFICIO/Officina/build_libretro -DBUILD_LIBRETRO=ON` exit 0 + `cmake --build ...` exit 0 (`sglavinated_libretro.dylib` 889416 byte); browser e Pi: provati da GitHub.
+- gate_t1.sh: non eseguito in questo turno; misura_pi solo chiave spenta.
+- File turno: `motore_nuovo/test/prova_carattere_rivali.cpp` (nuovo), `REVIEW_V49.md` (+V2), `diario.md` (+1), `RIASSUNTO.md`, `ULTIMO_TURNO.md`, `STATUS_OFFICINA.md` (riga junior).
+- Prossimo: J2 su V2 corretto e su V8/V3-V7/V9/V7; J3 in ctest dopo registrazione @developer.
