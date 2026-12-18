@@ -874,7 +874,9 @@ void GestoreFasi::cambia(FaseId id, Game& gioco) {
         const bool daRisultatiAGara = (attuale_ == FaseId::Risultati && id == FaseId::Gara); // rigioca (11/11)
         // Demo dal menu (Andrea 04/12): l'uscita dalla demo torna al menu sfumando.
         const bool daDemoAMenu = gioco.inDemo() && id == FaseId::Menu;
-        if (daRisultatiAMenu || daMenuAGara || daRisultatiAGara || daDemoAMenu) {
+        // V49 V1 pausa_menu: uscita dalla gara al menu con la stessa dissolvenza.
+        const bool daGaraAMenu = (attuale_ == FaseId::Gara && id == FaseId::Menu);
+        if (daRisultatiAMenu || daMenuAGara || daRisultatiAGara || daDemoAMenu || daGaraAMenu) {
             fadeSt_ = FadeState::Out;
             fadeT_ = 0.0f;
             faseProssimaFade_ = id;

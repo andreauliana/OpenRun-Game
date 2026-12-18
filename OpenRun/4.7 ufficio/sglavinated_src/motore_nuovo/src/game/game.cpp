@@ -1166,6 +1166,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("ponti_cinema", pontiCinema_);
         leggiSiNo("citta_viva", cittaViva_);
         leggiSiNo("coda_traffico", codaTraffico_);
+        leggiSiNo("pausa_menu", pausaMenu_); // V49 V1
         // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
         JsonValue vcord;
         if (jsonGet(jsonAsObject(cfg.valore()), "cordoli", vcord) && jsonIsString(vcord)) {
@@ -2605,7 +2606,16 @@ void Game::update() {
     if (fasi_.attuale() == FaseId::Gara && !arrivo_ && !tempoScaduto_) {
         if (input_.pressed & Pad::Start) startSolo_ = true;
         if (input_.held & (Pad::B | Pad::Select)) startSolo_ = false;
-        if ((input_.released & Pad::Start) && startSolo_) { pausa_ = !pausa_; startSolo_ = false; }
+        if ((input_.released & Pad::Start) && startSolo_) {
+            if (pausaMenu_) {
+                // V49 V1 pausa_menu: Start apre la pausa (non la chiude a toggle).
+                if (!pausa_) { pausa_ = true; pausaMenuStato_ = PausaMenuStato{}; }
+                // Se gia' in pausa, la conferma la gestisce aggiornaPausaMenu sotto.
+            } else {
+                pausa_ = !pausa_;
+            }
+            startSolo_ = false;
+        }
     } else {
         pausa_ = false;
         startSolo_ = false;
@@ -2615,6 +2625,15 @@ void Game::update() {
         mixer_.setOvattato(0.85f);
         mixer_.setSgommata(0.0f);
         mixer_.mix(audioBuf_.data(), (i32)audioBuf_.size() / 2, -1.0f); // -1: motore in pausa (niente nuova accensione)
+        if (pausaMenu_) {
+            const PausaMenuAzione az = aggiornaPausaMenu(pausaMenuStato_, input_);
+            if (az == PausaMenuAzione::Continua) {
+                pausa_ = false;
+            } else if (az == PausaMenuAzione::VaiMenu) {
+                pausa_ = false;
+                fasi_.cambia(FaseId::Menu, *this); // dissolvenza (vedi fasi.cpp)
+            }
+        }
         return;
     }
     ren_.aggiornaTransizioneTema(dt); // transizione graduale tema tra tappe (FORK1 punto 6)
@@ -3603,8 +3622,12 @@ void Game::render() {
     if (partenzaT_ >= 0.0f && partenzaT_ < PARTENZA_FINE_S) disegnaPartenza(fb_, ren_, partenzaT_);
     if (fasi_.attuale() == FaseId::FineTempo) fasi_.disegna(ren_, fb_); // blocco R2: "TEMPO SCADUTO"
     if (pausa_) { // Andrea 08/11: solo la scritta, niente altro
-        const char* testo = "PAUSE";
-        ren_.drawTitolo(160 - ren_.larghezzaTitolo(testo, 2) / 2, 100, testo, 0xFFFFFFFFu, 2, true);
+        if (pausaMenu_) {
+            disegnaPausaMenu(ren_, pausaMenuStato_); // V49 V1
+        } else {
+            const char* testo = "PAUSE";
+            ren_.drawTitolo(160 - ren_.larghezzaTitolo(testo, 2) / 2, 100, testo, 0xFFFFFFFFu, 2, true);
+        }
     }
     // Scena show (personaggio + fumetto): NON si disegnano rettangoli
     // segnaposto (Andrea 06/11, PR #60: il riquadro attraversava l'HUD).
