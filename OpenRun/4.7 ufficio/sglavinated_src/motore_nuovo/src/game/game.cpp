@@ -644,6 +644,60 @@ Game::Game(u32 seed) : seed_(seed), rng_(seed_), fb_(), pal_(), ren_(fb_, pal_),
     ren_.impostaLogo(caricaSpriteRaw(percorsoDati("motore_nuovo/dati/sprite_raw/ui/logo_openrun.sglraw"))); // logo ufficiale di Andrea (04/12), menu e splash
 }
 
+// V50 (18/12, Andrea): distanza minima tra oggetti vicini. Gli oggetti mobili
+// (paesaggio, scenografia) si spostano verso l'esterno quando toccano un vicino
+// o un cartellone sponsor, e se non c'e' spazio vengono tolti. Cartelloni e
+// oggetti fissi non si toccano mai. Deterministico: ordine per profondita'.
+namespace {
+void sistemaDistanzaOggetti(std::vector<SpriteInstance>& mobili, const std::vector<SpriteInstance>& fissi,
+                            i32& spostati, i32& tolti) {
+    constexpr f32 FINESTRA_Z = 300.0f;   // oltre questa distanza in profondita' non si toccano
+    constexpr f32 DISTANZA_MIN = 120.0f; // spazio libero minimo tra le sagome (unita' mondo)
+    constexpr f32 SPOSTA_MAX = 600.0f;   // quanto un oggetto puo' allontanarsi dal bordo
+    struct Ingombro { f32 z, x, mezzo; };
+    auto mezzoDi = [](const SpriteInstance& o) -> f32 {
+        return o.sprite ? 0.5f * (f32)o.sprite->width * Renderer::SPRITE_WORLD_PX * o.scale : 0.0f;
+    };
+    std::vector<Ingombro> libero;
+    libero.reserve(fissi.size() + mobili.size());
+    for (const SpriteInstance& f : fissi)
+        if (f.sprite) libero.push_back({f.worldZ, f.worldX, mezzoDi(f)});
+    std::sort(mobili.begin(), mobili.end(), [](const SpriteInstance& a, const SpriteInstance& b) {
+        return a.worldZ != b.worldZ ? a.worldZ < b.worldZ : a.worldX < b.worldX;
+    });
+    std::vector<SpriteInstance> tenuti;
+    tenuti.reserve(mobili.size());
+    for (SpriteInstance m : mobili) {
+        if (!m.sprite) continue;
+        const f32 mezzo = mezzoDi(m);
+        const f32 x0 = m.worldX;
+        const f32 lato = x0 < 0.0f ? -1.0f : 1.0f;
+        bool ok = false;
+        for (i32 tentativo = 0; tentativo < 4 && !ok; ++tentativo) {
+            ok = true;
+            for (const Ingombro& k : libero) {
+                if (std::fabs(k.z - m.worldZ) >= FINESTRA_Z) continue;
+                if ((k.x < 0.0f) != (m.worldX < 0.0f)) continue; // lati opposti: non si toccano
+                const f32 minimo = mezzo + k.mezzo + DISTANZA_MIN;
+                const f32 distanza = std::fabs(m.worldX - k.x);
+                if (distanza >= minimo) continue;
+                ok = false;
+                // Un vicino piu' esterno non si scavalca: questo oggetto va tolto.
+                if (std::fabs(k.x) > std::fabs(m.worldX)) { tentativo = 4; break; }
+                m.worldX += lato * (minimo - distanza);
+                break;
+            }
+            if (std::fabs(m.worldX - x0) > SPOSTA_MAX) break;
+        }
+        if (!ok || std::fabs(m.worldX - x0) > SPOSTA_MAX) { ++tolti; continue; }
+        if (m.worldX != x0) ++spostati;
+        libero.push_back({m.worldZ, m.worldX, mezzo});
+        tenuti.push_back(m);
+    }
+    mobili = std::move(tenuti);
+}
+} // namespace
+
 void Game::caricaLivello(const std::string& livelloId) {
     // V8 (Caricamento): il corpo di questa funzione e' il caricamento del
     // livello vero e proprio (JSON, tracciato, sprite, skyline); si misura a
@@ -835,6 +889,12 @@ void Game::caricaLivello(const std::string& livelloId) {
             if (f.worldX < 0.0f) f.worldX -= extra;
             else if (f.worldX > 0.0f) f.worldX += extra;
         }
+    }
+    {
+        // V50 (18/12): distanza minima tra oggetti vicini e dai cartelloni sponsor.
+        i32 spostati = 0, tolti = 0;
+        sistemaDistanzaOggetti(oggettiStrada_, cartelloni_, spostati, tolti);
+        std::printf("distanza oggetti %s: %d spostati, %d tolti\n", livelloId.c_str(), spostati, tolti);
     }
     ordinaSpriteFissi();
     // V8: riga di misura, ms da inizio a fine funzione (solo log, niente logica).
