@@ -1,7 +1,10 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 18/12/2026 12:19 (Turno 1, V49 V5 guida_leggibile).
-- V5: chiave `guida_leggibile` false di serie + modulo `game/guida_leggibile.h/.cpp`: il tetto all'angolo della coda sale solo insistendo (sterzo dentro + gas oltre il limite) -> prima si allarga, testacoda solo dopo 1.2 s; stridio di curva solo vicino al limite con sterzo a fondo. Peso, sovrasterzo e controsterzo invariati.
-- Prova: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 (32/32); `prova_gate ... guida` exit 0 (per pista spenta->accesa: testacoda 9->4 in totale, angoloMax giu' su 5 piste, piu' fuori strada); `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 GATE T1: TUTTO OK (6/6 GATE PERCORSO OK).
-- Resa: misura_pi 5 s p99 spenta 0.89-1.03 / accesa 0.90-1.18 ms (gara ripetuta accesa 1.00), entro +0.10 salvo jitter.
-- Fatto prima: V1, V8 (solo P1), V2, V3, V4. Prossimo: V6 (cielo musica).
+- Data/ora: 18/12/2026 14:18 (Turno 2, V49 V7 resa - ultimo passo della lista V49 del @developer).
+- V49 fatti: V1 pausa_menu, V2 carattere_rivali, V3 tempi, V4 curva_pulita, V5 guida_leggibile, V6 cielo_musica, V8 foto, V9 scenografia (dati G5 nei 6 livello.json), V7 resa.
+- V7: misura_pi 5 s con tutte le chiavi V49 accese vs spente - p99 spenta 0.93/0.91/0.94/1.00/0.95/0.91/gara 1.05 vs accesa 0.98/0.92/0.96/1.23/0.96/1.00/1.00 ms.
+- lv_04 ripetuto: accesa 1.05/1.03 vs spenta 0.99 = scarto +0.04-0.06 (la prima run accesa 1.23 era jitter). Tutti gli scarti entro il tetto +0.10: nessuna chiave da alleggerire.
+- Caricamenti (log CARICAMENTO, Mac): max livello 6.5 ms, init 18.4 ms, gara 16.9 ms - sotto 1 s, nessuna lettura doppia da togliere.
+- Prova: 7 comandi `misura_pi ... 5` exit 0 (output in `UFFICIO/Officina/Test area/v49_resa/`). Gate non eseguito in questo turno.
+- Chiavi V49 lasciate spente di serie in `motore_nuovo/dati/config.json` (le accende Andrea); config ripristinato dopo la misura.
+- Lista V49 del @developer completata; restano le review/prove del @developer-junior (J1-J4).
 - REGOLA BLOCCATA/D20, pose/auto giocatore, GRAFICA intoccati.

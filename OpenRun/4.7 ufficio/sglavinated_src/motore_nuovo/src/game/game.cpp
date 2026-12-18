@@ -697,6 +697,10 @@ void Game::caricaLivello(const std::string& livelloId) {
     // "paesaggio" (base + tratti, "nome#2" = seconda volta che il tratto
     // compare). Senza il campo resta il posizionamento sparso di prima.
     leggiPaesaggio(radiceLivello);
+    // V49 V9 scenografia: il campo nuovo si legge solo con la chiave accesa
+    // (game/scenografia.h). Spenta o campo assente: nessuna voce, oggi.
+    scenografiaVoci_.clear();
+    if (scenografia_) leggiScenografia(radiceLivello, scenografiaVoci_);
     zonaSeg_.clear();
     std::vector<u8> zonePattern;
     if (paesaggioAttivo_ && nomiTratti.size() == descs.size()) {
@@ -922,10 +926,12 @@ void Game::caricaOggettiStrada(const std::string& livelloId) {
         for (i32 q = 0; q < 6; ++q) *dest[q] = idxPonte[q] >= 0 ? ren_.oggettoSprite(idxPonte[q]) : nullptr;
         disponiTerraPonte(road_, pz, pp, seed_, oggettiTerra_);
         if (uscitaPonte_) disponiUscitaPonte(road_, uscitaSeg_, pz, pp, seed_, oggettiTerra_); // V49 uscita_ponte
+        caricaScenografia(livelloId); // V49 V9: dopo l'ultimo uso dei puntatori del paesaggio
         std::printf("paesaggio %s: %zu oggetti a zone\n", livelloId.c_str(), oggettiStrada_.size());
         return;
     }
-    if (giro <= 0.0f || nOggetti == 0) return;
+    if (giro <= 0.0f) return;
+    if (nOggetti == 0) { caricaScenografia(livelloId); return; }
     // Posizioni (Andrea 27/10 sera): mai sul tracciato. Per ogni fila, un
     // oggetto a bordo strada (lato alternato) e uno nel paesaggio dal lato
     // opposto, a distanza variabile dal seme (deterministico). La distanza si
@@ -961,6 +967,23 @@ void Game::caricaOggettiStrada(const std::string& livelloId) {
             oggettiStrada_.push_back(o);
         }
     }
+    caricaScenografia(livelloId); // V49 V9 (percorso senza paesaggio a zone)
+}
+
+void Game::caricaScenografia(const std::string& livelloId) {
+    // V49 V9: chiave accesa e voci lette da livello.json. Gli sprite si
+    // registrano tutti prima di prendere i puntatori (come il paesaggio),
+    // poi si dispongono: zero allocazioni nel ciclo di gioco.
+    if (!scenografia_ || scenografiaVoci_.empty()) return;
+    std::vector<i32> idx;
+    idx.reserve(scenografiaVoci_.size());
+    for (const VoceScenografia& v : scenografiaVoci_) {
+        const std::string nome = nomeOggettoDaId(v.oggetto);
+        Sprite s = caricaSpriteRaw(percorsoDati("motore_nuovo/dati/sprite_raw/scenari/" + livelloId + "/" + nome + ".sglraw"));
+        idx.push_back(s.width > 0 ? ren_.aggiungiOggettoSprite(std::move(s)) : -1);
+    }
+    const i32 n = disponiScenografia(road_, scenografiaVoci_, idx, ren_, oggettiStrada_);
+    std::printf("scenografia %s: %d oggetti in piu' (chiave accesa)\n", livelloId.c_str(), n);
 }
 
 void Game::leggiPaesaggio(const JsonValue* radice) {
@@ -1170,6 +1193,8 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("carattere_rivali", carattereRivali_); // V49 V2
         leggiSiNo("curva_pulita", curvaPulita_); // V49 V4
         leggiSiNo("guida_leggibile", guidaLeggibile_); // V49 V5
+        leggiSiNo("cielo_musica", cieloMusica_); // V49 V6
+        if (!scenografiaForzata_) leggiSiNo("scenografia", scenografia_); // V49 V9
         // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
         JsonValue vcord;
         if (jsonGet(jsonAsObject(cfg.valore()), "cordoli", vcord) && jsonIsString(vcord)) {
@@ -1183,6 +1208,7 @@ void Game::init(const std::string& livelloId) {
     ren_.impostaFondiVariabili(fondiVariabili_); // V49 fondi_variabili
     ren_.impostaFondiCitta(fondiLastricato_, fondiGuado_);
     ren_.impostaPontiCinema(pontiCinema_);       // V49 ponti_cinema
+    ren_.impostaCieloMusica(cieloMusica_);       // V49 V6 cielo_musica
     showManager_.impostaCoerente(personaggiFumetti_); // V49: show coerenti coi personaggi
     if (menuDecorato_) preparaSfondoMenu();
     road_.impostaCameraMobile(cameraMobile_); // V49 camera_mobile
@@ -3313,6 +3339,7 @@ void Game::aggiornaGuida(f32 dt) {
     }
     mixer_.mix(audioBuf_.data(), (i32)audioBuf_.size() / 2, rpm);
     visualizzatore_.aggiorna(mixer_.info(), dt);
+    if (cieloMusica_) ren_.aggiornaCieloMusica(mixer_.info(), dt); // V49 V6 cielo_musica
 
     // Replay: registra gli input se attivo.
     if (replay_.active()) replay_.record(input_.pressed | input_.held);

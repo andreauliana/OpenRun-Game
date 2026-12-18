@@ -360,5 +360,13 @@
       "lato": "destro",
       "sponsor_id": "brinis_udine"
     }
+  ],
+  "scenografia": [
+    {"oggetto": "oggetto.lv_06_desktop.pali_cavi", "lato": "destro", "segmento": 1300, "quanti": 2, "ogni": 40, "distanza": 0.5},
+    {"oggetto": "oggetto.lv_06_desktop.icona_cartella", "lato": "destro", "segmento": 1310, "quanti": 1, "ogni": 10, "distanza": 0.15},
+    {"oggetto": "oggetto.lv_06_desktop.cespuglio_fiori", "lato": "destro", "segmento": 1300, "quanti": 5, "ogni": 10, "distanza": 0.05},
+    {"oggetto": "oggetto.lv_06_desktop.cespuglio_fiori", "lato": "entrambi", "segmento": 1456, "quanti": 2, "ogni": 30, "distanza": 0.05},
+    {"oggetto": "oggetto.lv_06_desktop.case_computer", "lato": "entrambi", "segmento": 1456, "quanti": 1, "ogni": 30, "distanza": 0.1},
+    {"oggetto": "oggetto.lv_06_desktop.ciuffo", "lato": "sinistro", "segmento": 4460, "quanti": 3, "ogni": 12, "distanza": 0.05}
   ]
 }

@@ -433,5 +433,10 @@
       "lato": "destro",
       "sponsor_id": "curve_pericolose"
     }
+  ],
+  "scenografia": [
+    {"oggetto": "oggetto.lv_04_cromo.pilone_cromo", "lato": "sinistro", "segmento": 4476, "quanti": 2, "ogni": 45, "distanza": 0.75},
+    {"oggetto": "oggetto.lv_04_cromo.guard_rail_cromo", "lato": "sinistro", "segmento": 4476, "quanti": 3, "ogni": 8, "distanza": 0.025},
+    {"oggetto": "oggetto.lv_04_cromo.robot_servizio", "lato": "destro", "segmento": 3140, "quanti": 2, "ogni": 35, "distanza": 0.1}
   ]
 }

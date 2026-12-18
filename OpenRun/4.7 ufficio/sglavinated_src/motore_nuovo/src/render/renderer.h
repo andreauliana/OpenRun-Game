@@ -4,6 +4,7 @@
 #include "render/framebuffer.h"
 #include "render/palette.h"
 #include "render/sprite.h" // Sprite (usato da SpriteInstance e dagli sprite sponsor)
+#include "render/cielo_musica.h" // V49 V6 cielo_musica (fascia e finestre sulla musica)
 #include "road/road.h"
 #include <algorithm>
 #include <string>
@@ -407,6 +408,12 @@ public:
     // Avanza lo scorrere orizzontale dello skyline (unita' schermo per frame,
     // chiamato da Game ogni frame: parallasse leggero in curva, DECO1 2e).
     void scorrereSkyline(f32 dx);
+    // V49 V6 cielo_musica (chiave config, spenta di serie): finestre dello
+    // skyline accese sul battito e fascia di cielo che pulsa coi colori del
+    // tema, solo sopra l'orizzonte. impostaCieloMusica accende il disegno (in
+    // init); aggiornaCieloMusica riceve il brano che suona una volta per frame.
+    void impostaCieloMusica(bool attivo) { cieloMusicaAttivo_ = attivo; }
+    void aggiornaCieloMusica(const InfoMusica& m, f32 dt) { cieloMusica_.aggiorna(m, dt); }
     // Skyline della tappa corrente fuori transizione: usato per fotografare lo
     // skyline della tappa che finisce prima del cambio tappa (FORK1 punto 6).
     const Sprite& skylineCorrente() const { return skylineSprite_; }
@@ -686,6 +693,9 @@ private:
     Sprite skylineDa_;                      // skyline all'inizio della transizione di tema
     Sprite skylineA_;                       // skyline a fine transizione di tema
     f32 skylineScrollX_ = 0.0f;             // scorrere orizzontale skyline, parallasse in curva (DECO1 2e)
+    // V49 V6 cielo_musica (chiave config): fascia e finestre dietro/sopra lo skyline.
+    CieloMusica cieloMusica_;
+    bool cieloMusicaAttivo_ = false;
     f32 lastPlayerX_ = 0.0f;                // playerX dell'ultima drawRoad (per drawSprites)
     bool lineaArrivo_ = false;              // scacchi sul traguardo (fine del tracciato)
     u32 meteColSx_ = 0xFFFFFFFFu, meteColDx_ = 0xFFFFFFFFu; // colori dei rami sui cartelli del bivio

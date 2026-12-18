@@ -178,10 +178,14 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
     // la telecamera segue la pendenza della strada sotto l'auto.
     orizzonte_ = HORIZON_Y + (i32)std::lround(road.beccheggioPx(playerZ));
     fb_.fillRect(0, 0, Framebuffer::WIDTH - 1, orizzonte_ - 1, tema_.cielo);
+    // V49 V6 cielo_musica (chiave config): fascia che pulsa, sotto lo skyline.
+    if (cieloMusicaAttivo_) cieloMusica_.disegnaFascia(fb_, orizzonte_, tema_.cielo, tema_.rumbleAlt);
     // Skyline sopra l'orizzonte (DECO1 2b: ogni tappa il suo skyline; durante la
     // transizione di tema si incrocia con il precedente, FORK1 punto 6).
     if (transizioneT_ < 1.0f) drawSkylineTransizione(skylineDa_, skylineA_, transizioneT_);
     else if (skylineSprite_.width > 0) drawSkyline(skylineSprite_);
+    // V49 V6 cielo_musica: finestre accese sopra lo skyline appena disegnato.
+    if (cieloMusicaAttivo_) cieloMusica_.disegnaFinestre(fb_, orizzonte_, tema_.cielo, tema_.rumbleAlt);
     fb_.fillRect(0, orizzonte_, Framebuffer::WIDTH - 1, Framebuffer::HEIGHT - 1, tema_.erba);
     // Telecamera in galleria (Claude 08/11): fra la telecamera e la prima
     // sezione disegnata ci sono ancora pareti e soffitto, niente cielo.

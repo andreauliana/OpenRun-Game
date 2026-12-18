@@ -344,5 +344,10 @@
       "lato": "destro",
       "sponsor_id": "slow_down"
     }
+  ],
+  "scenografia": [
+    {"oggetto": "oggetto.lv_05_spray.cassonetto", "lato": "destro", "segmento": 633, "quanti": 2, "ogni": 30, "distanza": 0.075},
+    {"oggetto": "oggetto.lv_05_spray.ciuffo", "lato": "destro", "segmento": 633, "quanti": 3, "ogni": 10, "distanza": 0.05},
+    {"oggetto": "oggetto.lv_05_spray.serranda_spray", "lato": "destro", "segmento": 633, "quanti": 1, "ogni": 10, "distanza": 0.15}
   ]
 }

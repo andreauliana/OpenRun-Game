@@ -472,5 +472,10 @@
       "lato": "sinistro",
       "sponsor_id": "brinis_udine"
     }
+  ],
+  "scenografia": [
+    {"oggetto": "oggetto.lv_03_foglie.cespuglio", "lato": "sinistro", "segmento": 2050, "quanti": 4, "ogni": 20, "distanza": 0.05},
+    {"oggetto": "oggetto.lv_03_foglie.foglia_gigante", "lato": "sinistro", "segmento": 2050, "quanti": 2, "ogni": 50, "distanza": 0.2},
+    {"oggetto": "oggetto.lv_03_foglie.ciuffo", "lato": "destro", "segmento": 1940, "quanti": 4, "ogni": 10, "distanza": 0.05}
   ]
 }
