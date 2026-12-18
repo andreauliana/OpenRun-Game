@@ -32,5 +32,7 @@
   "citta_viva": true,
   "coda_traffico": true,
   "pausa_menu": false,
-  "carattere_rivali": false
+  "carattere_rivali": false,
+  "curva_pulita": false,
+  "guida_leggibile": false
 }

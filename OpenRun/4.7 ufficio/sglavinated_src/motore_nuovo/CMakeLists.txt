@@ -92,6 +92,10 @@ add_library(sglavinated_core
     src/game/pausa_menu.cpp
     src/game/carattere_rivali.h
     src/game/carattere_rivali.cpp
+    src/game/curva_pulita.h
+    src/game/curva_pulita.cpp
+    src/game/guida_leggibile.h
+    src/game/guida_leggibile.cpp
     src/game/salvataggi.h
     src/game/salvataggi.cpp
     src/game/paesaggio.h
@@ -300,7 +304,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/test/prova_gate.cpp")
 
         # FORK1 (25/10): bivio_uscita, bivio_bordi, tema_transizione. DECO1 (26/10): decorazioni.
         # R2 (27/10): ciclo (Splash -> Menu -> Gara -> FineTempo -> Risultati -> Menu).
-        foreach(mode accelerazione crash sterzo curve gara urto bivio_uscita bivio_centro bivio_bordi tema_transizione decorazioni ciclo traffico corsie tratti demo personaggi rivale_fuori)
+        foreach(mode accelerazione crash sterzo curve gara urto bivio_uscita bivio_centro bivio_bordi tema_transizione decorazioni ciclo traffico corsie tratti demo pausa personaggi rivale_fuori)
             add_test(
                 NAME gate_${mode}
                 COMMAND prova_gate "${GATE_TEST_OUTPUT}/${mode}" lv_01_neon ${mode}
@@ -309,5 +313,23 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/test/prova_gate.cpp")
                 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
             )
         endforeach()
+    endif()
+endif()
+
+# ---------------------------------------------------------------------------
+# Target: prova_core_pari — V49 J3 (U2-PARI): il core libretro deve dare lo
+# stesso gioco del motore diretto (immagine e audio) a parita' di tasti.
+# Registrazione richiesta dalla review J2 e documentata nel file del test.
+# ---------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/test/prova_core_pari.cpp")
+    add_executable(prova_core_pari test/prova_core_pari.cpp
+                                   src/libretro/sglavinated_libretro.cpp)
+    target_include_directories(prova_core_pari PRIVATE src)
+    target_link_libraries(prova_core_pari PRIVATE sglavinated_core)
+    if(BUILD_TESTING)
+        add_test(NAME core_pari COMMAND prova_core_pari)
+        set_tests_properties(core_pari PROPERTIES
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+        )
     endif()
 endif()

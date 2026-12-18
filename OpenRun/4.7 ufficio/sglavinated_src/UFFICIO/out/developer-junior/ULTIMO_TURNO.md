@@ -1,11 +1,10 @@
-# ULTIMO_TURNO developer-junior (max 15 righe)
-- Data/ora: 18/12/2026 10:10 (V49, Turno 1).
-- Blocco/passo: V49 J2 review V2 `carattere_rivali` (commit 7a30e8e, e65f190, d5328a9, 1674d3f) -> NEGATIVA; J1 fatto in giornata (09:10).
-- File cambiati: `motore_nuovo/test/prova_carattere_rivali.cpp` (nuovo, mio), `UFFICIO/out/developer-junior/REVIEW_V49.md` (riga V2), `diario.md`, `RIASSUNTO.md`, `ULTIMO_TURNO.md`, `STATUS_OFFICINA.md` (riga junior). Nessun src/CMake/config toccato; REGOLA BLOCCATA/D20 e GRAFICA intatti.
-- Comandi + exit code:
-  - `cmake --build UFFICIO/Officina/build --target sglavinated_core prova_gate` -> exit 0
-  - `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/review_v2_jr_spenta" lv_01_neon gara` -> exit 0 (gare SS/SD/DS/DD replay IDENTICO, chiave spenta)
-  - `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/review_v2_jr_mis" 5` -> exit 0 (p99 1.49-2.77 ms, gara 1.68 ms, chiave spenta)
-  - `clang++ -std=c++17 -fsyntax-only -Wall -Wextra -I motore_nuovo/src motore_nuovo/test/prova_carattere_rivali.cpp` -> exit 0 (link/esecuzione rifiutati dalla shell)
-- Rilievi V2 (dettaglio in REVIEW_V49.md): (1) Carogna segno invertito `xObiettivo=-xGiocRel` (lato opposto; legacy AGGRESSIVO usa +xGiocRel) e nessuna sportellata vera; (2) rilassato senza nuvoletta dal finestrino; (3) VelocePulito/Tontolone forzano il passo dopo il loop (scavalcano lentaCurva/elastico), Tontolone perde il segno della curva; (4) `fopen` crudo di rivali_carattere.json senza `percorsoDati` (libretro/Pi -> tutti regolare); (5) mancano numeri per profilo in ULTIMO_TURNO dev; (6) `config.json` worktree `carattere_rivali=false` non committato (chiave accesa non provata da me, fuori perimetro); (7) J3 `prova_core_pari.cpp` non ancora in CMakeLists.
-- gate_t1.sh: non eseguito in questo turno. Browser e Pi: provati da GitHub. misura_pi chiave accesa: non eseguito (chiave off).
+# ULTIMO TURNO — @developer-junior (18/12/2026 11:57)
+- Blocco/passo: V49 J2 review V4 `curva_pulita` (worktree non committato). J1/J3/J4 gia' chiusi oggi.
+- File cambiati da me: `UFFICIO/bacheche/developer-junior/diario.md` (1 riga), `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`, `UFFICIO/out/developer-junior/REVIEW_V49.md`, `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`.
+- File codice/test/dati: nessuno (review sola lettura; worktree dev/grafico non toccato).
+- Comandi: `cmake --build UFFICIO/Officina/build --target prova_gate` exit 0.
+- Comandi: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/review_v4_jr_gara" lv_01_neon gara` exit 0 (SS/SD/DS/DD IDENTICO, GATE GARA OK, chiave spenta).
+- Esito V4: compila e replay key-off identico; NEGATIVA (non committato, manca prova trigger suono e `misura_pi` prima/dopo).
+- V1/V2 restano NEGATIVE/PARZIALI come da REVIEW_V49.md; V3/V5-V9 nessuna consegna committata.
+- gate_t1.sh: non eseguito questo turno.
+- Prossimo: J2 su V1/V4 quando committati/misurati; V2 numeri 3 gare/profili; J1 domani.

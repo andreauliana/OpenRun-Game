@@ -1,12 +1,11 @@
-# RIASSUNTO — @developer-junior (18/12/2026 10:10, turno 1 V49)
+# RIASSUNTO — @developer-junior (18/12/2026 11:57, turno V49)
 - Ruolo review/test; no src/CMake/CFG; REGOLA BLOCCATA auto giocatore intoccata (D20).
-- J1 (18/12 09:10): `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0, ctest -j1 30/30 PASSED (161.82 s), 0 rossi.
-- J2 V1 `pausa_menu` (55ba014): NEGATIVA (bug `startSolo_`, manca prova scriptata pausa->MENU).
-- J2 V2 `carattere_rivali` (7a30e8e,e65f190,d5328a9,1674d3f): NEGATIVA in `REVIEW_V49.md` — Carogna va lato opposto (`xObiettivo=-xGiocRel`), manca nuvoletta rilassato, VelocePulito/Tontolone scavallano lentaCurva/elastico, Tontolone perde segno curva, path JSON senza `percorsoDati` (libretro/Pi), mancano numeri profili in ULTIMO_TURNO dev, `config.json` worktree `carattere_rivali=false` non committato, J3 non in CMakeLists.
-- Verifiche V2: `cmake --build UFFICIO/Officina/build --target sglavinated_core prova_gate` exit 0; `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/review_v2_jr_spenta" lv_01_neon gara` exit 0 (SS/SD/DS/DD replay IDENTICO, chiave spenta); `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/review_v2_jr_mis" 5` exit 0 (p99 1.49-2.77 ms, gara 1.68 ms, chiave spenta).
-- Nuovo test mio: `motore_nuovo/test/prova_carattere_rivali.cpp` (contatori/profili + uscite modulo V2; sul bug Carogna esce 1) — `clang++ -std=c++17 -fsyntax-only -Wall -Wextra -I motore_nuovo/src ...` exit 0; link/esecuzione rifiutati dalla shell.
-- J3 `motore_nuovo/test/prova_core_pari.cpp` (09:35): syntax exit 0; esecuzione ancora bloccata dalla registrazione ctest (@developer).
-- J4 (09:28): `cmake -S motore_nuovo -B UFFICIO/Officina/build_libretro -DBUILD_LIBRETRO=ON` exit 0 + `cmake --build ...` exit 0 (`sglavinated_libretro.dylib` 889416 byte); browser e Pi: provati da GitHub.
-- gate_t1.sh: non eseguito in questo turno; misura_pi solo chiave spenta.
-- File turno: `motore_nuovo/test/prova_carattere_rivali.cpp` (nuovo), `REVIEW_V49.md` (+V2), `diario.md` (+1), `RIASSUNTO.md`, `ULTIMO_TURNO.md`, `STATUS_OFFICINA.md` (riga junior).
-- Prossimo: J2 su V2 corretto e su V8/V3-V7/V9/V7; J3 in ctest dopo registrazione @developer.
+- J1 (18/12 09:10): `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0, ctest -j1 30/30 PASSED (161.82 s).
+- J2 V1 `pausa_menu` (55ba014): NEGATIVA. Worktree fix ok (build+pausa exit 0, menu 14/120 frame, 11:34) ma non committato.
+- J2 V2 `carattere_rivali` (1674d3f..HEAD): fix committati ok (Carogna lato, nuvoletta rilassato, cap passo, `percorsoDati`, config false). Restano numeri 3 gare/profili in ULTIMO_TURNO dev; prova 3 gare chiave accesa non fatta da me.
+- J2 V4 `curva_pulita` (worktree non committato): codice additivo/gated, key default false. `cmake --build ... --target prova_gate` exit 0; prova `gara` exit 0 (SS/SD/DS/DD IDENTICO, GATE GARA OK, 11:57). Mancano trigger suono + `misura_pi` prima/dopo + commit -> NEGATIVA.
+- J2 V3/V5-V7/V8/V9: nessuna consegna dev committata rilevata -> review non applicabile.
+- J3 `prova_core_pari.cpp`: `ctest -R core_pari -V` exit 0 PASSED 6.07 s (3/3 IDENTICI, 0 diff).
+- J4 (09:35): build libretro Mac exit 0 (`sglavinated_libretro.dylib` 889416 byte). Browser/Pi: GitHub.
+- gate_t1.sh non eseguito questo turno; gate_gara worktree exit 0 (18/12 11:57).
+- Prossimo: J2 review V1/V4 quando committati/misurati; V2 chiudere numeri 3 gare/profili; V3/V5-V7/V8/V9 quando arrivano; J1 domani.
