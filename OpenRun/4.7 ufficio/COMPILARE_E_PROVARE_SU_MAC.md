@@ -2,6 +2,7 @@
 
 Non serve spostare file: la build va da sola in `UFFICIO/Officina/build/` e il runner trova i dati da solo.
 Fallo a ciclo fermo (file `STOP` presente), perché gli agenti usano la stessa cartella di build.
+`UFFICIO/Officina/build/` serve solo ai test su macOS: il core RetroPie va in `UFFICIO/Officina/build_libretro/` e il Pi compila nelle sue cartelle.
 
 ## Una volta sola
 ```sh
@@ -28,7 +29,7 @@ Deve finire con `GATE T1: TUTTO OK`. La versione lunga è `sh UFFICIO/Officina/T
 
 ## 2. Compilare il gioco (runner SDL2)
 ```sh
-cmake -S motore_nuovo -B UFFICIO/Officina/build -DCMAKE_BUILD_TYPE=Release
+cmake -S motore_nuovo -B UFFICIO/Officina/build -DCMAKE_BUILD_TYPE=Release -DBUILD_LIBRETRO=OFF
 cmake --build UFFICIO/Officina/build --target sglavinated_runner
 ```
 Controllo rapido facoltativo: `sh UFFICIO/Officina/TOOL/check_sdl_init.sh` (deve dire `Controllo SDL_Init: OK`).
