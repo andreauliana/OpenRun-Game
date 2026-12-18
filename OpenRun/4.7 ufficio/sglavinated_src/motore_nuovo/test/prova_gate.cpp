@@ -4478,6 +4478,65 @@ static bool verificaCarattereRivali() {
         const CROutput o = aggiornaCarattereRivali(st, in);
         if (o.spostaX || o.impostaPasso || o.testacoda) viola("regolare: aggiunta inattesa");
     }
+    // Contatori per profilo: sono i numeri che il V2 riporta (sportellate
+    // cercate, uscite lunghe, testacoda). Il cooldown di 0.8 s non conta
+    // doppio, dopo il cooldown si conta di nuovo, i profili non si mescolano.
+    {
+        const ContatoriCR prima = st.conta(ProfiloCR::Carogna);
+        CRInput in;
+        in.profilo = ProfiloCR::Carogna;
+        in.indice = 5;
+        in.dt = dt;
+        in.distacco = 500.0f;
+        in.x = 0.0f;
+        in.dxGiocRel = 100.0f;
+        in.passo = in.passoMax = 3000.0f;
+        in.inGioco = true;
+        aggiornaCarattereRivali(st, in);
+        const ContatoriCR dopo = st.conta(ProfiloCR::Carogna);
+        std::printf("carattere contatori carogna: sportellate=%d uscite=%d testacoda=%d\n",
+                    dopo.sportellateCercate, dopo.usciteLunghe, dopo.testacoda);
+        if (dopo.sportellateCercate != prima.sportellateCercate + 1)
+            viola("carogna: sportellate_cercate +1 affiancata");
+        aggiornaCarattereRivali(st, in);
+        if (st.conta(ProfiloCR::Carogna).sportellateCercate != dopo.sportellateCercate)
+            viola("carogna: il cooldown non conta doppio");
+        in.inGioco = false;
+        for (int k = 0; k < 49; ++k) aggiornaCarattereRivali(st, in); // 0.82 s
+        in.inGioco = true;
+        aggiornaCarattereRivali(st, in);
+        if (st.conta(ProfiloCR::Carogna).sportellateCercate != dopo.sportellateCercate + 1)
+            viola("carogna: dopo il cooldown conta di nuovo");
+    }
+    {
+        const ContatoriCR prima = st.conta(ProfiloCR::Tontolone);
+        CRInput in;
+        in.profilo = ProfiloCR::Tontolone;
+        in.indice = 6;
+        in.dt = dt;
+        in.x = 0.0f;
+        in.passo = in.passoMax = 3000.0f;
+        in.curva = -0.001f;
+        in.inGioco = true;
+        in.dado = 1499u; // non multiplo di 1500: niente testacoda
+        aggiornaCarattereRivali(st, in);
+        if (st.conta(ProfiloCR::Tontolone).usciteLunghe != prima.usciteLunghe + 1)
+            viola("tontolone: uscite_lunghe +1 in curva");
+        if (st.conta(ProfiloCR::Tontolone).testacoda != prima.testacoda)
+            viola("tontolone: testacoda con dado non multiplo");
+        in.dado = 3000u; // % 1500 == 0
+        aggiornaCarattereRivali(st, in);
+        if (st.conta(ProfiloCR::Tontolone).testacoda != prima.testacoda + 1)
+            viola("tontolone: testacoda +1 con dado multiplo");
+        std::printf("carattere contatori tontolone: uscite=%d testacoda=%d\n",
+                    st.conta(ProfiloCR::Tontolone).usciteLunghe,
+                    st.conta(ProfiloCR::Tontolone).testacoda);
+    }
+    if (st.conta(ProfiloCR::Regolare).sportellateCercate != 0 ||
+        st.conta(ProfiloCR::Regolare).usciteLunghe != 0 ||
+        st.conta(ProfiloCR::Regolare).testacoda != 0)
+        viola("regolare: contatori a zero");
+    stampaContatoriCarattereRivali(st); // la riga di diagnostica di fine gara
     return errori == 0;
 }
 
