@@ -3612,6 +3612,9 @@ void Game::render() {
     const f32 derivaDerapata = playerFlipping_ ? 0.0f
         : derapata_ * ((f32)latoSgommata_ * DERAPATA_DERIVA_SCHERMO + 30.0f * std::sin(tempoGiocoS_ * 37.0f)) +
           pattinamento_ * 45.0f * std::sin(tempoGiocoS_ * 23.0f); // coda che ondeggia sulle ruote a vuoto
+    // V49 personaggi_fumetti: Gianni e Gesu' seguono l'auto sullo schermo
+    // (stesso calcolo di drawPlayerCar, senza il tremolio della derapata).
+    autoSchermoX_ = 160 + (i32)((player_.x - player_.centroCorsia + forzaCurva * CURVA_DERIVA_SCHERMO) * 0.035f);
     ren_.drawPlayerCar(player_.speed, player_.x - player_.centroCorsia + forzaCurva * CURVA_DERIVA_SCHERMO + derivaDerapata,
                        player_.offroad && !playerFlipping_,
                        rollAngle + scodata, sollevamentoPx, frena, arrivo_ ? arrivoS_ : fumoFlipS, &danni,
@@ -3750,7 +3753,10 @@ void Game::impostaPersonaggiFumetti(bool attivi) {
         preparaPersonaggiFumetti();
     } else {
         ShowLayout lay = disegnoShow_.layout();
-        lay.bolla = gameplay::BollaLayout{}; // la metrica di sempre
+        const ShowLayout base{};
+        lay.bolla = base.bolla; // la metrica di sempre
+        lay.gianni = base.gianni;
+        lay.gesu = base.gesu;
         disegnoShow_.setLayout(lay);
     }
 }
@@ -3763,6 +3769,22 @@ void Game::preparaPersonaggiFumetti() {
     lay.bolla.paddingX = 6;
     lay.bolla.paddingY = 5;
     lay.bolla.larghezzaMin = 48;
+    // Posto e misura (Andrea 18/12, "troppo grande", "attorno al guidatore in
+    // alto"): l'auto e' sempre al centro in basso (cx 160, tetto a ~186 px).
+    // Gianni (46x44) salta fuori dal basso accanto al guidatore, a destra,
+    // un po' sopra il tetto; Gesu' (32x48) scende dall'alto, al centro e piu'
+    // in alto di Gianni, sopra l'auto.
+    lay.gianni.x = 204;
+    lay.gianni.y = 196;
+    lay.gianni.larghezza = 46;
+    lay.gianni.altezza = 44;
+    lay.gianni.entraDa = gameplay::DirezioneShow::Basso;
+    lay.gianni.esceVerso = gameplay::DirezioneShow::Basso;
+    lay.gianni.bobAmp = 2;
+    lay.gesu.x = 160;
+    lay.gesu.y = 164;
+    lay.gesu.larghezza = 32;
+    lay.gesu.altezza = 48;
     disegnoShow_.setLayout(lay);
     // Pose disegnate da Andrea (una volta): senza file resta il cubetto.
     if (posePersonaggiCercate_) return;
@@ -3791,7 +3813,14 @@ bool Game::disegnaShowPersonaggi() {
     } else if (sc.pose < 8 && poseGianni_[sc.pose].width > 0) {
         posa = &poseGianni_[sc.pose];
     }
-    disegnaScenaPersonaggi(ren_, fb_, sc, posa);
+    // Accanto all'auto (Andrea 18/12): il layout e' pensato con l'auto al
+    // centro (x 160); se l'auto e' spostata, personaggio e fumetto la seguono.
+    gameplay::ScenaShow vicino = sc;
+    const i32 dx = autoSchermoX_ - 160;
+    vicino.persX += dx;
+    vicino.codaX += dx;
+    vicino.bollaX = std::clamp(sc.bollaX + dx, 4, std::max(4, Framebuffer::WIDTH - 4 - sc.bollaW));
+    disegnaScenaPersonaggi(ren_, fb_, vicino, posa);
     return true;
 }
 
