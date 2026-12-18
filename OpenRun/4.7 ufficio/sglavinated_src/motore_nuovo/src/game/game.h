@@ -21,6 +21,7 @@
 #include "render/segnale_personaggi.h" // segnale dei personaggi da fermo (Andrea 11/11)
 #include "render/menu_decorato.h"     // V49 menu_decorato: sfondo con gli skyline di Andrea
 #include "game/pausa_menu.h"          // V49 V1 pausa_menu: voci CONTINUE/MENU in pausa
+#include "game/carattere_rivali.h"    // V49 V2 carattere_rivali: profili aggiuntivi
 #include <array>
 #include <map>
 #include <string>
@@ -621,6 +622,14 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     void preparaEffettiRivali();
     void segnaScintilleRivale(i32 rivale, i32 lato);
     void aggiungiEffettiRivali();
+    // V49 V2 carattere_rivali (chiave config, spenta di serie): profili di
+    // guida aggiuntivi letti da dati/rivali_carattere.json. Solo aggiornamenti
+    // dell'obiettivo laterale/passo dei rivali, mai dell'auto del giocatore.
+    bool carattereRivali_ = false;
+    CarattereRivaliStato carattereCR_;
+    void preparaCarattereRivali(const char* const* nomi, int n);
+    void aggiornaCarattereRivaliV2(f32 dt);
+    void stampaContatoriCarattere() const;
     // V49 rivale_fuori (game/rivali_sfida.cpp)
     bool rivaleFuori_ = false;
     i32 rivaliFuori_ = 0; // rivali mandati fuori dal giocatore in questa gara

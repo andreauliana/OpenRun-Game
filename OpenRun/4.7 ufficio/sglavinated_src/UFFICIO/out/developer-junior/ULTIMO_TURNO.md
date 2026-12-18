@@ -1,10 +1,11 @@
 # ULTIMO_TURNO developer-junior (max 15 righe)
-- Data/ora: 14/12/2026 19:25 (V48, Turno 1).
-- Blocco/passo: V48 — verifica stato + gate_t1 sul HEAD post-merge PR #154/#155; nessun nuovo passo dev da revisionare (WJ1/WJ2/WJ3 gia' fatti al 14/12 19:10).
-- Stato: `git log -- motore_nuovo/src` ultimo commit a64a3f1 (gia' rivisto 19:10); `git diff --stat 2415436..HEAD -- motore_nuovo` vuoto; ULTIMO_TURNO developer fermo 09:04, diario developer 19:18 "nessun blocco azionabile"; nessun `misure_pi400` (W2 dev in attesa Andrea).
-- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh` (timeout 900000) — exit 0, `GATE T1: TUTTO OK`, `GATE PERCORSO OK` 6/6 (0 frame fuori strada), gara 4/4 replay IDENTICO, `GATE FREQUENZA 60 Hz OK` e `50 Hz OK`, `GATE SCREENSHOT P1 OK`, nessun FALLITO in `UFFICIO/Officina/Test area/gate_t1.log`.
-- Misure: smoke medio 0.608-0.658 ms, max 2.817-3.044 ms (frame 0, limite 20); caricamenti livello 3.4-6.2 ms, init 14.2-18.6 ms, gara init max 21.6 ms, nessuno > 1 s; accelerazione/ribaltamento/sterzo/curve OK.
-- File cambiati: `UFFICIO/bacheche/developer-junior/diario.md` (+1 riga), `RIASSUNTO.md`, `ULTIMO_TURNO.md`, `UFFICIO/Officina/STATUS_OFFICINA.md` (riga junior). Nessun src/test/dati toccato; `REVIEW_V48.md` invariato (nessuna review chiesta dal blocco).
-- Vincoli: REGOLA BLOCCATA/D20, drawPlayerCar/risolviPosa/pose/AUTO_GIOCATORE_*/SOLLEVAMENTO_*/SALTO_*/inclinazione curva, giocatore_pose/, sprite_raw/giocatore/pose/, GRAFICA, RICHIESTA/SCAMBIO intoccati.
-- Gate eseguito in questo turno: 14/12/2026 19:25, gate_t1.sh exit 0 (log `UFFICIO/Officina/Test area/gate_t1.log`).
-- Blocco residuo: WJ2 in attesa di nuovi passi dev W1-W4; W2 dev in attesa misure Pi 400 reali di Andrea.
+- Data/ora: 18/12/2026 09:35 (V49, Turno 1).
+- Blocco/passo: V49 J3 prova parita' core (`motore_nuovo/test/prova_core_pari.cpp`) + J4 build core libretro (J1 09:10 e J2 V1 09:10 gia' fatti in giornata).
+- Comando: `clang++ -std=c++17 -fsyntax-only -Wall -Wextra -I motore_nuovo/src motore_nuovo/test/prova_core_pari.cpp` — exit 0.
+- J3: test nuovo, lockstep motore diretto vs core libretro (`retro_run`) con stessi tasti registrati (script fisso 1400 frame); confronta framebuffer 320x224 e audio int16 stereo per frame su `lv_01_neon`, `lv_02_atomico` (SINGLE RACE) e `gara` (RACE SERIES). Non eseguito in questo turno: va registrato in ctest dal @developer (CMakeLists.txt) come da blocco J3; nessuna differenza misurata, core non toccato.
+- Comando J4: `cmake -S motore_nuovo -B UFFICIO/Officina/build_libretro -DBUILD_LIBRETRO=ON` — exit 0; `cmake --build UFFICIO/Officina/build_libretro` — exit 0. Prodotto `UFFICIO/Officina/build_libretro/sglavinated_libretro.dylib` (889416 byte, 18/12 09:28).
+- Browser e Pi: provati da GitHub.
+- J1: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 (ctest 30/30, 161.82 s) al 09:10; J2 V1 NEGATIVA (2 rilievi) al 09:10, nessun nuovo passo dev (HEAD 55ba014).
+- gate_t1.sh / misura_pi: non eseguiti in questo turno (gate non eseguito).
+- File cambiati: `motore_nuovo/test/prova_core_pari.cpp` (nuovo), `UFFICIO/out/developer-junior/REVIEW_V49.md` (righe J3/J4), `diario.md` (+1), `RIASSUNTO.md`, `ULTIMO_TURNO.md`, `UFFICIO/Officina/STATUS_OFFICINA.md` (riga junior). Nessun src/CMake/CFG toccato; REGOLA BLOCCATA/D20, GRAFICA, RICHIESTA/SCAMBIO intatti.
+- Residuo: J3 esecuzione dopo registrazione ctest del @developer; J2 su V8/V2-V7/V9/V7 quando prodotti.
