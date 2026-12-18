@@ -332,21 +332,20 @@ def lv04_griglia(r):
 
 
 def lv05_vapore(r):
-    """Vapore dalle grate industriali: colonne piene che si diradano in cima."""
+    """Vapore dalle grate industriali: tre colonne chiare che si diradano in cima."""
     t = Tela(W, H)
     scuro, medio, chiaro = toni(r)
-    acc = r["accento"]
-    # tre colonne di vapore: nucleo pieno + frangia che si dissolve (Bayer)
-    for fase, x0 in ((0.0, 6), (2.1, 12), (4.2, 18)):
+    acc, lume = r["accento"], r["lume"]
+    # tre colonne di vapore: nucleo chiaro + frangia ditherata in medio
+    for fase, x0 in ((0.0, 4), (2.1, 12), (4.2, 20)):
         for y in range(0, 11):
-            x = x0 + round(1.6 * math.sin(y * 0.8 + fase))
-            larg = 3 if y > 6 else (2 if y > 3 else 1)
-            col = chiaro if y > 5 else medio
+            x = x0 + round(1.0 * math.sin(y * 0.8 + fase))
+            larg = 2 if y > 5 else 1
             for dx in range(larg):
-                t.p(x + dx, y, col)
+                t.p(x + dx, y, lume)
             for xx in (x - 1, x + larg):
-                if 0 <= xx < W and (BAYER4[y % 4][xx % 4] + 0.5) / 16 < 0.45:
-                    t.p(xx, y, col)
+                if 0 <= xx < W and (BAYER4[y % 4][xx % 4] + 0.5) / 16 < 0.4:
+                    t.p(xx, y, medio)
     # griglia di ferro sull'ultima riga
     t.rett(1, 10, 23, 12, scuro)
     for x in range(2, 23, 2):
