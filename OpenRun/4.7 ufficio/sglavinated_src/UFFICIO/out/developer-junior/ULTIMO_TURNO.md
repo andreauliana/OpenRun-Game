@@ -1,11 +1,11 @@
 # ULTIMO_TURNO developer-junior (max 15 righe)
-- Data/ora: 18/12/2026 09:35 (V49, Turno 1).
-- Blocco/passo: V49 J3 prova parita' core (`motore_nuovo/test/prova_core_pari.cpp`) + J4 build core libretro (J1 09:10 e J2 V1 09:10 gia' fatti in giornata).
-- Comando: `clang++ -std=c++17 -fsyntax-only -Wall -Wextra -I motore_nuovo/src motore_nuovo/test/prova_core_pari.cpp` — exit 0.
-- J3: test nuovo, lockstep motore diretto vs core libretro (`retro_run`) con stessi tasti registrati (script fisso 1400 frame); confronta framebuffer 320x224 e audio int16 stereo per frame su `lv_01_neon`, `lv_02_atomico` (SINGLE RACE) e `gara` (RACE SERIES). Non eseguito in questo turno: va registrato in ctest dal @developer (CMakeLists.txt) come da blocco J3; nessuna differenza misurata, core non toccato.
-- Comando J4: `cmake -S motore_nuovo -B UFFICIO/Officina/build_libretro -DBUILD_LIBRETRO=ON` — exit 0; `cmake --build UFFICIO/Officina/build_libretro` — exit 0. Prodotto `UFFICIO/Officina/build_libretro/sglavinated_libretro.dylib` (889416 byte, 18/12 09:28).
-- Browser e Pi: provati da GitHub.
-- J1: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 (ctest 30/30, 161.82 s) al 09:10; J2 V1 NEGATIVA (2 rilievi) al 09:10, nessun nuovo passo dev (HEAD 55ba014).
-- gate_t1.sh / misura_pi: non eseguiti in questo turno (gate non eseguito).
-- File cambiati: `motore_nuovo/test/prova_core_pari.cpp` (nuovo), `UFFICIO/out/developer-junior/REVIEW_V49.md` (righe J3/J4), `diario.md` (+1), `RIASSUNTO.md`, `ULTIMO_TURNO.md`, `UFFICIO/Officina/STATUS_OFFICINA.md` (riga junior). Nessun src/CMake/CFG toccato; REGOLA BLOCCATA/D20, GRAFICA, RICHIESTA/SCAMBIO intatti.
-- Residuo: J3 esecuzione dopo registrazione ctest del @developer; J2 su V8/V2-V7/V9/V7 quando prodotti.
+- Data/ora: 18/12/2026 10:10 (V49, Turno 1).
+- Blocco/passo: V49 J2 review V2 `carattere_rivali` (commit 7a30e8e, e65f190, d5328a9, 1674d3f) -> NEGATIVA; J1 fatto in giornata (09:10).
+- File cambiati: `motore_nuovo/test/prova_carattere_rivali.cpp` (nuovo, mio), `UFFICIO/out/developer-junior/REVIEW_V49.md` (riga V2), `diario.md`, `RIASSUNTO.md`, `ULTIMO_TURNO.md`, `STATUS_OFFICINA.md` (riga junior). Nessun src/CMake/config toccato; REGOLA BLOCCATA/D20 e GRAFICA intatti.
+- Comandi + exit code:
+  - `cmake --build UFFICIO/Officina/build --target sglavinated_core prova_gate` -> exit 0
+  - `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/review_v2_jr_spenta" lv_01_neon gara` -> exit 0 (gare SS/SD/DS/DD replay IDENTICO, chiave spenta)
+  - `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/review_v2_jr_mis" 5` -> exit 0 (p99 1.49-2.77 ms, gara 1.68 ms, chiave spenta)
+  - `clang++ -std=c++17 -fsyntax-only -Wall -Wextra -I motore_nuovo/src motore_nuovo/test/prova_carattere_rivali.cpp` -> exit 0 (link/esecuzione rifiutati dalla shell)
+- Rilievi V2 (dettaglio in REVIEW_V49.md): (1) Carogna segno invertito `xObiettivo=-xGiocRel` (lato opposto; legacy AGGRESSIVO usa +xGiocRel) e nessuna sportellata vera; (2) rilassato senza nuvoletta dal finestrino; (3) VelocePulito/Tontolone forzano il passo dopo il loop (scavalcano lentaCurva/elastico), Tontolone perde il segno della curva; (4) `fopen` crudo di rivali_carattere.json senza `percorsoDati` (libretro/Pi -> tutti regolare); (5) mancano numeri per profilo in ULTIMO_TURNO dev; (6) `config.json` worktree `carattere_rivali=false` non committato (chiave accesa non provata da me, fuori perimetro); (7) J3 `prova_core_pari.cpp` non ancora in CMakeLists.
+- gate_t1.sh: non eseguito in questo turno. Browser e Pi: provati da GitHub. misura_pi chiave accesa: non eseguito (chiave off).
