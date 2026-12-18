@@ -1,9 +1,10 @@
 # RIASSUNTO capo (max 12 righe)
-- Turno: 2026-12-17 T1 (ora 0/12, coord7) V48.
-- Tappa attiva: V48 [~] Pi 400/RetroPie/60fps. Gate: p99<=12ms su Pi 400 (manca) o no-regressione Mac+misura_pi. 60 Hz solo.
-- CP: 0 chiudibili. CP-002/003/004 APERTI (no review indipendente). CP-008 CHIUSO. CHK auto 16-17/12 non peer review.
-- Handoff: dev 17/12 08:00 W3 soak 30000f 6 livelli exit 0 replay IDENTICO (no codice, W2 fermo no Pi, gate verde 14/12). Jr 14/12 19:25 gate_t1 exit 0 WJ2 POS 0 blocc fino PR#155. Gf 17/12 08:31 WG2 fermo vg3 exit 1 (0 conv, residui decisione Andrea).
-- Blocco esterno: ../run.sh mancante (CHK 16-17/12). DEFAULT: Andrea/Claude ripristina ../run.sh o adegua ../strumenti/verifica.sh.
-- Deleghe: @developer fermo salvo misura Pi 400/hotspot misura_pi (prima/dopo, no drawPlayerCar). @developer-junior WJ2 su nuovo passo dev; opz. verifica soak W3. @grafico WG2 fermo salvo PNG Andrea.
-- Decisioni: §7 nessuna aperta; D20 B chiusa. Default non confermati: D21 (vg3 residui, A), Q-V48-WG1 (2 vg3_converti, B).
-- Prossimo: misura Pi 400 di Andrea + conferma D21/Q-WG1; fix run.sh da Andrea/Claude. | FINITO no.
+- Turno: 2026-12-18 T1 (0/12) V49.
+- Tappa attiva: V49 [~] pausa/menu, rivali con carattere, gioco, tempi, resa. Additivo dietro chiavi config. 60 Hz solo.
+- CP: 0 chiudibili. CP-002/003/004 APERTI (no review indipendente). CP-008 CHIUSO. V1 J2 NEGATIVA -> no CP.
+- Dev 18/12: V1 pausa_menu fatto (ctest 30/30); V8 screenshot 6 livelli exit 0 ma solo P1 auto PPM (mancano punti ponte/bivi/incroci/citta', PNG).
+- Jr 18/12: J1 ctest 30/30 exit 0. J2 V1 NEGATIVA (Start riapre pausa; prova scriptata manca). J3 prova_core_pari.cpp nuovo (syntax ok, non in ctest). J4 libretro build exit 0.
+- Grafico 17/12: WG2 fermo, vg3 exit 1 (residui decisione Andrea). G1 V49 non iniziato.
+- Deleghe: @developer fix V1+completa V8 poi V2. @developer-junior re-review V1/V8, J3 dopo ctest. @grafico G1.
+- Blocchi: J2 V1 NEGATIVA (qualità). D21 DEF A / Q-WG1 DEF B non confermati. Pi 400 assente. §7 nessuna APERTA.
+- Prossimo: fix V1 + re-review jr; poi V2/V8 completo. | FINITO no.

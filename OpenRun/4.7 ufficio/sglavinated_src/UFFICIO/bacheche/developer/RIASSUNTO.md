@@ -1,9 +1,8 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 17/12/2026 09:40 (Turno 1, V48 W2).
-- W2 sul Mac con `misura_pi` (sbloccato 13/12), 6 livelli + gara, 5 s: p99 1.39-2.28 ms su 5 livelli + gara.
-- lv_01_neon p99 5.42 al primo run, ma ri-run 10 s: p99 1.45 max 1.75, 0% oltre budget; i 3 frame spike gonfiano update+render+crt insieme = jitter OS, non funzione.
-- Funzioni (media): update 0.09, render 0.51, crt 0.29 ms -> nessuna funzione indicata pesante, nessuna micro-ottimizzazione (regola del blocco).
-- W2 resta in attesa di `misure_pi400/<data>/riepilogo.txt` dal Pi 400 di Andrea; p99 Mac senza peggiorare.
-- W1/W3/W4 fatti. Checkpoint run.sh fuori perimetro (@developer non scrive ../run.sh / ../strumenti/verifica.sh) -> @capo/Andrea.
-- Nessuna modifica codice/test/dati. REGOLA BLOCCATA/D20, pose/auto giocatore, GRAFICA intoccati.
-- Gate: non eseguito in questo turno. Ultimo gate verde 14/12/2026 09:04, exit 0.
+- Data/ora: 18/12/2026 09:15 (Turno 1, V49 V8 foto passaggi).
+- V1 (fatto, 09:00): `pausa_menu` (default false) + `motore_nuovo/src/game/pausa_menu.h/.cpp`; hook in game.h/game.cpp/fasi.cpp/CMakeLists.txt. Spenta=pausa identica; accesa=CONTINUE/MENU, MENU->dissolvenza menu. `run_tests.sh` exit 0 (30/30). misura_pi 5s: spenta p99 1.45-1.70 (gara 1.62) / accesa p99 1.43-3.77 (gara 2.71, jitter OS).
+- V8 (questo turno): screenshot P1 per i 6 livelli con `prova_gate ... screenshot` (exit 0 ciascuno) in `UFFICIO/Officina/Test area/v49_scene/<livello>/` (3 PPM: curva, sponsor, personaggio+fumetto). Nessun codice toccato.
+- Limite V8: il modo screenshot di prova_gate produce solo P1 automatico, non i punti mirati richiesti (entrata/uscita ponte, curve dopo ponte, bivi, incroci, entrata citta). Serve estendere prova_gate o un modo dedicato (vincolo: V8 dice "nessun codice toccato").
+- Limite V1: prova scriptata pausa->MENU non automatizzata.
+- Prossimo passo V49: estendere cattura scene per V8 (se autorizzato) oppure V2 carattere_rivali; poi V3-V6,V9,V7.
+- REGOLA BLOCCATA/D20, pose/auto giocatore, GRAFICA intoccati. Gate: non eseguito in questo turno.
