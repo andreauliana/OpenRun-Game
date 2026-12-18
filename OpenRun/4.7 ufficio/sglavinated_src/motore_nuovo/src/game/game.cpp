@@ -3367,6 +3367,7 @@ void Game::render() {
     if (pubblicoIncroci_) aggiungiPubblicoIncroci(); // V49: gente ai marciapiedi degli incroci
     if (cittaViva_) aggiungiFumoIncroci();           // V49: fumo dai capannelli degli incroci
     if (effettiRivali_) aggiungiEffettiRivali();     // V49: scintille, fumo e polvere dei rivali
+    if (carattereRivali_) aggiungiCarattereRivali(); // V49 V2: nuvoletta del rilassato
     ren_.drawSprites(scenaSprites_, road_.playerZ, (f32)road_.totalLength());
     const bool steeringLeft = !arrivo_ && (input_.held & Pad::Left) != 0;
     const bool steeringRight = !arrivo_ && (input_.held & Pad::Right) != 0;
