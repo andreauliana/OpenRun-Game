@@ -1,12 +1,14 @@
-# ULTIMO TURNO — @developer-junior (18/12/2026 13:58)
-
-- Blocco/passo: V49 J2 review V9 `scenografia` (worktree dev, non committato). J1 gia' fatto 09:10 (30/30). J3/J4 gia' fatti.
-- File cambiati da me: `UFFICIO/out/developer-junior/REVIEW_V49.md`, `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`, `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`, `UFFICIO/bacheche/developer-junior/diario.md` (riga).
-- Controllo: `git status`/`git log --oneline -5` (sola lettura) — HEAD 67b7589, nessun commit nuovo; worktree con V5/V6/V9 non committati.
-- Build: `cmake --build UFFICIO/Officina/build --target prova_gate` exit 0.
-- Prova: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/review_v9_jr_scenografia" lv_01_neon scenografia` exit 0 (2 voci lette, 4 oggetti disposti, |x| minimo 2095, simulazione IDENTICA, GATE SCENOGRAFIA OK).
-- Esito V9: NEGATIVA (non consegnato/misurato completo). Mancano commit, `misura_pi` prima/dopo chiave spenta+accesa, screenshot prima/dopo, dati G5 in livello.json.
-- V1/V4/V5/V6 restano NEGATIVI (worktree). V2 NEGATIVA (numeri 3 gare/profilo mancanti). V3/V7/V8 non applicabili.
+# ULTIMO TURNO developer-junior
+- Blocco V49 J2 | passo: review aggiornata V1-V9 su HEAD 5c140d5 (18/12/2026 16:01)
+- File cambiati: UFFICIO/out/developer-junior/REVIEW_V49.md, UFFICIO/bacheche/developer-junior/RIASSUNTO.md, UFFICIO/bacheche/developer-junior/diario.md (1 riga)
+- `cmake --build UFFICIO/Officina/build --target prova_gate` exit 0
+- `cmake --build UFFICIO/Officina/build --target misura_pi` exit 0
+- `prova_gate review2_v49_pausa lv_01_neon pausa` exit 0 (menu 14/120)
+- `prova_gate review2_v49_gara lv_01_neon gara` exit 0 (SS/SD/DS/DD IDENTICO)
+- `prova_gate review2_v49_cielo lv_01_neon cielo` exit 0 (324 px sopra, 0 sotto)
+- `prova_gate review2_v49_guida lv_01_neon guida` exit 0 (numeri per pista = dev)
+- `prova_gate review2_v49_tempi lv_01_neon tempi` exit 0 (margini min +9.4 s)
+- `prova_gate review2_v49_scene lv_01_neon scene` exit 0 (GATE SCREENSHOT SCENE OK)
+- `misura_pi review2_v49_pi 5` exit 0 (spenta p99 lv 1.45/1.11/1.25/1.10/1.13/1.17; gara 10.76 outlier, media 1.73)
+- Esiti: V1/V3/V5/V6/V7/V8 POSITIVE; V2 PARZIALE POSITIVA; V4 PARZIALE/NEGATIVA (trigger suono non provato); V9 tolto/spento.
 - gate_t1.sh non eseguito questo turno.
-- Blocco: nessun altro passo dev committato/misurabile da revieware; in attesa consegne.
-- Problemi residui: worktree misto non mio; non toccato.
