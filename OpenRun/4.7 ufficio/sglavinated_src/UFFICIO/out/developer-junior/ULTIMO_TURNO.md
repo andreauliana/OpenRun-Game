@@ -1,14 +1,8 @@
 # ULTIMO TURNO developer-junior
-- Blocco V49 J2 | passo: review aggiornata V1-V9 su HEAD 5c140d5 (18/12/2026 16:01)
-- File cambiati: UFFICIO/out/developer-junior/REVIEW_V49.md, UFFICIO/bacheche/developer-junior/RIASSUNTO.md, UFFICIO/bacheche/developer-junior/diario.md (1 riga)
-- `cmake --build UFFICIO/Officina/build --target prova_gate` exit 0
-- `cmake --build UFFICIO/Officina/build --target misura_pi` exit 0
-- `prova_gate review2_v49_pausa lv_01_neon pausa` exit 0 (menu 14/120)
-- `prova_gate review2_v49_gara lv_01_neon gara` exit 0 (SS/SD/DS/DD IDENTICO)
-- `prova_gate review2_v49_cielo lv_01_neon cielo` exit 0 (324 px sopra, 0 sotto)
-- `prova_gate review2_v49_guida lv_01_neon guida` exit 0 (numeri per pista = dev)
-- `prova_gate review2_v49_tempi lv_01_neon tempi` exit 0 (margini min +9.4 s)
-- `prova_gate review2_v49_scene lv_01_neon scene` exit 0 (GATE SCREENSHOT SCENE OK)
-- `misura_pi review2_v49_pi 5` exit 0 (spenta p99 lv 1.45/1.11/1.25/1.10/1.13/1.17; gara 10.76 outlier, media 1.73)
-- Esiti: V1/V3/V5/V6/V7/V8 POSITIVE; V2 PARZIALE POSITIVA; V4 PARZIALE/NEGATIVA (trigger suono non provato); V9 tolto/spento.
-- gate_t1.sh non eseguito questo turno.
+- Blocco V49 | 18/12/2026 18:32: nessun passo mio azionabile.
+- J1 fatto oggi 17:33 (ctest 34/34); J3/J4 fatti; J2 resta PARZIALE solo su V2.
+- File cambiati: nessuno di codice/test/dati.
+- Comando: `git log --oneline -10` -> exit 0 (HEAD 8bc5923, nessun commit dev nuovo)
+- Comando: `git status --short` -> exit 0 (solo modifiche di altri ruoli e miei doc)
+- gate non eseguito in questo turno (nessuna consegna nuova da verificare).
+- In attesa del @developer per i numeri per profilo di V2.

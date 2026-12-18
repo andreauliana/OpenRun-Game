@@ -172,3 +172,8 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-18 | — | T1(6/12)@capo V49: dev V9 scenografia ct34/34 g_t1 e0 + V7 misura_pi ok; jr V9 NEG; gf G5 fatto. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-18 | — | T1(7/12)@capo V49: gf G4 fatto(2 sponsor raw riallineati,exit0)+CHK auto 14:59 gate_t1 OK. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-18 | — | T1(8/12)@capo V49: jr J2 16:01 HEAD5c140d5 V1/3/5/6/7/8 POS V2 PARZ V4 PARZ/NEG V9 tolto; gf G6 cespuglio. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-18 | — | T1(9/12)@capo V49: gf G6 ciuffo 16:46 (albero/cespuglio/ciuffo fatti,resta bidone). dev/jr invariati. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-18 | — | T1(10/12)@capo V49: jr J1 17:08 HEAD8bc5923 ctest 34/34 exit0; dev/gf invariati. V2/V4 PARZ/NEG. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-18 | — | T1(11/12)@capo V49: jr J1 17:33 ctest 34/34 exit0; prova_curva_pulita.cpp non in CMakeLists. V2/V4 PARZ. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-18 | — | T1(13/12)@capo V49: jr 18:15 turno vuoto(attesa dev V2); CHK auto 17:50 gate_t1 OK non peer. Nessun cambio stato. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-18 | — | T2(2/12)@capo V49: jr 18:12 gate_t1 e0(6/6 percorso+gara+freq log)+J2 V4 POSITIVA(trigger17:26); V2 resta PARZ(numeri). 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md;REVIEW_V49.md |

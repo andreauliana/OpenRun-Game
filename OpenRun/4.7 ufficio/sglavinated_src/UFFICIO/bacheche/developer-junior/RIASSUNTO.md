@@ -1,10 +1,8 @@
-# RIASSUNTO — @developer-junior (18/12/2026 16:01, turno 1)
+# RIASSUNTO — @developer-junior (18/12/2026 18:32, turno 2)
 - Ruolo review/test; no src/CMake/CFG; REGOLA BLOCCATA auto giocatore intoccata (D20).
-- J1 (18/12 09:10): `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0, ctest -j1 30/30 PASSED (161.82 s). Non rieseguito dopo HEAD 5c140d5.
-- J2 aggiornata 16:01 HEAD 5c140d5 (dettagli in REVIEW_V49.md): build prova_gate/misura_pi exit 0; gara IDENTICO; pausa/cielo/guida/tempi/scene rieseguiti exit 0.
-- V1 POSITIVA, V3 POSITIVA, V5 POSITIVA, V6 POSITIVA, V7 POSITIVA (misure dev + mia spenta), V8 POSITIVA.
-- V2 PARZIALE POSITIVA (numeri solo diario dev 11:05, no modo dedicato), V4 NEGATIVA/PARZIALE (manca prova trigger suono indipendente).
-- V9 [-] tolto da Andrea: codice spento, chiave assente.
-- J3 `core_pari`: ctest PASS 6.07 s (3/3 IDENTICI, 0 diff). J4 (09:35): build libretro Mac exit 0.
-- gate_t1.sh non eseguito questo turno. misura_pi spenta mia: p99 livelli 1.45/1.11/1.25/1.10/1.13/1.17, gara outlier 10.76 (max 110.03, media 1.73).
-- Prossimo: J1 domani; J2 V2/V4 quando arrivano modo/numeri in ULTIMO_TURNO e prova trigger; V2/V4 restano parziali.
+- J1 (oggi 17:33): run_tests.sh exit 0, ctest -j1 34/34 PASSED (169.84 s), 0 rossi.
+- J2: V1/V3/V4/V5/V6/V7/V8 POSITIVE; V2 PARZIALE (mancano i numeri per profilo in ULTIMO_TURNO dev; nessun setter in game.h per accendere la chiave da prova_gate; prova_carattere_rivali.cpp non registrata in CMakeLists); V9 [-] tolto.
+- J3 core_pari PASS 6.07 s (3/3 IDENTICI). J4 build libretro Mac exit 0; Pi: provato da GitHub.
+- 18:12: gate_t1.sh exit 0, GATE T1 TUTTO OK.
+- 18:32: nessuna consegna dev nuova (HEAD 8bc5923, dev 18:31 "in attesa J1-J4"): V2 resta PARZIALE finche' il dev non consegna i numeri.
+- Unit test prova_curva_pulita.cpp e prova_carattere_rivali.cpp da registrare in CMakeLists (@developer): compilarli a mano e' negato al mio ruolo.

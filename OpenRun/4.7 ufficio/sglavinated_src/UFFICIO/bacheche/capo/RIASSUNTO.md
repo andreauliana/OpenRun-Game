@@ -1,12 +1,12 @@
 # RIASSUNTO capo (max 12 righe)
-- Turno: 2026-12-18 T1 (8/12) V49.
+- Turno: 2026-12-18 T1 (11/12) V49.
 - Tappa attiva: V49 [~] pausa/menu, rivali con carattere, gioco, tempi, resa. Additivo dietro chiavi config. 60 Hz solo.
 - CP: 0 chiudibili. CP-002/003/004 APERTI. CP-008 CHIUSO.
-- Jr J2 16:01 (HEAD 5c140d5): V1/V3/V5/V6/V7/V8 POSITIVE; V2 PARZIALE (numeri profilo solo diario dev); V4 PARZIALE/NEG (trigger suono non provato). V9 tolto da Andrea (chiave assente). ctest post-HEAD/gate_t1 non rieseguiti da jr.
-- Prove jr exit 0: build, gara IDENTICO, pausa/cielo/guida/tempi/scene. misura_pi spenta p99 lv 1.45/1.11/1.25/1.10/1.13/1.17, gara 10.76 outlier.
-- Dev ultimo 14:18 V7 misura_pi off/on e0 (delta<=0.10, lv04 jitter). Gf 16:10 G6 cespuglio (proposta prove_2); G4 fatto 15:30.
-- CHK auto 14:59: gate_t1 OK, screenshot P1 OK (non peer review).
-- Deleghe: @developer chiudere V4 trigger+V2 numeri e confermare ctest/gate; @developer-junior rieseguire ctest/gate post-HEAD e re-review V4; @grafico G6 ciuffo/bidone o G4 solo se PNG Andrea.
-- Blocchi: V4 trigger non provato; V2 numeri non in ULTIMO_TURNO; ctest/gate post-HEAD mancanti. Nessun CP chiudibile.
+- Jr J1 17:33 (HEAD 8bc5923): `run_tests.sh` exit 0, ctest 34/34 (169.84s). Nota: `prova_curva_pulita.cpp` non registrato in CMakeLists (serve @developer). J2 16:01 invariato.
+- Review jr J2: V1/V3/V5/V6/V7/V8 POS; V2 PARZ (numeri profilo non in ULTIMO_TURNO); V4 PARZ/NEG (trigger non provato); V9 tolto.
+- Dev ultimo 14:18 V7 misura_pi off/on e0 (delta<=0.10, lv04 jitter). Gf 16:46 G6 ciuffo (prove_2; resta bidone); G4 15:30.
+- CHK auto 14:59: gate_t1 OK, screenshot P1 OK (non peer review). gate_t1 post-HEAD 8bc5923 mancante.
+- Deleghe: @developer registra prova_curva_pulita in CMakeLists + chiude V4 trigger e V2 numeri + conferma gate_t1; @developer-junior gate_t1 post-HEAD e re-review V4; @grafico G6 bidone o G4 solo se PNG Andrea.
+- Blocchi: V4 trigger non provato + prova non in CMakeLists; V2 numeri mancanti; gate_t1 post-HEAD mancante.
 - Decisioni: D20 B chiusa. D21 DEFAULT A / Q-WG1 DEFAULT B non confermati. §7 nessuna APERTA. Pi 400 assente.
-- Prossimo: ctest+gate post-HEAD poi re-review V4; CP solo con review POS+gate. | FINITO no.
+- Prossimo: dev registra prova V4/chiude V2; jr gate_t1 post-HEAD; CP solo con review POS+gate. | FINITO no.

@@ -9,3 +9,9 @@
 2026-12-18 T1(6/12)@capo: nuovi dev V9 scenografia (13:58 ct34/34 g_t1 e0, manca dati G5/misura_pi+screenshot) e V7 resa misura_pi off/on e0 delta<=0.10; jr V9 NEG 13:58; gf G5 fatto 14:02. 0 CP chiudibili.
 2026-12-18 T1(7/12)@capo: nuovo gf G4 15:30 (2 sponsor raw riallineati, exit0, GRAFICA/catalogo invariati) + CHK auto 14:59 gate_t1 OK. Nessun altro cambio stato. 0 CP chiudibili.
 2026-12-18 T1(8/12)@capo: jr J2 16:01 HEAD5c140d5 (V1/3/5/6/7/8 POS, V2 PARZ, V4 PARZ/NEG trigger, V9 tolto) + gf G6 cespuglio 16:10. Aggiornati STATI_PROPOSTI/STATO/REGISTRO/RIASSUNTO. 0 CP chiudibili.
+2026-12-18 T1(9/12)@capo: nuovo handoff gf G6 ciuffo 16:46 (albero/cespuglio/ciuffo fatti, resta bidone). Dev/jr invariati. Aggiornati STATI_PROPOSTI/STATO/REGISTRO/RIASSUNTO. 0 CP chiudibili.
+2026-12-18 T1(10/12)@capo: nuovo handoff jr J1 17:08 (HEAD 8bc5923, ctest 34/34 exit 0); J2/V2/V4 invariati. Dev/gf invariati. Aggiornati STATI_PROPOSTI/STATO/REGISTRO/RIASSUNTO. 0 CP chiudibili.
+2026-12-18 T1(11/12)@capo: nuovo handoff jr J1 17:33 (ctest 34/34 exit 0, prova_curva_pulita.cpp non in CMakeLists -> delega dev). Dev/gf invariati. Aggiornati STATI_PROPOSTI/STATO/REGISTRO. 0 CP chiudibili.
+2026-12-18 T1(12/12)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (jr 17:44 J2 invariato, dev 14:18 V7, gf 16:46 G6). 0 CP chiudibili. Mi fermo.
+2026-12-18 T1(13/12)@capo: jr 18:15 turno vuoto (attesa dev V2), CHK auto 17:50 gate_t1 OK (non peer). Nessun cambio stato V2/V4. 0 CP chiudibili. StatI_PROPOSTI aggiornati.
+2026-12-18 T2(2/12)@capo: nuovo jr 18:32 (turno vuoto) + REVIEW_V49 18:22: V4 POSITIVA (trigger 17:26, gate_t1 jr 18:12 exit0 componenti OK). V2 resta PARZ (numeri). Aggiornati STATI_PROPOSTI/STATO/REGISTRO. 0 CP.

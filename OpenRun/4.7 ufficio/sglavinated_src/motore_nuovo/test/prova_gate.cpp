@@ -4294,6 +4294,96 @@ static bool verificaScenografia() {
     return errori == 0;
 }
 
+// --- V49 V4 curva_pulita (review J2): prova indipendente del trigger ---
+// 1) logica del trigger: un suono per curva tenuta, non ripete, si riarma;
+// 2) mixer: il suono parte davvero e dura 0.24 s al massimo;
+// 3) gioco vero: chiave accesa = stessa simulazione della spenta.
+static bool verificaCurvaPulita(const std::string& livello) {
+    i32 errori = 0;
+    auto viola = [&](const char* m) { std::printf("curva_pulita: VIOLAZIONE %s\n", m); ++errori; };
+    const f32 dt = 1.0f / 60.0f;
+    CurvaPulitaIngresso buona;
+    buona.curva = 0.5f;
+    buona.limite = 0.6f;
+    buona.velocitaRel = 0.8f;
+    buona.scivolata = 0.1f;
+    auto conta = [&](CurvaPulitaStato& st, const CurvaPulitaIngresso& in, f32 secondi) {
+        i32 n = 0;
+        for (i32 i = 0; i < (i32)(secondi / dt + 0.5f); ++i)
+            if (aggiornaCurvaPulita(st, in, dt)) ++n;
+        return n;
+    };
+    {
+        CurvaPulitaStato st;
+        if (conta(st, buona, 0.30f) != 0) viola("suona prima di 0.35 s di tenuta");
+        if (conta(st, buona, 0.20f) != 1) viola("non suona dopo 0.35 s di tenuta");
+        if (conta(st, buona, 1.5f) != 0) viola("ripete restando appoggiati alla curva");
+        CurvaPulitaIngresso fuori = buona;
+        fuori.limite = 0.0f;
+        (void)conta(st, fuori, 0.1f);
+        if (conta(st, buona, 1.0f) != 1) viola("non si riarma uscendo dal limite");
+    }
+    {
+        CurvaPulitaIngresso brutta = buona;
+        brutta.pulita = false; // ciglio/fuori strada
+        CurvaPulitaStato st;
+        if (conta(st, brutta, 2.0f) != 0) viola("suona con ciglio o fuori strada");
+        brutta = buona; brutta.velocitaRel = 0.3f; st = CurvaPulitaStato{};
+        if (conta(st, brutta, 2.0f) != 0) viola("suona troppo piano");
+        brutta = buona; brutta.scivolata = 0.8f; st = CurvaPulitaStato{};
+        if (conta(st, brutta, 2.0f) != 0) viola("suona in derapata");
+        brutta = buona; brutta.curva = 0.1f; st = CurvaPulitaStato{};
+        if (conta(st, brutta, 2.0f) != 0) viola("suona con curva debole");
+    }
+    {
+        Mixer m(44100);
+        std::vector<i16> out(2u * 44100u, 0);
+        m.mix(out.data(), 44100, 0.0f); // motore a 0, nessun effetto: silenzio
+        bool silenzio = true;
+        for (i16 v : out) if (v != 0) { silenzio = false; break; }
+        if (!silenzio) viola("mixer a riposo non silenzioso: la prova audio non direbbe nulla");
+        m.suonaCurvaPulita();
+        m.mix(out.data(), 44100, 0.0f);
+        i32 ultimo = -1, nonZero = 0;
+        for (i32 i = 0; i < 44100; ++i)
+            if (out[2 * i] != 0 || out[2 * i + 1] != 0) { ++nonZero; ultimo = i; }
+        const f32 ultimoS = (f32)ultimo / 44100.0f;
+        if (nonZero == 0) viola("il mixer non produce il suono");
+        if (ultimoS > Mixer::CURVA_PULITA_DURATA_S + 0.01f) viola("il suono dura piu' di 0.24 s");
+        std::printf("curva_pulita mixer: %d frame non nulli, ultimo a %.3f s (durata %.2f)\n",
+                    nonZero, (double)ultimoS, (double)Mixer::CURVA_PULITA_DURATA_S);
+    }
+    {
+        auto corsa = [&livello](bool acceso) {
+            std::vector<u32> h;
+            Game game(12345u);
+            caricaSponsor(game); caricaRivali(game); caricaSkyline(game, livello);
+            game.init(livello);
+            if (acceso) game.impostaCurvaPulita(true);
+            for (i32 f = 0; f < 10 * 60; ++f) {
+                Pad pad{};
+                pad.held = Pad::A; // gas pieno
+                game.setInput(pad);
+                game.update();
+                const GameState& s = game.state();
+                u32 v = 0x811c9dc5u;
+                auto mescola = [&v](u32 x) { v ^= x; v *= 0x01000193u; };
+                mescola(s.frame); mescola((u32)s.playerSpeed);
+                mescola((u32)s.playerX); mescola((u32)s.playerZ);
+                mescola(s.playerOffroad ? 1u : 0u);
+                h.push_back(v);
+            }
+            return h;
+        };
+        const std::vector<u32> spenta = corsa(false);
+        const std::vector<u32> accesa = corsa(true);
+        if (spenta != accesa) viola("la chiave accesa cambia la simulazione");
+        std::printf("curva_pulita %s: 10 s di gara, simulazione %s\n", livello.c_str(),
+                    spenta == accesa ? "IDENTICA" : "DIVERSA");
+    }
+    return errori == 0;
+}
+
 // --- Test espansione tracciato: carica ogni livello, legge il campo "tracciato"
 // --- di livello.json, somma le lunghezze dei tratti da tratti.json e verifica
 // --- che l'espansione (road().segments()) sia un multiplo esatto di quella somma
@@ -5551,7 +5641,7 @@ int main(int argc, char** argv) {
     // "--help" & co. are not an output folder (an agent created "--help/" by mistake).
     if (argc > 1 && argv[1][0] == '-') {
         std::printf("uso: prova_gate [cartella_out=UFFICIO/out/debugger] [livello=lv_01_neon] [modo=smoke] [hz=60]\n");
-        std::printf("modi: smoke percorso gara curve sterzo crash accelerazione screenshot scene pali sportellata frequenza frequenza_confronto soak motore json replay crt partenza paesaggio personaggi pausa tempi guida cielo scenografia\n");
+        std::printf("modi: smoke percorso gara curve sterzo crash accelerazione screenshot scene pali sportellata frequenza frequenza_confronto soak motore json replay crt partenza paesaggio personaggi pausa tempi guida cielo scenografia curva_pulita\n");
         return 0;
     }
     const std::string outDir = argc > 1 ? argv[1] : "UFFICIO/out/debugger";
@@ -5598,6 +5688,13 @@ int main(int argc, char** argv) {
         const bool ok = verificaScenografia();
         std::printf("%s\n", ok ? "GATE SCENOGRAFIA OK" : "FALLITO: scenografia non conforme");
         return ok ? 0 : 18;
+    }
+
+    if (modo == "curva_pulita") {
+        // V49 V4: prova indipendente del trigger del suono (review J2).
+        const bool ok = verificaCurvaPulita(livello);
+        std::printf("%s\n", ok ? "GATE CURVA PULITA OK" : "FALLITO: curva pulita non conforme");
+        return ok ? 0 : 19;
     }
 
     if (modo == "percorso") {
