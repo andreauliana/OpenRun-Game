@@ -30,5 +30,6 @@
   "ponti_cinema": true,
   "uscita_ponte": true,
   "citta_viva": true,
-  "coda_traffico": true
+  "coda_traffico": true,
+  "pausa_menu": false
 }

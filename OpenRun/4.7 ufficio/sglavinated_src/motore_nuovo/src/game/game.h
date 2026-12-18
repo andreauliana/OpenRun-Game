@@ -20,6 +20,7 @@
 #include "render/partenza.h"        // conto alla rovescia della partenza (Andrea 08/11)
 #include "render/segnale_personaggi.h" // segnale dei personaggi da fermo (Andrea 11/11)
 #include "render/menu_decorato.h"     // V49 menu_decorato: sfondo con gli skyline di Andrea
+#include "game/pausa_menu.h"          // V49 V1 pausa_menu: voci CONTINUE/MENU in pausa
 #include <array>
 #include <map>
 #include <string>
@@ -723,6 +724,9 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // (uscita) non mettono in pausa.
     bool pausa_ = false;
     bool startSolo_ = false;
+    // V49 V1 pausa_menu (chiave config): menu pausa con CONTINUE/MENU.
+    bool pausaMenu_ = false;
+    PausaMenuStato pausaMenuStato_;
 public:
     bool inPausa() const { return pausa_; }
 private:

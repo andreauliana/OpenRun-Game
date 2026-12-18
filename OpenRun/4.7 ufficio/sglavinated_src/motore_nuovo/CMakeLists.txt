@@ -88,6 +88,8 @@ add_library(sglavinated_core
     src/game/fasi.h
     src/game/fasi.cpp
     src/game/demo.cpp
+    src/game/pausa_menu.h
+    src/game/pausa_menu.cpp
     src/game/salvataggi.h
     src/game/salvataggi.cpp
     src/game/paesaggio.h
