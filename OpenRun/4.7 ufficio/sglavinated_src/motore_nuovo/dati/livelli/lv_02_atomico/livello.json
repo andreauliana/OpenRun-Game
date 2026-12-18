@@ -435,11 +435,5 @@
       "lato": "sinistro",
       "sponsor_id": "green_box"
     }
-  ],
-  "scenografia": [
-    {"oggetto": "oggetto.lv_02_atomico.torre_razzo", "lato": "entrambi", "segmento": 1720, "quanti": 3, "ogni": 70, "distanza": 0.5},
-    {"oggetto": "oggetto.lv_02_atomico.ciuffo", "lato": "entrambi", "segmento": 1720, "quanti": 2, "ogni": 15, "distanza": 0.05},
-    {"oggetto": "oggetto.lv_02_atomico.panchina_cromata", "lato": "entrambi", "segmento": 1877, "quanti": 2, "ogni": 30, "distanza": 0.1},
-    {"oggetto": "oggetto.lv_02_atomico.segnale_atomico", "lato": "entrambi", "segmento": 1877, "quanti": 2, "ogni": 30, "distanza": 0.1}
   ]
 }
