@@ -1,5 +1,5 @@
 # Prova delle tre uscite principali (V49, Claude 17/12, chiesto da Andrea):
-#   Mac      = macOS con SDL2 di Homebrew: compila tutto e lancia ctest -j1
+#   Mac      = macOS con SDL2 di Homebrew: compila tutto (solo compilazione; i test ctest girano una volta sola, nel job Pi)
 #   Pi 400   = Debian Buster (GCC 8, SDL2 2.0.9, cmake 3.13, come RetroPie) su ARM:
 #              compila runner e core libretro con gli stessi comandi di pi/install_retropie.sh, poi ctest -j1
 #   Browser  = Emscripten: web/build_web.sh, poi il gioco gira 10 s in Chromium senza errori
@@ -31,7 +31,7 @@ env:
 
 jobs:
   mac:
-    name: Mac (macOS, ctest -j1)
+    name: Mac (macOS, compilazione)
     runs-on: macos-latest
     timeout-minutes: 40
     steps:
@@ -42,8 +42,6 @@ jobs:
         run: |
           cmake -S "$MOTORE" -B build_mac -DCMAKE_BUILD_TYPE=Release
           cmake --build build_mac -j 3
-      - name: ctest -j1
-        run: cd build_mac && ctest -j1 --output-on-failure
 
   pi:
     name: Pi 400 (Debian Buster ARM, GCC 8)
