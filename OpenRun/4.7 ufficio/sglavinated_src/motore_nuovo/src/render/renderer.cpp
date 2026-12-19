@@ -195,6 +195,7 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
     if (projs_.front().galleria && projs_.size() > 1 && projs_[1].galleria) {
         dentroGalleria_ = true;
         tubo_.assign((size_t)Framebuffer::WIDTH * Framebuffer::HEIGHT, 0);
+        tuboZ_.assign((size_t)Framebuffer::WIDTH * Framebuffer::HEIGHT, 0.0f); // Andrea 19/12
         // Andrea 11/11: entrando dal giorno il tubo sembra piu' buio, poi gli
         // occhi si abituano. Segmenti gia' percorsi dentro la galleria.
         {
@@ -625,6 +626,7 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                                     const Road::ProjectedSeg& next,
                                     bool band, f32 playerZ) {
     // cur = bordo VICINO (y maggiore), next = bordo LONTANO (y minore).
+    tuboZCorr_ = cur.worldZ; // Andrea 19/12: distanza delle pareti segnate in tubo_
     // Riferimento tecnico: bande alternate di colore per segmento come nei racer
     // pseudo-3D (Lou's Pseudo 3d Page, Cannonball come riferimento di resa) — solo idea.
     const i32 cy = (i32)cur.screenY;
@@ -3340,7 +3342,9 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
             fb_.fillRect(cx - w / 4, cy - h + 1, cx + w / 4, cy - h / 2, palSegno);
             fb_.fillRect(cx - w / 2, cy - 2, cx - w / 3, cy + 1, palRuota);
             fb_.fillRect(cx + w / 3, cy - 2, cx + w / 2, cy + 1, palRuota);
-            if (s.segnalino && nSegnalini < SEGNALINI_MAX) segnalini_[nSegnalini++] = {cx, cy - h, h, s.segnalino};
+            if (s.segnalino && nSegnalini < SEGNALINI_MAX)
+                segnalini_[nSegnalini++] = {cx, cy - h, h, s.segnalino, clipGalleria_ && zRel >= clipGalleriaZ_,
+                                            dentroGalleria_ ? zRel - (f32)Road::SEG_LEN : 1e30f};
             continue;
         }
         // Scala in pixel: stessa proiezione della strada (proj per unita' mondo)
@@ -3353,14 +3357,24 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
         // Stesso clip, stessi pixel, resa e replay IDENTICI.
         if (clipGalleria_) {
             clipAttivo_ = zRel >= clipGalleriaZ_;
+            if (!clipAttivo_ && dentroGalleria_) tuboZSoglia_ = zRel - (f32)Road::SEG_LEN; // Andrea 19/12
             drawSprite(s, sx, sy, scala);
             clipAttivo_ = false;
+            tuboZSoglia_ = 1e30f;
+        } else if (dentroGalleria_) {
+            // Andrea 19/12: dentro la galleria senza uscita in vista, coperto
+            // solo dalle pareti piu' vicine di lui (curve del tubo).
+            tuboZSoglia_ = zRel - (f32)Road::SEG_LEN;
+            drawSprite(s, sx, sy, scala);
+            tuboZSoglia_ = 1e30f;
         } else {
             drawSprite(s, sx, sy, scala);
         }
         if (s.segnalino && nSegnalini < SEGNALINI_MAX) {
             const i32 h = (i32)(s.sprite->height * scala);
-            segnalini_[nSegnalini++] = {(i32)sx, (i32)sy - h, h, s.segnalino};
+            // Andrea 19/12: oltre la bocca della galleria la freccia si ritaglia come l'auto.
+            segnalini_[nSegnalini++] = {(i32)sx, (i32)sy - h, h, s.segnalino, clipGalleria_ && zRel >= clipGalleriaZ_,
+                                        dentroGalleria_ ? zRel - (f32)Road::SEG_LEN : 1e30f};
         }
     }
     for (i32 i = 0; i < nSegnalini; ++i) drawSegnalino(segnalini_[i]);
@@ -3372,6 +3386,21 @@ void Renderer::drawSegnalino(const Segnalino& e) {
     // Auto gia' a fianco (base sotto lo schermo): niente freccia sospesa sull'erba.
     if (e.y < 4 || e.y + e.h >= Framebuffer::HEIGHT) return;
     const i32 punta = e.y - 2 - std::min(4, e.h / 6); // stacco dal tetto, cresce un poco da vicino
+    if (e.clip || e.sogliaTubo < 1e29f) {
+        // Andrea 19/12 ("il triangolo dei rivali si vede da dentro la galleria"):
+        // la freccia si ritaglia come l'auto: oltre la bocca solo dentro la
+        // bocca, nel tubo non sopra le pareti piu' vicine del rivale.
+        auto riga = [this, &e](i32 x0, i32 x1, i32 y, u32 c) {
+            for (i32 x = x0; x <= x1; ++x) {
+                if (e.clip ? fuoriBocca(x, y)
+                           : (inTubo(x, y) && tuboZ_[(size_t)y * Framebuffer::WIDTH + (size_t)x] < e.sogliaTubo)) continue;
+                fb_.put(x, y, c);
+            }
+        };
+        for (i32 r = 0; r <= 5; ++r) riga(e.x - std::min(r, 4), e.x + std::min(r, 4), punta + 1 - r, 0xFF000000u);
+        for (i32 r = 0; r <= 3; ++r) riga(e.x - r, e.x + r, punta - r, e.colore);
+        return;
+    }
     for (i32 r = 0; r <= 5; ++r) // bordo nero: la freccia allargata di 1 px
         fb_.hline(e.x - std::min(r, 4), e.x + std::min(r, 4), punta + 1 - r, 0xFF000000u);
     for (i32 r = 0; r <= 3; ++r)
@@ -3405,7 +3434,10 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
     // qui sopra, dunque sempre in range) e il prodotto y*WIDTH. Precalcolo qui
     // la condizione e, per riga, la base della tabella tubo_: il testo per pixel
     // diventa un solo accesso indicizzato. Stessi pixel ritagliati, stessa resa.
-    const bool clipTubo = clipAttivo_ && dentroGalleria_;
+    // Andrea 19/12: anche lo sprite dentro la galleria (tuboZSoglia_ finita)
+    // passa dal ramo del tubo, coperto solo da pareti piu' vicine.
+    const bool clipTubo = (clipAttivo_ || tuboZSoglia_ < 1e29f) && dentroGalleria_;
+    const f32 sogliaTubo = clipAttivo_ ? 1e30f : tuboZSoglia_;
     const i32 sw = s.sprite->width;
     const i32 sh = s.sprite->height;
     const u8* px = s.sprite->pixels.data();
@@ -3518,6 +3550,7 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
     // V9 ∞ lv_05_spray (giro 24): base della riga di tubo_ calcolata una volta
     // per riga schermo (screenYRow e' costante nel ciclo colonna sottostante).
     const u8* tuboRiga = clipTubo ? (tubo_.data() + (size_t)screenYRow * Framebuffer::WIDTH) : nullptr;
+    const f32* tuboZRiga = clipTubo ? (tuboZ_.data() + (size_t)screenYRow * Framebuffer::WIDTH) : nullptr;
     // V9 ∞ (23/11, lv_03_foglie giro 33): ty1 della riga sy e' esattamente lo stesso
     // valore di ty0 della riga sy+1, ((sy+1)*sh)/h. Prima la divisione a 64 bit
     // veniva rifatta due volte per riga (2*(syFin-syIni) divisioni, e qui si
@@ -3536,7 +3569,8 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
     i32 sySh = syIni * sh;
     i32 tyNext = (i32)(sySh / h);
     for (i32 sy = syIni; sy < syFin; ++sy, ++screenYRow, riga += Framebuffer::WIDTH,
-             tuboRiga = clipTubo ? tuboRiga + Framebuffer::WIDTH : nullptr) {
+             tuboRiga = clipTubo ? tuboRiga + Framebuffer::WIDTH : nullptr,
+             tuboZRiga = clipTubo ? tuboZRiga + Framebuffer::WIDTH : nullptr) {
         // Righe sorgente coperte da questo pixel schermo: [ty0, ty1).
         const i32 ty0 = tyNext;
         sySh += sh;
@@ -3623,7 +3657,7 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
                     }
                 }
                 if (trasp) continue; // trasparente (canale alpha nullo)
-                if (tuboRiga[scrX]) continue; // dietro la parete (V9 ∞ lv_05_spray)
+                if (tuboRiga[scrX] && tuboZRiga[scrX] < sogliaTubo) continue; // dietro la parete (V9 ∞ lv_05_spray; Andrea 19/12 per distanza)
                 riga[scrX] = col; // V9 ∞ lv_03_foglie (bounds gia' garantiti dal clip)
             }
         } else {
