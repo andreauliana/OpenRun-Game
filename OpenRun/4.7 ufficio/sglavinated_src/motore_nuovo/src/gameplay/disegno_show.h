@@ -47,6 +47,10 @@ struct PersonaggioLayout {
     i32 swayAmp = 2;       // px
     f32 bobPassoS = 0.04f;     // 2 frame a 50 Hz di riferimento
     i32 bobAmp = 4;        // px
+    // Sequenza delle pose (spec v85c "sq", 1 passo ogni posePassoS); vuota =
+    // pose in fila 0,1,2... Gianni: 0-3 fermo, 4-5 aspira, 6-7 espira.
+    const u8* sequenza = nullptr;
+    u32 sequenzaN = 0;
 };
 
 // Layout del fumetto: la scatola e' calcolata sul testo (max 2 righe di

@@ -29,7 +29,7 @@ Personaggio daNome(const std::string& s) {
 
 } // namespace
 
-bool TestiFrasi::carica(const char* percorso) {
+bool TestiFrasi::carica(const char* percorso, bool italiano) {
     f_.clear();
     if (!percorso) return false;
     std::FILE* fp = std::fopen(percorso, "rb");
@@ -83,6 +83,14 @@ bool TestiFrasi::carica(const char* percorso) {
         JsonValue t2;
         if (jsonGet(o, "linea2", t2) && jsonIsString(t2))
             copiaRiga(f.linea2, FraseTesto::MAX_RIGA, jsonAsString(t2));
+        JsonValue i1;
+        if (italiano && jsonGet(o, "it1", i1) && jsonIsString(i1) && !jsonAsString(i1).empty()) {
+            copiaRiga(f.linea1, FraseTesto::MAX_RIGA, jsonAsString(i1));
+            f.linea2[0] = '\0';
+            JsonValue i2;
+            if (jsonGet(o, "it2", i2) && jsonIsString(i2))
+                copiaRiga(f.linea2, FraseTesto::MAX_RIGA, jsonAsString(i2));
+        }
         JsonValue pV;
         if (jsonGet(o, "personaggio", pV) && jsonIsString(pV))
             f.personaggio = daNome(jsonAsString(pV));
