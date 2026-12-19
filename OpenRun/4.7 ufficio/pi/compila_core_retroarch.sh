@@ -5,7 +5,7 @@
 set -e
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="$DIR/sglavinated_src"
-B="$SRC/motore_nuovo/build_libretro"
+B="$SRC/UFFICIO/Officina/build_libretro"
 RA=/opt/retropie/emulators/retroarch/bin/retroarch
 CFG=/opt/retropie/configs/all/retroarch.cfg
 echo "1/4 pacchetti necessari (chiede la password del Pi)"

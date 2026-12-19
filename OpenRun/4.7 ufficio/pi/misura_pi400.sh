@@ -9,7 +9,7 @@
 #
 # Passi:
 #   1. controlla i programmi necessari (non usa sudo: se manca qualcosa dice il comando)
-#   2. compila in motore_nuovo/build_misura (Release, -j2)
+#   2. compila in UFFICIO/Officina/build_misura (Release, -j2)
 #   3. misura_pi: nucleo senza finestra, 6 piste + gara a tappe, guida automatica
 #   4. runner vero a schermo intero (solo se c'e' un desktop): gara con guida
 #      automatica, filtro CRT spento e poi acceso
@@ -19,7 +19,7 @@ set -e
 SECONDI="${1:-60}"
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="$DIR/sglavinated_src"
-B="$SRC/motore_nuovo/build_misura"
+B="$SRC/UFFICIO/Officina/build_misura"
 OUT="$DIR/misure_pi400/$(date +%Y-%m-%d_%H%M)"
 mkdir -p "$OUT"
 R="$OUT/riepilogo.txt"
@@ -65,7 +65,7 @@ fi
     statoPi "prima"
 } > "$R"
 
-echo "2/5 compilazione Release in motore_nuovo/build_misura (qualche minuto la prima volta)"
+echo "2/5 compilazione Release in UFFICIO/Officina/build_misura (qualche minuto la prima volta)"
 cmake -S "$SRC/motore_nuovo" -B "$B" -DCMAKE_BUILD_TYPE=Release > "$OUT/cmake.log" 2>&1
 T0=$(date +%s)
 cmake --build "$B" --target misura_pi sglavinated_runner -j2 >> "$OUT/cmake.log" 2>&1 || {
