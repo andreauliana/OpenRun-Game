@@ -220,6 +220,9 @@ public:
     // di personaggio, fumetto e UFO. Finche' mancano gli sprite veri non si
     // disegna (Andrea 06/11), quindi i test la leggono da qui e non dai pixel.
     const ScenaShow& scenaShow() const { return disegnoShow_.scena(); }
+    bool ufoDisegnato() const { return ufoDisegnato_; } // V49 personaggi_fumetti (19/12)
+    bool personaggioDisegnato() const { return personaggioDisegnato_; } // Gianni/Gesu' a schermo
+    i32 ufoX() const { return ufoX_; }
 
     // Esporta lo stato (per HUD, moduli fx, replay, test).
     const GameState& state() const { return state_; }
@@ -353,6 +356,18 @@ private:
     i32 autoSchermoX_ = 160;          // centro dell'auto sullo schermo (ultimo render)
     Sprite poseGianni_[8];            // pose di Andrea, se ci sono (sprite_raw/personaggi/)
     Sprite poseGesu_[4];
+    Sprite ufoFrame_[2];              // UFO (19/12, spec v85c): 2 fotogrammi, sprite_raw/personaggi/ufo/
+    bool fumettiItaliano_ = false;    // chiave fumetti_italiano (19/12): testi it1/it2 di frasi.json
+    bool ufoDisegnato_ = false;       // UFO disegnato nell'ultimo render
+    bool personaggioDisegnato_ = false; // Gianni o Gesu' disegnati nell'ultimo render
+    void disegnaUfo();
+    gameplay::Ufo ufoVisivo_;         // UFO da vedere: segue solo gli show disegnati
+    f32 ufoGaraS_ = 0.0f;             // secondi di gara per l'UFO (da init)
+    i32 ufoX_ = 0;                    // x dell'UFO nell'ultimo render (prove)
+    static constexpr f32 UFO_PRIMO_S = 12.0f;      // primo passaggio dopo il via
+    static constexpr i32 UFO_Y = 40;               // quota (px) del bordo alto
+    static constexpr f32 UFO_FUGA_ACCEL = 2400.0f; // px/s^2 verso sinistra in fuga
+    static constexpr f32 UFO_FUGA_SALITA = 60.0f;  // px/s verso l'alto in fuga
     void preparaPersonaggiFumetti();
     bool disegnaShowPersonaggi();     // true se ha disegnato uno show
 public:

@@ -26,6 +26,8 @@ void ShowManager::reset(u32 seed) {
     inattivitaArmata_ = false;
     garaVista_ = false;
     rotRampa_ = 0;
+    rotExtra_ = 0;
+    ufoVisto_ = false;
     fermoPending_ = false;
     uscitaContata_ = false;
     rotFermo_ = 0;
@@ -229,6 +231,17 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
             const u32* ids = tabelle::ptab;
             u32 n = 32;
             frasePeriodica(esc_.livello(), p, tab, ids, n);
+            // V49 (19/12): a turno le frasi del primo gioco mai usate, e Gianni
+            // ricorda l'UFO appena passato. Solo la scelta della frase cambia.
+            if (coerente_ && esc_.livello() >= 1) {
+                if (p == Personaggio::Gianni && ufoVisto_) {
+                    ufoVisto_ = false;
+                    tab = TabId::Utab; ids = tabelle::utab; n = 2;
+                } else if ((rotExtra_++ & 1u) != 0u) {
+                    if (p == Personaggio::Gianni) { tab = TabId::Gextra; ids = tabelle::gextra; n = 48; }
+                    else { tab = TabId::Jextra; ids = tabelle::jextra; n = 21; }
+                }
+            }
             avviaShow(tempoS_, p, OrigineShow::Periodico, sel_.scegli(tab, ids, n));
         } else if (cooldownOk && inattivitaArmata_ &&
                    tempoIdleS_ >= cfg_.inattivitaSoglia) {
