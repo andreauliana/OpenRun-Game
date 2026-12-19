@@ -68,7 +68,9 @@ void DisegnoShow::calcolaPersonaggio(const DatiShow& s, f32 tempoS) {
 
     const f32 posePasso = L.posePassoS > 0 ? L.posePassoS : 1.0f;
     const u32 poseNum = L.poseNumero ? L.poseNumero : 1u;
-    sc_.pose = (static_cast<u32>(t / posePasso) % poseNum);
+    const u32 passo = static_cast<u32>(t / posePasso);
+    sc_.pose = (L.sequenza && L.sequenzaN > 0) ? (L.sequenza[passo % L.sequenzaN] % poseNum)
+                                               : (passo % poseNum);
 
     // Fasi: entra -> tenuta -> esce (durate in dati; show brevi: dimezzate).
     f32 entra = L.entraS;
