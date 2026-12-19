@@ -3980,6 +3980,7 @@ void Game::disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 progresso) {
         const i32 mezza = 4 + ((y - top) * 10) / std::max(1, terra - top);
         for (i32 x = cx - mezza; x <= cx + mezza; ++x) {
             if (x < 0 || x >= Framebuffer::WIDTH || ((x + y + (i32)(ufoGaraS_ * 20.0f)) & 1)) continue;
+            if (!ren_.cieloVisibile(x, y)) continue; // in galleria come l'UFO
             u32* p = fb_.data() + (size_t)y * Framebuffer::WIDTH + (size_t)x;
             const u32 c = *p;
             const u32 r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
@@ -4001,7 +4002,7 @@ void Game::disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 progresso) {
         for (i32 c = 0; c < 3; ++c)
             if ((OMINO[r] >> (2 - c)) & 1) {
                 const i32 x = px + c;
-                if (x >= 0 && x < Framebuffer::WIDTH) fb_.put(x, y, COL[r]);
+                if (x >= 0 && x < Framebuffer::WIDTH && ren_.cieloVisibile(x, y)) fb_.put(x, y, COL[r]);
             }
     }
 }
