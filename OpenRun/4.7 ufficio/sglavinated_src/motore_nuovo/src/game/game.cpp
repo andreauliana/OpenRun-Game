@@ -5,7 +5,8 @@
 #include "road/paletti_variabili.h" // V49 pali_variabili: stessi paletti per disegno e urto
 #include "road/uscita_ponte.h"      // V49 uscita_ponte: paletti e barriera sulla discesa del ponte
 #include "render/scena_personaggi.h" // V49 personaggi_fumetti: personaggio e fumetto
-#include "render/font_hud.h"         // V49 personaggi_fumetti: metrica del fumetto
+#include "render/font_hud.h"
+#include "render/font_mini.h"         // V49 personaggi_fumetti: metrica del fumetto
 #include "core/json_mini.h" // lettura livello.json (campo cartelloni_sponsor)
 #include "render/sprite_raw.h" // caricaSpriteRaw: skyline raw del livello, core senza SDL
 #include <algorithm> // std::min/max
@@ -1232,6 +1233,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("pali_variabili", paliVariabili_);
         leggiSiNo("personaggi_fumetti", personaggiFumetti_);
         leggiSiNo("fumetti_italiano", fumettiItaliano_);
+        leggiSiNo("ufo_rapisce", ufoRapisce_);
         leggiSiNo("menu_decorato", menuDecorato_);
         leggiSiNo("menu_radio", menuRadio_);
         leggiSiNo("jingle_radio", jingleRadio_);
@@ -1390,6 +1392,8 @@ void Game::init(const std::string& livelloId) {
     showManager_.reset(seed_); // stesso seed = stessi show (determinismo)
     ufoVisivo_.reset();
     ufoGaraS_ = 0.0f;
+    serieUrti_ = 0.0f;
+    consiglioDato_ = false;
 
     // Testi fumetti da frasi.json (dati, CC-BY-4.0 Andrea): carica una volta,
     // verifica l'invariante personaggio<->frase, collega a DisegnoShow per il
@@ -3136,6 +3140,8 @@ void Game::aggiornaGuida(f32 dt) {
         // Il tocco del ciglio si dimentica solo guidando in strada.
         if (ciglioMemoriaS_ > 0.0f && !player_.offroad) ciglioMemoriaS_ = std::max(0.0f, ciglioMemoriaS_ - dt);
         colpiMemoria_ = std::max(0.0f, colpiMemoria_ - dt / COLPI_OBLIO_S);
+        serieUrti_ = std::max(0.0f, serieUrti_ - dt / COLPI_OBLIO_S);
+        if (serieUrti_ <= 0.0f) consiglioDato_ = false;
         if (rientroS_ >= 0.0f) rientroS_ = rientroS_ + dt > RIENTRO_S ? -1.0f : rientroS_ + dt;
         // MIG1 D1: il paletto a terra resta finche' non esce dietro l'auto
         // (poi lo slot si libera); il volo dura PALO_VOLO_S, poi e' appoggiato.
@@ -3837,13 +3843,15 @@ void Game::impostaPersonaggiFumetti(bool attivi) {
 }
 
 void Game::preparaPersonaggiFumetti() {
-    // Fumetto col font dell'HUD (font_hud.h, celle 6x8): righe da 10 px.
+    // Fumetto piccolo (Andrea 19/12): font mini 3x5 (celle 4x6), righe da 7 px,
+    // come la bolla originale (96x24): 16 lettere = 71x20 px.
     ShowLayout lay = disegnoShow_.layout();
-    lay.bolla.carattereLarghezza = FONT_HUD_W;
-    lay.bolla.rigaAltezza = 10;
-    lay.bolla.paddingX = 6;
-    lay.bolla.paddingY = 5;
-    lay.bolla.larghezzaMin = 48;
+    lay.bolla.carattereLarghezza = FONT_MINI_W;
+    lay.bolla.rigaAltezza = 7;
+    lay.bolla.paddingX = 4;
+    lay.bolla.paddingY = 3;
+    lay.bolla.larghezzaMin = 32;
+    lay.bolla.sopra = 4;
     // Posto e misura (Andrea 18/12, "troppo grande", "attorno al guidatore in
     // alto"): l'auto e' sempre al centro in basso (cx 160, tetto a ~186 px).
     // Gianni (46x44) salta fuori dal basso accanto al guidatore, a destra,
@@ -3855,7 +3863,11 @@ void Game::preparaPersonaggiFumetti() {
     lay.gianni.altezza = 44;
     lay.gianni.entraDa = gameplay::DirezioneShow::Basso;
     lay.gianni.esceVerso = gameplay::DirezioneShow::Basso;
-    lay.gianni.bobAmp = 2;
+    // Andrea 19/12: "Gianni trema troppo quando appare": niente sway, solo
+    // una leggera fluttuazione lenta.
+    lay.gianni.swayAmp = 0;
+    lay.gianni.bobAmp = 1;
+    lay.gianni.bobPassoS = 0.16f;
     // Animazione (Andrea 19/12, spec v85c): Gianni sta fermo, aspira e poi
     // butta fuori la nuvola (una boccata per show, 0.32 s a posa); Gesu' cade
     // dall'alto e risale piano (v85c 64 e 60 frame a 50 Hz, qui in proporzione
@@ -3866,9 +3878,11 @@ void Game::preparaPersonaggiFumetti() {
     lay.gesu.entraS = 1.0f;
     lay.gesu.esceS = 1.0f;
     lay.gesu.x = 160;
-    lay.gesu.y = 164;
-    lay.gesu.larghezza = 32;
-    lay.gesu.altezza = 48;
+    // Andrea 19/12: Gesu' ancora piu' piccolo (24x36), al centro dello
+    // schermo, scende dall'alto nel cielo sopra l'orizzonte, illuminato.
+    lay.gesu.y = 118;
+    lay.gesu.larghezza = 24;
+    lay.gesu.altezza = 36;
     // UFO (Andrea 19/12, spec v85c): passa in alto da destra a sinistra e,
     // se arriva Gianni o Gesu', scappa in alto a sinistra (la fuga si vede).
     // E' un UFO "da vedere" a parte (ufoVisivo_): quello di ShowManager resta
@@ -3902,6 +3916,47 @@ void Game::preparaPersonaggiFumetti() {
     }
 }
 
+void Game::disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 progresso) {
+    // Chiave ufo_rapisce (Andrea 19/12, facoltativa, spenta di serie): a meta'
+    // passaggio l'UFO accende un raggio traente e si porta su uno spettatore
+    // del bordo strada, stile cartone animato (nessuno si fa male: sale e
+    // sparisce nel disco). Solo disegno: la gara non cambia.
+    constexpr f32 INIZIO = 0.38f, FINE = 0.62f;
+    if (progresso < INIZIO || progresso > FINE) return;
+    const f32 k = (progresso - INIZIO) / (FINE - INIZIO); // 0..1
+    const i32 cx = ux + w / 2, top = uy + h - 2, terra = UFO_Y + 104;
+    // Raggio: trapezio a retino che schiarisce verso il verde acqua.
+    for (i32 y = top; y < terra; ++y) {
+        if (y < 0 || y >= Framebuffer::HEIGHT) continue;
+        const i32 mezza = 4 + ((y - top) * 10) / std::max(1, terra - top);
+        for (i32 x = cx - mezza; x <= cx + mezza; ++x) {
+            if (x < 0 || x >= Framebuffer::WIDTH || ((x + y + (i32)(ufoGaraS_ * 20.0f)) & 1)) continue;
+            u32* p = fb_.data() + (size_t)y * Framebuffer::WIDTH + (size_t)x;
+            const u32 c = *p;
+            const u32 r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
+            *p = 0xFF000000u | ((r + (160 - std::min(r, 160u)) / 2) << 16) |
+                 ((g + (255 - g) / 2) << 8) | (b + (230 - std::min(b, 230u)) / 2);
+        }
+    }
+    // Spettatore: omino 3x7 a braccia alzate che sale lungo il raggio (dal
+    // 20% del raggio) e scompare dentro il disco.
+    if (k < 0.2f) return;
+    const f32 sale = (k - 0.2f) / 0.8f;
+    const i32 py = terra - 8 - (i32)((f32)(terra - 8 - top) * sale);
+    const i32 px = cx - 1 + (((i32)(ufoGaraS_ / 0.12f)) & 1 ? 1 : -1);
+    static const u8 OMINO[7] = {0b010, 0b101, 0b111, 0b010, 0b010, 0b101, 0b101}; // braccia su, gambe
+    static const u32 COL[7] = {0xFFF0C8A0u, 0xFFF0C8A0u, 0xFFE040C0u, 0xFFE040C0u, 0xFF4060E0u, 0xFF4060E0u, 0xFF202020u};
+    for (i32 r = 0; r < 7; ++r) {
+        const i32 y = py + r;
+        if (y <= top || y < 0 || y >= Framebuffer::HEIGHT) continue; // dentro il disco non si vede
+        for (i32 c = 0; c < 3; ++c)
+            if ((OMINO[r] >> (2 - c)) & 1) {
+                const i32 x = px + c;
+                if (x >= 0 && x < Framebuffer::WIDTH) fb_.put(x, y, COL[r]);
+            }
+    }
+}
+
 void Game::disegnaUfo() {
     // UFO dei personaggi (spec v85c): solo in gara vera, mai una frase. Senza
     // i fotogrammi (sprite_raw/personaggi/ufo/) non si disegna niente.
@@ -3920,6 +3975,7 @@ void Game::disegnaUfo() {
         ux = xIn + (i32)((f32)(xOut - xIn) * u.progresso);
         uy = UFO_Y + (i32)u.yOffset; // ondulazione (tabella tw)
     }
+    if (ufoRapisce_ && !u.fuga) disegnaRaggioUfo(ux, uy, w, ufoFrame_[0].height, u.progresso);
     // 2 fotogrammi alternati ogni 8 frame a 50 Hz (0.16 s); in fuga piu' veloci.
     const f32 passo = u.fuga ? 0.08f : 0.16f;
     const i32 k = ufoFrame_[1].width > 0 ? ((i32)(ufoGaraS_ / passo) & 1) : 0;
@@ -3956,7 +4012,8 @@ bool Game::disegnaShowPersonaggi() {
     // Accanto all'auto (Andrea 18/12): il layout e' pensato con l'auto al
     // centro (x 160); se l'auto e' spostata, personaggio e fumetto la seguono.
     gameplay::ScenaShow vicino = sc;
-    const i32 dx = autoSchermoX_ - 160;
+    // Gesu' resta al centro (Andrea 19/12); Gianni segue l'auto.
+    const i32 dx = sc.personaggio == gameplay::Personaggio::Gesu ? 0 : autoSchermoX_ - 160;
     vicino.persX += dx;
     vicino.codaX += dx;
     vicino.bollaX = std::clamp(sc.bollaX + dx, 4, std::max(4, Framebuffer::WIDTH - 4 - sc.bollaW));
@@ -4173,6 +4230,7 @@ void Game::urto(i32 fonte, f32 dx, bool tamponamento) {
         }
         r.segnalinoS = std::max(r.segnalinoS, SEGNALINO_DURATA_S);
     }
+    if (!tamponamento) urtoDiFianco();
     // Troppe sportellate di fila: l'auto vola via (Andrea 06/11 sera).
     colpiMemoria_ += traffico ? 1.5f : 1.0f;
     if (colpiMemoria_ >= COLPI_INCIDENTE && player_.speed >= COLPI_V_MIN * player_.maxSpeed() && !arrivo_) {
@@ -4240,6 +4298,7 @@ void Game::segnaBotta(i32 lato) {
 
 void Game::toccaCiglio() {
     ++toccateCiglio_;
+    urtoDiFianco();
     const i32 lato = player_.x - player_.centroCorsia > 0.0f ? 1 : -1;
     segnaBotta(lato);
     if (ciglioMemoriaS_ > 0.0f && player_.speed >= ciglioCrashVelocita_ * player_.maxSpeed()) {
@@ -4679,6 +4738,21 @@ void Game::urtoIncrocio(AutoIncrocio& a) {
     urtoEffettoS_ = urtoEffettoDurataS_;
     mixer_.suonaUrto(true);
     colpiMemoria_ += 1.5f;
+    urtoDiFianco();
+}
+
+void Game::urtoDiFianco() {
+    // V49 personaggi_fumetti (Andrea 19/12): "Gianni esce dopo una serie di
+    // urti laterali, a mo' di aiutante o consigliere". Sportellate, botte di
+    // fianco e tocchi del ciglio contano 1 e si dimenticano come colpiMemoria_;
+    // alla seconda di fila parla Gianni (una volta per serie). Il ribaltamento
+    // resta quello di sempre (COLPI_INCIDENTE, ciglio forte): se arriva,
+    // l'incidente (Gesu') ha la precedenza.
+    serieUrti_ += 1.0f;
+    if (personaggiFumetti_ && !demo_ && serieUrti_ >= URTI_CONSIGLIO && !consiglioDato_) {
+        consiglioDato_ = true;
+        showManager_.urtiLaterali();
+    }
 }
 
 void Game::aggiungiSpriteIncroci() {

@@ -113,6 +113,8 @@ public:
     // V49 (19/12): il nucleo segnala che l'UFO e' passato a schermo; il
     // prossimo Gianni (uscita di strada o periodico) parla dell'UFO.
     void ufoVisto() { ufoVisto_ = true; }
+    // V49 (19/12): serie di urti di fianco -> Gianni consigliere (chiave accesa).
+    void urtiLaterali() { urtiPending_ = true; }
 
     // Avanza di un frame e restituisce lo show attivo (o vuoto).
     const DatiShow& aggiorna(const StatoGameplayInput& in);
@@ -152,7 +154,6 @@ private:
     bool coerente_ = false;     // V49: regole coerenti (impostaCoerente)
     bool uscitaContata_ = false; // V49 coerente: questa uscita di strada e' gia' contata
     u32 rotFermo_ = 0;          // V49: a turno Gianni (pari) e Gesu' (dispari)
-    u32 rotExtra_ = 0;          // V49 (19/12): a turno tabella escalation / frasi extra
     bool ufoVisto_ = false;     // V49 (19/12): l'UFO e' appena passato a schermo
 
     void avviaShow(f32 tempoS, Personaggio p, OrigineShow o, u32 idFrase);
@@ -171,10 +172,23 @@ private:
     // Scelte frase: crash / off-road / periodico / inattivita'.
     u32 fraseCrash();
     u32 fraseOffRoad() {
-        if (coerente_ && ufoVisto_) { ufoVisto_ = false; return sel_.scegli(TabId::Utab, tabelle::utab, 2); }
+        if (coerente_ && ufoVisto_) { ufoVisto_ = false; return pesca(tabelle::utab, 2); }
+        if (coerente_) return pesca(tabelle::otab, 32, tabelle::gextra, 48);
         return sel_.scegli(TabId::Otab, tabelle::otab, 32);
     }
-    u32 fraseInattivita() { return sel_.scegli(TabId::Itab, tabelle::itab, 4); }
+    // V49 (Andrea 19/12, "i messaggi devono variare di volta in volta,
+    // inaspettatamente"): pesca a caso (seme della gara, replay identico) da
+    // una o due tabelle, mai una delle ultime RECENTI frasi dette.
+    u32 pesca(const u32* a, u32 na, const u32* b = nullptr, u32 nb = 0);
+    u32 fraseGesu(i32 livello);
+    static constexpr u32 RECENTI = 12;
+    u32 recenti_[RECENTI] = {};
+    u32 nRecenti_ = 0;
+    u32 rng_ = 1;
+    bool urtiPending_ = false;  // V49 (19/12): serie di urti di fianco
+    u32 fraseInattivita() {
+        return coerente_ ? pesca(tabelle::itab, 4) : sel_.scegli(TabId::Itab, tabelle::itab, 4);
+    }
     bool parlaGesuPeriodico(i32 livello);
     void frasePeriodica(i32 livello, Personaggio& p, TabId& tab, const u32*& ids,
                         u32& n);
