@@ -719,9 +719,6 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
     auto cordolo = [&](bool b, u32 alt) -> u32 {
         if (cordoli_ == 1) return b ? lerpColore(alt, 0xFF000000u, 0.35f) : alt;
         if (cordoli_ == 2) return alt;
-        // V50 "righe" (Andrea 18/12): a bande come prima, ma il colore chiaro
-        // e' smorzato verso il grigio: niente bianco abbagliante, niente tinta piatta.
-        if (cordoli_ == 3) return b ? lerpColore(alt, 0xFFB8B8C4u, 0.45f) : alt;
         return b ? pal_[5] : alt;
     };
     const u32 rumbleQui = sospeso ? (band ? pal_[5] : 0xFF9A9AA6) : cordolo(band, tema_.rumbleAlt);
