@@ -48,6 +48,22 @@ const u32 itab[4] = { 35, 36, 37, 38 };
 const u32 ftab[4] = { 75, 105, 113, 120 };
 
 // Escalation Gianni: tentatore duro (patti, anima, fuoco).
+// V49 personaggi_fumetti (Andrea 19/12, "i fumetti che hanno a disposizione"):
+// frasi del primo gioco che nessuna tabella faceva mai vedere. Negli show
+// periodici disegnati si alternano con le tabelle dell'escalation.
+const u32 gextra[48] = {
+     11,  13,  16,  39,  40,  41,  42,  43,  45,  46,  47,  48,
+     49,  50,  51,  52,  53,  55,  56,  57,  58,  59,  60,  61,
+     62,  63,  85,  86,  87,  88,  89,  90,  91,  92,  93,  94,
+     95,  96,  97,  98,  99, 100, 101, 102, 103, 104, 137, 139,
+};
+const u32 jextra[21] = {
+     33,  74,  77,  78,  79,  81,  83,  84, 114, 115, 116, 117,
+    118, 119, 125, 127, 128, 129, 131, 132, 133,
+};
+// Gianni dopo il passaggio dell'UFO: "L'UFO TI VEDE!", "ATTENTO AGLI UFO".
+const u32 utab[2] = { 22, 23 };
+
 const u32 g1t[6] = {  0,  1,  2,  3,  4,  5 };
 const u32 g2t[6] = {  6,  7,  8,  9, 10, 12 };
 const u32 g3t[6] = { 14, 15, 17, 18, 20, 21 };
@@ -89,6 +105,7 @@ bool verificaTabelle() {
     using namespace tabelle;
     return tutti(otab, 32, eGianni) && tutti(ptab, 32, eGianni) &&
            tutti(itab, 4, eGianni) && tutti(ftab, 4, eGesu) &&
+           tutti(gextra, 48, eGianni) && tutti(jextra, 21, eGesu) && tutti(utab, 2, eGianni) &&
            tutti(g1t, 6, eGianni) && tutti(g2t, 6, eGianni) && tutti(g3t, 6, eGianni) &&
            tutti(xtab, 32, eGesu) && tutti(jtab, 32, eGesu) &&
            tutti(j1t, 6, eGesu) && tutti(j2t, 6, eGesu) && tutti(j3t, 6, eGesu);
