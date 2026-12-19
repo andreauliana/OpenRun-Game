@@ -87,9 +87,8 @@ void testoFumetto(Framebuffer& fb, i32 x, i32 y, const char* t, u32 colore) {
     }
 }
 
-// Luce di Gesu' (Andrea 19/12: "scende dall'alto, illuminato"): un fascio
-// dal cielo fino a lui e un alone attorno, a retino (come il resto del
-// gioco), che pulsa piano. Schiarisce verso un bianco caldo.
+// Luce di Gesu' (Andrea 19/12: "scende dall'alto, illuminato"): un ovale
+// di luce attorno a lui. Schiarisce verso un bianco caldo.
 void schiarisci(Framebuffer& fb, i32 x, i32 y, u32 quanto) { // quanto 0..256
     if (x < 0 || y < 0 || x >= Framebuffer::WIDTH || y >= Framebuffer::HEIGHT) return;
     u32* p = fb.data() + (size_t)y * Framebuffer::WIDTH + (size_t)x;
@@ -103,23 +102,23 @@ void schiarisci(Framebuffer& fb, i32 x, i32 y, u32 quanto) { // quanto 0..256
 }
 
 void luceGesu(Framebuffer& fb, i32 cx, i32 testa, i32 piedi, f32 t) {
-    // Fascio: dal bordo alto alla testa, largo 10 px in cima e 22 sulla testa.
-    for (i32 y = 0; y < testa; ++y) {
-        const i32 mezza = 5 + (6 * y) / std::max(1, testa);
-        for (i32 x = cx - mezza; x <= cx + mezza; ++x)
-            if (((x + y) & 1) == 0) schiarisci(fb, x, y, 70);
-    }
-    // Alone: ellisse attorno al corpo, piena al centro e a retino sul bordo.
+    // Andrea 19/12 (secondo giro): meno bagliore esterno, solo un ovale di
+    // luce che contiene la figura come nelle icone (mandorla). Niente fascio
+    // dal cielo; dentro una luce piena e calma, sul bordo un filo dorato di
+    // 1 px che respira piano. Fuori dall'ovale la scena resta com'e'.
     const i32 cy = (testa + piedi) / 2;
-    const f32 rx = 17.0f + (((i32)(t / 0.25f)) & 1 ? 1.0f : 0.0f);
-    const f32 ry = (f32)(piedi - testa) * 0.5f + 7.0f;
+    const f32 rx = 15.0f;
+    const f32 ry = (f32)(piedi - testa) * 0.5f + 4.0f;
+    const auto dentro = [&](i32 x, i32 y) {
+        const f32 dx = (f32)(x - cx) / rx, dy = (f32)(y - cy) / ry;
+        return dx * dx + dy * dy <= 1.0f;
+    };
+    const u32 bordo = (((i32)(t / 0.4f)) & 1) ? 150u : 120u;
     for (i32 y = cy - (i32)ry - 1; y <= cy + (i32)ry + 1; ++y)
         for (i32 x = cx - (i32)rx - 1; x <= cx + (i32)rx + 1; ++x) {
-            const f32 dx = (f32)(x - cx) / rx, dy = (f32)(y - cy) / ry;
-            const f32 d = dx * dx + dy * dy;
-            if (d > 1.0f) continue;
-            if (d < 0.45f) schiarisci(fb, x, y, 110);
-            else if (((x + y) & 1) == 0) schiarisci(fb, x, y, 80);
+            if (!dentro(x, y)) continue;
+            const bool filo = !dentro(x - 1, y) || !dentro(x + 1, y) || !dentro(x, y - 1) || !dentro(x, y + 1);
+            schiarisci(fb, x, y, filo ? bordo : 60u);
         }
 }
 
