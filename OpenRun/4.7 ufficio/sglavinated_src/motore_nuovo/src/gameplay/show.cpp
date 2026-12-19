@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+#include <algorithm>
 #include <limits>
 #include "gameplay/show.h"
 
@@ -26,8 +27,10 @@ void ShowManager::reset(u32 seed) {
     inattivitaArmata_ = false;
     garaVista_ = false;
     rotRampa_ = 0;
-    rotExtra_ = 0;
     ufoVisto_ = false;
+    urtiPending_ = false;
+    nRecenti_ = 0;
+    rng_ = (seed ^ 0x9E3779B9u) | 1u;
     fermoPending_ = false;
     uscitaContata_ = false;
     rotFermo_ = 0;
@@ -73,7 +76,42 @@ bool ShowManager::bollaVisibile() const {
     return rimasti >= nascondi;
 }
 
+u32 ShowManager::pesca(const u32* a, u32 na, const u32* b, u32 nb) {
+    const u32 n = na + nb;
+    if (n == 0) return 0;
+    auto prendi = [&](u32 i) { return i < na ? a[i] : b[i - na]; };
+    // Finestra delle ripetute: meta' della scelta (max RECENTI), cosi' anche
+    // una tabella corta resta imprevedibile e non diventa un giro fisso.
+    const u32 finestra = std::min(RECENTI, n / 2);
+    auto recente = [&](u32 id) {
+        for (u32 k = 1; k <= finestra && k <= nRecenti_; ++k)
+            if (recenti_[(nRecenti_ - k) % RECENTI] == id) return true;
+        return false;
+    };
+    u32 id = 0;
+    for (u32 prova = 0; prova < 24; ++prova) {
+        rng_ ^= rng_ << 13; rng_ ^= rng_ >> 17; rng_ ^= rng_ << 5; // xorshift32
+        id = prendi(rng_ % n);
+        if (!recente(id)) break;
+    }
+    recenti_[nRecenti_ % RECENTI] = id;
+    ++nRecenti_;
+    return id;
+}
+
+// V49 (Andrea 19/12): Gesu' breve e saggio finche' si guida quasi bene; con
+// l'escalation (incidenti, uscite ripetute) le frasi diventano piu' dure.
+u32 ShowManager::fraseGesu(i32 livello) {
+    switch (livello) {
+        case 0:
+        case 1:  return pesca(tabelle::jsaggio, 24);
+        case 2:  return pesca(tabelle::jsaggio, 24, tabelle::j2t, 6);
+        default: return pesca(tabelle::j3t, 6, tabelle::j2t, 6);
+    }
+}
+
 u32 ShowManager::fraseCrash() {
+    if (coerente_) return fraseGesu(esc_.livello()); // V49 19/12
     const i32 liv = esc_.livello();
     if (liv <= 0) return sel_.scegli(TabId::Xtab, tabelle::xtab, 32);
     switch (liv) {
@@ -196,9 +234,22 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
             const bool gesu = (rotFermo_++ & 1u) != 0u;
             if (gesu)
                 avviaShow(tempoS_, Personaggio::Gesu, OrigineShow::Fermo,
-                          sel_.scegli(TabId::Ftab, tabelle::ftab, 4)); // "tutto a posto?
+                          coerente_ ? pesca(tabelle::ftab, 4)
+                                    : sel_.scegli(TabId::Ftab, tabelle::ftab, 4)); // "tutto a posto?
             else
                 avviaShow(tempoS_, Personaggio::Gianni, OrigineShow::Fermo, fraseInattivita());
+            ufo_.aggiorna(tempoS_, show_.attivo);
+            return show_;
+        }
+    }
+
+    // V49 (Andrea 19/12): dopo una serie di urti di fianco Gianni consiglia.
+    // Solo se il nucleo l'ha chiesto (chiave accesa); passa sopra a uno show
+    // periodico o a un'uscita di strada, non a un incidente.
+    if (urtiPending_) {
+        urtiPending_ = false;
+        if (in.inGara && !(show_.attivo && show_.origine == OrigineShow::Crash)) {
+            avviaShow(tempoS_, Personaggio::Gianni, OrigineShow::Urti, pesca(tabelle::atab, 4));
             ufo_.aggiorna(tempoS_, show_.attivo);
             return show_;
         }
@@ -231,18 +282,22 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
             const u32* ids = tabelle::ptab;
             u32 n = 32;
             frasePeriodica(esc_.livello(), p, tab, ids, n);
-            // V49 (19/12): a turno le frasi del primo gioco mai usate, e Gianni
-            // ricorda l'UFO appena passato. Solo la scelta della frase cambia.
-            if (coerente_ && esc_.livello() >= 1) {
-                if (p == Personaggio::Gianni && ufoVisto_) {
-                    ufoVisto_ = false;
-                    tab = TabId::Utab; ids = tabelle::utab; n = 2;
-                } else if ((rotExtra_++ & 1u) != 0u) {
-                    if (p == Personaggio::Gianni) { tab = TabId::Gextra; ids = tabelle::gextra; n = 48; }
-                    else { tab = TabId::Jextra; ids = tabelle::jextra; n = 21; }
-                }
+            // V49 (19/12): a caso tra l'escalation e le frasi del primo gioco
+            // mai usate; Gesu' breve e saggio; Gianni ricorda l'UFO appena passato.
+            u32 id = 0;
+            if (coerente_ && p == Personaggio::Gianni && ufoVisto_) {
+                ufoVisto_ = false;
+                id = pesca(tabelle::utab, 2);
+            } else if (coerente_ && p == Personaggio::Gianni) {
+                // Escalation (Andrea 19/12): al livello 3 solo le frasi dure.
+                id = esc_.livello() >= 3 ? pesca(tabelle::g3t, 6, tabelle::g2t, 6)
+                                         : pesca(ids, n, tabelle::gextra, 48);
+            } else if (coerente_) {
+                id = fraseGesu(esc_.livello());
+            } else {
+                id = sel_.scegli(tab, ids, n);
             }
-            avviaShow(tempoS_, p, OrigineShow::Periodico, sel_.scegli(tab, ids, n));
+            avviaShow(tempoS_, p, OrigineShow::Periodico, id);
         } else if (cooldownOk && inattivitaArmata_ &&
                    tempoIdleS_ >= cfg_.inattivitaSoglia) {
             inattivitaArmata_ = false;
