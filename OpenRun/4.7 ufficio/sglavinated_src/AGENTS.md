@@ -94,7 +94,7 @@ Dalla radice `sglavinated_src/`, usare un comando semplice:
 - `sh UFFICIO/Officina/TOOL/gate_t1.sh soak` — smoke test più 30.000 frame.
 
 Il gate configura e compila il sorgente ancora in `motore_nuovo/`; build, log, screenshot e altri output sono collocati in `UFFICIO/Officina/build/` e `UFFICIO/Officina/Test area/`. Riportare l'exit code e le righe misurate del log; non dedurre il successo dal codice o dal solo avvio della build. Un errore torna all'autore per la correzione.
-`UFFICIO/Officina/build/` e' solo per i test macOS (runner, ctest, gate, misura): non configurarla con `-DBUILD_LIBRETRO=ON`. Il core RetroPie si compila con `TOOL/build_libretro.sh` in `UFFICIO/Officina/build_libretro/`; il Pi usa le sue cartelle (`build_pi`, `build_misura`, `build_libretro` in `motore_nuovo/`).
+`UFFICIO/Officina/build/` e' solo per i test macOS (runner, ctest, gate, misura): non configurarla con `-DBUILD_LIBRETRO=ON`. Il core RetroPie si compila con `TOOL/build_libretro.sh` in `UFFICIO/Officina/build_libretro/`; sul Pi gli script di `pi/` usano `UFFICIO/Officina/build_pi` e `build_libretro` (cartelle del Pi, fuori da git).
 
 ## Memoria operativa
 
