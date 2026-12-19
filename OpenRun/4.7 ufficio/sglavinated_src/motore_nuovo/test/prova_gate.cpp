@@ -5499,6 +5499,9 @@ struct CorsaPersonaggi {
     std::string riga1, riga2;            // testo copiato: la Game della corsa non c'e' piu'
     std::vector<u32> fbBolla;            // fotogramma al frameBolla
     i32 showFermo = 0;                   // quanti show "fermo" sono partiti
+    std::vector<u8> ufo;                 // 1 = UFO disegnato nel frame (19/12)
+    i32 ufoFrame = 0;                    // frame con l'UFO disegnato
+    i32 primoPeriodico = -1;             // primo show periodico disegnato (diagnosi)
 };
 
 static CorsaPersonaggi corsaPersonaggi(bool accesi) {
@@ -5527,6 +5530,10 @@ static CorsaPersonaggi corsaPersonaggi(bool accesi) {
             c.hash.push_back(game.frameHash());
             const gameplay::ScenaShow& sc = game.scenaShow();
             c.origine.push_back(sc.personaggioVisibile ? sc.origine : gameplay::OrigineShow::Nessuna);
+            c.ufo.push_back(game.ufoDisegnato() || game.personaggioDisegnato() ? 1 : 0);
+            if (game.ufoDisegnato()) ++c.ufoFrame;
+            if (game.personaggioDisegnato() && sc.origine == gameplay::OrigineShow::Periodico &&
+                c.primoPeriodico < 0) c.primoPeriodico = f;
             const bool fermo = sc.personaggioVisibile && sc.origine == gameplay::OrigineShow::Fermo;
             if (fermo && !eraFermo) {
                 ++c.showFermo;
@@ -5611,6 +5618,34 @@ static i32 verificaCoerenzaShow() {
     return errori;
 }
 
+// UFO (19/12): 60 s di gas al centro strada; quanti frame con l'UFO disegnato.
+static i32 corsaUfo(bool accesi, const std::string& outDir) {
+    Game game(12345u);
+    caricaSponsor(game); caricaRivali(game);
+    game.init("lv_01_neon");
+    game.impostaPersonaggiFumetti(accesi);
+    const i32 hz = game.frequenzaHz();
+    i32 n = 0;
+    bool salvato = false;
+    for (i32 f = 0; f < 60 * hz; ++f) {
+        Pad pad{};
+        pad.held = Pad::A;
+        const f32 x = game.state().playerX;
+        if (x > 120.0f) pad.held |= Pad::Left; else if (x < -120.0f) pad.held |= Pad::Right;
+        game.setInput(pad);
+        game.update();
+        game.render();
+        if (game.ufoDisegnato()) {
+            ++n;
+            if (accesi && !salvato && game.ufoX() < 140) {
+                salvaPPM(outDir + "/personaggi_ufo.ppm", game.fb().data(), Framebuffer::WIDTH, Framebuffer::HEIGHT);
+                salvato = true;
+            }
+        }
+    }
+    return n;
+}
+
 static bool verificaPersonaggiFumetti(const std::string& outDir) {
     std::filesystem::create_directories(outDir);
     const CorsaPersonaggi a = corsaPersonaggi(true);
@@ -5627,14 +5662,25 @@ static bool verificaPersonaggiFumetti(const std::string& outDir) {
     // Il primo show "fermo" parte dopo ~3 s da fermo: tra 12 e 19 s di corsa.
     const i32 hz = 60;
     if (a.primoFermo < 12 * hz || a.primoFermo > 19 * hz) viola("primo show 'fermo' fuori tempo");
+    // UFO (19/12): con la chiave accesa passa in alto (se ci sono i fotogrammi),
+    // con la chiave spenta mai.
+    const bool ufoRaw = std::filesystem::exists("motore_nuovo/dati/sprite_raw/personaggi/ufo/frame_00.sglraw");
+    const i32 ufoAcceso = corsaUfo(true, outDir), ufoSpento = corsaUfo(false, outDir);
+    if (b.ufoFrame != 0 || ufoSpento != 0) viola("UFO disegnato con la chiave spenta");
+    if (ufoRaw && ufoAcceso == 0) viola("UFO mai disegnato con la chiave accesa in 60 s");
+    std::printf("personaggi: UFO disegnato in %d frame su 60 s (spenta %d)\n", ufoAcceso, ufoSpento);
     // Fino al primo show disegnato (incidente, uscita di strada, inattivita'
-    // o fermo; i periodici no) i fotogrammi accesi e spenti sono identici.
+    // o fermo; i periodici no) o al primo UFO i fotogrammi accesi e spenti
+    // sono identici.
     i32 primoShow = -1;
     for (size_t f = 0; f < a.origine.size() && primoShow < 0; ++f)
-        if (a.origine[f] != gameplay::OrigineShow::Nessuna && a.origine[f] != gameplay::OrigineShow::Periodico)
+        if ((a.origine[f] != gameplay::OrigineShow::Nessuna && a.origine[f] != gameplay::OrigineShow::Periodico) ||
+            a.ufo[f])
             primoShow = (i32)f;
+    std::printf("personaggi: primo periodico disegnato al frame %d\n", a.primoPeriodico);
     if (primoShow < 0) viola("nessuno show disegnato");
-    else std::printf("personaggi: primo show disegnato al frame %d (%s)\n", primoShow, gameplay::nome(a.origine[(size_t)primoShow]));
+    else std::printf("personaggi: primo show disegnato al frame %d (%s)\n", primoShow,
+                     a.ufo[(size_t)primoShow] ? "ufo o personaggio disegnato" : gameplay::nome(a.origine[(size_t)primoShow]));
     if (primoShow > 0) {
         for (i32 f = 0; f < primoShow && f < (i32)b.hash.size(); ++f)
             if (a.hash[(size_t)f] != b.hash[(size_t)f]) {

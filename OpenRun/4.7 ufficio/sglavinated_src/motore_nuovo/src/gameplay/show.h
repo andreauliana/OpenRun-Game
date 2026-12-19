@@ -110,6 +110,9 @@ public:
     // - un'uscita di strada si conta una volta sola (prima a ogni frame fuori
     //   strada: bastava un'uscita per portare l'escalation al massimo).
     void impostaCoerente(bool c) { coerente_ = c; }
+    // V49 (19/12): il nucleo segnala che l'UFO e' passato a schermo; il
+    // prossimo Gianni (uscita di strada o periodico) parla dell'UFO.
+    void ufoVisto() { ufoVisto_ = true; }
 
     // Avanza di un frame e restituisce lo show attivo (o vuoto).
     const DatiShow& aggiorna(const StatoGameplayInput& in);
@@ -149,6 +152,8 @@ private:
     bool coerente_ = false;     // V49: regole coerenti (impostaCoerente)
     bool uscitaContata_ = false; // V49 coerente: questa uscita di strada e' gia' contata
     u32 rotFermo_ = 0;          // V49: a turno Gianni (pari) e Gesu' (dispari)
+    u32 rotExtra_ = 0;          // V49 (19/12): a turno tabella escalation / frasi extra
+    bool ufoVisto_ = false;     // V49 (19/12): l'UFO e' appena passato a schermo
 
     void avviaShow(f32 tempoS, Personaggio p, OrigineShow o, u32 idFrase);
     void chiudiShow();
@@ -165,7 +170,10 @@ private:
 
     // Scelte frase: crash / off-road / periodico / inattivita'.
     u32 fraseCrash();
-    u32 fraseOffRoad() { return sel_.scegli(TabId::Otab, tabelle::otab, 32); }
+    u32 fraseOffRoad() {
+        if (coerente_ && ufoVisto_) { ufoVisto_ = false; return sel_.scegli(TabId::Utab, tabelle::utab, 2); }
+        return sel_.scegli(TabId::Otab, tabelle::otab, 32);
+    }
     u32 fraseInattivita() { return sel_.scegli(TabId::Itab, tabelle::itab, 4); }
     bool parlaGesuPeriodico(i32 livello);
     void frasePeriodica(i32 livello, Personaggio& p, TabId& tab, const u32*& ids,

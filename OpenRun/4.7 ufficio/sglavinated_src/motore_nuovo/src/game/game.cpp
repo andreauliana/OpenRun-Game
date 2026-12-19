@@ -1171,6 +1171,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("bande_lunghe", bandeLunghe_);
         leggiSiNo("pali_variabili", paliVariabili_);
         leggiSiNo("personaggi_fumetti", personaggiFumetti_);
+        leggiSiNo("fumetti_italiano", fumettiItaliano_);
         leggiSiNo("menu_decorato", menuDecorato_);
         leggiSiNo("menu_radio", menuRadio_);
         leggiSiNo("jingle_radio", jingleRadio_);
@@ -1327,12 +1328,14 @@ void Game::init(const std::string& livelloId) {
     offroadPrec_ = false;
     ciglioMemoriaS_ = 0.0f;
     showManager_.reset(seed_); // stesso seed = stessi show (determinismo)
+    ufoVisivo_.reset();
+    ufoGaraS_ = 0.0f;
 
     // Testi fumetti da frasi.json (dati, CC-BY-4.0 Andrea): carica una volta,
     // verifica l'invariante personaggio<->frase, collega a DisegnoShow per il
     // layout del fumetto. Percorso relativo come livello.json (regola: niente
     // path assoluti). Tutte le allocazioni stanno qui (init).
-    testiFrasi_.carica(percorsoDati("motore_nuovo/dati/frasi.json").c_str());
+    testiFrasi_.carica(percorsoDati("motore_nuovo/dati/frasi.json").c_str(), fumettiItaliano_);
     testiFrasi_.verifica(); // log su false: dati incoerenti
     disegnoShow_.setTesti(&testiFrasi_);
     ShowLayout lay = disegnoShow_.layout();
@@ -3292,6 +3295,15 @@ void Game::aggiornaGuida(f32 dt) {
             periodicoDisegnabile_ = ds.origine == gameplay::OrigineShow::Periodico &&
                                     showManager_.livelloEscalation() >= 1;
         }
+        // UFO da vedere (19/12): scappa quando Gianni o Gesu' arrivano davvero.
+        const bool showVisto = ds.attivo &&
+            (ds.origine != gameplay::OrigineShow::Periodico || periodicoDisegnabile_);
+        ufoGaraS_ += dt;
+        const bool ufoPassava = ufoVisivo_.attivo();
+        ufoVisivo_.aggiorna(ufoGaraS_, showVisto);
+        // Passaggio finito (anche in fuga): il prossimo Gianni ne parla.
+        if (ufoPassava && !ufoVisivo_.attivo() && ufoFrame_[0].width > 0 && !demo_)
+            showManager_.ufoVisto();
     }
 
     // 6) Audio sintetico del motore: i giri seguono la marcia (Andrea 16/11,
@@ -3697,7 +3709,10 @@ void Game::render() {
     drawMusica();
     // V49 personaggi_fumetti: lo show di Gianni o Gesu' col fumetto; quando
     // c'e' prende il posto del segnale. Chiave spenta: showDisegnato = false.
+    ufoDisegnato_ = false;
+    if (personaggiFumetti_ && !pausa_) disegnaUfo(); // sotto al personaggio e al fumetto
     const bool showDisegnato = personaggiFumetti_ && !pausa_ && disegnaShowPersonaggi();
+    personaggioDisegnato_ = showDisegnato;
     // Segnale dei personaggi da fermo (Andrea 11/11): sovrimpressione a parte.
     // Con i personaggi veri (Andrea 18/12: "Gianni al posto della animazione
     // del quadrato") i cubetti non si disegnano piu': da fermo arriva lo show.
@@ -3781,12 +3796,39 @@ void Game::preparaPersonaggiFumetti() {
     lay.gianni.entraDa = gameplay::DirezioneShow::Basso;
     lay.gianni.esceVerso = gameplay::DirezioneShow::Basso;
     lay.gianni.bobAmp = 2;
+    // Animazione (Andrea 19/12, spec v85c): Gianni sta fermo, aspira e poi
+    // butta fuori la nuvola (una boccata per show, 0.32 s a posa); Gesu' cade
+    // dall'alto e risale piano (v85c 64 e 60 frame a 50 Hz, qui in proporzione
+    // allo show di 4.3 s).
+    static const u8 SEQ_GIANNI[16] = {0, 1, 2, 3, 0, 1, 2, 3, 4, 5, 4, 5, 6, 7, 7, 3};
+    lay.gianni.sequenza = SEQ_GIANNI;
+    lay.gianni.sequenzaN = 16;
+    lay.gesu.entraS = 1.0f;
+    lay.gesu.esceS = 1.0f;
     lay.gesu.x = 160;
     lay.gesu.y = 164;
     lay.gesu.larghezza = 32;
     lay.gesu.altezza = 48;
-    disegnoShow_.setLayout(lay);
+    // UFO (Andrea 19/12, spec v85c): passa in alto da destra a sinistra e,
+    // se arriva Gianni o Gesu', scappa in alto a sinistra (la fuga si vede).
+    // E' un UFO "da vedere" a parte (ufoVisivo_): quello di ShowManager resta
+    // com'e' (decide quando partono gli show), questo segue solo gli show
+    // disegnati. Primo passaggio a 12 s di gara, poi uno ogni 41 s.
+    {
+        gameplay::UfoConfig u;
+        u.unoPerPeriodo = true;
+        u.sfasamento = u.periodo - UFO_PRIMO_S;
+        ufoVisivo_.setConfig(u);
+    }
     // Pose disegnate da Andrea (una volta): senza file resta il cubetto.
+    if (!posePersonaggiCercate_) {
+        char nomeU[96];
+        for (i32 k = 0; k < 2; ++k) {
+            std::snprintf(nomeU, sizeof nomeU, "motore_nuovo/dati/sprite_raw/personaggi/ufo/frame_%02d.sglraw", (int)k);
+            ufoFrame_[k] = caricaSpriteRaw(percorsoDati(nomeU));
+        }
+    }
+    disegnoShow_.setLayout(lay);
     if (posePersonaggiCercate_) return;
     posePersonaggiCercate_ = true;
     char nome[96];
@@ -3798,6 +3840,44 @@ void Game::preparaPersonaggiFumetti() {
         std::snprintf(nome, sizeof nome, "motore_nuovo/dati/sprite_raw/personaggi/gesu/pose_%02d.sglraw", (int)k);
         poseGesu_[k] = caricaSpriteRaw(percorsoDati(nome));
     }
+}
+
+void Game::disegnaUfo() {
+    // UFO dei personaggi (spec v85c): solo in gara vera, mai una frase. Senza
+    // i fotogrammi (sprite_raw/personaggi/ufo/) non si disegna niente.
+    const gameplay::DatiUfo& u = ufoVisivo_.dati();
+    if (!u.attivo || ufoFrame_[0].width <= 0) return;
+    if (demo_ || !scenaStrada() || fasi_.attuale() != FaseId::Gara) return;
+    const i32 w = ufoFrame_[0].width;
+    const i32 xIn = Framebuffer::WIDTH, xOut = -w; // da appena fuori a destra a appena fuori a sinistra
+    i32 ux, uy;
+    if (u.fuga) {
+        // v85c: arriva uno show -> per 24 frame sale e scappa a sinistra accelerando.
+        const f32 t = u.tFugaS;
+        ux = xIn + (i32)((f32)(xOut - xIn) * u.progressoFuga0) - (i32)(UFO_FUGA_ACCEL * t * t);
+        uy = UFO_Y - (i32)(UFO_FUGA_SALITA * t);
+    } else {
+        ux = xIn + (i32)((f32)(xOut - xIn) * u.progresso);
+        uy = UFO_Y + (i32)u.yOffset; // ondulazione (tabella tw)
+    }
+    // 2 fotogrammi alternati ogni 8 frame a 50 Hz (0.16 s); in fuga piu' veloci.
+    const f32 passo = u.fuga ? 0.08f : 0.16f;
+    const i32 k = ufoFrame_[1].width > 0 ? ((i32)(ufoGaraS_ / passo) & 1) : 0;
+    const Sprite& s = ufoFrame_[k];
+    if (s.palette.empty()) return;
+    const size_t palN = s.palette.size();
+    for (i32 y = 0; y < s.height; ++y) {
+        const i32 py = uy + y;
+        if (py < 0 || py >= Framebuffer::HEIGHT) continue;
+        const u8* src = s.pixels.data() + (size_t)y * (size_t)s.width;
+        for (i32 x = 0; x < s.width; ++x) {
+            const i32 pxx = ux + x;
+            if (src[x] == 0 || pxx < 0 || pxx >= Framebuffer::WIDTH) continue;
+            fb_.put(pxx, py, s.palette[(size_t)src[x] % palN]);
+        }
+    }
+    ufoX_ = ux;
+    ufoDisegnato_ = true;
 }
 
 bool Game::disegnaShowPersonaggi() {
