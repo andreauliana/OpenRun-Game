@@ -194,7 +194,7 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
             const bool gesu = (rotFermo_++ & 1u) != 0u;
             if (gesu)
                 avviaShow(tempoS_, Personaggio::Gesu, OrigineShow::Fermo,
-                          sel_.scegli(TabId::J, tabelle::jtab, 32));
+                          sel_.scegli(TabId::Ftab, tabelle::ftab, 4)); // "tutto a posto?
             else
                 avviaShow(tempoS_, Personaggio::Gianni, OrigineShow::Fermo, fraseInattivita());
             ufo_.aggiorna(tempoS_, show_.attivo);

@@ -44,6 +44,9 @@ const u32 jtab[32] = {
 // Gianni, inattivita' (id esclusivi, come l'itab della v87).
 const u32 itab[4] = { 35, 36, 37, 38 };
 
+// Gesu', auto ferma: "sono qui", "chiedi aiuto", "non sei solo", "asciughero' ogni lacrima".
+const u32 ftab[4] = { 75, 105, 113, 120 };
+
 // Escalation Gianni: tentatore duro (patti, anima, fuoco).
 const u32 g1t[6] = {  0,  1,  2,  3,  4,  5 };
 const u32 g2t[6] = {  6,  7,  8,  9, 10, 12 };
@@ -85,7 +88,7 @@ bool tutti(const u32* ids, u32 n, F f) {
 bool verificaTabelle() {
     using namespace tabelle;
     return tutti(otab, 32, eGianni) && tutti(ptab, 32, eGianni) &&
-           tutti(itab, 4, eGianni) &&
+           tutti(itab, 4, eGianni) && tutti(ftab, 4, eGesu) &&
            tutti(g1t, 6, eGianni) && tutti(g2t, 6, eGianni) && tutti(g3t, 6, eGianni) &&
            tutti(xtab, 32, eGesu) && tutti(jtab, 32, eGesu) &&
            tutti(j1t, 6, eGesu) && tutti(j2t, 6, eGesu) && tutti(j3t, 6, eGesu);

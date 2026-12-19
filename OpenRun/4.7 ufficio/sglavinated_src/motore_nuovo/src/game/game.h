@@ -350,6 +350,7 @@ private:
     f32 periodicoInizioS_ = -1.0f;    // inizio dell'ultimo show visto
     bool periodicoDisegnabile_ = false; // periodico partito con escalation >= 1
     bool posePersonaggiCercate_ = false;
+    i32 autoSchermoX_ = 160;          // centro dell'auto sullo schermo (ultimo render)
     Sprite poseGianni_[8];            // pose di Andrea, se ci sono (sprite_raw/personaggi/)
     Sprite poseGesu_[4];
     void preparaPersonaggiFumetti();
