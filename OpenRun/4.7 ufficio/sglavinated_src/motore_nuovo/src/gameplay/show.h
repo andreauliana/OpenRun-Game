@@ -99,6 +99,9 @@ public:
     // sopra a uno show periodico ma mai sopra a quello di un incidente.
     // Mai chiamata = comportamento di sempre.
     void fermo() { fermoPending_ = true; }
+    // V49 (19/12): l'auto e' ripartita; una richiesta "fermo" in attesa della
+    // pausa minima non serve piu'.
+    void ripartito() { fermoPending_ = false; }
 
     // V49 personaggi_fumetti, show coerenti (Andrea 13/12: "togli le
     // incoerenze logiche di gioco"). Spento = regole di sempre. Acceso:
@@ -186,6 +189,12 @@ private:
     u32 nRecenti_ = 0;
     u32 rng_ = 1;
     bool urtiPending_ = false;  // V49 (19/12): serie di urti di fianco
+    // V49 (Andrea 19/12: "non escano uno dietro l'altro, si affatica la
+    // guida"): pausa minima fra la fine di un personaggio e il prossimo.
+    static constexpr f32 PAUSA_S = 8.0f;
+    static constexpr f32 PAUSA_CRASH_S = 3.0f;
+    f32 fineVistoS_ = -1.0e9f;
+    bool pausaOk(f32 minimo) const { return !coerente_ || tempoS_ - fineVistoS_ >= minimo; }
     u32 fraseInattivita() {
         return coerente_ ? pesca(tabelle::itab, 4) : sel_.scegli(TabId::Itab, tabelle::itab, 4);
     }
