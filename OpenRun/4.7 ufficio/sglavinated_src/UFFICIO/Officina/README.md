@@ -9,5 +9,4 @@ Sorgenti attivi: `../../motore_nuovo/`. Strumenti di build attivi: `../../UFFICI
 - `ENGINE COMPILER/`: destinazione dei sorgenti di prodotto (da spostare).
 - `build/`: versione macOS (runner, ctest, gate, misura_pi), creata dal Mac. Output generato, non modificare a mano. Mai con `-DBUILD_LIBRETRO=ON`.
 - `build_libretro/`: core libretro (RetroArch/RetroPie). Sul Mac lo crea `TOOL/build_libretro.sh` (file `.dylib`, solo per provarlo sul Mac); sul Pi lo crea `pi/compila_core_retroarch.sh` (file `.so`, quello vero per RetroPie). Ogni computer ha la sua, fuori da git.
-- `build_pi/`: solo sul Pi 400, il gioco per i Ports di RetroPie (`pi/install_retropie.sh`).
-- `build_misura/`: solo sul Pi 400, misura dei tempi (`pi/misura_pi400.sh`).
+- `build_pi/`: solo sul Pi 400, il gioco che parte dai Ports di RetroPie (`pi/install_retropie.sh`); la stessa cartella serve anche alla misura dei tempi (`pi/misura_pi400.sh`).
