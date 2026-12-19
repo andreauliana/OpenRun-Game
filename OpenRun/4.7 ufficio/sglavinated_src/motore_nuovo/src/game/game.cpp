@@ -174,7 +174,11 @@ constexpr f32 RIVALE_CURVA_SCALE = 0.3f;     // rallentamento in curva: scala |c
 constexpr f32 RIVALE_CURVA_SLOW_MAX = 0.25f; // max rallentamento in curva estrema (25%; 29/10: prima 50%, restavano a un minuto)
 constexpr f32 RIVALE_DISTANZA_MIN = 1500.0f; // distanza minima di seguito tra due rivali
 constexpr f32 RIVALE_LATERALE_MIN = 250.0f;  // soglia laterale per intervenire sull'altro rivale
-constexpr f32 RIVALE_SPOSTAMENTO = 200.0f;   // spostamento laterale per sorpassare di lato
+constexpr f32 RIVALE_SPOSTAMENTO = 200.0f;
+// Andrea 19/12: rivale davanti fermo per incidente o KO (sotto questa frazione della sua punta);
+// chi lo segue lo scavalca di lato a questa frazione della propria punta.
+constexpr f32 RIVALE_FERMO_FRAZ = 0.25f;
+constexpr f32 RIVALE_SCAVALCA_FRAZ = 0.35f;   // spostamento laterale per sorpassare di lato
 // Rivali e traffico grandi come l'auto del giocatore (Andrea 27/10: "piccolini"):
 // 40 px x SPRITE_WORLD_PX x 1.4 = 280 unita', l'auto del giocatore ne copre ~270.
 constexpr f32 SCALA_AUTO = 1.4f;
@@ -2221,13 +2225,21 @@ void Game::aggiornaRivali() {
         }
         // Chi arriva da dietro non tampona il giocatore: cambia corsia e resta
         // alla sua velocita' solo finche' e' ancora dritto dietro di lui.
+        // Andrea 19/12 ("urti con auto che non vedo, nei tracciati piu'
+        // avanti"): la distanza dal giocatore e' quella sulla strada di questa
+        // tappa (zLocale - player_.z, la stessa del disegno e dell'urto). Prima
+        // si usava `distacco`, che somma le tappe gia' fatte: dopo un bivio
+        // preso su un ramo diverso valeva migliaia di unita' in piu' o in meno,
+        // il rivale non si accorgeva del giocatore e gli passava sotto,
+        // sbucando nella zona d'urto coperto dalla sua auto.
+        const f32 dietroLocale = zLocale - player_.z;
         const f32 dxGiocatore = r.x - (player_.x - player_.centroCorsia);
-        if (distacco < Game::URTO_Z_MIN && distacco > Game::URTO_Z_MIN - 4000.0f && std::abs(dxGiocatore) < 400.0f) {
+        if (dietroLocale < Game::URTO_Z_MIN && dietroLocale > Game::URTO_Z_MIN - 4000.0f && std::abs(dxGiocatore) < 400.0f) {
             const f32 xGioc = player_.x - player_.centroCorsia;
             f32 lato = dxGiocatore > 1.0f ? 1.0f : (dxGiocatore < -1.0f ? -1.0f : (xGioc > 0.0f ? -1.0f : 1.0f));
             if (std::abs(xGioc + lato * RIVALE_SORPASSO_DX) > RIVALE_X_MAX) lato = -lato; // niente spazio: dall'altra parte
             r.xObiettivo = std::clamp(xGioc + lato * RIVALE_SORPASSO_DX, -RIVALE_X_MAX, RIVALE_X_MAX);
-            if (distacco > Game::URTO_Z_MIN - 800.0f && std::abs(dxGiocatore) < URTO_LARGHEZZA)
+            if (dietroLocale > Game::URTO_Z_MIN - 800.0f && std::abs(dxGiocatore) < URTO_LARGHEZZA)
                 r.passo = std::min(r.passo, velocitaGiocatore);
         }
         // Distanza minima tra rivali: chi raggiunge un altro rivale rallenta e,
@@ -2244,11 +2256,21 @@ void Game::aggiornaRivali() {
                 q.percorso[q.passoPercorso] != tappaGiocatore) continue;
             const f32 dz = q.progressoTappa - r.progressoTappa;
             if (dz > 0.0f && dz < RIVALE_DISTANZA_MIN && std::abs(r.x - q.x) < RIVALE_LATERALE_MIN) {
+                // Andrea 19/12 ("all'incrocio, se mi blocco per un incidente,
+                // TUTTI si fermano misteriosamente e mi aspettano"): davanti
+                // c'e' un rivale fermo per un incidente o un KO. Prima chi
+                // seguiva frenava a 0.95 della sua velocita', cioe' a zero, a
+                // piu' di meta' distanza, dove il sorpasso non partiva mai: si
+                // formava una fila ferma. Ora si sposta subito di lato e lo
+                // passa piano (l'auto solida qui sotto tiene comunque il distacco).
+                const bool davantiFermo = !fermi && (q.incidenteS > 0.0f || q.koS > 0.0f) &&
+                                          q.passo < RIVALE_FERMO_FRAZ * q.passoMax;
                 // Alla partenza (Andrea 11/11) la griglia e' piu' stretta della
                 // distanza minima: nessuno alza il piede, conta solo l'auto
                 // solida (meta' distanza, sotto); chi parte male fa da tappo.
-                if (!lancioRivale || dz < RIVALE_DISTANZA_MIN * 0.5f) r.passo = std::min(r.passo, q.passo * 0.95f);
-                if (dz < RIVALE_DISTANZA_MIN * 0.5f) {
+                if (davantiFermo) r.passo = std::min(r.passo, std::max(q.passo, RIVALE_SCAVALCA_FRAZ * r.passoMax));
+                else if (!lancioRivale || dz < RIVALE_DISTANZA_MIN * 0.5f) r.passo = std::min(r.passo, q.passo * 0.95f);
+                if (dz < RIVALE_DISTANZA_MIN * 0.5f || davantiFermo) {
                     // Sorpasso dal lato libero; al bordo si passa dall'altra parte.
                     f32 dir = r.x > q.x ? 1.0f : (r.x < q.x ? -1.0f : (r.x <= 0.0f ? 1.0f : -1.0f));
                     if (std::abs(r.xObiettivo) >= RIVALE_X_MAX - 1.0f && r.xObiettivo * dir > 0.0f) dir = -dir;
@@ -2318,21 +2340,21 @@ void Game::aggiornaRivali() {
         // e lo bloccava a forza di tamponamenti.
         const bool fuoriGioco = r.koS > 0.0f || r.incidenteS > 0.0f || r.sbandataS > 3.0f;
         if (fuoriGioco) {
-        } else if (r.carattere == RIV_CAR_AGGRESSIVO) {
+        } else if (r.carattere == RIV_CAR_AGGRESSIVO) { // Andrea 19/12: distanze sulla tappa (dietroLocale), non sul totale
             // Chiude la traiettoria: se il giocatore arriva da dietro, si mette davanti.
-            if (distacco > 0.0f && distacco < 7000.0f && std::abs(dxGiocRel) < 700.0f)
+            if (dietroLocale > 0.0f && dietroLocale < 7000.0f && std::abs(dxGiocRel) < 700.0f)
                 r.xObiettivo = std::clamp(xGiocRel, -RIVALE_X_MAX, RIVALE_X_MAX);
         } else if (r.carattere == RIV_CAR_PRUDENTE) {
             // Tiene piu' distanza: se troppo vicino al giocatore lateralmente, si scosta.
-            if (std::abs(distacco) < 5000.0f && std::abs(dxGiocRel) < 550.0f) {
+            if (std::abs(dietroLocale) < 5000.0f && std::abs(dxGiocRel) < 550.0f) {
                 const f32 via = dxGiocRel >= 0.0f ? 1.0f : -1.0f;
                 if (std::abs(r.xObiettivo + via * 120.0f) <= RIVALE_X_MAX)
                     r.xObiettivo = std::clamp(r.xObiettivo + via * 120.0f, -RIVALE_X_MAX, RIVALE_X_MAX);
             }
         } else if (r.carattere == RIV_CAR_VENDICATIVO) {
             // Dopo una sportellata del giocatore lo cerca per restituirla.
-            if (r.vendettaS > 0.0f && std::abs(distacco) < 12000.0f &&
-                !(distacco < Game::URTO_Z_MIN && distacco > Game::URTO_Z_MIN - 4000.0f))
+            if (r.vendettaS > 0.0f && std::abs(dietroLocale) < 12000.0f &&
+                !(dietroLocale < Game::URTO_Z_MIN && dietroLocale > Game::URTO_Z_MIN - 4000.0f))
                 r.xObiettivo = std::clamp(xGiocRel, -RIVALE_X_MAX, RIVALE_X_MAX);
         } else if (r.carattere == RIV_CAR_SBAGLIA_CURVA) {
             // Ogni tanto sbaglia in curva (deterministico, da ritmoFase).
@@ -2384,9 +2406,14 @@ void Game::aggiornaRivali() {
         }
         // Le auto sono solide: chi arriva da dietro non attraversa il giocatore.
         const bool nelBivio = bivioAttivoFrame && zLocale >= bivioInizioFrame; // V48 W2: getters hoistati
-        if (!nelBivio && distacco <= Game::URTO_Z_MIN && r.progresso > mio + Game::URTO_Z_MIN &&
+        // Andrea 19/12: stessa distanza sulla tappa (vedi dietroLocale) e il
+        // fermo vale per la quota che si disegna e che urta (progressoTappa);
+        // prima si correggeva solo `progresso` e l'auto disegnata passava oltre.
+        if (!nelBivio && dietroLocale <= Game::URTO_Z_MIN && r.progressoTappa > player_.z + Game::URTO_Z_MIN &&
             std::abs(dxGiocatore) < URTO_LARGHEZZA && !arrivo_) {
-            r.progresso = mio + Game::URTO_Z_MIN;
+            const f32 indietro = r.progressoTappa - (player_.z + Game::URTO_Z_MIN);
+            r.progresso -= indietro;
+            r.progressoTappa -= indietro;
             r.passo = std::min(r.passo, velocitaGiocatore);
         }
         // In griglia (Andrea 10/11) i rivali restano fermi anche di lato:
@@ -3280,6 +3307,17 @@ void Game::aggiornaGuida(f32 dt) {
                 const bool quarto = gara_ && std::abs(dx) < URTO_LARGHEZZA &&
                     ((dz > Game::URTO_Z_MIN - SPORTELLATA_Z_DIETRO && dz <= Game::URTO_Z_MIN) ||
                      (dz >= URTO_Z_DAVANTI - 50.0f && dz < Game::URTO_Z_MAX + SPORTELLATA_Z_DAVANTI));
+                // Andrea 19/12 ("sbatto contro qualcosa che non vedo"): un'auto
+                // che arriva da dietro (piu' veloce) col muso ancora dietro la
+                // nostra carrozzeria ha la base sotto il bordo dello schermo e
+                // non si vede. Non e' una botta per il giocatore: e' lei che si
+                // scansa e resta dietro. Chi stiamo passando noi l'abbiamo vista
+                // davanti: li' la sportellata resta.
+                if (quarto && dz <= Game::URTO_Z_MIN && !fianco &&
+                    passoFonte(spritesFonte_[k]) * dt > passoGiocatore_) {
+                    scansaDaDietro(spritesFonte_[k], s.worldZ, dx);
+                    continue;
+                }
                 if (fianco || quarto) {
                     const f32 sterzo = player_.sterzo();
                     // Sportellata: si sterza verso l'auto e ci si arriva con
@@ -3778,9 +3816,11 @@ void Game::render() {
     // V49 personaggi_fumetti: lo show di Gianni o Gesu' col fumetto; quando
     // c'e' prende il posto del segnale. Chiave spenta: showDisegnato = false.
     ufoDisegnato_ = false;
+    if (personaggiFumetti_ && !pausa_) fotoPrimaDelloShow(); // Andrea 19/12: auto mai coperte (game/auto_visibili.cpp)
     if (personaggiFumetti_ && !pausa_) disegnaUfo(); // sotto al personaggio e al fumetto
     const bool showDisegnato = personaggiFumetti_ && !pausa_ && disegnaShowPersonaggi();
     personaggioDisegnato_ = showDisegnato;
+    if (personaggiFumetti_ && !pausa_) autoSopraLoShow(); // le auto coperte dallo show tornano visibili
     // Segnale dei personaggi da fermo (Andrea 11/11): sovrimpressione a parte.
     // Con i personaggi veri (Andrea 18/12: "Gianni al posto della animazione
     // del quadrato") i cubetti non si disegnano piu': da fermo arriva lo show.
@@ -3941,6 +3981,8 @@ void Game::disegnaUfo() {
         for (i32 x = 0; x < s.width; ++x) {
             const i32 pxx = ux + x;
             if (src[x] == 0 || pxx < 0 || pxx >= Framebuffer::WIDTH) continue;
+            // Andrea 19/12: in galleria il cielo (e l'UFO) si vede solo dalla bocca d'uscita.
+            if (!ren_.cieloVisibile(pxx, py)) continue;
             fb_.put(pxx, py, s.palette[(size_t)src[x] % palN]);
         }
     }
@@ -4124,6 +4166,25 @@ f32 Game::passoFonte(i32 fonte) const {
     if (fonte >= 0) return fonte < RIVALI ? rivali_[fonte].passo : 0.0f;
     const i32 k = -1 - fonte;
     return k < TRAFFICO ? traffico_[k].passo : 0.0f;
+}
+
+void Game::scansaDaDietro(i32 fonte, f32 worldZ, f32 dx) {
+    // Andrea 19/12: chi e' ancora dietro la carrozzeria del giocatore (non a
+    // schermo) si sposta di lato fino a non toccare e non lo supera finche'
+    // non e' libero. Nessun effetto sul giocatore.
+    const f32 lato = dx >= 0.0f ? 1.0f : -1.0f;
+    const f32 manca = URTO_LARGHEZZA - std::abs(dx);
+    if (manca <= 0.0f) return;
+    const f32 f = std::max(0.5f, road_.carreggiate(worldZ, latoBivio_).fattore);
+    if (fonte >= 0 && fonte < RIVALI) {
+        Rivale& r = rivali_[fonte];
+        r.x += lato * manca / f;
+        r.xObiettivo = r.x;
+        r.passo = std::min(r.passo, passoGiocatore_ * (f32)frequenzaHz_);
+    } else if (fonte < 0 && -1 - fonte < TRAFFICO) {
+        Veicolo& v = traffico_[-1 - fonte];
+        v.x += lato * manca / f;
+    }
 }
 
 void Game::urto(i32 fonte, f32 dx, bool tamponamento) {
@@ -4502,11 +4563,18 @@ u32 Game::frameHash() const {
 // Incroci a 90 gradi (Andrea 08/11): auto che attraversano in citta'.
 // ---------------------------------------------------------------------------
 namespace {
-constexpr f32 INCROCIO_SCALA = 3.6f;        // scala degli sprite di lato (leggibili da lontano)
+constexpr f32 INCROCIO_SCALA = Game::INCROCIO_SCALA_AUTO; // 3.6: scala degli sprite di lato (leggibili da lontano)
 constexpr f32 INCROCIO_CORSIA_Z = 550.0f;   // corsie della strada perpendicolare dal centro
 constexpr f32 INCROCIO_LONTANO = 9000.0f;   // da qui le auto entrano ed escono dalla vista laterale
 constexpr f32 INCROCIO_MARGINE_S = 0.35f;   // secondi di margine sulla precedenza
 constexpr f32 INCROCIO_PRECEDENZA_MARGINE_Z = 300.0f; // 27/11: oltre la zona d'urto, prima di ripartire dalla linea
+// Andrea 19/12: i rivali vedono l'auto di traverso da questa distanza, si
+// fermano al piu' a INCROCIO_RIVALE_FERMO_Z dalla sua corsia (passo massimo =
+// distanza rimasta x INCROCIO_RIVALE_FRENA al secondo).
+constexpr f32 INCROCIO_RIVALE_VEDE_Z = 8000.0f;
+constexpr f32 INCROCIO_RIVALE_FERMO_Z = 700.0f;
+constexpr f32 INCROCIO_RIVALE_FRENA = 2.5f;
+constexpr i32 INCROCIO_RIVALI_INCIDENTE_MAX = 2;
 constexpr f32 INCROCIO_PRECEDENZA_V = 0.5f;     // 27/11: sotto meta' punta (dove l'urto e' solo botta) si aspetta il giocatore
 } // namespace
 
@@ -4644,11 +4712,40 @@ void Game::aggiornaIncroci(f32 dt) {
                 Rivale& rv = rivali_[r];
                 if ((a.rivaliColpiti >> r) & 1u) continue;
                 if (rv.tempoArrivoS >= 0.0f || rv.passoPercorso >= rv.nPercorso || rv.percorso[rv.passoPercorso] != tappaGiocatore) continue;
+                // Andrea 19/12 ("se io mi blocco per un incidente, TUTTI si
+                // fermano [...] magari 1 o 2 possono incidentare, come me, ma
+                // gli altri non ha senso che stiano ad aspettare"): chi arriva
+                // vede l'auto di traverso sulla sua traiettoria, frena e la
+                // gira di lato. Uno su tre, distratto (dado fisso per rivale e
+                // incrocio), non la vede e ci finisce contro come prima.
+                {
+                    const f32 manca = zL - rv.progressoTappa;
+                    const u32 dado = (seed_ * 2654435761u) ^ ((u32)(r + 1) * 40503u) ^ ((u32)(q + 1) * 2246822519u);
+                    const bool distratto = (dado >> 7) % 3u == 0u;
+                    const f32 ingombro = L + 0.5f * URTO_LARGHEZZA + 60.0f; // come il contatto qui sotto, con margine
+                    if (!distratto && rv.incidenteS <= 0.0f && manca > 350.0f && manca < INCROCIO_RIVALE_VEDE_Z &&
+                        std::fabs(a.x - rv.x * larghezzaZ) < ingombro) {
+                        // Gira di lato dove c'e' spazio; se non c'e', frena.
+                        const f32 w = std::max(0.5f, larghezzaZ);
+                        const f32 via = rv.x * larghezzaZ >= a.x ? 1.0f : -1.0f;
+                        f32 lato = (a.x + via * ingombro) / w;
+                        if (std::fabs(lato) > RIVALE_X_MAX) lato = (a.x - via * ingombro) / w;
+                        if (std::fabs(lato) <= RIVALE_X_MAX) rv.xObiettivo = lato;
+                        else rv.passo = std::min(rv.passo, std::max(0.0f, manca - INCROCIO_RIVALE_FERMO_Z) * INCROCIO_RIVALE_FRENA);
+                    }
+                }
                 if (std::fabs(zL - rv.progressoTappa) > 350.0f) continue;
                 if (std::fabs(a.x - rv.x * larghezzaZ) > L + 0.5f * URTO_LARGHEZZA) continue;
                 a.rivaliColpiti |= (u8)(1u << r);
                 // Preso in pieno forte: incidente (Andrea 18/11); piano: botta.
-                if (rv.passo >= RIVALE_INCIDENTE_V * punta && rv.incidenteS <= 0.0f) incidenteRivale(rv);
+                // Andrea 19/12: al massimo due rivali fermi per incidente
+                // all'incrocio nello stesso momento; gli altri prendono solo
+                // la botta e proseguono.
+                i32 giaFermi = 0;
+                for (i32 k = 0; k < RIVALI; ++k)
+                    if (rivali_[k].incidenteS > 0.0f && rivali_[k].tempoArrivoS < 0.0f) ++giaFermi;
+                if (rv.passo >= RIVALE_INCIDENTE_V * punta && rv.incidenteS <= 0.0f && giaFermi < INCROCIO_RIVALI_INCIDENTE_MAX)
+                    incidenteRivale(rv);
                 rv.passo *= 0.35f;
                 rv.segnalinoS = std::max(rv.segnalinoS, SEGNALINO_DURATA_S);
                 a.passo *= 0.5f;

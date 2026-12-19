@@ -192,6 +192,7 @@ public:
     static constexpr f32 URTO_Z_MIN = 750.0f;
     static constexpr f32 URTO_Z_MAX = 1250.0f;
     static constexpr f32 URTO_LARGHEZZA = 240.0f;
+    static constexpr f32 INCROCIO_SCALA_AUTO = 3.6f; // auto di traverso agli incroci (game.cpp, auto_visibili.cpp)
 
     // Classifica d'arrivo (Andrea 29/10): tempo di ognuno sul traguardo,
     // ordinata dal piu' veloce. Vuota finche' il giocatore non arriva.
@@ -360,6 +361,14 @@ private:
     bool fumettiItaliano_ = false;    // chiave fumetti_italiano (19/12): testi it1/it2 di frasi.json
     bool ufoDisegnato_ = false;       // UFO disegnato nell'ultimo render
     bool personaggioDisegnato_ = false; // Gianni o Gesu' disegnati nell'ultimo render
+    // Andrea 19/12 (game/auto_visibili.cpp): le auto in strada restano visibili
+    // anche dove passano personaggio, fumetto o UFO (prima coprivano un rivale
+    // davanti e l'urto arrivava senza vederlo).
+    void fotoPrimaDelloShow();
+    void scansaDaDietro(i32 fonte, f32 worldZ, f32 dx); // auto sotto il bordo dello schermo: si scansa lei
+    void autoSopraLoShow();
+    std::vector<u32> fotoShow_, fotoDopo_, stratoAuto_;
+    std::vector<SpriteInstance> autoStrato_;
     void disegnaUfo();
     gameplay::Ufo ufoVisivo_;         // UFO da vedere: segue solo gli show disegnati
     f32 ufoGaraS_ = 0.0f;             // secondi di gara per l'UFO (da init)
