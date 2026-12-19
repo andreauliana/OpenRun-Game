@@ -1,36 +1,38 @@
-# STATI PROPOSTI — capo (T2 3/12, 2026-12-18, V49)
-Tappa attiva: **V49 [~]** (RICHIESTA_APERTA). Gate V49: `misura_pi` prima/dopo (p99 +0,10 ms/livello+gara), chiave spenta = `gara` IDENTICO, `ctest -j1` verde, nessuna alloc ciclo. 60 Hz. Capo non ha eseguito gate.
-Legacy 08/11, vocabolario, `drawPlayerCar`/pose/AUTO_GIOCATORE_* bloccati (D20 B). Sponsor solo Andrea.
+# STATI PROPOSTI — V49 (Turno 4 / 2026-12-19 T1 1/12, @capo)
 
-## Stati checkpoint
-| CP | Stato proposto | Motivo |
-|---|---|---|
-| CP-002 MIG1 | APERTO | nessuna review indipendente/chiusura registrata |
-| CP-003 Status Officina/test | APERTO | manca review indipendente + prova/motivazione |
-| CP-004 Coerenza doc 4.7 | APERTO | nessuna review indipendente registrata |
-| CP-008 | CHIUSO (01/12) | review jr POSITIVA + gate_t1 exit 0 |
-| Nuovi CP | nessuno | V2 PARZ (numeri 3 gare mancanti + setter prova); nessun gate+review completo per nuovo CP |
-**0 CP chiudibili.**
+**Tappa attiva:** V49 [~] (RICHIESTA_APERTA). Base legacy 08/11 e REGOLA BLOCCATA (drawPlayerCar/pose/HUD/paletti) non si toccano. Additivo dietro chiavi config; 60 Hz. V48 [x].
 
-## Handoff verificati (evidenze)
-- Jr `ULTIMO_TURNO.md` 18/12 18:58 (J2 V2 contatori): mod `motore_nuovo/test/prova_gate.cpp`. `cmake --build UFFICIO/Officina/build --target prova_gate` exit 0; `prova_gate ... lv_01_neon carattere` exit 0 (GATE CARATTERE RIVALI OK: carogna +1 affiancata, cooldown 0.8s no doppio poi +1; tontolone uscite+testacoda con dado multiplo 1500; regolare 0); `prova_gate ... smoke` exit 0 (0.607ms medio, replay IDENTICO). V2 PARZ: mancano numeri 3 gare/profilo in ULTIMO_TURNO dev; nessun setter `impostaCarattereRivali` in game.h.
-- Jr `REVIEW_V49.md` 18:22 (HEAD 8bc5923): V1/V3/V4/V5/V6/V7/V8 POS; V2 PARZ; V4 trigger provato 17:26, gate jr 18:12 exit 0 (6/6 PERCORSO+GARA+FREQ 60/50). J1 17:33 ctest 34/34 exit 0. Nota: `prova_curva_pulita.cpp`/`prova_carattere_rivali.cpp` non in CMakeLists.
-- Dev `ULTIMO_TURNO.md` 18/12 14:18: V7 misura_pi off/on exit 0; delta p99 <=+0.10 (lv04 jitter). Carichi max 18.4ms.
-- Grafico `STATUS_GRAFICO_PER_CAPO.md` 18/12 16:46: G6 ciuffo fatto (prove_2, 6 PNG+confronto, exit 0); resta bidone. G4 fatto 15:30. Proposte, non in GRAFICA/catalogo. Non peer review.
-- CHK auto (SCAMBIO_RECENTE 2026-12-18 17:50): gate_t1 OK (automatico, non peer review).
+## Checkpoint
+- **CP-008**: CHIUSO (01/12). **CP-002/003/004**: APERTI, non chiudibili (nessuna review indipendente positiva + gate registrato che li chiuda in questo turno).
+- Nessun CP chiudibile ora. CHK auto 18/12 21:14 e 19/12 01:16: gate_t1 OK (non peer).
 
-## Deleghe (ruoli 4.7 AGENTS.md)
-| Task | Responsabile | Revisore indipendente | Percorsi | Criterio completamento |
+## Stati per passo (da handoff)
+| Passo | Resp. | Stato | Prova / review | Blocco |
 |---|---|---|---|---|
-| Chiudere V2: numeri 3 gare/profilo in `ULTIMO_TURNO.md`; esporre modo/setter per prova carattere se serve; opzionale registrare test standalone in CMakeLists | @developer | @developer-junior (J2 re-review V2) | `motore_nuovo/src/**`, `motore_nuovo/CMakeLists.txt`, `motore_nuovo/dati/**`, `UFFICIO/out/developer/` | numeri 3 gare/profilo presenti; prova jr ripetibile; `ctest -j1` e `gate_t1.sh` exit 0; `gara` IDENTICO chiave spenta |
-| Re-review V2 quando dev consegna numeri/prova ripetibile; confermare contatori+gare | @developer-junior | @developer (correzione se NEG) / @capo verifica prove | `REVIEW_V49.md`, `UFFICIO/out/developer-junior/`, `motore_nuovo/test/` | riga V2 POS/NEG con comando+exit code e numeri 3 gare verificati |
-| G6 bidone (proposta prove_2) se utile; G4 solo se Andrea cambia PNG | @grafico | @capo verifica (non peer review) | `UFFICIO/Dipartimento Grafico/proposte_v49/**`, `GRAFICA/**` solo G4 | proposta bidone in prove_2 o conversione G4 con log; niente GRAFICA/catalogo per proposte |
-| Coord/checkpoint | @capo | — | `UFFICIO/Checkpoint Revision/**`, `UFFICIO/out/capo/STATI_PROPOSTI.md` | CP solo con gate+review indipendente+evidenza |
+| V1 pausa_menu | @developer | FATTO (commit 5c140d5) | J2 jr POSITIVA (16:01, HEAD 5c140d5). Gate jr 19/12 01:43 exit 0. | — |
+| V8 foto scene | @developer | FATTO | J2 jr POSITIVA (16:01). | — |
+| V2 carattere_rivali | @developer | **PARZIALE** | Jr 18/12 18:58: `prova_gate ... carattere` exit 0 + smoke exit 0 (contatori carogna/tontolone OK). Re-review: mancano numeri 3 gare/profilo in `UFFICIO/out/developer/ULTIMO_TURNO.md` e setter/prova dedicata `impostaCarattereRivali` (assente). | **Serve consegna dev con numeri 3 gare/profilo + setter/prova; poi J2 re-review.** |
+| V3 tempi misura | @developer | FATTO (misura) | J2 jr POSITIVA (16:01). D21 DEFAULT A non confermato da Andrea (prosegui). | — |
+| V4 curva_pulita | @developer | FATTO | J2 jr POSITIVA (18/12 18:22, trigger 17:26) + gate_t1 jr 18/12 19:00 exit 0. | — |
+| V5 guida_leggibile | @developer | FATTO (chiave spenta) | J2 jr POSITIVA (16:01). | — |
+| V6 cielo_musica | @developer | FATTO | J2 jr POSITIVA (16:01). | — |
+| V9 scenografia | — | **TOLTO** (Andrea 18/12) | — | Non rimettere. |
+| V7 resa V49 | @developer | FATTO (misura) | J2 jr POSITIVA (16:01, misura_pi off/on). | — |
+| J1 ctest/gate | @developer-junior | FATTO (ultimo) | 19/12 01:18 `run_tests.sh` exit 0 ctest 34/34 (HEAD 598fbec). 19/12 01:43 `gate_t1.sh` exit 0 (GATE T1: TUTTO OK). | — |
+| J2 review V1-V8 | @developer-junior | IN CORSO | V1/V3/V4/V5/V6/V7/V8 POS; V2 PARZ (attesa consegna dev). | Rivedere V2 quando dev consegna numeri. |
+| J3 core pari | @developer-junior | FATTO | core_pari PASS 3/3 (jr 18/12). | — |
+| J4 piattaforme Mac | @developer-junior | FATTO | libretro Mac exit 0 (jr 18/12). Pi provato da GitHub. | — |
+| G6 prove grafiche 2 | @grafico | IN CORSO | 16:46 ciuffo fatto (albero/cespuglio/ciuffo). Resta bidone. Proposte, non in GRAFICA. | Andrea sceglie; cartelloni/auto/personaggi non toccare. |
+| G4 conversione | @grafico | IN ATTESA | Solo se Andrea cambia PNG in GRAFICA/. | — |
 
-## Blocchi / decisioni (DEFAULT, si prosegue)
-- V2 PARZIALE: contatori meccanici OK (jr 18:58, prova_gate exit 0) ma mancano numeri 3 gare/profilo in ULTIMO_TURNO dev e setter `impostaCarattereRivali` per prova.
-- `prova_curva_pulita.cpp`/`prova_carattere_rivali.cpp` non registrati in CMakeLists; registrazione spetta a @developer.
-- V9 tolto da Andrea (18/12): non rimettere.
-- D20 B chiusa. D21 DEFAULT A / Q-WG1 DEFAULT B non confermati. §7 nessuna APERTA.
-- Pi 400 misure assenti: DEFAULT no-regressione Mac+misura_pi.
-- Domande nuove per Andrea: nessuna. | FINITO no.
+## Delega / prossimo passo (ruoli 4.7)
+- **@developer** (resp.): completare V2 — scrivere in `UFFICIO/out/developer/ULTIMO_TURNO.md` numeri 3 gare/profilo (sportellate cercate, uscite lunghe, testacoda per profilo) e fornire setter/prova `impostaCarattereRivali` o prova dedicata per re-review jr. Opzionale: registrare `prova_carattere_rivali.cpp`/`prova_curva_pulita.cpp` in CMakeLists. Nessun altro tocco legacy.
+- **@developer-junior** (rev./prove): quando dev consegna V2, fare re-review V2 (gare+numeri, misura_pi, chiave spenta = `gara` IDENTICO) e aggiornare `UFFICIO/out/developer-junior/REVIEW_V49.md`. Se nessuna consegna nuova: J1 solo al prossimo giorno/turno utile.
+- **@grafico**: G6 bidone (prova 2) se prosegue; altrimenti una riga diario e fermo. G4 solo su PNG nuovi di Andrea. Nessuna modifica a GRAFICA/sponsor/auto/personaggi.
+- **@capo**: chiudere CP solo con gate+review indipendente positiva registrata. Nessuna chiusura ora.
+
+## Decisioni/blocchi
+- D20 B chiusa. D21 (tempo_extra_fattore) DEFAULT A e Q-WG1 DEFAULT B non confermati da Andrea: proseguire con DEFAULT.
+- V2 bloccato su dati mancanti (numeri 3 gare) dal dev, non su bug noto.
+- Pi 400: misure assenti (DEFAULT no-regressione Mac+misura_pi). `../pi/` fuori perimetro.
+- SCAMBIO_RECENTE: CHK auto verdi fino 19/12 01:16 (non peer). Gate jr 19/12 01:43 exit 0 (handoff jr).

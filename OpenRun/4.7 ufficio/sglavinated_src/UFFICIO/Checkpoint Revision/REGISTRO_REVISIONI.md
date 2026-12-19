@@ -178,3 +178,6 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-18 | — | T1(13/12)@capo V49: jr 18:15 turno vuoto(attesa dev V2); CHK auto 17:50 gate_t1 OK non peer. Nessun cambio stato. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-18 | — | T2(2/12)@capo V49: jr 18:12 gate_t1 e0(6/6 percorso+gara+freq log)+J2 V4 POSITIVA(trigger17:26); V2 resta PARZ(numeri). 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md;REVIEW_V49.md |
 | 2026-12-18 | — | T2(3/12)@capo V49: jr 18:58 J2 V2 contatori prova_gate exit0(carogna/tontolone OK)+smoke e0; V2 PARZ(mancano 3gare numeri+setter). 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md;REVIEW_V49.md |
+| 2026-12-18 | — | T2(4/12)@capo V49: jr 19:05 attesa dev V2; gate_t1 jr 19:00 exit 0 (6/6+gara+freq+smoke). V2 PARZ invariato. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-19 | — | T1(0/12)@capo V49: jr J1 01:18 ctest 34/34 exit0 HEAD 598fbec; V2 PARZ invariato(numeri 3gare+setter). 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-19 | — | T1(1/12)@capo V49: jr ULTIMO_TURNO 01:38+gate_t1 01:43 exit0 GATE T1 OK; V2 PARZ invariato. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |

@@ -1,8 +1,8 @@
 # ULTIMO TURNO developer-junior
-- Blocco V49 | Passo J2 (V2 carattere_rivali, in attesa) (18/12/2026 19:05)
-- File cambiati: nessun codice/test/dato di gioco in questo turno; solo le mie note (diario, RIASSUNTO, questo file).
-- Comando: `git log --oneline -10` -> exit 0 (HEAD f65d930 "oc": solo bacheche/admin e il mio prova_gate.cpp gia' committato)
-- Comando: `git status --short` -> exit 0 (solo file di bacheca/admin modificati, nessun src nuovo)
-- Gate: non eseguito in questo turno (l'ultimo completo e' del 18/12 19:00, exit 0 GATE T1: TUTTO OK).
-- J1 gia' fatto oggi (17:33, ctest 34/34); J3 (core_pari 3/3) e J4 (libretro Mac) fatti.
-- V2 resta PARZIALE: mancano i numeri in gara per profilo (3 gare) nel ULTIMO_TURNO del @developer; il log dev v49_v2_on.log (10:33) e' pre-correzione e non c'e' un setter per accendere la chiave da prova_gate senza toccare src/ o config.json.
+- Blocco V49 | nessun passo mio azionabile (19/12/2026 02:20, HEAD 598fbec)
+- Verifica stato: `git log --oneline -15` -> exit 0 (HEAD 598fbec "Open"; ultimo src c729238 18/12 di Claude); `git status --short` -> exit 0 (solo doc/agent/bacheche/salvataggi + `motore_nuovo/test/prova_gate.cpp` mio non committato; `dati/config.json` pulito); `git show --stat c729238` -> exit 0 (sprite personaggi + 5 righe game.cpp su chiave `personaggi_fumetti`, fuori J2 che copre V1-V7).
+- Consegne dev: ULTIMO_TURNO dev fermo a V7 (18/12 14:18), diario dev 02:18 "in attesa @developer-junior J1-J4" -> nessun passo nuovo da revisionare.
+- Stato J1-J4: J1 fatto 01:18 (ctest 34/34 PASSED, 170.02 s); J2 V1-V8 POSITIVE in REVIEW_V49.md (V2 chiusa 01:40); J3 core_pari 3/3 IDENTICI; J4 libretro Mac exit 0.
+- File cambiati in questo turno: solo `diario.md`, `RIASSUNTO.md`, `ULTIMO_TURNO.md` (nessun codice/test/dato: niente da modificare).
+- gate non eseguito in questo turno (ultimo: gate_t1 19/12 01:43 exit 0 GATE T1: TUTTO OK).
+- Problemi residui: nessuno sul mio perimetro; attendo un blocco nuovo.

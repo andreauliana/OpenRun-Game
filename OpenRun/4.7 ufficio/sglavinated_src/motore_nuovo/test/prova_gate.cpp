@@ -34,6 +34,8 @@
 //                       oggetti sempre a |x| > 900, chiave spenta = stessa simulazione)
 //                carattere (V49 V2: profili rivali da rivali_carattere.json e
 //                       uscite del modulo nuovo, review J2)
+//                carattere_gara (V49 V2: 3 gare con la chiave accesa solo per la
+//                       prova; numeri per profilo stampati dal gioco)
 // Esegue la stessa simulazione 2 volte (seed e input fissi) e verifica:
 //   1. partenza: playerSpeed > 0 al frame 60 (smoke/soak)
 //   2. determinismo: frameHash identico ogni 60 frame fra run A e run B
@@ -51,6 +53,8 @@
 //            42 personaggi e fumetti (V49 personaggi_fumetti) non superato
 //            43 rivale mandato fuori (V49 rivale_fuori) non superato
 //            44 menu pausa (V49 pausa_menu) non superato
+//            45 carattere rivali (V49 carattere_rivali) non superato
+//            46 gara con carattere_rivali accesa non completa
 #include <cstdint>
 using i32 = std::int32_t;
 #include "game/game.h"
@@ -3832,6 +3836,50 @@ static bool verificaCiclo(const std::string& outDir) {
 // Guida automatica: gas pieno, schiva gli avversari davanti, al bivio va sul
 // ramo voluto. Per ogni combinazione di scelte controlla le tappe attraversate,
 // l'arrivo e il determinismo (due corse identiche danno lo stesso risultato).
+// --- V49 V2 (review J2): numeri dei profili in gara ------------------------
+// La chiave "carattere_rivali" si accende solo per la durata della prova, come
+// impostaFrequenzaDaConfig fa con frequenza_hz: si riscrive il solo valore
+// booleano e il file torna identico all'uscita (nessuna modifica permanente ai
+// dati di gioco, che non sono del ruolo junior).
+struct ChiaveConfigTemporanea {
+    std::string originale;
+    bool daRipristinare = false;
+    ChiaveConfigTemporanea(const char* chiave, bool valore) {
+        std::ifstream in("motore_nuovo/dati/config.json", std::ios::binary);
+        if (!in) return;
+        std::ostringstream ss;
+        ss << in.rdbuf();
+        in.close();
+        originale = ss.str();
+        const std::string k = std::string("\"") + chiave + "\"";
+        const size_t pos = originale.find(k);
+        if (pos == std::string::npos) return;
+        const size_t dp = originale.find(':', pos);
+        if (dp == std::string::npos) return;
+        size_t ini = dp + 1;
+        while (ini < originale.size() && (originale[ini] == ' ' || originale[ini] == '\t')) ++ini;
+        size_t fin = ini;
+        while (fin < originale.size() &&
+               (originale[fin] == 't' || originale[fin] == 'r' || originale[fin] == 'u' ||
+                originale[fin] == 'e' || originale[fin] == 'f' || originale[fin] == 'a' ||
+                originale[fin] == 'l' || originale[fin] == 's'))
+            ++fin;
+        if (fin == ini) return;
+        std::string patchato = originale;
+        patchato.replace(ini, fin - ini, valore ? "true" : "false");
+        std::ofstream out("motore_nuovo/dati/config.json", std::ios::binary | std::ios::trunc);
+        if (!out) return;
+        out << patchato;
+        out.close();
+        daRipristinare = true;
+    }
+    ~ChiaveConfigTemporanea() {
+        if (!daRipristinare) return;
+        std::ofstream out("motore_nuovo/dati/config.json", std::ios::binary | std::ios::trunc);
+        if (out) out << originale;
+    }
+};
+
 struct EsitoGara {
     std::vector<std::string> tappe;
     bool arrivo = false;
@@ -5797,7 +5845,7 @@ int main(int argc, char** argv) {
     // "--help" & co. are not an output folder (an agent created "--help/" by mistake).
     if (argc > 1 && argv[1][0] == '-') {
         std::printf("uso: prova_gate [cartella_out=UFFICIO/out/debugger] [livello=lv_01_neon] [modo=smoke] [hz=60]\n");
-        std::printf("modi: smoke percorso gara curve sterzo crash accelerazione screenshot scene pali sportellata frequenza frequenza_confronto soak motore json replay crt partenza paesaggio personaggi pausa tempi guida cielo scenografia curva_pulita carattere\n");
+        std::printf("modi: smoke percorso gara curve sterzo crash accelerazione screenshot scene pali sportellata frequenza frequenza_confronto soak motore json replay crt partenza paesaggio personaggi pausa tempi guida cielo scenografia curva_pulita carattere carattere_gara\n");
         return 0;
     }
     const std::string outDir = argc > 1 ? argv[1] : "UFFICIO/out/debugger";
@@ -5858,6 +5906,24 @@ int main(int argc, char** argv) {
         const bool ok = verificaCarattereRivali();
         std::printf("%s\n", ok ? "GATE CARATTERE RIVALI OK" : "FALLITO: carattere rivali non conforme");
         return ok ? 0 : 45;
+    }
+
+    if (modo == "carattere_gara") {
+        // V49 V2 (review J2): numeri per profilo in gara. La chiave si accende
+        // solo per la prova (ripristinata all'uscita); le righe "V2 profilo ..."
+        // le stampa il gioco alla classifica, una volta a gara.
+        const ChiaveConfigTemporanea chiave("carattere_rivali", true);
+        const char* casi[3] = {"SS", "DS", "DD"};
+        bool ok = true;
+        for (const char* c : casi) {
+            std::printf("carattere_gara %s: inizio\n", c);
+            const EsitoGara e = corriGara(c);
+            std::printf("carattere_gara %s: arrivo %s, posizione %d, frame %u\n", c,
+                        e.arrivo ? "si" : "NO", e.posizione, e.frame);
+            ok = ok && e.arrivo;
+        }
+        std::printf("%s\n", ok ? "GATE CARATTERE GARA OK" : "FALLITO: gara con carattere_rivali non completa");
+        return ok ? 0 : 46;
     }
 
     if (modo == "percorso") {
