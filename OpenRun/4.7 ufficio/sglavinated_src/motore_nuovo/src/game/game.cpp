@@ -1270,7 +1270,7 @@ void Game::init(const std::string& livelloId) {
         JsonValue vcord;
         if (jsonGet(jsonAsObject(cfg.valore()), "cordoli", vcord) && jsonIsString(vcord)) {
             const std::string& c = jsonAsString(vcord);
-            cordoli_ = c == "tema" ? 1 : (c == "pieni" ? 2 : (c == "righe" ? 3 : 0));
+            cordoli_ = c == "tema" ? 1 : (c == "pieni" ? 2 : 0);
         }
     }
     ren_.impostaBandeLunghe(bandeLunghe_);
