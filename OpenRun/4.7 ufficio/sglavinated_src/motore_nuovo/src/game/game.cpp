@@ -3821,6 +3821,7 @@ void Game::aggiornaSegnale(f32 dt) {
         if (segnaleFermoS_ >= SEGNALE_ATTESA_S) {
             if (!fermoAvvisato_) { showManager_.fermo(); fermoAvvisato_ = true; }
         } else if (segnaleFermoS_ <= 0.0f) {
+            if (fermoAvvisato_) showManager_.ripartito();
             fermoAvvisato_ = false;
         }
     }
