@@ -348,8 +348,7 @@ public:
     // velocita' non mi piacciono"): 0 bianchi (di sempre: bianco e colore del
     // tema a bande), 1 tema (colore del tema e la sua ombra, niente bianco),
     // 2 pieni (solo colore del tema). Ponti e rampe restano col parapetto.
-    // V50 (18/12): 3 "righe" = a bande come il bianco, ma con il chiaro smorzato.
-    void impostaCordoli(i32 tipo) { cordoli_ = (tipo >= 0 && tipo <= 3) ? tipo : 0; }
+    void impostaCordoli(i32 tipo) { cordoli_ = (tipo >= 0 && tipo <= 2) ? tipo : 0; }
     // V49 chiave "fondi_variabili" (render/fondi_variabili.cpp, zone in
     // road/fondi_variabili.h): lastricato attorno agli incroci, cemento sul
     // ponte, tratto allagato prima dell'incrocio. Spenta: asfalto di sempre.
