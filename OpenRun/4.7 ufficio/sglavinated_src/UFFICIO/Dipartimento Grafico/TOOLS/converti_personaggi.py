@@ -35,7 +35,7 @@ DST = os.path.join(ROOT, "motore_nuovo", "dati", "sprite_raw", "personaggi")
 # togli stelline (solo Gesu': gli sbuffi di Gianni sono piccoli e restano)
 FOGLI = [
     ("gianni", "gianni_pose_sorgente.png", 3, 8, 0, 0, 64, 64, 64, 0.75, False),
-    ("gesu", "gesu_4_frame.png", 4, 4, 2, 2, 36, 32, 48, 0.75, True),  # 19/12: piu piccolo (24x36)
+    ("gesu", "gesu_4_frame.png", 4, 4, 2, 2, 36, 32, 48, 0.75, True),  # 19/12: piu piccolo (24x36); volto ritoccato a mano nei PNG (righe 9-12): --rifai lo perde
 ]
 NERO = (0, 0, 0)
 STELLA_MAX = 8
