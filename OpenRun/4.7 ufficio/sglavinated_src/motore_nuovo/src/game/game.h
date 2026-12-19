@@ -290,6 +290,10 @@ private:
     void toccaCiglio();
     void abbattiPali(f32 zPrima); // paletti del bordo abbattuti (Andrea 06/11 sera)
     f32 colpiMemoria_ = 0.0f;     // memoria delle sportellate (incidente a COLPI_INCIDENTE)
+    f32 serieUrti_ = 0.0f;        // V49 19/12: urti di fianco di fila (Gianni consigliere)
+    bool consiglioDato_ = false;  // Gianni ha gia' parlato in questa serie
+    static constexpr f32 URTI_CONSIGLIO = 2.0f;
+    void urtoDiFianco();
     f32 rientroS_ = -1.0f;        // secondi dal rientro in strada (sobbalzo), -1 = niente
     bool cartelloneToccato_ = false;
     // MIG1 D1: paletto abbattuto in coordinate mondo. Abbattuto a bordo strada
@@ -361,6 +365,8 @@ private:
     bool ufoDisegnato_ = false;       // UFO disegnato nell'ultimo render
     bool personaggioDisegnato_ = false; // Gianni o Gesu' disegnati nell'ultimo render
     void disegnaUfo();
+    void disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 progresso);
+    bool ufoRapisce_ = false;         // chiave ufo_rapisce (19/12): raggio traente sul pubblico
     gameplay::Ufo ufoVisivo_;         // UFO da vedere: segue solo gli show disegnati
     f32 ufoGaraS_ = 0.0f;             // secondi di gara per l'UFO (da init)
     i32 ufoX_ = 0;                    // x dell'UFO nell'ultimo render (prove)
@@ -373,6 +379,7 @@ private:
 public:
     // Come la chiave "personaggi_fumetti", per i gate (dopo init()).
     void impostaPersonaggiFumetti(bool attivi);
+    void impostaUfoRapisce(bool s) { ufoRapisce_ = s; } // chiave ufo_rapisce (prove)
     bool personaggiFumetti() const { return personaggiFumetti_; }
     // Per i gate: livello di escalation (0-3) e show in corso.
     i32 livelloEscalationShow() const { return showManager_.livelloEscalation(); }

@@ -64,6 +64,16 @@ const u32 jextra[21] = {
 // Gianni dopo il passaggio dell'UFO: "L'UFO TI VEDE!", "ATTENTO AGLI UFO".
 const u32 utab[2] = { 22, 23 };
 
+// V49 (Andrea 19/12): Gesu' "con frasi brevi sagge da repertorio": niente
+// parolacce, frasi corte e di conforto/saggezza.
+const u32 jsaggio[24] = {
+     30,  75,  76,  77,  78,  80,  81,  82,  84, 105, 111, 112,
+    113, 114, 115, 117, 118, 119, 120, 131, 132, 141, 151, 154,
+};
+// V49 (Andrea 19/12): Gianni dopo una serie di urti di fianco, "a mo' di
+// aiutante o consigliere" (prima mai usate: erano tra le id di Gianni).
+const u32 atab[4] = { 25, 26, 24, 43 };
+
 const u32 g1t[6] = {  0,  1,  2,  3,  4,  5 };
 const u32 g2t[6] = {  6,  7,  8,  9, 10, 12 };
 const u32 g3t[6] = { 14, 15, 17, 18, 20, 21 };
@@ -106,6 +116,7 @@ bool verificaTabelle() {
     return tutti(otab, 32, eGianni) && tutti(ptab, 32, eGianni) &&
            tutti(itab, 4, eGianni) && tutti(ftab, 4, eGesu) &&
            tutti(gextra, 48, eGianni) && tutti(jextra, 21, eGesu) && tutti(utab, 2, eGianni) &&
+           tutti(jsaggio, 24, eGesu) && tutti(atab, 4, eGianni) &&
            tutti(g1t, 6, eGianni) && tutti(g2t, 6, eGianni) && tutti(g3t, 6, eGianni) &&
            tutti(xtab, 32, eGesu) && tutti(jtab, 32, eGesu) &&
            tutti(j1t, 6, eGesu) && tutti(j2t, 6, eGesu) && tutti(j3t, 6, eGesu);

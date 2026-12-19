@@ -29,6 +29,9 @@ extern const u32 gextra[48];
 extern const u32 jextra[21];
 // V49 (19/12): Gianni dopo il passaggio dell'UFO.
 extern const u32 utab[2];
+// V49 (19/12): Gesu' breve e saggio; Gianni consigliere dopo gli urti di fianco.
+extern const u32 jsaggio[24];
+extern const u32 atab[4];
 // Escalation Gianni L1/L2/L3 (v87 g1t/g2t/g3t, 6 per livello).
 extern const u32 g1t[6];
 extern const u32 g2t[6];

@@ -5,7 +5,9 @@
 #   motore_nuovo/dati/sprite_raw/personaggi/ufo/frame_00.sglraw, frame_01.sglraw
 # Sorgente, in quest'ordine:
 #   GRAFICA/sprite/personaggi/ufo_2_frame.png            disegno di Andrea (se c'e')
-#   GRAFICA/sprite/personaggi/ufo_provvisorio_2_frame.png segnaposto di Claude (19/12)
+#   GRAFICA/sprite/personaggi/ufo_provvisorio_2_frame.png segnaposto (tolto 19/12)
+# (ufo_2_frame.png = ripulito da ufo_2_frame_sorgente_rovinato.png: 4x -> 1x,
+#  frammenti a destra e sotto tolti, pancia sotto lo scafo specchiata)
 # Il foglio ha i fotogrammi uno accanto all'altro, separati da almeno una
 # colonna del colore di fondo (quello del pixel in alto a sinistra), che
 # diventa trasparente. Se il foglio e' ingrandito: --riduci 3 (o 4...).
