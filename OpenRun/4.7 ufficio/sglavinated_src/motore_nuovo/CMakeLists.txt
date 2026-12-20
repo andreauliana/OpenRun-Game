@@ -47,6 +47,7 @@ add_library(sglavinated_core
     src/road/camera_mobile.cpp
     src/game/pubblico_incroci.cpp
     src/game/citta_viva.cpp
+    src/game/auto_visibili.cpp
     src/game/effetti_rivali.cpp
     src/game/rivali_sfida.cpp
     src/game/scia_visibile.cpp

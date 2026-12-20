@@ -184,6 +184,12 @@ public:
     // Galleria (PERC1 G2 del grafico): indici in oggettoSprite() della trama
     // parete_galleria (32x32) e della plafoniera luce_galleria (16x8); -1 =
     // disegno a codice. Indici e non puntatori: il vettore puo' crescere.
+    // Andrea 19/12 ("dalla galleria si vedono elementi grafici"): il cielo si
+    // vede in (x, y)? Dentro la galleria solo dalla bocca d'uscita; fuori sempre.
+    bool cieloVisibile(i32 x, i32 y) const {
+        if (!dentroGalleria_) return true;
+        return clipGalleria_ && !fuoriBocca(x, y);
+    }
     void impostaGalleriaSprites(i32 parete, i32 luce) { galleriaParete_ = parete; galleriaLuce_ = luce; texGalleriaOk_ = false; }
     // Disegna gli sprite ordinati per distanza (piu' lontani prima).
     // totalLen: lunghezza totale del tracciato (per il wrap di zRel quando
@@ -498,12 +504,28 @@ private:
         if (x0 > x1) return;
         u8* riga = tubo_.data() + (size_t)y * Framebuffer::WIDTH;
         std::fill(riga + x0, riga + x1 + 1, (u8)1);
+        // Andrea 19/12: distanza della parete in quel pixel (l'ultima scritta,
+        // cioe' la piu' vicina: i segmenti vanno dal lontano al vicino).
+        f32* rigaZ = tuboZ_.data() + (size_t)y * Framebuffer::WIDTH;
+        std::fill(rigaZ + x0, rigaZ + x1 + 1, tuboZCorr_);
     }
+    // Andrea 19/12 ("da dentro la galleria si vedono ancora elementi grafici"):
+    // nella galleria in curva le auto oltre la svolta passavano sopra le
+    // pareti piu' vicine. tuboZ_ = distanza della parete per pixel; uno sprite
+    // dentro la galleria non si disegna dove una parete piu' vicina lo copre.
+    std::vector<f32> tuboZ_;
+    f32 tuboZCorr_ = 0.0f;     // distanza del segmento che si sta disegnando
+    f32 tuboZSoglia_ = 1e30f;  // sprite corrente: parete piu' vicina di cosi' = coperto
     bool inTubo(i32 x, i32 y) const {
         return dentroGalleria_ && x >= 0 && y >= 0 && x < Framebuffer::WIDTH && y < Framebuffer::HEIGHT &&
                tubo_[(size_t)y * Framebuffer::WIDTH + (size_t)x] != 0;
     }
     bool dentroGalleria_ = false; // telecamera dentro: clipGalleriaZ_ = uscita
+    // Andrea 19/12: un pixel ritagliato come gli sprite oltre la bocca della
+    // galleria (fuori dalla bocca o coperto da pareti e soffitto).
+    bool fuoriBocca(i32 x, i32 y) const {
+        return x < clipGx0_ || x > clipGx1_ || y < clipGy0_ || inTubo(x, y);
+    }
     f32 occhiGalleria_ = 0.0f;    // 1 appena entrati (occhi non abituati), 0 dopo ~40 segmenti
     i32 galleriaParete_ = -1, galleriaLuce_ = -1;
     // Colore della trama della galleria in (u, v) (unita' texel, si ripete),
@@ -673,7 +695,9 @@ private:
     std::vector<Road::ProjectedSeg> projs_; // riutilizzato frame su frame (zero alloc a regime)
     // Frecce dei rivali del frame: disegnate dopo tutti gli sprite, cosi'
     // un cartello o un'auto piu' vicina non le copre (array fisso, zero alloc).
-    struct Segnalino { i32 x = 0, y = 0, h = 0; u32 colore = 0; };
+    // clip (Andrea 19/12): il rivale sta oltre la bocca della galleria; la
+    // freccia segue lo stesso ritaglio dello sprite (bocca e pareti del tubo).
+    struct Segnalino { i32 x = 0, y = 0, h = 0; u32 colore = 0; bool clip = false; f32 sogliaTubo = 1e30f; };
     static constexpr i32 SEGNALINI_MAX = 8;
     Segnalino segnalini_[SEGNALINI_MAX];
     void drawSegnalino(const Segnalino& e);
