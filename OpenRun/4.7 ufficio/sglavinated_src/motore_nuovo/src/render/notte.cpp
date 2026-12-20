@@ -76,20 +76,33 @@ struct RigheStrada {
 };
 
 void mappaRighe(const std::vector<Road::ProjectedSeg>& projs, i32 orizzonte, RigheStrada& r) {
+    // Fra due segmenti la riga prende distanza, scala e centro interpolati:
+    // senza, vicino all'auto un segmento copre molte righe e le pozze di luce
+    // uscivano a fasce orizzontali (Andrea 20/12).
     for (i32 y = 0; y < RigheStrada::H; ++y) r.z[y] = -1.0f;
     f32 minY = (f32)RigheStrada::H;
+    const Road::ProjectedSeg* prima = nullptr; // segmento piu' vicino gia' visto (in basso)
     for (const Road::ProjectedSeg& p : projs) {
         if (p.screenY >= minY) continue;
         const i32 y0 = std::max(0, (i32)std::ceil(p.screenY));
         const i32 y1 = std::min(RigheStrada::H - 1, (i32)minY);
+        const f32 alto = prima ? prima->screenY - p.screenY : 0.0f;
         for (i32 y = y0; y <= y1; ++y) {
             if (r.z[y] >= 0.0f) continue;
-            r.z[y] = p.worldZ;
-            r.scala[y] = p.scale;
-            r.centro[y] = p.screenX;
+            if (prima && alto > 0.5f) {
+                const f32 t = std::clamp((prima->screenY - (f32)y) / alto, 0.0f, 1.0f); // 0 = vicino, 1 = p
+                r.z[y] = prima->worldZ + (p.worldZ - prima->worldZ) * t;
+                r.scala[y] = prima->scale + (p.scale - prima->scale) * t;
+                r.centro[y] = prima->screenX + (p.screenX - prima->screenX) * t;
+            } else {
+                r.z[y] = p.worldZ;
+                r.scala[y] = p.scale;
+                r.centro[y] = p.screenX;
+            }
             r.salta[y] = p.galleria || p.carr.doppia;
         }
         minY = p.screenY;
+        prima = &p;
         if (minY <= (f32)orizzonte) break;
     }
 }
@@ -209,14 +222,15 @@ void Renderer::applicaNotte(const NotteFrame& n) {
             const f32 d = distanzaLampione(zAss);
             if (d < raggioZ) {
                 const f32 k = 1.0f - d / raggioZ;
-                luceZ = (i32)(k * k * 200.0f);
+                luceZ = (i32)(k * k * 160.0f);
                 const f32 pu = rs.scala[y] * (W / 2.0f);
                 const f32 extra = roadCorr_ ? (roadCorr_->larghezzaAt(std::fmod(zAss, giro)) - 1.0f) * meta : 0.0f;
                 for (i32 q = 0; q < 2; ++q) {
                     const f32 tx = n.teste[q] + (n.teste[q] > 0.0f ? extra : -extra);
                     xL[q] = rs.centro[y] + tx * pu;
                 }
-                invLargo = 1.0f / std::max(1.0f, pu * meta * 0.7f);
+                // Pozza tonda: piu' stretta ai capi (niente fascia a tutta strada).
+                invLargo = 1.0f / std::max(1.0f, pu * meta * 0.6f * (0.3f + 0.7f * k));
             }
         }
         // Fari dell'auto su questa riga.
