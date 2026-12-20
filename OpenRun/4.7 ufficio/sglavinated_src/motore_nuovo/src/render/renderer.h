@@ -36,6 +36,9 @@ struct SpriteInstance {
     // paesaggio segna i palazzi; con la chiave accesa drawSprites disegna anche
     // la parete laterale verso la strada. Chiave spenta: nessun effetto.
     bool palazzo = false;
+    // Profondita' della parete (unita' mondo); 0 = PROFONDITA_PALAZZO. Le case
+    // del viale (Andrea 20/12) sono profonde quasi quanto larghe.
+    f32 profondita = 0.0f;
 };
 
 // Memoria degli urti sull'auto del giocatore (Andrea 29/10): ammaccature che
@@ -447,6 +450,7 @@ public:
     // palazzi in fila (800), cosi' fra un palazzo e l'altro resta un vicolo e
     // la facciata del palazzo dopo (disegnata da Andrea) si vede ancora.
     static constexpr f32 PROFONDITA_PALAZZO = 450.0f;
+    static f32 profonditaPalazzo(const SpriteInstance& s) { return s.profondita > 0.0f ? s.profondita : PROFONDITA_PALAZZO; }
     void aggiornaCieloMusica(const InfoMusica& m, f32 dt) { cieloMusica_.aggiorna(m, dt); }
     // Notte (Andrea 20/12, livello.json "notte", render/notte.cpp): passata
     // sul framebuffer dopo strada e sprite, prima dell'auto e dell'HUD.
