@@ -103,6 +103,7 @@ void disponiPaesaggio(const Road& road, const std::vector<u8>& zonaSeg, const Pe
         o.scale = scala;
         o.sprite = s;
         o.paletteBase = 0;
+        o.palazzo = std::find(pz.edifici.begin(), pz.edifici.end(), s) != pz.edifici.end();
         out.push_back(o);
     };
     // Arredo: lampioni e oggetti del tema con la stessa scala di prima.

@@ -32,6 +32,10 @@ struct SpriteInstance {
     // la strada) e sprite specchiato a scatti mentre gira su se stesso.
     f32 alza = 0.0f;
     bool specchia = false;
+    // Palazzi con profondita' (Andrea 20/12, chiave palazzi_profondi): il
+    // paesaggio segna i palazzi; con la chiave accesa drawSprites disegna anche
+    // la parete laterale verso la strada. Chiave spenta: nessun effetto.
+    bool palazzo = false;
 };
 
 // Memoria degli urti sull'auto del giocatore (Andrea 29/10): ammaccature che
@@ -421,6 +425,12 @@ public:
     // tema, solo sopra l'orizzonte. impostaCieloMusica accende il disegno (in
     // init); aggiornaCieloMusica riceve il brano che suona una volta per frame.
     void impostaCieloMusica(bool attivo) { cieloMusicaAttivo_ = attivo; }
+    // Palazzi con profondita' (Andrea 20/12): parete laterale finta 3D.
+    void impostaPalazziProfondi(bool attivo) { palazziProfondi_ = attivo; }
+    // Profondita' della parete (unita' mondo): ben meno del passo fra due
+    // palazzi in fila (800), cosi' fra un palazzo e l'altro resta un vicolo e
+    // la facciata del palazzo dopo (disegnata da Andrea) si vede ancora.
+    static constexpr f32 PROFONDITA_PALAZZO = 450.0f;
     void aggiornaCieloMusica(const InfoMusica& m, f32 dt) { cieloMusica_.aggiorna(m, dt); }
     // Skyline della tappa corrente fuori transizione: usato per fotografare lo
     // skyline della tappa che finisce prima del cambio tappa (FORK1 punto 6).
@@ -686,6 +696,7 @@ private:
     const u32* lucePalLutPal_ = nullptr;
     i32 lucePalLutNPal_ = -1;
     void drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32 scale);
+    void drawFiancoPalazzo(const SpriteInstance& s, f32 zRel);
     void drawSkyline(const Sprite& s, f32 visibile = 1.0f); // visibile < 1: sfuma nel cielo
     // Crossfade dello skyline durante la transizione di tema: t = 0 disegna solo
     // da (tappa che finisce), t = 1 solo a (tappa nuova); i pixel trasparenti
@@ -722,6 +733,7 @@ private:
     f32 skylineScrollX_ = 0.0f;             // scorrere orizzontale skyline, parallasse in curva (DECO1 2e)
     // V49 V6 cielo_musica (chiave config): fascia e finestre dietro/sopra lo skyline.
     CieloMusica cieloMusica_;
+    bool palazziProfondi_ = false; // chiave palazzi_profondi (Andrea 20/12)
     bool cieloMusicaAttivo_ = false;
     f32 lastPlayerX_ = 0.0f;                // playerX dell'ultima drawRoad (per drawSprites)
     bool lineaArrivo_ = false;              // scacchi sul traguardo (fine del tracciato)

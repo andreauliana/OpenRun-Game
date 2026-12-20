@@ -125,6 +125,7 @@ public:
         i32 spriteIdx = -1;
         bool attivo = false;
         f32 passoOra = -1.0f; // V49 coda_traffico: passo tenuto nell'ultimo aggiornamento (-1 = non ancora)
+        i32 variante = 0;     // traffico_colori (Andrea 20/12): 0 = colore disegnato, 1..3 = carrozzeria ricolorata
     };
     static constexpr i32 TRAFFICO = 4;
     const Veicolo& veicolo(i32 i) const { return traffico_[i]; }
@@ -417,6 +418,9 @@ public:
     void impostaCurvaPulita(bool c) { curvaPulita_ = c; } // V49 V4: chiave accesa senza toccare config.json
     void impostaGuidaLeggibile(bool c) { guidaLeggibile_ = c; } // V49 V5: come la chiave
     void impostaCieloMusica(bool c) { cieloMusica_ = c; ren_.impostaCieloMusica(c); } // V49 V6: come la chiave
+    // Andrea 20/12 (video OutRun "finto 3D"): come le chiavi di config.
+    void impostaPalazziProfondi(bool c) { palazziProfondi_ = c; ren_.impostaPalazziProfondi(c); }
+    void impostaTrafficoColori(bool c) { trafficoColori_ = c; }
     // V49 V9: come la chiave, ma da chiamare PRIMA di init (la disposizione
     // degli oggetti avviene al caricamento del livello).
     void impostaScenografia(bool c) { scenografia_ = c; scenografiaForzata_ = true; }
@@ -700,6 +704,10 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // V49 V6 cielo_musica (chiave config, spenta di serie): finestre e fascia
     // di cielo che seguono la musica. Solo disegno: la guida non cambia.
     bool cieloMusica_ = false;
+    bool palazziProfondi_ = false; // Andrea 20/12: parete laterale dei palazzi
+    bool trafficoColori_ = false;  // Andrea 20/12: carrozzerie ricolorate (palette swap)
+    i32 nVariantiTraffico_ = 0;    // varianti pronte per ogni sprite di traffico (0 o VARIANTI_TRAFFICO)
+    static constexpr i32 VARIANTI_TRAFFICO = 3;
     // V49 V9 scenografia (chiave config, spenta di serie): oggetti di scenario
     // in piu' dal campo "scenografia" di livello.json. Chiave spenta = oggi.
     bool scenografia_ = false;
