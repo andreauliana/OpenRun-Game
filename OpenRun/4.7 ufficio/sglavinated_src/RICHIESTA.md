@@ -135,12 +135,78 @@ Nuovo blocco: `## BLOCCO <NOME> — @ruolo ...`, righe `| Compito |`, `| Vincoli
 ### @capo
 - Una riga di registro solo quando un passo cambia stato o un gate viene eseguito. Se nulla e' cambiato: una riga nel diario e basta.
 
-| Chi tocca adesso | (Claude 17/12) @developer V1, poi V8, poi V2-V6 e V7 (V9 tolto 18/12) · @developer-junior J1 poi J2 su ogni passo · @grafico G6 (altre prove grafiche, Andrea 18/12), poi G4 · @capo una riga solo quando cambia qualcosa |
+| Chi tocca adesso | (Claude 20/12) nessuno: V49 chiuso. Si lavora sul BLOCCO V51 qui sotto. |
 |---|---|
-| Stato | [~] | (Andrea 17/12) |
+| Stato | [x] | (Claude 20/12, chiesto da Andrea: V1-V8 fatti e review POSITIVE, J1-J4 fatti, ctest 36/36, G6 fatto; V9 e G5 tolti. Le chiavi rimaste spente aspettano Andrea, vedi V51 U6) |
+
+## BLOCCO V51 — il gioco intero: giro completo, resa sul Pi, coerenza fra livelli e uscite @developer @developer-junior @grafico @capo
+
+**Andrea 20/12:** "aggiorna i compiti degli agenti per il futuro", "piu' sul gioco nel complesso". V49 e' chiuso (lista completa, review POSITIVE). Ora si guarda il gioco **tutto insieme**: dal menu all'HIGH SCORES, su tutti i 6 livelli, sulle tre uscite, con tutto quello che e' entrato a dicembre. (Il nome "V50" e' gia' usato dal commit di Claude 08cb5d9 del 18/12: questo blocco e' V51.)
+
+**Cosa e' entrato questa settimana (Claude con Andrea, PR #176-#185, tutte nel main, approvate da Andrea: NON si ritoccano, si misurano):**
+- Personaggi piu' rari (Gianni nell'angolo, Gesu' nell'ovale), UFO che rapisce uno del pubblico vero (`ufo_rapisce`, solo se c'e' un gruppo davanti; raro e a sorpresa), contagiri pulito (#176).
+- Urti invisibili: `game/auto_visibili.cpp` ridisegna le auto coperte dallo show; rivali dopo i bivi con `progressoTappa`; segnalini/UFO tagliati in galleria; agli incroci i rivali vedono l'auto di traverso, max 2 rivali in incidente insieme (#177, #178). Da 24 a 8 urti invisibili su ~240.
+- Nuove pose dell'auto e font HUD di Andrea convertiti (#180). Cartelloni sponsor: `runner/sponsor_loader.cpp` legge anche i PNG con i colori giusti (#181).
+- Palazzi con profondita' (`palazzi_profondi`: fianco del palazzo, luce secondo l'angolo di vista) e traffico coi colori del livello (`traffico_colori`, variante da hash di posizione: replay identico) (#182, #183).
+- **lv_03_foglie di notte come via Monsignor Nogara (Udine)** (#184, #185): blocchi `"notte"` e `"viale"` nel suo `livello.json` (`game/notte.cpp`, `game/viale.cpp`, `render/notte.cpp`): spartitraffico con alberi e lampioni, carreggiata opposta coi fari, siepi basse miste, case con fianco piatto, distributore, capannone, castello di Udine nello skyline, rotatorie vere (`Road::impostaSpostamenti`, isola = ostacolo vero), strada di traverso dentro la rotatoria, fari e pozze di luce a 3 fasce con dither 2x2 (Andrea: le sfumature lisce sono "troppo moderne"). Togliere i due blocchi = vecchio lv_03. Sprite `obj_viale_*` disegnati da Claude (`TOOLS/disegna_viale_nogara.py`): Andrea puo' ridisegnarli.
+
+**Regole del blocco (valgono per ogni passo, ANDREA_REVIEW.md ha la precedenza):**
+1. **Additivo.** Novita' in file o funzioni nuove dietro una chiave nuova di `motore_nuovo/dati/config.json`; chiave spenta = stessi pixel e `gara` IDENTICO. Base legacy 08/11, legacy 18/11 e il lavoro di dicembre qui sopra non si rifanno ne' si tolgono.
+2. **Solo 60 Hz.** Niente lavoro o prove a 50 Hz (il codice dell'opzione resta).
+3. **Resa.** Pi 400 <= 12 ms per frame. Ogni passo di codice: `misura_pi` prima e dopo, tetto p99 +0,10 ms su ogni livello e su `gara`. Nessuna allocazione nel ciclo di gioco. Si alleggerisce solo con pixel e replay identici.
+4. **Non si toccano:** HUD; `drawPlayerCar`, pose e auto del giocatore (D20); paletti (chiusi); cartelloni sponsor e `sponsor_loader` (solo Andrea); auto e personaggi si disegnano solo da Andrea; tracciati e tempi di tappa; `../pi/` e `.github/`.
+5. **Niente script nuovi di controllo o di guardia, niente test ctest nuovi per ritocchi grafici, niente cartelle o documenti nuovi.** Prove e foto solo in `UFFICIO/Officina/Test area/v51_<passo>/`. Le prove una tantum restano modi di `prova_gate` o file in Test area.
+6. **`config.json` e i `livello.json` del repo non si cambiano per provare.** Per accendere o spegnere una chiave si usa una copia dei dati in Test area (come i modi `carattere_gara` e `tempi`), mai il file del repo.
+7. Nessuno aspetta l'ok di Andrea: una domanda va in ANDREA_REVIEW.md con un DEFAULT, e si prosegue.
+
+**Il gioco oggi, in una riga per parte (per orientarsi):** avvio con schermata di caricamento -> menu col logo di Andrea (`menu_decorato`) e demo -> RACE SERIES (5 tappe con bivi, 4 percorsi SS/SD/DS/DD) o SINGLE RACE -> partenza 3-2-1 -> gara (traffico coi colori del livello, rivali con effetti e scia, incroci col pubblico, ponti cinema, citta' viva, fondi variabili, camera mobile, personaggi e UFO) -> arrivo e premiazione -> classifica -> nome -> HIGH SCORES. Livelli: lv_01 neon, lv_02 atomico, lv_03 foglie (notte, viale Nogara), lv_04 cromo, lv_05 spray (galleria), lv_06 desktop. Chiavi **spente** in attesa di Andrea: `pausa_menu`, `carattere_rivali`, `curva_pulita`, `guida_leggibile`, `cielo_musica`, `menu_radio`, `jingle_radio` (Andrea 18/12: no), `fondi_lastricato`, `fondi_guado`.
+
+**Misura di riferimento (Claude 20/12, Linux x86, main af2fba1 dopo la PR #185, `misura_pi` 5 s, ms per frame):**
+
+| pista | update | render | crt | media | p99 | max |
+|---|---|---|---|---|---|---|
+| lv_01_neon | 0,05 | 0,35 | 0,21 | 0,62 | 1,19 | 3,11 |
+| lv_02_atomico | 0,04 | 0,32 | 0,19 | 0,55 | 0,79 | 1,46 |
+| lv_03_foglie | 0,05 | **0,69** | 0,20 | 0,94 | 1,11 | 1,19 |
+| lv_04_cromo | 0,05 | 0,44 | 0,20 | 0,69 | 1,00 | 1,08 |
+| lv_05_spray | 0,06 | 0,35 | 0,20 | 0,61 | 0,74 | 0,80 |
+| lv_06_desktop | 0,05 | 0,33 | 0,20 | 0,58 | 0,66 | 0,67 |
+| gara_a_tappe | 0,04 | 0,37 | 0,20 | 0,61 | 0,72 | 1,89 |
+
+Il render di lv_03 (notte + viale) costa il doppio degli altri livelli. Sul Pi 400 conta 4-5 volte di piu': c'e' margine, ma e' il primo posto da guardare. Quando Andrea porta `misure_pi400/<data>/riepilogo.txt` dal Pi, si lavora su quei numeri prima di tutto il resto.
+
+### @developer (un passo per turno, in quest'ordine)
+- **U1 Giro completo del gioco di oggi.** Con `config.json` com'e' sul main: `soak` sui 6 livelli e `gara` sui 4 percorsi. Cerca: crash, frame sopra 16,7 ms, replay non identico, rivali o traffico che spariscono, schermate che si bloccano fra menu, gara, risultati, nome e HIGH SCORES. **Fine:** in ULTIMO_TURNO una riga per livello (frame peggiore, funzione, esito). Un errore trovato: correzione piccola nel codice nuovo di dicembre (mai legacy), con `misura_pi` prima/dopo; se tocca il lavoro di dicembre in modo visibile, solo elenco e una riga in `PER_CLAUDE.md`.
+- **U2 Quanto costa ogni novita' di dicembre.** `misura_pi` con ciascuna chiave accesa e spenta, una alla volta, su copia dei dati: `palazzi_profondi`, `traffico_colori`, `camera_mobile`, `fondi_variabili`, `citta_viva`, `ponti_cinema`, `uscita_ponte`, `effetti_rivali`, `scia_visibile`, `personaggi_fumetti`, `ufo_rapisce`, `coda_traffico`, `pubblico_incroci`; per lv_03 anche senza i blocchi `notte` e `viale` (copia del `livello.json`). **Fine:** tabella chiave x livello (differenza p99) in ULTIMO_TURNO.
+- **U3 Alleggerire la novita' piu' cara, una funzione per turno.** Parti da quella che U2 indica (oggi probabilmente `applicaNotte` / `disegnaFondoViale` in lv_03, o il fianco dei palazzi in `drawSprites`). Solo righe intere, niente lavoro dove non cambia nulla, tabelle precalcolate al caricamento. **Fine:** stessi pixel (hash del framebuffer uguale su 1000 frame) e `gara` IDENTICO, p99 piu' basso, numeri prima/dopo in ULTIMO_TURNO. Si ripete finche' ogni livello ha render <= 0,45 ms sul Mac/Linux o finche' Andrea porta i numeri del Pi.
+- **U4 Urti invisibili rimasti (8 su ~240 dopo la PR #177).** Prova in Test area (modo di `prova_gate` o file scratch, non ctest): per ogni urto, frame, cosa ha colpito, cosa c'era a schermo davanti all'auto colpita. **Fine:** elenco in ULTIMO_TURNO; correzione solo dentro `game/auto_visibili.cpp` (o file nuovo dietro chiave). Posizione e frequenza di personaggi e UFO non si cambiano.
+- **U5 Rotatorie e viale di lv_03 con rivali e traffico.** In 3 gare che passano da lv_03: rivali e traffico attorno all'isola (strada spostata da `impostaSpostamenti`), sulla strada di traverso e sulla carreggiata opposta. Cerca auto disegnate sopra l'isola, auto che spariscono o saltano, rivali in incidente ripetuto, urti con l'isola non visibili. **Fine:** numeri e frame in ULTIMO_TURNO; un errore chiaro si corregge in `game/viale.cpp` con lv_01/02/04/05/06 identici.
+- **U6 Schede delle chiavi spente, per Andrea.** Per ogni chiave spenta (elenco sopra, tranne `jingle_radio`): 2-4 foto accesa/spenta nello stesso punto in `Test area/v51_chiavi/<chiave>/`, `misura_pi` accesa/spenta, `gara` IDENTICO a chiave spenta. **Fine:** una riga per chiave in ULTIMO_TURNO (cosa fa, costo, dove guardare). Non accendere nessuna chiave nel `config.json` del repo: decide Andrea.
+- **U7 Poi, sempre disponibile:** `misura_pi` su tutti i livelli dopo ogni commit di Andrea o Claude che tocca `src/` o `dati/`, e confronto con la tabella di riferimento qui sopra; se un p99 sale di piu' di 0,10 ms, una riga in `PER_CLAUDE.md` con commit e livello.
+
+### @developer-junior
+- **UJ1 ctest completo ogni giorno.** Primo turno della giornata: `sh UFFICIO/Officina/TOOL/run_tests.sh` (ctest -j1, oggi 36/36). `salvataggi/giocatore.json` cambiato dai test e' normale, non toccarlo. Una riga in `UFFICIO/out/developer-junior/REVIEW_V51.md` con data, HEAD, risultato e test rossi.
+- **UJ2 Review dei passi U1-U7.** In un solo turno tutti i passi del @developer non ancora rivisti: ricompila, prova dedicata, `misura_pi` prima/dopo, chiave spenta = `gara` IDENTICO, per U3 hash del framebuffer uguale. Una riga per passo in `REVIEW_V51.md` (POSITIVA / NEGATIVA con il motivo).
+- **UJ3 Il core RetroPie su tutti i livelli.** `prova_core_pari` oggi prova `gara`, lv_01 e lv_02. Aggiungi un argomento opzionale con il nome del livello (senza argomento = identico a oggi, il ctest non cambia) e lancialo a mano su lv_03, lv_04, lv_05, lv_06. **Fine:** esito per livello in `REVIEW_V51.md`; differenze solo elencate, il core non si corregge.
+- **UJ4 Tempi del giro intero dopo dicembre.** Modo `tempi` di `prova_gate` (3 stili: pulito, medio, disordinato) sui 4 percorsi, con le rotatorie di lv_03 e il traffico di oggi. **Fine:** margine a ogni checkpoint in `REVIEW_V51.md`, e se un percorso va in TIME UP, quale tappa. Serve ad Andrea per `tempo_extra_fattore` (V3 del 18/12 proponeva 0,9; oggi 0,8): non cambiarlo.
+- **UJ5 Piattaforme dal Mac.** Build del core RetroPie (`cmake -S motore_nuovo -B UFFICIO/Officina/build_libretro -DBUILD_LIBRETRO=ON` e `cmake --build UFFICIO/Officina/build_libretro`), esito in `REVIEW_V51.md`. Il Pi lo prova GitHub ("Pi: provato da GitHub"). Non modificare `../pi/` ne' `.github/`.
+
+### @grafico
+- **UG1 Inventario delle grafiche di dicembre (sola lettura).** In `UFFICIO/out/grafico/REVIEW_V51.md`: `obj_viale_*` di lv_03, palazzi `_alt` gia' in gioco, pose dell'auto e font HUD nuovi di Andrea, sprite personaggi e UFO. Per ognuno: dimensioni, numero di colori, `.sglraw` presente e aggiornato (data PNG <= data raw), voce nel catalogo. Non rinominare, spostare o cancellare nulla in `GRAFICA/`.
+- **UG2 Coerenza dei 6 livelli (sola lettura).** Usa le foto di U6/U1 o fai `prova_gate ... screenshot` sui 6 livelli. Confronta con `DIREZIONE_ARTISTICA.md`: per ogni livello, cosa stona (colori fuori palette, oggetti senza dithering, scala sbagliata, lv_03 di notte rispetto agli altri). Solo elenco con la proposta, una riga per punto. Niente oggetti nuovi nei livelli.
+- **UG3 Conversione, quando Andrea cambia un PNG.** Oggetti: `converti_oggetti_raw.py`. Sponsor: `converti_sponsor_raw.py`. Pose dell'auto: `converti_pose_auto.py` (convertire i PNG di Andrea e' permesso: non si ridisegna, si converte). Personaggi/UFO: `converti_personaggi.py`, `converti_ufo.py`. Un PNG senza convertitore (per esempio `GRAFICA/ui/font/varianteB/font.png`): una riga in `PER_CLAUDE.md`. Senza PNG nuovi: una riga nel diario e ti fermi.
+- Le prove G2/G6 di V49 restano proposte: non metterle in `GRAFICA/` e non farne di nuove se Andrea non le chiede.
+
+### @capo
+- Una riga di registro solo quando un passo cambia stato o un gate viene eseguito; se nulla e' cambiato, una riga nel diario e basta.
+- Finito U6: una domanda D21 in ANDREA_REVIEW.md, "quali chiavi spente accendere?", con le righe di U6 e DEFAULT = tutte spente. Finito UJ4: domanda D22 su `tempo_extra_fattore` con i margini, DEFAULT = 0,8.
+
+| Chi tocca adesso | (Claude 20/12) @developer U1, U2, U3 (ripetuto), poi U4-U6, U7 sempre · @developer-junior UJ1 ogni giorno, UJ2 su ogni passo, poi UJ3-UJ5 · @grafico UG1, UG2, poi UG3 · @capo una riga solo quando cambia qualcosa, D21/D22 quando pronte |
+|---|---|
+| Stato | [~] | (Claude 20/12, chiesto da Andrea) |
 
 ---
 
 ## RIEPILOGO CORRENTE — tenuto da Andrea/Claude, un solo blocco
-Stato (17/12, Claude con Andrea): unico blocco aperto **V49** [~] (rivali con carattere, pausa e menu, gioco, tempi, resa; piattaforme Mac, Pi, browser provate da GitHub). **V48 [x]** chiuso da Andrea il 17/12. V47 [-] sostituito, il suo lavoro resta. Base legacy 08/11 e milestone "legacy 18/11" (guida, auto, voce dello sterzo) bloccate: si AGGIUNGE dietro una chiave, non si ritocca (ANDREA_REVIEW.md). ctest -j1 30/30 (17/12).
-Tocca a (Claude 17/12): @developer V1 (pausa_menu), V8 (foto dei passaggi), poi V2-V6 e V7 (V9 tolto 18/12) · @developer-junior J1 ogni giorno, J2 su ogni passo, poi J3 e J4 · @grafico G6 (altre prove grafiche; palazzi G2 tenuti, G5 tolto), poi G4 · @capo una riga solo quando cambia qualcosa. Lo storico dei vecchi "Tocca a" e' in `UFFICIO/archivio_per_claude/RICHIESTA_TOCCA_A_FINO_08NOV.md` (non leggerlo).
+Stato (20/12, Claude con Andrea): unico blocco aperto **V51** [~] (il gioco intero: giro completo, resa delle novita' di dicembre sul Pi, urti invisibili rimasti, lv_03 viale con rivali e traffico, schede delle chiavi spente per Andrea, core RetroPie su tutti i livelli, coerenza grafica dei 6 livelli). **V49 [x]** chiuso il 20/12, **V48 [x]** il 17/12. V47 [-] sostituito, il suo lavoro resta. Base legacy 08/11, milestone "legacy 18/11" e il lavoro di dicembre (PR #176-#185) bloccati: si AGGIUNGE dietro una chiave, non si ritocca (ANDREA_REVIEW.md). ctest -j1 36/36 (20/12).
+Tocca a (Claude 20/12): @developer U1, U2, U3, poi U4-U6, U7 sempre · @developer-junior UJ1 ogni giorno, UJ2 su ogni passo, poi UJ3-UJ5 · @grafico UG1, UG2, poi UG3 · @capo una riga solo quando cambia qualcosa. Lo storico dei vecchi "Tocca a" e' in `UFFICIO/archivio_per_claude/RICHIESTA_TOCCA_A_FINO_08NOV.md` (non leggerlo).
