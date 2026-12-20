@@ -119,6 +119,7 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
     const f32 meta = Road::ROAD_HALF_WORLD;
     constexpr u32 CORDOLO = 0xFFB4B4ACu, CORDOLO_S = 0xFF7C7C76u, RIGA = 0xFFDCDCD4u, PRATO = 0xFF3E6E34u,
                   BORDO = 0xFFC8C8C4u; // bianco-grigio dei bordi
+    constexpr f32 TRAVERSA = VialeFrame::TRAVERSA_META; // mezza larghezza della strada di traverso
     for (i32 y = orizzonte_; y < H; ++y) {
         if (rs.z[y] < 0.0f || rs.salta[y]) continue;
         f32 zAss = std::fmod(v.playerZ + rs.z[y], giro);
@@ -174,6 +175,26 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
                 const f32 mezzo = 60.0f * dt / 170.0f;
                 for (f32 xt = bordo + 220.0f; xt < -bordo - 150.0f; xt += 260.0f) fascia(xt - mezzo, xt + mezzo, RIGA);
             }
+            // Strada che attraversa la rotonda (Andrea 20/12 sera: "una strada
+            // che entra da destra ed esce a sinistra, il concorrente puo'
+            // andare solo dritto"): due corsie di traverso, dal bordo destro
+            // dello schermo all'anello e dall'anello al bordo sinistro.
+            // Solo disegno: chi guida resta sul viale.
+            if (std::fabs(dz) < TRAVERSA) {
+                const f32 lontano = 4.0f * (meta + (f32)W / std::max(pu, 1e-4f));
+                fascia(-bordo - 1.0f, lontano, asfalto);
+                fascia(-lontano, xi - ro + 1.0f, asfalto);
+                // Bordi bianchi (righe orizzontali) e mezzeria tratteggiata.
+                const f32 dzRiga = y > orizzonte_ && rs.z[y - 1] >= 0.0f ? std::fabs(rs.z[y] - rs.z[y - 1]) : 80.0f;
+                const f32 spess = std::max(45.0f, dzRiga * 0.6f);
+                if (std::fabs(std::fabs(dz) - (TRAVERSA - 110.0f)) < spess) {
+                    fascia(-bordo - 1.0f, lontano, RIGA);
+                    fascia(-lontano, xi - ro + 1.0f, RIGA);
+                } else if (std::fabs(dz) < spess) {
+                    for (f32 xt = -bordo + 300.0f; xt < lontano; xt += 1100.0f) fascia(xt, xt + 550.0f, RIGA);
+                    for (f32 xt = xi - ro - 300.0f; xt > -lontano; xt -= 1100.0f) fascia(xt - 550.0f, xt, RIGA);
+                }
+            }
             if (std::fabs(dz) < ro) {
                 const f32 hEst = std::sqrt(ro * ro - dz * dz);
                 // Anello: asfalto sopra spartitraffico e cordoli, fin dentro al nostro bordo.
@@ -213,7 +234,7 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
             const f32 lineaB = std::max(55.0f, 0.9f / std::max(pu, 1e-4f));
             fascia(bordo - 1.0f, bordo + cordoloW, asfalto);
             fascia(-bordo - cordoloW, -bordo + 1.0f, asfalto);
-            fascia(-bordo - 70.0f - lineaB, -bordo - 70.0f, BORDO);
+            if (std::fabs(dz) >= TRAVERSA) fascia(-bordo - 70.0f - lineaB, -bordo - 70.0f, BORDO);
             const bool rotatoria = dz > -(v.isolaR + v.anello) - 400.0f && dz < v.isolaR + v.anello;
             if (!rotatoria || std::fmod(zAss, 900.0f) < 450.0f) fascia(bordo + 70.0f, bordo + 70.0f + lineaB, BORDO);
         }

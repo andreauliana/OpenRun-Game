@@ -3423,10 +3423,21 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
     const f32 sy = projs_[seg].screenY;
     const f32 scala = proj * SPRITE_WORLD_PX * s.scale;
     const f32 lato = s.worldX < 0.0f ? -1.0f : 1.0f;
-    const f32 metaMondo = 0.5f * (f32)sp->width * SPRITE_WORLD_PX * s.scale;
+    // Andrea 20/12 sera ("questa profondita' non e' buona, sembra troppo
+    // flat"): con fiancoPiatto lo spigolo e' quello vero del muro a terra
+    // (prima colonna piena nell'ultima riga), non il bordo trasparente dello
+    // sprite ne' la gronda che sporge: niente fessura scura tra muro e facciata.
+    i32 margine = 0;
+    if (s.fiancoPiatto) {
+        const size_t riga = (size_t)(sp->height - 1) * (size_t)sp->width;
+        while (margine < sp->width / 2 &&
+               sp->pixels[riga + (size_t)(lato < 0.0f ? sp->width - 1 - margine : margine)] == 0)
+            ++margine;
+    }
+    const f32 metaMondo = (0.5f * (f32)sp->width - (f32)margine) * SPRITE_WORLD_PX * s.scale;
     const f32 xe = s.worldX - lato * metaMondo; // spigolo verso la strada (unita' mondo)
     const f32 projF = Road::DEPTH / zF * (f32)Framebuffer::WIDTH * 0.5f;
-    const f32 xN = sx - lato * 0.5f * (f32)sp->width * scala;
+    const f32 xN = sx - lato * (0.5f * (f32)sp->width - (f32)margine) * scala;
     const f32 xF = projs_[j].screenX + projF * xe;
     // La parete si vede solo se lo spigolo lontano sta piu' verso il centro.
     if (lato < 0.0f ? xF <= xN + 0.5f : xF >= xN - 0.5f) return;
@@ -3448,22 +3459,49 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
     xa = std::max(xa, 0);
     xb = std::min(xb, Framebuffer::WIDTH - 1);
     u32* fb = fb_.data();
-    // Gronda: tetto della prima colonna piena dallo spigolo verso la strada.
-    i32 tettoGronda = 0;
+    // Gronda: dove finisce il muro nella colonna dello spigolo vero; sopra,
+    // se la facciata ha il tetto a falde, la falda laterale vista di fianco:
+    // una fascia del colore del tetto alta quanto il colmo, piu' scura.
+    i32 tettoGronda = 0, tettoPicco = 0;
+    u32 coloreTetto = 0;
+    auto colore = [&](i32 cx, i32 r) -> u32 {
+        const u8 i0 = sp->pixels[(size_t)r * (size_t)sp->width + (size_t)cx];
+        if (i0 == 0) return 0u;
+        return !sp->palette.empty() ? sp->palette[i0 % (i32)sp->palette.size()] : pal_.dati()[(s.paletteBase + i0) & 255];
+    };
     if (s.fiancoPiatto) {
-        tettoGronda = sp->height;
-        for (i32 k = 0; k < sp->width && tettoGronda >= sp->height; ++k) {
-            const i32 cx = lato < 0.0f ? sp->width - 1 - k : k;
-            i32 r = 0;
-            while (r < sp->height && sp->pixels[(size_t)r * (size_t)sp->width + (size_t)cx] == 0) ++r;
-            tettoGronda = r;
-        }
+        const i32 cx = lato < 0.0f ? sp->width - 1 - margine : margine;
+        const u32 muro = colore(cx, sp->height - 1); // muro a terra
+        auto luma = [](u32 c) { return (i32)((c >> 16) & 255) + (i32)((c >> 8) & 255) + (i32)(c & 255); };
+        // Tegola: rossiccia e ben piu' scura del muro.
+        auto tegola = [&](u32 c) {
+            return c != 0u && (i32)((c >> 16) & 255) > (i32)(c & 255) + 20 && luma(c) * 10 < luma(muro) * 7;
+        };
+        tettoGronda = 0;
+        while (tettoGronda < sp->height && colore(cx, tettoGronda) == 0u) ++tettoGronda;
+        while (tettoGronda < sp->height - 1 && tegola(colore(cx, tettoGronda))) ++tettoGronda;
+        // Colore del tetto: la tegola piu' frequente sopra la gronda.
+        i32 conta[2] = {0, 0};
+        u32 cand[2] = {0u, 0u};
+        tettoPicco = tettoGronda;
+        for (i32 c = 0; c < sp->width; ++c)
+            for (i32 r = 0; r < tettoGronda; ++r) {
+                const u32 v = colore(c, r);
+                if (v == 0u) continue;
+                tettoPicco = std::min(tettoPicco, r);
+                if (!tegola(v)) continue;
+                const i32 q = v == cand[0] || cand[0] == 0u ? 0 : (v == cand[1] || cand[1] == 0u ? 1 : -1);
+                if (q < 0) continue;
+                cand[q] = v;
+                ++conta[q];
+            }
+        coloreTetto = conta[0] >= conta[1] ? cand[0] : cand[1];
     }
     for (i32 x = xa; x <= xb; ++x) {
         const f32 t = std::clamp(((f32)x + 0.5f - xN) / dx, 0.0f, 1.0f);
         const f32 z = 1.0f / (invN + (invF - invN) * t);
         const f32 prof = (z - zRel) / profondita; // 0 facciata .. 1 retro
-        i32 tx = (i32)(prof * texProf);
+        i32 tx = margine + (i32)(prof * texProf);
         tx = std::clamp(tx, 0, sp->width - 1);
         if (lato < 0.0f) tx = sp->width - 1 - tx; // palazzo a sinistra: spigolo destro
         const f32 base = baseN + (baseF - baseN) * t;
@@ -3484,6 +3522,24 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
         u32 luce = (u32)std::clamp(100.0f + 156.0f * cosV, 100.0f, 256.0f);
         if (std::abs((f32)x + 0.5f - xN) < 1.0f) luce = luce * 3 / 4; // spigolo
         if (luce > 256u) luce = 256u;
+        // Viale (fiancoPiatto): il fianco resta sempre un piano diverso dalla
+        // facciata, piu' scuro, cosi' il volume si legge anche da vicino.
+        if (s.fiancoPiatto) luce = luce * 190u >> 8;
+        if (coloreTetto != 0u && tettoPicco < tettoGronda) {
+            const f32 yGronda = top + (f32)tettoGronda * alto / (f32)sp->height;
+            const f32 hFalda = (f32)(tettoGronda - tettoPicco) * alto / (f32)sp->height;
+            const i32 y0 = std::max(0, (i32)std::ceil(yGronda - hFalda));
+            const i32 y1 = std::min(Framebuffer::HEIGHT - 1, (i32)std::ceil(yGronda) - 1);
+            const u32 lt = luce * 7u / 8u;
+            for (i32 y = y0; y <= y1; ++y) {
+                // Tegole a righe alterne, colmo scuro in cima.
+                const u32 k = y == y0 ? lt * 5u / 8u : (((y - y0) & 1) ? lt : lt * 7u / 8u);
+                const u32 c = coloreTetto;
+                fb[(size_t)y * Framebuffer::WIDTH + (size_t)x] =
+                    0xFF000000u | ((((c >> 16) & 255) * k >> 8) << 16) | ((((c >> 8) & 255) * k >> 8) << 8) |
+                    ((c & 255) * k >> 8);
+            }
+        }
         // Andrea 20/12 ("buchi, parti mancanti"): i pixel trasparenti dentro la
         // facciata (finestre vuote, retinature) bucavano la parete. Ora la
         // trasparenza conta solo sopra il tetto: dal primo texel pieno della
