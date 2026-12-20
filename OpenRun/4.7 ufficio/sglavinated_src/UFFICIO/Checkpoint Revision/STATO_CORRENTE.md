@@ -1,13 +1,13 @@
 # Stato corrente — OpenRun 4.7
 
 > **Claude 17/12 (con Andrea):** V48 CHIUSO [x]. Blocco attivo **V49** (RICHIESTA_APERTA). Base legacy 08/11, vocabolario, drawPlayerCar/pose REGOLA BLOCCATA. 60 Hz solo. Additivo dietro chiavi config.
-> Aggiornato: 2026-12-20 (T6 capo). Fonti: TAPPE/ANDREA_REVIEW(prec.ass.,§7 nessuna aperta;D20 B)/DIREZIONE_ARTISTICA/CONTROLLO/AGENTS/RICHIESTA_APERTA V49/SCAMBIO_RECENTE+handoff. Dev 20/12 03:40: registrati in CMake prova_curva_pulita/carattere_rivali, ctest 36/36 exit 0. Jr 20/12 03:40 J1: ctest 36/36 exit 0, diff CMake verificato (solo add_dependencies/EXISTS). CHK6 auto 03:30 gate_t1 exit 0 (non peer).
+> Aggiornato: 2026-12-20 (T1 capo, ora 0/12). Fonti: TAPPE/ANDREA_REVIEW(prec.ass.,§7 nessuna aperta;D20 B)/DIREZIONE_ARTISTICA/CONTROLLO/AGENTS/RICHIESTA_APERTA V49/SCAMBIO_RECENTE+handoff. Dev 20/12 03:58: gate_t1 exit 0 (GATE T1: TUTTO OK, 6/6, replay IDENTICO). Jr 20/12 03:49: nessun passo nuovo, J1/J2/J3/J4 invariati. CHK7 auto 04:01 gate_t1 OK (non peer).
 
 | Campo | Stato |
 |---|---|
 | Fase | v4.7: **V49 [~] — pausa/menu, rivali con carattere, gioco, tempi, resa** (V48 [x]). |
 | Ultimo checkpoint | **CP-008 CHIUSO** (01/12). CP-002/003/004 APERTI. Nessun CP chiudibile. |
-| Stato attività | Dev 20/12 03:40: CMakeLists registra curva_pulita+carattere_rivali (ctest 36/36 e0, no codice gioco). Jr 20/12 03:40: J1 ctest 36/36 e0, verifica diff CMake OK; J2/J3/J4 invariati (V1-V8 POS). Gf 18/12 16:46 G6 ciuffo fatto (resta bidone). Nessun passo azionabile nuovo. |
+| Stato attività | Dev 20/12 03:58: gate_t1 exit 0 (6/6, replay IDENTICO). Jr 20/12 03:49: nessun passo nuovo, J1/J2/J3/J4 invariati. Gf 18/12 16:46 G6 ciuffo fatto (resta bidone). Nessun passo azionabile nuovo. |
 | Sorgenti attivi | `motore_nuovo/`, `GRAFICA/`, `UFFICIO/Officina/TOOL/`. Scrittura solo `UFFICIO/` e `motore_nuovo/` se richiesto. |
 | Ruoli | @capo, @developer, @developer-junior, @grafico (AGENTS.md). |
 | Review | Peer review dev↔jr. Jr 20/12 verifica diff CMake dev: POS (additivo, 36/36). J2 V1-V8 POS (REVIEW_V49). |
