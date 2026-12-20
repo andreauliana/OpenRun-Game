@@ -53,6 +53,7 @@ add_library(sglavinated_core
     src/game/scia_visibile.cpp
     src/game/guado.cpp
     src/game/notte.cpp
+    src/game/viale.cpp
     src/render/fondi_variabili.cpp
     src/render/ponti_cinema.cpp
     src/render/uscita_ponte.cpp

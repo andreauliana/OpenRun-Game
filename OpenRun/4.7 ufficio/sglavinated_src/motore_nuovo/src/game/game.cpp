@@ -727,6 +727,7 @@ void Game::caricaLivello(const std::string& livelloId) {
     const JsonValue* radiceLivello = livello.parse() ? &livello.valore() : nullptr;
     leggiTemaDaFile(radiceLivello); // colori di ambiente e stile dei cartelloni
     leggiNotte(radiceLivello);      // Andrea 20/12: blocco "notte" (game/notte.cpp)
+    leggiViale(radiceLivello);      // Andrea 20/12: blocco "viale" (game/viale.cpp)
 
     std::vector<Road::SegmentDesc> descs;
     std::vector<std::string> nomiTratti; // per il paesaggio a zone
@@ -911,6 +912,7 @@ void Game::caricaLivello(const std::string& livelloId) {
         sistemaDistanzaOggetti(oggettiStrada_, cartelloni_, spostati, tolti);
         std::printf("distanza oggetti %s: %d spostati, %d tolti\n", livelloId.c_str(), spostati, tolti);
     }
+    preparaViale(livelloId); // Andrea 20/12: via Monsignor Nogara (game/viale.cpp)
     ordinaSpriteFissi();
     // V8: riga di misura, ms da inizio a fine funzione (solo log, niente logica).
     const f32 msLivello = std::chrono::duration<f32, std::milli>(
@@ -3591,6 +3593,7 @@ void Game::render() {
         ren_.impostaPaliAbbattuti(zp, lp, np);
     }
     ren_.drawRoad(road_, player_.x, road_.playerZ, latoBivio_);
+    disegnaFondoViale(); // Andrea 20/12: spartitraffico e carreggiata opposta (viale)
     // Merge traffico + cartelloni in un buffer riutilizzato (zero alloc a regime)
     // e disegna tutto in ordine di distanza (dietro prima).
     // Cartelloni e oggetti sono fissi e ordinati per worldZ: si prendono solo
