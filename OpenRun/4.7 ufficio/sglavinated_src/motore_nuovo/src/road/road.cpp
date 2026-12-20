@@ -571,6 +571,8 @@ void Road::project(f32 playerX, f32 playerZ, std::vector<ProjectedSeg>& out, i32
     // Orizzonte del frame: 112 in piano, qualche pixel sotto in salita e sopra
     // in discesa (stesso arrotondamento del Renderer, che ci appoggia il cielo).
     const f32 orizzonte = 112.0f + std::round(beccheggioPx(z0));
+    // Rotatorie del viale: lo spostamento si misura rispetto all'auto (~1000 avanti).
+    const f32 spostRif = spostCentri_.empty() ? 0.0f : spostamentoAt(z0 + 1000.0f);
 
     // Curve: la telecamera guarda sempre lungo la strada (come in OutRun), quindi
     // il tratto sotto l'auto punta al centro dello schermo e solo la strada piu'
@@ -671,11 +673,13 @@ void Road::project(f32 playerX, f32 playerZ, std::vector<ProjectedSeg>& out, i32
             const f32 s = DEPTH / z;
             ProjectedSeg ps;
             ps.index = idx;
-            ps.worldX = x;
+            // Rotatorie del viale: strada spostata di lato (0 senza viale).
+            const f32 xs = spostCentri_.empty() ? x : x + spostamentoAt(z0 + z) - spostRif;
+            ps.worldX = xs;
             ps.worldY = curY;
             ps.worldZ = z;
             ps.scale = s;
-            ps.screenX = 160.0f + s * (x - playerX) * 160.0f;
+            ps.screenX = 160.0f + s * (xs - playerX) * 160.0f;
             ps.screenY = orizzonte - s * (curY - camY) * 112.0f;
             // V48 W2 (28/11, Pi 400): `idx` e' il segmento del campione. Ai
             // campioni 1..3, zAbs = z0 + z e' strettamente dentro il segmento

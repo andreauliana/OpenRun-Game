@@ -119,6 +119,7 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
     const f32 meta = Road::ROAD_HALF_WORLD;
     constexpr u32 CORDOLO = 0xFFB4B4ACu, CORDOLO_S = 0xFF7C7C76u, RIGA = 0xFFDCDCD4u, PRATO = 0xFF3E6E34u,
                   BORDO = 0xFFC8C8C4u; // bianco-grigio dei bordi
+    constexpr f32 TRAVERSA = VialeFrame::TRAVERSA_META; // mezza larghezza della strada di traverso
     for (i32 y = orizzonte_; y < H; ++y) {
         if (rs.z[y] < 0.0f || rs.salta[y]) continue;
         f32 zAss = std::fmod(v.playerZ + rs.z[y], giro);
@@ -174,6 +175,26 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
                 const f32 mezzo = 60.0f * dt / 170.0f;
                 for (f32 xt = bordo + 220.0f; xt < -bordo - 150.0f; xt += 260.0f) fascia(xt - mezzo, xt + mezzo, RIGA);
             }
+            // Strada che attraversa la rotonda (Andrea 20/12 sera: "una strada
+            // che entra da destra ed esce a sinistra, il concorrente puo'
+            // andare solo dritto"): due corsie di traverso, dal bordo destro
+            // dello schermo all'anello e dall'anello al bordo sinistro.
+            // Solo disegno: chi guida resta sul viale.
+            if (std::fabs(dz) < TRAVERSA) {
+                const f32 lontano = 4.0f * (meta + (f32)W / std::max(pu, 1e-4f));
+                fascia(-bordo - 1.0f, lontano, asfalto);
+                fascia(-lontano, xi - ro + 1.0f, asfalto);
+                // Bordi bianchi (righe orizzontali) e mezzeria tratteggiata.
+                const f32 dzRiga = y > orizzonte_ && rs.z[y - 1] >= 0.0f ? std::fabs(rs.z[y] - rs.z[y - 1]) : 80.0f;
+                const f32 spess = std::max(45.0f, dzRiga * 0.6f);
+                if (std::fabs(std::fabs(dz) - (TRAVERSA - 110.0f)) < spess) {
+                    fascia(-bordo - 1.0f, lontano, RIGA);
+                    fascia(-lontano, xi - ro + 1.0f, RIGA);
+                } else if (std::fabs(dz) < spess) {
+                    for (f32 xt = -bordo + 300.0f; xt < lontano; xt += 1100.0f) fascia(xt, xt + 550.0f, RIGA);
+                    for (f32 xt = xi - ro - 300.0f; xt > -lontano; xt -= 1100.0f) fascia(xt - 550.0f, xt, RIGA);
+                }
+            }
             if (std::fabs(dz) < ro) {
                 const f32 hEst = std::sqrt(ro * ro - dz * dz);
                 // Anello: asfalto sopra spartitraffico e cordoli, fin dentro al nostro bordo.
@@ -213,7 +234,7 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
             const f32 lineaB = std::max(55.0f, 0.9f / std::max(pu, 1e-4f));
             fascia(bordo - 1.0f, bordo + cordoloW, asfalto);
             fascia(-bordo - cordoloW, -bordo + 1.0f, asfalto);
-            fascia(-bordo - 70.0f - lineaB, -bordo - 70.0f, BORDO);
+            if (std::fabs(dz) >= TRAVERSA) fascia(-bordo - 70.0f - lineaB, -bordo - 70.0f, BORDO);
             const bool rotatoria = dz > -(v.isolaR + v.anello) - 400.0f && dz < v.isolaR + v.anello;
             if (!rotatoria || std::fmod(zAss, 900.0f) < 450.0f) fascia(bordo + 70.0f, bordo + 70.0f + lineaB, BORDO);
         }
@@ -292,16 +313,24 @@ void Renderer::applicaNotte(const NotteFrame& n) {
         }
         // Fari dell'auto su questa riga.
         i32 fariT = 0;
+        f32 fariVal = 0.0f;
         f32 cono[2] = {0.0f, 0.0f}, conoMeta = 1.0f;
         if (n.fari > 0.0f && y > n.fariCimaY && y < n.fariBaseY) {
+            // Andrea 20/12 sera ("stretta vicino al veicolo e larga verso la
+            // strada, tipo cono inverso"): il cono nasce stretto al muso
+            // dell'auto (sotto l'auto niente luce) e si apre andando avanti.
             const f32 t = (f32)(n.fariBaseY - y) / fariAlto; // 0 vicino, 1 lontano
-            const f32 vicino = 1.0f - t;
-            fariT = (i32)(std::pow(vicino, 1.6f) * n.fari * 95.0f);
-            for (i32 q = 0; q < 2; ++q) {
-                const f32 fanale = (f32)n.fariX + (q == 0 ? -14.0f : 14.0f);
-                cono[q] = fanale + ((f32)n.fariFugaX - fanale) * t * 0.35f + (q == 0 ? -1.0f : 1.0f) * t * 10.0f;
+            constexpr f32 MUSO = 0.04f;                      // la luce esce da sotto il muso (Andrea: piu' indietro)
+            if (t > MUSO) {
+                const f32 tt = (t - MUSO) / (1.0f - MUSO);   // 0 al muso, 1 in fondo
+                fariVal = std::pow(1.0f - tt, 0.9f);
+                fariT = fariVal > 0.0f ? 1 : 0;
+                for (i32 q = 0; q < 2; ++q) {
+                    const f32 fanale = (f32)n.fariX + (q == 0 ? -10.0f : 10.0f);
+                    cono[q] = fanale + ((f32)n.fariFugaX - fanale) * tt * 0.3f + (q == 0 ? -1.0f : 1.0f) * tt * 12.0f;
+                }
+                conoMeta = 7.0f + 26.0f * std::pow(tt, 0.8f); // non uno spruzzo stretto: gia' largo al muso
             }
-            conoMeta = 6.0f + 34.0f * std::pow(t, 0.7f);
         }
         if (luceZ == 0 && fariT == 0) {
             for (i32 x = 0; x < W; ++x) riga[x] = notte(riga[x]);
@@ -315,33 +344,46 @@ void Renderer::applicaNotte(const NotteFrame& n) {
                 const f32 a = std::fabs((f32)x - xL[0]) * invLargo, b = std::fabs((f32)x - xL[1]) * invLargo;
                 const f32 m = std::min(a, b);
                 if (m < 1.0f) {
-                    const i32 l = (i32)((f32)luceZ * (1.0f - m * m)) * forza >> 8;
+                    // Andrea 20/12 sera ("la luce sotto semplifica, piu' pixel
+                    // art"): pozza a tre fasce piene con retino 2x2, come i fari.
+                    static constexpr f32 RET[4] = {0.125f, 0.625f, 0.875f, 0.375f};
+                    const f32 val = (f32)luceZ / 160.0f * (1.0f - m * m) * 3.0f + RET[(x & 1) | ((y & 1) << 1)];
+                    const i32 fascia = std::min(3, (i32)val);
+                    const i32 l = (160 * fascia / 3) * forza >> 8;
                     // Sotto il lampione: il colore vero, scaldato dal sodio.
-                    v = mescola(v, mescola(c, sodio, 90), l);
+                    if (l > 0) v = mescola(v, mescola(c, sodio, 90), l);
                 }
             }
             if (fariT > 0) {
                 const f32 a = std::fabs((f32)x - cono[0]) * invCono, b = std::fabs((f32)x - cono[1]) * invCono;
                 const f32 m = std::min(a, b);
                 if (m < 1.0f) {
-                    const i32 l = (i32)((f32)fariT * (1.0f - m * m)) * forza >> 8;
-                    v = mescola(v, mescola(c, 0xFFFFF4D8u, 50), l);
+                    // Andrea 20/12 sera ("la luce dei fari la vedo un po'
+                    // moderna, effetto retro"): niente sfumatura continua, tre
+                    // fasce di luce piene raccordate da un retino 2x2 ordinato,
+                    // come i giochi a 16 bit.
+                    static constexpr f32 RETINO[4] = {0.125f, 0.625f, 0.875f, 0.375f};
+                    const f32 val = fariVal * (1.0f - m * m) * 3.0f + RETINO[(x & 1) | ((y & 1) << 1)];
+                    const i32 fascia = std::min(3, (i32)val);
+                    const i32 l = (i32)(n.fari * 95.0f * (f32)fascia / 3.0f) * forza >> 8;
+                    if (l > 0) v = mescola(v, mescola(c, 0xFFFFF4D8u, 50), l);
                 }
             }
             riga[x] = v;
         }
     }
 
-    auto alone = [&](i32 cx, i32 cy, i32 r, u32 col, i32 forte) {
+    auto alone = [&](i32 cx, i32 cy, i32 r, u32 col, i32 forte, bool soloSotto = false) {
         const i32 rr = canR(col), gg = canG(col), bb = canB(col);
-        for (i32 yy = std::max(0, cy - r); yy <= std::min(H - 1, cy + r); ++yy)
+        for (i32 yy = std::max(0, soloSotto ? cy : cy - r); yy <= std::min(H - 1, cy + r); ++yy)
             for (i32 xx = std::max(0, cx - r); xx <= std::min(W - 1, cx + r); ++xx) {
                 const i32 dx = xx - cx, dy = yy - cy;
                 const i32 d2 = dx * dx + dy * dy;
                 if (d2 > r * r) continue;
-                // Nucleo pieno, poi bagliore a scacchi che si spegne.
-                const i32 k = 256 - d2 * 256 / (r * r + 1);
-                if (d2 * 4 > r * r && ((xx + yy) & 1)) continue;
+                // Andrea 20/12 sera ("sembra un po' volare, troppo moderna"):
+                // niente sfumatura, tre anelli pieni: nucleo, corona, scacchi.
+                const i32 k = d2 * 9 <= r * r ? 256 : (d2 * 9 <= r * r * 4 ? 150 : 70);
+                if (d2 * 9 > r * r * 4 && ((xx + yy) & 1)) continue;
                 const i32 l = (k * forza >> 8) * forte >> 8;
                 u32& q = px[(size_t)yy * W + xx];
                 q = rgb(canR(q) + (rr * l >> 8), canG(q) + (gg * l >> 8), canB(q) + (bb * l >> 8));
@@ -359,12 +401,24 @@ void Renderer::applicaNotte(const NotteFrame& n) {
             const f32 pu = p.scale * (W / 2.0f);
             const f32 extra = roadCorr_ ? (roadCorr_->larghezzaAt(std::fmod(zAss, giro)) - 1.0f) * meta : 0.0f;
             const i32 cy = (i32)(p.screenY - pu * n.testaY);
-            const i32 r = std::clamp((i32)(pu * 240.0f), 1, 9);
+            // Alone piccolo e attaccato alla lampada (Andrea 20/12 sera).
+            const i32 r = std::clamp((i32)(pu * 150.0f), 1, 5);
             for (i32 q = 0; q < 2; ++q) {
                 const f32 tx = n.teste[q] + (n.teste[q] > 0.0f ? extra : -extra);
                 const i32 cx = (i32)(p.screenX + tx * pu);
                 if (cx < -r || cx > W + r || cy < -r || cy >= H + r) continue;
-                alone(cx, cy, r, sodio, 190);
+                // Andrea 20/12 sera ("ci dovrebbe essere una cupola superiore
+                // grigia, e la luce neon da sotto, non sopra"): calotta grigia
+                // piena sopra la lampada, la luce scende solo verso il basso.
+                alone(cx, cy, r, sodio, 190, true);
+                const i32 hc = std::max(1, (r + 1) / 2);
+                for (i32 d = 0; d < hc; ++d) {
+                    const i32 yy = cy - 1 - d;
+                    if (yy < 0 || yy >= H) continue;
+                    const i32 mezza = std::max(0, r - d * r / hc - 1);
+                    for (i32 xx = std::max(0, cx - mezza); xx <= std::min(W - 1, cx + mezza); ++xx)
+                        px[(size_t)yy * W + xx] = (xx == cx - mezza || xx == cx + mezza || d == hc - 1) ? 0xFF3A3C44u : 0xFF7A7E88u;
+                }
             }
         }
     }

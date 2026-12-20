@@ -185,28 +185,75 @@ def lampione_y(w=72, h=150):
     return t
 
 
-def siepe(seme, w=128, h=56):
-    """Siepe fitta e alta lungo il lato destro (foto 2547-2549)."""
+def siepe(seme, w=128, h=48):
+    """Arbusti lungo il lato destro (foto 2547-2549; Andrea 20/12: arbusti
+    tondi e irregolari, non blocchi verdi alti): cespugli di altezze diverse
+    accostati, con qualche varco."""
     rnd = random.Random(seme)
     t = Tela(w, h)
-    sc, me, ch, nero = c("1A2E1C"), c("27432A"), c("3A5E38"), c("101C12")
-    cima = [int(h * 0.18 + 6 * math.sin(x / 9.0 + seme) + rnd.uniform(-2, 2)) for x in range(w)]
-    for x in range(w):
-        for y in range(max(0, cima[x]), h):
-            t.p(x, y, me)
-    for _ in range(int(w * h / 40)):
-        x, y = rnd.randrange(w), rnd.randrange(h)
-        if t.get(x, y) == T:
-            continue
-        col = ch if y < h * 0.45 and rnd.random() < 0.55 else sc
-        t.p(x, y, col)
-        t.p(x + 1, y, col)
-    for x in range(w):
-        y0 = max(0, cima[x])
-        if (x // 3) % 2 == 0:
-            t.p(x, y0, ch)
-        if x % 5 == 0:  # qualche ombra alla base, non una fascia
-            t.p(x, h - 1, nero)
+    sc, me, ch, ombra = c("1A2E1C"), c("27432A"), c("3A5E38"), c("142618")
+    x = rnd.uniform(4, 10)
+    while x < w - 8:
+        r = rnd.uniform(7, 15)
+        alto = rnd.uniform(0.45, 1.0)
+        for _ in range(int(r // 2) + 3):
+            cx = x + rnd.uniform(-r * 0.5, r * 0.5)
+            cy = h - r * alto * 1.1 + rnd.uniform(-3, 3)
+            rr = r * rnd.uniform(0.6, 0.95)
+            t.ellisse(cx, cy, rr, rr * 0.9, me, cond=lambda xx, yy: yy < h)
+        t.rett(int(x - r * 0.6), h - 3, int(x + r * 0.6), h - 1, me)
+        x += r * rnd.uniform(1.1, 1.9) + (rnd.uniform(3, 8) if rnd.random() < 0.3 else 0)
+    # luce dall'alto a sinistra, ombra in basso a destra, foglie a scacchi
+    for y in range(h):
+        for xx in range(w):
+            if t.get(xx, y) != me:
+                continue
+            if t.get(xx - 2, y - 3) == T and (xx + y) % 2 == 0:
+                t.p(xx, y, ch)
+            elif t.get(xx + 2, y + 3) == T:
+                t.p(xx, y, ombra if (xx + y) % 2 else sc)
+            elif rnd.random() < 0.18:
+                t.p(xx, y, sc)
+    return t
+
+
+def distributore(w=144, h=72):
+    """Distributore di benzina di notte (Andrea 20/12): pensilina con le luci
+    accese sotto, due colonnine, totem dei prezzi. I colori accesi e saturi
+    restano accesi nel passaggio notte."""
+    t = Tela(w, h)
+    tetto, tetto_s, rosso, luce = c("D8D8D4"), c("9A9A96"), c("E02828"), c("FFE070")
+    palo, colonna, colonna_s, vetro = c("6A6A70"), c("E8E8E8"), c("B0B0B0"), c("40E060")
+    asf, asf_l = c("3A3A42"), c("FFD050")
+    px0, px1 = 8, 104
+    # piazzale illuminato sotto la pensilina
+    for y in range(h - 10, h):
+        for x in range(px0 - 4, px1 + 5):
+            t.p(x, y, asf_l if (x + y) % 3 == 0 and y < h - 4 else asf)
+    # pensilina: bordo bianco con fascia rossa, sotto file di luci
+    t.rett(px0, 14, px1, 22, tetto)
+    t.rett(px0, 17, px1, 19, rosso)
+    t.rett(px0, 22, px1, 23, tetto_s)
+    for x in range(px0 + 4, px1 - 2, 8):
+        t.rett(x, 24, x + 3, 24, luce)
+    for x in (px0 + 10, px1 - 12):
+        t.rett(x, 25, x + 2, h - 10, palo)
+    # colonnine
+    for x in (px0 + 30, px0 + 60):
+        t.rett(x, h - 26, x + 9, h - 10, colonna)
+        t.rett(x + 7, h - 26, x + 9, h - 10, colonna_s)
+        t.rett(x + 2, h - 23, x + 6, h - 19, vetro)
+        t.rett(x, h - 28, x + 9, h - 27, rosso)
+    # totem dei prezzi
+    tx0, tx1 = 116, 136
+    t.rett(tx0 + 8, h - 10, tx0 + 11, h - 1, palo)
+    t.rett(tx0, 6, tx1, h - 10, c("1C1C22"))
+    t.rett(tx0, 6, tx1, 14, rosso)
+    for i, y in enumerate(range(18, h - 14, 8)):
+        for x in range(tx0 + 3, tx1 - 2):
+            if (x + i) % 4 != 0:
+                t.p(x, y, luce if i % 2 == 0 else vetro)
+            t.p(x, y + 1, luce if (i % 2 == 0 and x % 2 == 0) else c("1C1C22"))
     return t
 
 
@@ -252,13 +299,13 @@ def casa_colonica(w=112, h=76):
     return t
 
 
-def condominio(seme, w=160, h=76):
-    """Condomini a schiera con tetti marroni (foto 2553-2556)."""
+def condominio(seme, w=106, h=76, blocchi=2):
+    """Condomini a schiera con tetti marroni (foto 2553-2556).
+    Andrea 20/12 sera: due palazzine, non tre ("il terzo e' irreale")."""
     rnd = random.Random(seme)
     t = Tela(w, h)
     muro, muro_s, muro_l = c("B88A6A"), c("94684E"), c("D0A484")
     tetto, tetto_s, vetro, balc = c("6A3A2A"), c("4C281C"), c("3A4652"), c("E6DCD0")
-    blocchi = 3
     bw = w // blocchi
     for b in range(blocchi):
         x0, x1 = b * bw + 2, (b + 1) * bw - 3
@@ -420,6 +467,7 @@ ELEMENTI = {
     "viale_isola_rotatoria": lambda: isola_rotatoria(),
     "viale_freccia_blu": lambda: freccia_blu(),
     "viale_pannello": lambda: pannello_scuro(),
+    "viale_distributore": lambda: distributore(),
 }
 
 
