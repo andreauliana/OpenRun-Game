@@ -432,6 +432,22 @@ public:
     // la facciata del palazzo dopo (disegnata da Andrea) si vede ancora.
     static constexpr f32 PROFONDITA_PALAZZO = 450.0f;
     void aggiornaCieloMusica(const InfoMusica& m, f32 dt) { cieloMusica_.aggiorna(m, dt); }
+    // Notte (Andrea 20/12, livello.json "notte", render/notte.cpp): passata
+    // sul framebuffer dopo strada e sprite, prima dell'auto e dell'HUD.
+    struct NotteFrame {
+        f32 forza = 0.0f;              // 0 = giorno (nessun effetto), 1 = notte piena
+        f32 playerZ = 0.0f;
+        const f32* lampioniZ = nullptr; // z dei lampioni (ordinati), una coppia per z
+        i32 nLampioni = 0;
+        f32 testaX = 1100.0f, testaY = 880.0f; // lampada: dal centro strada e da terra (unita' mondo)
+        u32 coloreLampioni = 0xFFFFA040u;
+        f32 fari = 0.0f;               // 0..1 fari del giocatore
+        i32 fariX = 160, fariFugaX = 160, fariBaseY = 196, fariCimaY = 140;
+    };
+    void applicaNotte(const NotteFrame& n);
+    static bool coloreAcceso(u32 c);
+    static u32 coloreNotte(u32 c);
+    static u32 coloreSagoma(u32 c);
     // Skyline della tappa corrente fuori transizione: usato per fotografare lo
     // skyline della tappa che finisce prima del cambio tappa (FORK1 punto 6).
     const Sprite& skylineCorrente() const { return skylineSprite_; }

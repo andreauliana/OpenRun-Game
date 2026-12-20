@@ -726,6 +726,7 @@ void Game::caricaLivello(const std::string& livelloId) {
     JsonReader livello(leggiFileTesto(percorsoDati("motore_nuovo/dati/livelli/" + livelloId + "/livello.json")));
     const JsonValue* radiceLivello = livello.parse() ? &livello.valore() : nullptr;
     leggiTemaDaFile(radiceLivello); // colori di ambiente e stile dei cartelloni
+    leggiNotte(radiceLivello);      // Andrea 20/12: blocco "notte" (game/notte.cpp)
 
     std::vector<Road::SegmentDesc> descs;
     std::vector<std::string> nomiTratti; // per il paesaggio a zone
@@ -888,6 +889,7 @@ void Game::caricaLivello(const std::string& livelloId) {
     // caricaLivello, quindi si rinnova a ogni cambio tappa (init e fineTappa):
     // cielo piatto se il raw manca o e' illeggibile. Zero alloc nel ciclo di gioco.
     Sprite skyline = caricaSpriteRaw(percorsoDati("motore_nuovo/dati/sprite_raw/scenari/" + livelloId + "/skyline.sglraw"));
+    preparaNotte(skyline, livelloId); // Andrea 20/12: notte (skyline in sagoma, lampioni)
     if (skyline.width > 0) ren_.impostaSkyline(std::move(skyline));
     else ren_.impostaSkyline(Sprite{});
 
@@ -1302,6 +1304,7 @@ void Game::init(const std::string& livelloId) {
     km_ = 0.0f;
     leggiHud();
     caricaLivello(livelloId);
+    notteForza_ = notte_.attiva ? 1.0f : 0.0f; // Andrea 20/12: a inizio gara la notte c'e' gia'
 
     // P1 punto 4 + RIV punto 3: sprite vero dell'auto del giocatore in finto 3D
     // alla OutRun. Un fotogramma per posa dal catalogo auto.giocatore.* (stato
@@ -3540,6 +3543,7 @@ void Game::aggiornaGuida(f32 dt) {
     mixer_.mix(audioBuf_.data(), (i32)audioBuf_.size() / 2, rpm);
     visualizzatore_.aggiorna(mixer_.info(), dt);
     if (cieloMusica_) ren_.aggiornaCieloMusica(mixer_.info(), dt); // V49 V6 cielo_musica
+    aggiornaNotte(dt); // Andrea 20/12: la notte arriva col tema della tappa
 
     // Replay: registra gli input se attivo.
     if (replay_.active()) replay_.record(input_.pressed | input_.held);
@@ -3595,6 +3599,7 @@ void Game::render() {
     scenaSprites_ = sprites_;
     aggiungiVisibili(cartelloni_);
     aggiungiVisibili(oggettiStrada_);
+    if (!lampioni_.empty()) aggiungiVisibili(lampioni_); // Andrea 20/12: notte
     aggiungiSpriteIncroci();
     // Pubblico all'arrivo: compare quando il traguardo entra nella vista.
     // Ognuno esulta col suo ritmo, piu' forte dopo che il giocatore e' arrivato.
@@ -3643,6 +3648,7 @@ void Game::render() {
     if (effettiRivali_) aggiungiEffettiRivali();     // V49: scintille, fumo e polvere dei rivali
     if (carattereRivali_) aggiungiCarattereRivali(); // V49 V2: nuvoletta del rilassato
     ren_.drawSprites(scenaSprites_, road_.playerZ, (f32)road_.totalLength());
+    disegnaNotte(); // Andrea 20/12: notte del livello (prima dell'auto e dell'HUD)
     const bool steeringLeft = !arrivo_ && (input_.held & Pad::Left) != 0;
     const bool steeringRight = !arrivo_ && (input_.held & Pad::Right) != 0;
     const f32 steeringLean = steeringLeft == steeringRight

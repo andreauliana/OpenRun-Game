@@ -127,6 +127,7 @@
     "note_per_scenografo": "max 16 colori per sprite; parodia ironica dentro il messaggio educativo di Gianni e Gesu' (sicurezza stradale), mai promozionale; nessun elemento Sega"
   },
   "colori": {"cielo": "#2A0E3A", "erba": "#2E8B2E", "erba_alt": "#1F6F1F", "rumble": "#FFD100"},
+  "notte": {"nota": "Andrea 20/12: viale di notte come a Udine (viale Monsignor Nogara): lampioni al sodio, fari, alberi radi sullo spartitraffico. Togliere questo blocco = il livello torna come prima.", "lampioni_ogni": 8000, "colore_lampioni": "#FFA040", "fari": true, "spartitraffico_alberi_ogni": 9000},
   "tema_grafico": {
     "skyline": "scenario.lv_03_foglie.skyline",
     "oggetti_bordo_strada": [
