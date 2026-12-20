@@ -491,6 +491,9 @@ public:
         // bordo sinistro (sullo spartitraffico), anello a due corsie attorno.
         f32 isolaDalBordo = 1000.0f;   // centro dell'isola a sinistra del nostro bordo
         f32 isolaR = 1350.0f, anello = 1100.0f;
+        // Strada di traverso che entra da destra ed esce a sinistra della
+        // rotonda (Andrea 20/12 sera): mezza larghezza in unita' mondo.
+        static constexpr f32 TRAVERSA_META = 950.0f;
     };
     void disegnaFondoViale(const VialeFrame& v);
     // Skyline della tappa corrente fuori transizione: usato per fotografare lo

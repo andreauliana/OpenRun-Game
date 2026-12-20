@@ -265,6 +265,18 @@ void Game::preparaViale(const std::string& livelloId) {
 
     // Rotatorie: isola tonda con alberi misti (come lo spartitraffico), il
     // cartello blu "passa a destra" sul davanti, preavvisi a destra.
+    // Andrea 20/12 sera: la rotonda ha una strada di traverso che entra da
+    // destra ed esce a sinistra: niente siepi, case o pannelli sopra.
+    constexpr f32 TRAVERSA = Renderer::VialeFrame::TRAVERSA_META;
+    for (f32 zi : isoleZ_) {
+        const f32 xi = -(meta + extra(zi)) - ISOLA_DAL_BORDO;
+        lampioni_.erase(std::remove_if(lampioni_.begin(), lampioni_.end(),
+                                       [&](const SpriteInstance& o) {
+                                           return std::fabs(o.worldZ - zi) < TRAVERSA + 400.0f &&
+                                                  (o.worldX > meta || o.worldX < xi - ISOLA_R - ANELLO);
+                                       }),
+                        lampioni_.end());
+    }
     for (f32 zi : isoleZ_) {
         const f32 xi = -(meta + extra(zi)) - ISOLA_DAL_BORDO;
         const f32 r = ISOLA_R;
@@ -279,11 +291,11 @@ void Game::preparaViale(const std::string& livelloId) {
         metti(TRIANGOLO, meta + 520.0f, zi - 9000.0f, H_CARTELLO * 1.1f);
         metti(CART_ROT, meta + 560.0f, zi - 5200.0f, H_CARTELLO * 1.3f);
         metti(CART_ROT, -meta - 420.0f, zi - 5200.0f, H_CARTELLO * 1.3f);
-        metti(LAMPIONE, meta + 700.0f, zi - 900.0f, H_LAMPIONE * 1.15f);
+        metti(LAMPIONE, meta + 700.0f, zi - TRAVERSA - 500.0f, H_LAMPIONE * 1.15f); // all'angolo della traversa
         // Andrea 20/12: edifici attorno alla rotatoria (a destra e oltre l'opposta).
-        metti(CONDOMINIO, meta + 2300.0f + metaLarga(CONDOMINIO, H_CONDOMINIO), zi + 600.0f, H_CONDOMINIO);
+        metti(CONDOMINIO, meta + 2300.0f + metaLarga(CONDOMINIO, H_CONDOMINIO), zi + TRAVERSA + 1100.0f, H_CONDOMINIO);
         metti(CASA, meta + 2300.0f + metaLarga(CASA, H_CASA), zi - 3200.0f, H_CASA);
-        metti(CAPANNONE, -meta - oltre - 1800.0f - metaLarga(CAPANNONE, H_CAPANNONE), zi + 1400.0f, H_CAPANNONE);
+        metti(CAPANNONE, -meta - oltre - 1800.0f - metaLarga(CAPANNONE, H_CAPANNONE), zi + TRAVERSA + 900.0f, H_CAPANNONE);
     }
 
     std::stable_sort(lampioni_.begin(), lampioni_.end(),
