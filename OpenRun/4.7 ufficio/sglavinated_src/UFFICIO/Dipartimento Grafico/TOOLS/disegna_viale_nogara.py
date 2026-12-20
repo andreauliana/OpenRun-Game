@@ -205,9 +205,8 @@ def siepe(seme, w=128, h=56):
         y0 = max(0, cima[x])
         if (x // 3) % 2 == 0:
             t.p(x, y0, ch)
-        for y in range(h - 6, h):
-            if (x + y) % 2 == 0:
-                t.p(x, y, nero)
+        if x % 5 == 0:  # qualche ombra alla base, non una fascia
+            t.p(x, h - 1, nero)
     return t
 
 
