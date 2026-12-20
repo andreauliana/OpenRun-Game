@@ -376,7 +376,19 @@ private:
     std::vector<u32> fotoShow_, fotoDopo_, stratoAuto_;
     std::vector<SpriteInstance> autoStrato_;
     void disegnaUfo();
-    void disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 progresso);
+    void disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 k, i32 gx, i32 gy);
+    // Andrea 20/12: l'UFO rapisce uno del pubblico vero (gruppi agli incroci o
+    // all'arrivo), non uno spettatore a caso. Il bersaglio si sceglie all'inizio
+    // durante il passaggio; senza pubblico davanti il passaggio e' normale.
+    struct BersaglioUfo {
+        bool trovato = false, attivo = false, fatto = false, preso = false;
+        f32 t0 = 0.0f;                       // ufoGaraS_ all'inizio del rapimento
+        f32 x = 0.0f, z = 0.0f, alto = 0.0f; // worldX, worldZ, altezza in unita' mondo
+        i32 presaX = 0, presaY = 0;          // punto a schermo dove viene preso
+    };
+    BersaglioUfo ufoBersaglio_;
+    bool cercaBersaglioUfo();
+    bool puntoBersaglioUfo(i32& gx, i32& gy) const;
     bool ufoRapisce_ = false;         // chiave ufo_rapisce (19/12): raggio traente sul pubblico
     gameplay::Ufo ufoVisivo_;         // UFO da vedere: segue solo gli show disegnati
     f32 ufoGaraS_ = 0.0f;             // secondi di gara per l'UFO (da init)
@@ -386,7 +398,10 @@ private:
     static constexpr f32 UFO_FUGA_ACCEL = 2400.0f; // px/s^2 verso sinistra in fuga
     static constexpr f32 UFO_FUGA_SALITA = 60.0f;  // px/s verso l'alto in fuga
     // ufo_rapisce: tratto del passaggio in cui rapisce e quanto scende.
-    static constexpr f32 RAPIMENTO_INIZIO = 0.38f, RAPIMENTO_FINE = 0.62f;
+    // Andrea 20/12: parte quando c'e' pubblico davanti, fra CERCA_DA e CERCA_A
+    // del passaggio, e dura RAPIMENTO_S (come il tratto fisso di prima).
+    static constexpr f32 RAPIMENTO_CERCA_DA = 0.12f, RAPIMENTO_CERCA_A = 0.70f;
+    static constexpr f32 RAPIMENTO_S = 1.3f;
     static constexpr f32 UFO_PICCHIATA_PX = 22.0f;
     void preparaPersonaggiFumetti();
     bool disegnaShowPersonaggi();     // true se ha disegnato uno show
@@ -723,6 +738,44 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     f32 spruzziS_ = 0.0f, spruzziV_ = 0.0f;
     void aggiornaGuado();
     void disegnaSpruzziGuado(f32 offsetX);
+    // Notte (Andrea 20/12, livello.json "notte", game/notte.cpp): viale di
+    // notte con lampioni, sagome degli alberi e fari. Livello senza "notte":
+    // nessun effetto.
+    struct Notte {
+        bool attiva = false;
+        f32 lampioniOgni = 0.0f;           // passo dei lampioni ai lati (unita' mondo), 0 = niente
+        u32 coloreLampioni = 0xFFFFA040u;  // sodio
+        bool fari = true;
+    };
+    Notte notte_;
+    f32 notteForza_ = 0.0f;
+    std::vector<SpriteInstance> lampioni_;  // lampioni e oggetti del viale, ordinati per worldZ
+    std::vector<f32> lampioniZ_;            // z dei lampioni (pozze e aloni)
+    Sprite spriteLampione_[2];              // 0 = a destra (braccio verso sinistra), 1 = a sinistra
+    void leggiNotte(const JsonValue* radice);
+    void preparaNotte(Sprite& skyline, const std::string& livelloId); // in caricaLivello: skyline in sagoma, lampioni
+    void aggiornaNotte(f32 dt);
+    void disegnaNotte();
+    // Viale (Andrea 20/12, via Monsignor Nogara, livello.json "viale",
+    // game/viale.cpp): doppia carreggiata, spartitraffico alberato, siepi,
+    // case e rotatorie. Livello senza "viale": nessun effetto.
+    struct Viale {
+        bool attivo = false;
+        f32 spartitraffico = 1400.0f, opposta = 2400.0f;
+        f32 alberiOgni = 2400.0f, lampioniOgni = 8000.0f;
+        std::vector<f32> rotatorie;          // frazioni della tappa
+    };
+    static constexpr i32 VIALE_SPRITE = 16;
+    Viale viale_;
+    Sprite spriteViale_[VIALE_SPRITE];
+    std::vector<f32> isoleZ_;               // z delle isole delle rotatorie (urti)
+    bool isolaToccata_ = false;
+    void leggiViale(const JsonValue* radice);
+    void preparaViale(const std::string& livelloId); // dopo il paesaggio, prima di ordinaSpriteFissi
+    bool toccaIsola() const;
+    f32 isolaBordoDestro() const; // bordo destro dell'isola toccata, -1e9 se nessuna
+    void aggiornaViale();
+    void disegnaFondoViale();                // dopo la strada, prima degli sprite
     const Tappa* trovaTappa(const std::string& id) const;
     i32 indiceTappa(const std::string& id) const;
     // Lunghezza del tracciato di una tappa (somma dei segmenti di livello.json,
