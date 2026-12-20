@@ -4516,6 +4516,40 @@ void Renderer::drawHudDati(const HudDati& d) {
             // stessi float/u32, stessi pixel, resa e replay IDENTICI.
             const f32 denomScala = (f32)std::max(1, limite - 1);
             const bool lampeggioMassimo = (d.frame / 3) % 2 != 0;
+            if (contagiriPulito_) {
+                // Andrea 19/12: stesso contagiri, pixel piu' puliti. Ogni tacca
+                // e' di un colore pieno (sfumatura per tacca ciano -> viola ->
+                // magenta, niente trama Bayer dentro i 2 px), riga alta un filo
+                // piu' chiara come un LED, ombra di 1 px come prima.
+                const auto mescola = [](u32 a, u32 b, f32 f) {
+                    const auto ch = [&](i32 s) {
+                        const f32 x = (f32)((a >> s) & 0xFF), y = (f32)((b >> s) & 0xFF);
+                        return (u32)(x + (y - x) * f + 0.5f) << s;
+                    };
+                    return 0xFF000000u | ch(16) | ch(8) | ch(0);
+                };
+                for (i32 i = 0; i < n; ++i) {
+                    const i32 x = e.x + i * 3;
+                    const i32 alto = e.h + (i * 3) / n; // 2, 3, 4 px
+                    if (i >= accese) {
+                        fb_.fillRect(x, fondo, x + 1, fondo, i >= limite ? 0xFF5A2048u : 0xFF3C3C54u);
+                        continue;
+                    }
+                    fb_.fillRect(x + 1, fondo - alto + 2, x + 2, fondo + 1, 0xFF000000u); // ombra
+                    u32 col;
+                    if (i == accese - 1 && !alMassimo) col = 0xFFFFFFFFu; // punta
+                    else if (i >= limite) col = alMassimo && lampeggioMassimo ? 0xFFFFFFFFu : 0xFFE6FF32u;
+                    else {
+                        const f32 t = (f32)i / denomScala * 2.0f; // 0..2 lungo la scala
+                        const i32 c = std::min(1, (i32)t);
+                        col = mescola(SCALA[c], SCALA[c + 1], t - (f32)c);
+                    }
+                    const u32 luce = col == 0xFFFFFFFFu ? col : mescola(col, 0xFFFFFFFFu, 0.45f);
+                    fb_.fillRect(x, fondo - alto + 1, x + 1, fondo, col);
+                    fb_.fillRect(x, fondo - alto + 1, x + 1, fondo - alto + 1, luce);
+                }
+                continue;
+            }
             for (i32 i = 0; i < n; ++i) {
                 const i32 x = e.x + i * 3;
                 const i32 alto = e.h + (i * 3) / n; // 2, 3, 4 px

@@ -1242,6 +1242,7 @@ void Game::init(const std::string& livelloId) {
                 dove = std::get<bool>(vc.v);
         };
         leggiSiNo("bande_lunghe", bandeLunghe_);
+        leggiSiNo("contagiri_pulito", contagiriPulito_);
         leggiSiNo("pali_variabili", paliVariabili_);
         leggiSiNo("personaggi_fumetti", personaggiFumetti_);
         leggiSiNo("fumetti_italiano", fumettiItaliano_);
@@ -1278,6 +1279,7 @@ void Game::init(const std::string& livelloId) {
         }
     }
     ren_.impostaBandeLunghe(bandeLunghe_);
+    ren_.impostaContagiriPulito(contagiriPulito_);
     ren_.impostaPaliVariabili(paliVariabili_);
     ren_.impostaCordoli(cordoli_);
     ren_.impostaFondiVariabili(fondiVariabili_); // V49 fondi_variabili
@@ -3399,13 +3401,13 @@ void Game::aggiornaGuida(f32 dt) {
     showManager_.aggiorna(gi); // risultato letto da showDati() / disegnoShow_
     disegnoShow_.aggiorna(tempoGiocoS_, showManager_); // stesso tempo (secondi)!
     // V49 personaggi_fumetti: uno show periodico si disegna solo se e' partito
-    // con l'escalation almeno a 1 ("errori ripetuti: personaggi piu' frequenti").
+    // con l'escalation almeno a 2 (Andrea 19/12; prima 1) ("errori ripetuti: personaggi piu' frequenti").
     if (personaggiFumetti_) {
         const DatiShow& ds = showManager_.datiShow();
         if (ds.attivo && ds.tempoInizio != periodicoInizioS_) {
             periodicoInizioS_ = ds.tempoInizio;
             periodicoDisegnabile_ = ds.origine == gameplay::OrigineShow::Periodico &&
-                                    showManager_.livelloEscalation() >= 1;
+                                    showManager_.livelloEscalation() >= gameplay::ShowManager::LIVELLO_PERIODICO_VISTO;
         }
         // UFO da vedere (19/12): scappa quando Gianni o Gesu' arrivano davvero.
         const bool showVisto = ds.attivo &&
@@ -3906,8 +3908,10 @@ void Game::preparaPersonaggiFumetti() {
     // Gianni (46x44) salta fuori dal basso accanto al guidatore, a destra,
     // un po' sopra il tetto; Gesu' (32x48) scende dall'alto, al centro e piu'
     // in alto di Gianni, sopra l'auto.
-    lay.gianni.x = 204;
-    lay.gianni.y = 196;
+    // Andrea 19/12 (giro 3): Gianni "spunta" nell'angolo in basso a destra,
+    // per meta' fuori schermo, e non segue l'auto.
+    lay.gianni.x = 268;
+    lay.gianni.y = 200;
     lay.gianni.larghezza = 46;
     lay.gianni.altezza = 44;
     lay.gianni.entraDa = gameplay::DirezioneShow::Basso;
@@ -3970,10 +3974,11 @@ void Game::disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 progresso) {
     // passaggio l'UFO accende un raggio traente e si porta su uno spettatore
     // del bordo strada, stile cartone animato (nessuno si fa male: sale e
     // sparisce nel disco). Solo disegno: la gara non cambia.
-    constexpr f32 INIZIO = 0.38f, FINE = 0.62f;
+    constexpr f32 INIZIO = RAPIMENTO_INIZIO, FINE = RAPIMENTO_FINE;
     if (progresso < INIZIO || progresso > FINE) return;
     const f32 k = (progresso - INIZIO) / (FINE - INIZIO); // 0..1
-    const i32 cx = ux + w / 2, top = uy + h - 2, terra = UFO_Y + 104;
+    const i32 cx = ux + w / 2, top = uy + h - 2, terra = UFO_Y + 76; // bordo strada vicino all'orizzonte
+    if (k < 0.08f || k > 0.92f) return; // il raggio si accende in picchiata
     // Raggio: trapezio a retino che schiarisce verso il verde acqua.
     for (i32 y = top; y < terra; ++y) {
         if (y < 0 || y >= Framebuffer::HEIGHT) continue;
@@ -3988,15 +3993,34 @@ void Game::disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 progresso) {
                  ((g + (255 - g) / 2) << 8) | (b + (230 - std::min(b, 230u)) / 2);
         }
     }
-    // Spettatore: omino 3x7 a braccia alzate che sale lungo il raggio (dal
-    // 20% del raggio) e scompare dentro il disco.
-    if (k < 0.2f) return;
-    const f32 sale = (k - 0.2f) / 0.8f;
-    const i32 py = terra - 8 - (i32)((f32)(terra - 8 - top) * sale);
-    const i32 px = cx - 1 + (((i32)(ufoGaraS_ / 0.12f)) & 1 ? 1 : -1);
-    static const u8 OMINO[7] = {0b010, 0b101, 0b111, 0b010, 0b010, 0b101, 0b101}; // braccia su, gambe
-    static const u32 COL[7] = {0xFFF0C8A0u, 0xFFF0C8A0u, 0xFFE040C0u, 0xFFE040C0u, 0xFF4060E0u, 0xFF4060E0u, 0xFF202020u};
-    for (i32 r = 0; r < 7; ++r) {
+    // Spettatore (Andrea 19/12): uno del pubblico col cappellino a strisce
+    // rosso/giallo/verde che si sta fumando una canna; prima sta a terra e
+    // fuma, poi zac: il raggio lo tira su e sparisce dallo sportello.
+    static const char* TIPO[9] = {
+        ".rrr..", ".yyy..", "ggggg.", "dsss..", "dsssjf", ".ttt..", "tttt t", ".b.b..", ".b.b..",
+    };
+    const auto colore = [](char c) -> u32 {
+        switch (c) {
+            case 'r': return 0xFFE02828u; case 'y': return 0xFFFCD800u; case 'g': return 0xFF24B448u;
+            case 'd': return 0xFF2A1A10u; case 's': return 0xFF8A5A3Au; case 'j': return 0xFFF0F0F0u;
+            case 'f': return 0xFFFF6020u; case 't': return 0xFF40A050u; case 'b': return 0xFF4060E0u;
+            default: return 0u;
+        }
+    };
+    const i32 terraY = terra - 9;
+    const f32 sale = k < 0.2f ? 0.0f : (k - 0.2f) / 0.8f;
+    const i32 py = terraY - (i32)((f32)(terraY - top) * sale);
+    const i32 px = cx - 2 + (sale > 0.0f ? ((((i32)(ufoGaraS_ / 0.12f)) & 1) ? 1 : -1) : 0);
+    if (sale == 0.0f) {
+        // Fumo che sale dalla canna (3 sbuffi a retino).
+        for (i32 i = 0; i < 3; ++i) {
+            const f32 f = std::fmod(ufoGaraS_ * 1.5f + (f32)i / 3.0f, 1.0f);
+            const i32 sx = px + 6 + (i32)(2.0f * std::sin(f * 6.0f)), sy = py + 3 - (i32)(f * 10.0f);
+            if (sx >= 0 && sx < Framebuffer::WIDTH && sy >= 0 && sy < Framebuffer::HEIGHT)
+                fb_.put(sx, sy, 0xFFB8B8C8u);
+        }
+    }
+    for (i32 r = 0; r < 9; ++r) {
         const i32 y = py + r;
         if (y <= top || y < 0 || y >= Framebuffer::HEIGHT) continue; // dentro il disco non si vede
         for (i32 c = 0; c < 3; ++c)
@@ -4022,12 +4046,25 @@ void Game::disegnaUfo() {
         ux = xIn + (i32)((f32)(xOut - xIn) * u.progressoFuga0) - (i32)(UFO_FUGA_ACCEL * t * t);
         uy = UFO_Y - (i32)(UFO_FUGA_SALITA * t);
     } else {
-        ux = xIn + (i32)((f32)(xOut - xIn) * u.progresso);
-        uy = UFO_Y + (i32)u.yOffset; // ondulazione (tabella tw)
+        f32 pr = u.progresso;
+        i32 picchiata = 0;
+        if (ufoRapisce_ && pr > RAPIMENTO_INIZIO && pr < RAPIMENTO_FINE) {
+            // Andrea 19/12 ("cattivo e sorprendente"): a meta' passaggio si
+            // ferma quasi sopra il pubblico e scende in picchiata, poi riparte.
+            // Posizione continua: rallenta al centro, recupera ai lati.
+            const f32 k = (pr - RAPIMENTO_INIZIO) / (RAPIMENTO_FINE - RAPIMENTO_INIZIO);
+            pr += (RAPIMENTO_FINE - RAPIMENTO_INIZIO) / 6.2831853f * std::sin(6.2831853f * k);
+            const f32 sv = std::sin(3.1415926f * k);
+            picchiata = (i32)(UFO_PICCHIATA_PX * sv * sv + 0.5f);
+        }
+        ux = xIn + (i32)((f32)(xOut - xIn) * pr);
+        uy = UFO_Y + (i32)u.yOffset + picchiata; // ondulazione (tabella tw)
     }
+    const bool rapisce = ufoRapisce_ && !u.fuga && u.progresso > RAPIMENTO_INIZIO && u.progresso < RAPIMENTO_FINE;
     if (ufoRapisce_ && !u.fuga) disegnaRaggioUfo(ux, uy, w, ufoFrame_[0].height, u.progresso);
-    // 2 fotogrammi alternati ogni 8 frame a 50 Hz (0.16 s); in fuga piu' veloci.
-    const f32 passo = u.fuga ? 0.08f : 0.16f;
+    // 2 fotogrammi alternati ogni 8 frame a 50 Hz (0.16 s); in fuga piu' veloci,
+    // e mentre rapisce le luci lampeggiano di corsa.
+    const f32 passo = u.fuga ? 0.08f : (rapisce ? 0.05f : 0.16f);
     const i32 k = ufoFrame_[1].width > 0 ? ((i32)(ufoGaraS_ / passo) & 1) : 0;
     const Sprite& s = ufoFrame_[k];
     if (s.palette.empty()) return;
@@ -4042,6 +4079,19 @@ void Game::disegnaUfo() {
             // Andrea 19/12: in galleria il cielo (e l'UFO) si vede solo dalla bocca d'uscita.
             if (!ren_.cieloVisibile(pxx, py)) continue;
             fb_.put(pxx, py, s.palette[(size_t)src[x] % palN]);
+        }
+    }
+    if (rapisce) {
+        // Sportello sotto il disco (Andrea 19/12): mentre rapisce si apre e
+        // dentro c'e' luce; lo sportello pende di lato.
+        const f32 k = (u.progresso - RAPIMENTO_INIZIO) / (RAPIMENTO_FINE - RAPIMENTO_INIZIO);
+        if (k >= 0.08f && k <= 0.92f) {
+            const i32 hx = ux + s.width / 2 - 4, hy = uy + s.height - 2;
+            fb_.fillRect(std::max(0, hx), std::max(0, hy), std::min(Framebuffer::WIDTH - 1, hx + 7),
+                         std::min(Framebuffer::HEIGHT - 1, hy + 1), 0xFFE8FFF0u);
+            for (i32 i = 0; i < 4; ++i)
+                if (hx - 1 - i >= 0 && hx - 1 - i < Framebuffer::WIDTH && hy + 1 + i < Framebuffer::HEIGHT && hy + 1 + i >= 0)
+                    fb_.put(hx - 1 - i, hy + 1 + i, 0xFF004824u);
         }
     }
     ufoX_ = ux;
@@ -4064,8 +4114,9 @@ bool Game::disegnaShowPersonaggi() {
     // Accanto all'auto (Andrea 18/12): il layout e' pensato con l'auto al
     // centro (x 160); se l'auto e' spostata, personaggio e fumetto la seguono.
     gameplay::ScenaShow vicino = sc;
-    // Gesu' resta al centro (Andrea 19/12); Gianni segue l'auto.
-    const i32 dx = sc.personaggio == gameplay::Personaggio::Gesu ? 0 : autoSchermoX_ - 160;
+    // Gesu' resta al centro (Andrea 19/12).
+    // Giro 3: anche Gianni resta fermo nel suo angolo.
+    const i32 dx = 0;
     vicino.persX += dx;
     vicino.codaX += dx;
     vicino.bollaX = std::clamp(sc.bollaX + dx, 4, std::max(4, Framebuffer::WIDTH - 4 - sc.bollaW));

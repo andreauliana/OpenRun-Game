@@ -181,3 +181,5 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-18 | — | T2(4/12)@capo V49: jr 19:05 attesa dev V2; gate_t1 jr 19:00 exit 0 (6/6+gara+freq+smoke). V2 PARZ invariato. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-19 | — | T1(0/12)@capo V49: jr J1 01:18 ctest 34/34 exit0 HEAD 598fbec; V2 PARZ invariato(numeri 3gare+setter). 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-19 | — | T1(1/12)@capo V49: jr ULTIMO_TURNO 01:38+gate_t1 01:43 exit0 GATE T1 OK; V2 PARZ invariato. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-19 | — | T1(2/12)@capo V49: jr16:01 ctest34/34+gate_t1 e0 HEAD22cf68c; J2 V2 POS(carattere_gara 3gare). 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-20 | — | T6@capo V49: dev registra curva_pulita/carattere_rivali in CMake ctest36/36 e0; jr J1 verifica diff e0. CHK6 auto gate e0. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
