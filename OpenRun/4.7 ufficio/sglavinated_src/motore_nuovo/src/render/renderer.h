@@ -39,6 +39,12 @@ struct SpriteInstance {
     // Profondita' della parete (unita' mondo); 0 = PROFONDITA_PALAZZO. Le case
     // del viale (Andrea 20/12) sono profonde quasi quanto larghe.
     f32 profondita = 0.0f;
+    // Andrea 20/12 sera ("la prospettiva di questo building e' strana",
+    // "sembra tagliato"): le case del viale hanno il tetto a falde, e la parete
+    // copiava il profilo del tetto visto di fronte, che sul fianco saliva verso
+    // il retro. Con fiancoPiatto la linea del tetto del fianco resta all'altezza
+    // della gronda (lo spigolo verso la strada), come un muro vero.
+    bool fiancoPiatto = false;
 };
 
 // Memoria degli urti sull'auto del giocatore (Andrea 29/10): ammaccature che
