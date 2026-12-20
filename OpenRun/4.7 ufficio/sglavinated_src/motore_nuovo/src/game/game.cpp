@@ -1270,6 +1270,8 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("curva_pulita", curvaPulita_); // V49 V4
         leggiSiNo("guida_leggibile", guidaLeggibile_); // V49 V5
         leggiSiNo("cielo_musica", cieloMusica_); // V49 V6
+        leggiSiNo("palazzi_profondi", palazziProfondi_); // Andrea 20/12
+        leggiSiNo("traffico_colori", trafficoColori_);   // Andrea 20/12
         if (!scenografiaForzata_) leggiSiNo("scenografia", scenografia_); // V49 V9
         // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
         JsonValue vcord;
@@ -1286,6 +1288,7 @@ void Game::init(const std::string& livelloId) {
     ren_.impostaFondiCitta(fondiLastricato_, fondiGuado_);
     ren_.impostaPontiCinema(pontiCinema_);       // V49 ponti_cinema
     ren_.impostaCieloMusica(cieloMusica_);       // V49 V6 cielo_musica
+    ren_.impostaPalazziProfondi(palazziProfondi_); // Andrea 20/12 palazzi_profondi
     showManager_.impostaCoerente(personaggiFumetti_); // V49: show coerenti coi personaggi
     if (menuDecorato_) preparaSfondoMenu();
     road_.impostaCameraMobile(cameraMobile_); // V49 camera_mobile
@@ -1927,6 +1930,58 @@ void Game::inizializzaRivali() {
     inizializzaTraffico();
 }
 
+namespace {
+// traffico_colori (Andrea 20/12): come nel cabinato OutRun, piu' varieta' di
+// traffico senza disegni nuovi cambiando i colori della carrozzeria. Sono
+// "carrozzeria" il colore piu' chiaro fra i due piu' usati dello sprite e
+// tutti i colori che ne sono una versione piu' scura o piu' chiara (stesso
+// rapporto sui tre canali, per esempio l'ombra del cofano). Vetri, gomme,
+// fanali e targa hanno altri rapporti e restano come li ha disegnati Andrea.
+constexpr u32 COLORI_CARROZZERIA[6] = {
+    0xFF248C8Cu, // verde acqua
+    0xFFC49628u, // senape
+    0xFF802430u, // bordeaux
+    0xFF306E3Cu, // verde bosco
+    0xFF8C6EAAu, // lilla
+    0xFFE0DED2u, // panna
+};
+Sprite ricoloraCarrozzeria(const Sprite& base, u32 nuovo) {
+    Sprite s = base;
+    if (s.palette.size() < 2) return s;
+    std::vector<i32> conta(s.palette.size(), 0);
+    for (u8 p : s.pixels) if (p < conta.size()) ++conta[p];
+    i32 a = -1, b = -1;
+    for (i32 i = 1; i < (i32)conta.size(); ++i) {
+        if (a < 0 || conta[i] > conta[a]) { b = a; a = i; }
+        else if (b < 0 || conta[i] > conta[b]) b = i;
+    }
+    auto ch = [](u32 c, i32 k) { return (f32)((c >> (16 - 8 * k)) & 0xFF); };
+    auto somma = [&ch](u32 c) { return ch(c, 0) + ch(c, 1) + ch(c, 2); };
+    const i32 rif = (b > 0 && somma(s.palette[b]) > somma(s.palette[a])) ? b : a;
+    const u32 cr = s.palette[rif];
+    for (i32 i = 1; i < (i32)s.palette.size(); ++i) {
+        if (conta[i] < 10) continue; // dettagli piccoli (targa, riflessi)
+        const u32 c = s.palette[i];
+        f32 r[3];
+        bool ok = true;
+        for (i32 k = 0; k < 3; ++k) {
+            const f32 den = ch(cr, k);
+            if (den < 8.0f) { ok = false; break; }
+            r[k] = ch(c, k) / den;
+        }
+        if (!ok) continue;
+        const f32 lo = std::min({r[0], r[1], r[2]}), hi = std::max({r[0], r[1], r[2]});
+        const f32 k = (r[0] + r[1] + r[2]) / 3.0f;
+        if (hi - lo > 0.09f || k < 0.3f || k > 1.25f) continue;
+        u32 out = 0xFF000000u;
+        for (i32 q = 0; q < 3; ++q)
+            out |= (u32)std::clamp((i32)std::lround(ch(nuovo, q) * k), 0, 255) << (16 - 8 * q);
+        s.palette[i] = out;
+    }
+    return s;
+}
+} // namespace
+
 void Game::setTrafficoSprites(std::vector<Sprite> sprites) {
     ren_.clearTrafficoSprites();
     nSpriteTraffico_ = 0;
@@ -1936,6 +1991,13 @@ void Game::setTrafficoSprites(std::vector<Sprite> sprites) {
             ++nSpriteTraffico_;
         }
     }
+    // traffico_colori: le varianti stanno dopo gli originali, sempre pronte;
+    // la chiave decide solo se i veicoli le usano.
+    nVariantiTraffico_ = 0;
+    for (i32 i = 0; i < nSpriteTraffico_; ++i)
+        for (i32 v = 0; v < VARIANTI_TRAFFICO; ++v)
+            ren_.aggiungiTrafficoSprite(ricoloraCarrozzeria(*ren_.trafficoSprite(i), COLORI_CARROZZERIA[(i + 2 * v) % 6]));
+    if (nSpriteTraffico_ > 0) nVariantiTraffico_ = VARIANTI_TRAFFICO;
 }
 
 void Game::impostaGiocatoreSprite(Sprite sprite) {
@@ -1985,6 +2047,16 @@ void Game::piazzaVeicolo(Veicolo& v, f32 z) {
     v.passo = punta * (TRAFFICO_VEL_MIN + TRAFFICO_VEL_PASSO * (f32)rndTraffico_.next(5));
     v.ramo = rndTraffico_.next(2) == 0 ? -1 : 1;
     v.spriteIdx = nSpriteTraffico_ > 0 ? (i32)rndTraffico_.next((u32)nSpriteTraffico_) : -1;
+    // traffico_colori: variante scelta da un hash della posizione, non da
+    // rndTraffico_, cosi' traffico, gara e replay restano identici.
+    v.variante = 0;
+    if (trafficoColori_ && nVariantiTraffico_ > 0 && v.spriteIdx >= 0) {
+        u32 h = (u32)(i32)z * 2654435761u ^ (u32)v.spriteIdx * 40503u;
+        h ^= h >> 15;
+        h *= 0x2C1B3C6Du;
+        h ^= h >> 12;
+        v.variante = (i32)(h % (u32)(nVariantiTraffico_ + 1));
+    }
 }
 
 void Game::aggiornaTraffico(f32 dt) {
@@ -2073,7 +2145,9 @@ void Game::aggiungiSpriteTraffico() {
         s.worldZ = road_.playerZ + zRel;
         s.worldX = c.centro[indice] + v.x * (c.doppia ? c.fattore : 1.0f);
         s.scale = SCALA_TRAFFICO;
-        s.sprite = ren_.trafficoSprite(v.spriteIdx);
+        s.sprite = ren_.trafficoSprite(v.variante > 0 && v.spriteIdx >= 0
+                                           ? nSpriteTraffico_ + v.spriteIdx * nVariantiTraffico_ + v.variante - 1
+                                           : v.spriteIdx);
         s.paletteBase = 10; // sagoma sintetica se manca lo sprite
         sprites_.push_back(s);
         spritesFonte_.push_back(-1 - k);
