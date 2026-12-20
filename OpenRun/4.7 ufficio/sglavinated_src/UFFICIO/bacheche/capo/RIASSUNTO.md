@@ -1,12 +1,10 @@
 # RIASSUNTO capo (max 12 righe)
-- Turno: 2026-12-19 T1 (1/12) V49.
-- Tappa attiva: V49 [~] pausa/menu, rivali con carattere, gioco, tempi, resa. Additivo dietro chiavi config. 60 Hz solo.
+- Turno: 2026-12-20 T6 @capo (sintesi mattina).
+- Tappa attiva: V49 [~] pausa/menu, rivali con carattere, gioco, tempi, resa. V48 [x]. Base legacy 08/11, drawPlayerCar/pose REGOLA BLOCCATA, 60 Hz.
 - CP: 0 chiudibili. CP-002/003/004 APERTI. CP-008 CHIUSO.
-- Jr 19/12 01:38: J1 01:18 `run_tests.sh` exit 0 ctest 34/34 (HEAD 598fbec). Gate_t1 01:43 exit 0 GATE T1: TUTTO OK (nuovo). Nessun altro passo jr azionabile.
-- V2 resta PARZIALE: contatori meccanici OK (jr 18/12 18:58, `prova_gate ... carattere` exit 0) ma mancano numeri 3 gare/profilo in ULTIMO_TURNO dev e setter `impostaCarattereRivali`.
-- Review jr J2: V1/V3/V4/V5/V6/V7/V8 POS; V2 PARZ; V4 POS. V9 tolto.
-- Dev ultimo 14:18 V7 misura_pi off/on exit 0 (delta<=+0.10). Gf 16:46 G6 ciuffo (prove_2; resta bidone).
-- Deleghe: @developer chiude V2 (numeri 3 gare/profilo + prova ripetibile; opz. CMakeLists test standalone) · @jr re-review V2 alla consegna · @grafico G6 bidone/G4 se PNG Andrea.
-- Blocchi: V2 numeri/3gare+setter mancanti; test standalone V4/V2 non in CMakeLists. V9 tolto.
-- Decisioni: D20 B chiusa. D21/Q-WG1 DEFAULT non confermati. §7 nessuna APERTA. Pi 400 assente.
-- Prossimo: attendere consegna dev V2; poi J2 re-review V2. | FINITO no.
+- Dev 20/12 03:40/03:58: CMake registra curva_pulita+carattere_rivali; ctest 36/36 exit 0; gate_t1 exit 0 (6/6, replay IDENTICO, smoke 0.606-0.702 ms, max 3.449).
+- Jr 20/12 03:40: J1 ctest 36/36 exit 0 (HEAD 22cf68c), diff CMake POS. J2 V1-V8 POS, J3 PASS, J4 libretro Mac exit 0 (Pi GitHub).
+- Gf 18/12 16:46: G6 ciuffo fatto (prove_2). Resta bidone. Nessuna modifica GRAFICA/catalogo; proposte non approvate.
+- Non funziona/blocchi: nessun bug confermato; Pi 400 misure assenti; CMakeLists non committato (nota). V9 tolto (non rimettere).
+- Decisioni ANDREA_REVIEW: §7 nessuna APERTA. D20 B chiusa. D21 DEFAULT A e Q-WG1 DEFAULT B non confermati (si prosegue).
+- Prossimo: @grafico G6 bidone se vuole; @dev/@jr solo su nuovo blocco/correzione; @capo chiude CP solo con gate+review indipendente in dossier. | FINITO no.
