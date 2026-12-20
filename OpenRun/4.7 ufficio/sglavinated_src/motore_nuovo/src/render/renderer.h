@@ -349,6 +349,8 @@ public:
     // pali_variabili: paletti ogni 1200 o piu', a intensita' che cambia per
     //   tratti (road/paletti_variabili.h, la stessa regola dell'urto in Game).
     void impostaBandeLunghe(bool attive) { bandeLunghe_ = attive; }
+    // contagiri_pulito (Andrea 19/12): tacche del contagiri a colore pieno.
+    void impostaContagiriPulito(bool attivo) { contagiriPulito_ = attivo; }
     void impostaPaliVariabili(bool attivi) { paliVariabili_ = attivi; }
     // V49 chiave "cordoli" (Andrea 13/12: "le strisce bianche ai lati ad alta
     // velocita' non mi piacciono"): 0 bianchi (di sempre: bianco e colore del
@@ -589,6 +591,7 @@ private:
     i32 paliAbbattutiLato_[PALI_ABBATTUTI_MAX] = {};
     i32 nPaliAbbattuti_ = 0;
     bool bandeLunghe_ = false;   // V49 chiave "bande_lunghe"
+    bool contagiriPulito_ = false; // chiave "contagiri_pulito"
     bool paliVariabili_ = false; // V49 chiave "pali_variabili"
     const std::vector<u8>* uscitaSeg_ = nullptr; // V49 chiave "uscita_ponte"
     bool palettiUscita(i32 idx) const;           // paletti sulla discesa del ponte (sopra la terra)
