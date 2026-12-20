@@ -120,6 +120,7 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
     constexpr u32 CORDOLO = 0xFFB4B4ACu, CORDOLO_S = 0xFF7C7C76u, RIGA = 0xFFDCDCD4u, PRATO = 0xFF3E6E34u,
                   BORDO = 0xFFC8C8C4u; // bianco-grigio dei bordi
     constexpr f32 TRAVERSA = VialeFrame::TRAVERSA_META; // mezza larghezza della strada di traverso
+    constexpr f32 RACCORDO = 1300.0f;                   // raggio degli angoli della traversa
     for (i32 y = orizzonte_; y < H; ++y) {
         if (rs.z[y] < 0.0f || rs.salta[y]) continue;
         f32 zAss = std::fmod(v.playerZ + rs.z[y], giro);
@@ -131,6 +132,7 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
         const f32 extra = roadCorr_ ? (roadCorr_->larghezzaAt(zAss) - 1.0f) * meta : 0.0f;
         const f32 bordo = -(meta + extra);
         u32* riga = px + (size_t)y * W;
+        const f32 pres = v.presenza(zAss); // 0 strada singola .. 1 viale pieno
         // Asfalto: lo stesso della nostra corsia su questa riga (stesse bande).
         const i32 xc = std::clamp((i32)(c + 320.0f * pu), 0, W - 1);
         const u32 asfalto = riga[xc];
@@ -140,19 +142,22 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
             for (i32 x = a; x <= b; ++x) riga[x] = col;
         };
         const f32 kerb = std::max(70.0f, 1.2f / std::max(pu, 1e-4f)); // almeno ~1 px
-        const f32 xSpart = bordo - v.spartitraffico;
+        const f32 xSpart = bordo - v.spartitraffico * pres;
+        const f32 opposta = v.opposta * pres;
         // Cordoli bassi dello spartitraffico (verso di noi e verso l'opposta).
-        fascia(bordo - kerb * 1.4f, bordo - kerb * 0.4f, CORDOLO);
-        fascia(xSpart, xSpart + kerb, CORDOLO);
-        fascia(xSpart + kerb, xSpart + kerb * 1.6f, CORDOLO_S);
-        if (v.opposta > 0.0f) {
-            const f32 xa = xSpart - v.opposta;
+        if (pres > 0.02f) {
+            fascia(bordo - kerb * 1.4f, bordo - kerb * 0.4f, CORDOLO);
+            fascia(xSpart, xSpart + kerb, CORDOLO);
+            fascia(xSpart + kerb, xSpart + kerb * 1.6f, CORDOLO_S);
+        }
+        if (v.opposta > 0.0f && pres > 0.02f) {
+            const f32 xa = xSpart - opposta;
             fascia(xa, xSpart - 1.0f, asfalto);
             const f32 linea = std::max(45.0f, 0.9f / std::max(pu, 1e-4f));
             fascia(xSpart - 160.0f - linea, xSpart - 160.0f, RIGA);  // linea continua lato spartitraffico
             fascia(xa + 160.0f, xa + 160.0f + linea, RIGA);          // linea continua esterna
-            if (std::fmod(zAss, 2400.0f) < 1100.0f)                   // tratteggio tra le corsie
-                fascia(xSpart - v.opposta * 0.5f - linea * 0.5f, xSpart - v.opposta * 0.5f + linea * 0.5f, RIGA);
+            if (std::fmod(zAss, 2400.0f) < 1100.0f && pres > 0.6f)    // tratteggio tra le corsie
+                fascia(xSpart - opposta * 0.5f - linea * 0.5f, xSpart - opposta * 0.5f + linea * 0.5f, RIGA);
         }
         // Rotatoria (Andrea 20/12: "una vera rotatoria a piu' corsie", non un
         // ostacolo in mezzo alla strada tutto d'un tratto): la piu' vicina.
@@ -164,7 +169,7 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
             if (std::fabs(d) < std::fabs(dz)) dz = d;
         }
         const f32 ro = v.isolaR + v.anello;
-        if (dz > -ro - 1400.0f && dz < ro) {
+        if (pres >= 0.999f && dz > -ro - 1400.0f && dz < ro) {
             const f32 xi = bordo - v.isolaDalBordo; // centro dell'isola
             // Strisce pedonali e triangoli di dare precedenza prima dell'anello.
             const f32 dp = dz + ro + 1300.0f;
@@ -180,19 +185,39 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
             // andare solo dritto"): due corsie di traverso, dal bordo destro
             // dello schermo all'anello e dall'anello al bordo sinistro.
             // Solo disegno: chi guida resta sul viale.
-            if (std::fabs(dz) < TRAVERSA) {
+            {
+                // Angoli raccordati (Andrea 20/12 sera: "can this be more
+                // rounded as a roundabout?"): fra il nostro bordo destro e la
+                // traversa, e fra l'anello e la traversa a sinistra, un quarto
+                // di cerchio di raggio RACCORDO invece dello spigolo vivo.
+                const f32 adz = std::fabs(dz);
                 const f32 lontano = 4.0f * (meta + (f32)W / std::max(pu, 1e-4f));
-                fascia(-bordo - 1.0f, lontano, asfalto);
-                fascia(-lontano, xi - ro + 1.0f, asfalto);
-                // Bordi bianchi (righe orizzontali) e mezzeria tratteggiata.
                 const f32 dzRiga = y > orizzonte_ && rs.z[y - 1] >= 0.0f ? std::fabs(rs.z[y] - rs.z[y - 1]) : 80.0f;
                 const f32 spess = std::max(45.0f, dzRiga * 0.6f);
-                if (std::fabs(std::fabs(dz) - (TRAVERSA - 110.0f)) < spess) {
-                    fascia(-bordo - 1.0f, lontano, RIGA);
-                    fascia(-lontano, xi - ro + 1.0f, RIGA);
-                } else if (std::fabs(dz) < spess) {
-                    for (f32 xt = -bordo + 300.0f; xt < lontano; xt += 1100.0f) fascia(xt, xt + 550.0f, RIGA);
-                    for (f32 xt = xi - ro - 300.0f; xt > -lontano; xt -= 1100.0f) fascia(xt - 550.0f, xt, RIGA);
+                const f32 linea = std::max(45.0f, 0.9f / std::max(pu, 1e-4f));
+                const f32 xr = adz < ro ? xi - std::sqrt(ro * ro - dz * dz) : xi; // anello, lato sinistro
+                if (adz < TRAVERSA) {
+                    fascia(-bordo - 1.0f, lontano, asfalto);
+                    fascia(-lontano, xr + 1.0f, asfalto);
+                    if (adz > TRAVERSA - spess) { // bordi bianchi oltre i raccordi
+                        fascia(-bordo + RACCORDO, lontano, RIGA);
+                        fascia(-lontano, xr - RACCORDO, RIGA);
+                    } else if (adz < spess) {     // mezzeria tratteggiata
+                        for (f32 xt = -bordo + RACCORDO; xt < lontano; xt += 1100.0f) fascia(xt, xt + 550.0f, RIGA);
+                        for (f32 xt = xr - RACCORDO; xt > -lontano; xt -= 1100.0f) fascia(xt - 550.0f, xt, RIGA);
+                    }
+                } else if (adz < TRAVERSA + RACCORDO) {
+                    const f32 u = adz - TRAVERSA - RACCORDO; // -R .. 0
+                    const f32 rad = std::sqrt(std::max(0.0f, RACCORDO * RACCORDO - u * u));
+                    const f32 sporge = RACCORDO - rad;     // R allo sbocco, 0 dove torna dritto
+                    // Riga che segue l'arco: dove l'arco corre di traverso serve piu' lunga.
+                    const f32 arco = std::max(linea, std::fabs(u) / std::max(rad, 1.0f) * dzRiga);
+                    fascia(-bordo - 1.0f, -bordo + sporge, asfalto);
+                    fascia(-bordo + sporge - arco, -bordo + sporge, RIGA);
+                    if (adz < ro) {
+                        fascia(xr - sporge, xr + 1.0f, asfalto);
+                        fascia(xr - sporge, xr - sporge + arco, RIGA);
+                    }
                 }
             }
             if (std::fabs(dz) < ro) {
@@ -202,7 +227,7 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
                 const f32 linea = std::max(45.0f, 0.9f / std::max(pu, 1e-4f));
                 // Bordo esterno dell'anello (solo fuori dalla nostra carreggiata).
                 if (xi + hEst - linea < bordo) fascia(xi + hEst - linea, std::min(xi + hEst, bordo), RIGA);
-                fascia(xi - hEst, xi - hEst + linea, RIGA);
+                if (std::fabs(dz) >= TRAVERSA) fascia(xi - hEst, xi - hEst + linea, RIGA); // aperto sulla traversa
                 // Tratteggio fra le due corsie dell'anello.
                 const f32 rm = v.isolaR + v.anello * 0.5f;
                 if (std::fabs(dz) < rm) {
@@ -234,7 +259,7 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
             const f32 lineaB = std::max(55.0f, 0.9f / std::max(pu, 1e-4f));
             fascia(bordo - 1.0f, bordo + cordoloW, asfalto);
             fascia(-bordo - cordoloW, -bordo + 1.0f, asfalto);
-            if (std::fabs(dz) >= TRAVERSA) fascia(-bordo - 70.0f - lineaB, -bordo - 70.0f, BORDO);
+            if (std::fabs(dz) >= TRAVERSA + RACCORDO) fascia(-bordo - 70.0f - lineaB, -bordo - 70.0f, BORDO);
             const bool rotatoria = dz > -(v.isolaR + v.anello) - 400.0f && dz < v.isolaR + v.anello;
             if (!rotatoria || std::fmod(zAss, 900.0f) < 450.0f) fascia(bordo + 70.0f, bordo + 70.0f + lineaB, BORDO);
         }
@@ -327,7 +352,8 @@ void Renderer::applicaNotte(const NotteFrame& n) {
                 fariT = fariVal > 0.0f ? 1 : 0;
                 for (i32 q = 0; q < 2; ++q) {
                     const f32 fanale = (f32)n.fariX + (q == 0 ? -10.0f : 10.0f);
-                    cono[q] = fanale + ((f32)n.fariFugaX - fanale) * tt * 0.3f + (q == 0 ? -1.0f : 1.0f) * tt * 12.0f;
+                    cono[q] = fanale + ((f32)n.fariFugaX - fanale) * tt * 0.3f + (q == 0 ? -1.0f : 1.0f) * tt * 12.0f +
+                              n.fariSterzo * 60.0f * std::pow(tt, 1.3f); // il fascio gira con l'auto
                 }
                 conoMeta = 7.0f + 26.0f * std::pow(tt, 0.8f); // non uno spruzzo stretto: gia' largo al muso
             }
@@ -432,6 +458,10 @@ void Renderer::applicaNotte(const NotteFrame& n) {
             f32 rel = std::fmod((f32)k * 21500.0f - n.tempo * V_OPPOSTA - n.playerZ, CICLO);
             if (rel < 0.0f) rel += CICLO;
             if (rel < 700.0f || rel > 58000.0f) continue;
+            {
+                const f32 za = std::fmod(n.playerZ + rel, giro);
+                if (za < n.controManoDa || za > n.controManoFino) continue; // strada singola: niente opposte
+            }
             i32 yb = -1;
             for (i32 y = H - 1; y >= orizzonte_; --y)
                 if (rs.z[y] >= 0.0f && rs.z[y] >= rel) { yb = y; break; }

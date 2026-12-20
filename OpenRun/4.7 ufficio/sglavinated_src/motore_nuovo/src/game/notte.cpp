@@ -179,6 +179,8 @@ void Game::disegnaNotte() {
         n.teste[1] = xSpart - VIALE_BRACCIO;
         n.testaY = VIALE_TESTA_Y;
         n.controMano = viale_.opposta > 0.0f;
+        n.controManoDa = vialePienoDa_;
+        n.controManoFino = vialePienoFino_;
         n.xControMano = -(Road::ROAD_HALF_WORLD + viale_.spartitraffico + viale_.opposta * 0.3f);
     } else {
         n.teste[0] = LAMPIONE_PALO_X - LAMPIONE_TESTA_DAL_PALO;
@@ -189,6 +191,9 @@ void Game::disegnaNotte() {
     n.fari = notte_.attiva && notte_.fari && !playerFlipping_ ? 1.0f : 0.0f;
     n.fariX = autoSchermoX_;
     n.fariFugaX = autoSchermoX_;
+    // Andrea 20/12 sera ("the lights react to the turning of the car"): i coni
+    // seguono la posa mostrata dell'auto (-4..4) e la coda in derapata.
+    n.fariSterzo = std::clamp(posaLivello_ / 4.0f + sovrasterzo_ * 0.5f, -1.0f, 1.0f);
     n.tempo = tempoGiocoS_;
     ren_.applicaNotte(n);
 }
@@ -225,11 +230,12 @@ void Game::skylineUdine(Sprite& s) {
         }
     s.pixels.swap(nuovo);
     // Colori nuovi in coda alla palette (se c'e' posto).
-    if (s.palette.size() + 3 > 256) return;
-    const u8 COLLE = (u8)s.palette.size(), CASTELLO = (u8)(COLLE + 1), LUCE = (u8)(COLLE + 2);
+    if (s.palette.size() + 4 > 256) return;
+    const u8 COLLE = (u8)s.palette.size(), CASTELLO = (u8)(COLLE + 1), LUCE = (u8)(COLLE + 2), ORO_S = (u8)(COLLE + 3);
     s.palette.push_back(0xFF262A3Cu);
     s.palette.push_back(0xFF14162Au);
     s.palette.push_back(0xFFFFC850u);
+    s.palette.push_back(0xFFB0802Cu);
     auto metti = [&](i32 x, i32 y, u8 c) {
         if (x >= 0 && x < W && y >= 0 && y < H) s.pixels[(size_t)y * W + x] = c;
     };
@@ -254,7 +260,25 @@ void Game::skylineUdine(Sprite& s) {
         for (i32 x = tx; x < tx + 3; ++x) metti(x, y, CASTELLO);
     metti(tx + 1, cima - 17, CASTELLO);
     metti(tx + 1, cima - 18, CASTELLO);
-    metti(tx + 1, cima - 19, LUCE); // l'angelo in cima, illuminato
+    // L'angelo del castello (Andrea 20/12 sera: "put an angel on top of a
+    // tower pointing"): figura dorata sulla guglia, ali aperte, braccio teso
+    // che indica verso il viale. Oro illuminato, ali in ombra.
+    {
+        const i32 ax = tx + 1, ay = cima - 19; // piedi sulla guglia
+        static constexpr const char* ANGELO[] = {
+            "..G....",   // testa
+            "WWG....",   // ala sinistra alzata
+            ".WGGGGG",   // ala, corpo, braccio teso che indica
+            "..G....",   // veste
+            ".GGG...",   // orlo della veste
+        };
+        for (i32 r = 0; r < 5; ++r)
+            for (i32 c = 0; c < 7; ++c) {
+                const char k = ANGELO[r][c];
+                if (k == '.') continue;
+                metti(ax - 2 + c, ay - 4 + r, k == 'G' ? LUCE : ORO_S);
+            }
+    }
     // Finestre accese, poche e a caso ma fisse.
     for (i32 x = c0 + 3; x < c1 - 2; x += 5)
         if (((x * 7) % 3) != 0) metti(x, cima - 4, LUCE);
