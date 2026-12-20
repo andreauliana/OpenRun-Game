@@ -117,7 +117,8 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
     mappaRighe(projs_, orizzonte_, rs);
     const f32 giro = giro_ > 0.0f ? giro_ : 1.0f;
     const f32 meta = Road::ROAD_HALF_WORLD;
-    constexpr u32 CORDOLO = 0xFFB4B4ACu, CORDOLO_S = 0xFF7C7C76u, RIGA = 0xFFDCDCD4u, PRATO = 0xFF3E6E34u;
+    constexpr u32 CORDOLO = 0xFFB4B4ACu, CORDOLO_S = 0xFF7C7C76u, RIGA = 0xFFDCDCD4u, PRATO = 0xFF3E6E34u,
+                  BORDO = 0xFFC8C8C4u; // bianco-grigio dei bordi
     for (i32 y = orizzonte_; y < H; ++y) {
         if (rs.z[y] < 0.0f || rs.salta[y]) continue;
         f32 zAss = std::fmod(v.playerZ + rs.z[y], giro);
@@ -203,6 +204,18 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
                     fascia(xi - hi + bordoIsola * 1.6f, xi + hi - bordoIsola * 1.6f, PRATO);
                 }
             }
+        }
+        // Bordi della nostra carreggiata (Andrea 20/12, foto di via Nogara):
+        // niente cordolo giallo del tema, asfalto fino al bordo e linea bianca
+        // continua; a sinistra tratteggiata dove si entra nella rotatoria.
+        {
+            const f32 cordoloW = meta * 0.14f + 2.0f / std::max(pu, 1e-4f) * 0.5f; // come il rumble del motore
+            const f32 lineaB = std::max(55.0f, 0.9f / std::max(pu, 1e-4f));
+            fascia(bordo - 1.0f, bordo + cordoloW, asfalto);
+            fascia(-bordo - cordoloW, -bordo + 1.0f, asfalto);
+            fascia(-bordo - 70.0f - lineaB, -bordo - 70.0f, BORDO);
+            const bool rotatoria = dz > -(v.isolaR + v.anello) - 400.0f && dz < v.isolaR + v.anello;
+            if (!rotatoria || std::fmod(zAss, 900.0f) < 450.0f) fascia(bordo + 70.0f, bordo + 70.0f + lineaB, BORDO);
         }
     }
 }
