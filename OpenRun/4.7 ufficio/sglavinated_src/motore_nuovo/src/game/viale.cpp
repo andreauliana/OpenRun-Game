@@ -38,9 +38,15 @@ constexpr f32 H_CAPANNONE = 2200.0f;
 constexpr f32 H_CARTELLO = 1100.0f;
 constexpr f32 H_PANNELLO = 1900.0f;
 constexpr f32 H_FRECCIA_BLU = 500.0f;
-constexpr f32 ISOLA_LARGA = 900.0f;      // diametro dell'isola (stilizzata: le corsie restano libere)
-constexpr f32 ISOLA_URTO_X = 520.0f;     // meta' isola + meta' auto
-constexpr f32 ISOLA_URTO_Z = 420.0f;     // profondita' dell'isola (meta')
+// Rotatoria vera (Andrea 20/12: la prima, stretta in mezzo alla strada,
+// "sembra un ostacolo tutto d'un tratto"): isola tonda grande sullo
+// spartitraffico, centro ISOLA_DAL_BORDO a sinistra del nostro bordo, anello a
+// due corsie attorno. Le nostre corsie la sfiorano a destra; il traffico a -600
+// passa libero (bordo dell'isola a -850).
+constexpr f32 ISOLA_DAL_BORDO = 1000.0f;
+constexpr f32 ISOLA_R = 1350.0f;
+constexpr f32 ANELLO = 1100.0f;
+constexpr f32 META_AUTO = 120.0f;
 constexpr f32 INIZIO_LIBERO_Z = 3000.0f; // griglia di partenza
 
 f32 numero(const JsonObject& o, const char* k, f32 def) {
@@ -137,13 +143,13 @@ void Game::preparaViale(const std::string& livelloId) {
     lampioniZ_.clear();
     if (viale_.lampioniOgni > 0.0f)
         for (f32 z = viale_.lampioniOgni * 0.5f; z < giro; z += viale_.lampioniOgni) {
-            if (!libero(z) || vicinoIsola(z, 2500.0f)) continue;
+            if (!libero(z) || vicinoIsola(z, ISOLA_R + ANELLO + 600.0f)) continue;
             metti(LAMPIONE, xSpart - extra(z), z, H_LAMPIONE);
             lampioniZ_.push_back(z);
         }
     // Alberi misti dello spartitraffico (non a metronomo), qualche cespuglio.
     for (f32 z = INIZIO_LIBERO_Z; z < giro; z += viale_.alberiOgni * (0.7f + 0.6f * caso())) {
-        if (!libero(z) || vicinoIsola(z, 2500.0f)) continue;
+        if (!libero(z) || vicinoIsola(z, ISOLA_R + ANELLO + 600.0f)) continue;
         bool vicinoLampione = false;
         for (f32 zl : lampioniZ_) if (std::fabs(zl - z) < 700.0f) vicinoLampione = true;
         if (vicinoLampione) continue;
@@ -202,22 +208,19 @@ void Game::preparaViale(const std::string& livelloId) {
         eraCitta = c;
     }
 
-    // Rotatorie: isola con alberi, cartelli blu, preavvisi a destra.
+    // Rotatorie: isola tonda con alberi misti (come lo spartitraffico), il
+    // cartello blu "passa a destra" sul davanti, preavvisi a destra.
     for (f32 zi : isoleZ_) {
-        const Sprite& isola = spriteViale_[ISOLA];
-        if (isola.width > 0) {
-            SpriteInstance o;
-            o.worldZ = zi;
-            o.worldX = 0.0f;
-            o.scale = ISOLA_LARGA / ((f32)isola.width * Renderer::SPRITE_WORLD_PX);
-            o.sprite = &isola;
-            lampioni_.push_back(o);
-        }
-        metti(A_SPOGLIO, -60.0f, zi + 260.0f, H_ALBERO * 1.05f);
-        metti(SEMPREVERDE, 220.0f, zi + 120.0f, H_SEMPREVERDE * 0.8f);
-        metti(A_SPOGLIO_B, -260.0f, zi + 40.0f, H_ALBERO * 0.8f);
-        metti(FRECCIA, -300.0f, zi - 340.0f, H_FRECCIA_BLU);
-        metti(FRECCIA, 300.0f, zi - 340.0f, H_FRECCIA_BLU);
+        const f32 xi = -(meta + extra(zi)) - ISOLA_DAL_BORDO;
+        const f32 r = ISOLA_R;
+        metti(A_SPOGLIO, xi + r * 0.05f, zi + r * 0.15f, H_ALBERO * 1.15f);
+        metti(SEMPREVERDE, xi - r * 0.45f, zi - r * 0.10f, H_SEMPREVERDE);
+        metti(A_FOGLIE, xi + r * 0.40f, zi + r * 0.45f, H_ALBERO * 0.95f);
+        metti(A_SPOGLIO_B, xi - r * 0.30f, zi + r * 0.55f, H_ALBERO * 0.9f);
+        metti(CESPUGLIO, xi + r * 0.30f, zi - r * 0.62f, H_CESPUGLIO);
+        metti(CESPUGLIO, xi - r * 0.15f, zi - r * 0.70f, H_CESPUGLIO * 0.9f);
+        metti(FRECCIA, xi + r * 0.62f, zi - r * 0.68f, H_FRECCIA_BLU * 1.8f);
+        metti(LAMPIONE, xi - r * 0.05f, zi - r * 0.35f, H_LAMPIONE * 1.1f);
         metti(TRIANGOLO, meta + 520.0f, zi - 9000.0f, H_CARTELLO * 1.1f);
         metti(CART_ROT, meta + 560.0f, zi - 5200.0f, H_CARTELLO * 1.3f);
         metti(CART_ROT, -meta - 420.0f, zi - 5200.0f, H_CARTELLO * 1.3f);
@@ -232,17 +235,26 @@ void Game::preparaViale(const std::string& livelloId) {
 
 bool Game::toccaIsola() const {
     // Isola della rotatoria: ostacolo vero (Andrea 19/12: niente urti
-    // invisibili ne' oggetti attraversati). Stessa finestra degli urti con le
-    // auto, allargata della profondita' dell'isola.
-    if (isoleZ_.empty() || std::fabs(player_.x) >= ISOLA_URTO_X) return false;
+    // invisibili ne' oggetti attraversati). L'auto copre a schermo da
+    // URTO_Z_MIN a URTO_Z_MAX davanti alla telecamera: si prende il punto
+    // dell'isola piu' largo in quel tratto.
+    return isolaBordoDestro() > -1e8f;
+}
+
+f32 Game::isolaBordoDestro() const {
     const f32 giro = (f32)road_.totalLength();
-    if (giro <= 0.0f) return false;
+    if (isoleZ_.empty() || giro <= 0.0f) return -1e9f;
     for (f32 z : isoleZ_) {
         f32 dz = std::fmod(z - road_.playerZ, giro);
         if (dz < 0.0f) dz += giro;
-        if (dz > URTO_Z_MIN - ISOLA_URTO_Z && dz < URTO_Z_MAX + ISOLA_URTO_Z) return true;
+        const f32 d = std::max(0.0f, std::max(URTO_Z_MIN - dz, dz - URTO_Z_MAX));
+        if (d >= ISOLA_R) continue;
+        const f32 meta = Road::ROAD_HALF_WORLD;
+        const f32 xi = -(meta + (road_.larghezzaAt(z) - 1.0f) * meta) - ISOLA_DAL_BORDO;
+        const f32 h = std::sqrt(ISOLA_R * ISOLA_R - d * d);
+        if (player_.x - META_AUTO < xi + h && player_.x + META_AUTO > xi - h) return xi + h;
     }
-    return false;
+    return -1e9f;
 }
 
 void Game::aggiornaViale() {
@@ -251,10 +263,11 @@ void Game::aggiornaViale() {
     const bool tocca = toccaIsola() && !playerFlipping_ && !arrivo_;
     if (tocca && !isolaToccata_) {
         ++urtiGara_;
-        const i32 lato = player_.x >= 0.0f ? 1 : -1;
-        segnaBotta(-lato);
+        // Si rimbalza sempre a destra, nella nostra corsia (l'isola sta a sinistra).
+        const f32 bordoIsola = isolaBordoDestro();
+        segnaBotta(-1);
         player_.speed *= 0.85f;
-        player_.x = (f32)lato * (ISOLA_URTO_X + 40.0f);
+        player_.x = bordoIsola + META_AUTO + 60.0f;
         urtoTraffico_ = true;
         urtoEffettoDurataS_ = 0.55f;
         urtoEffettoS_ = urtoEffettoDurataS_;
@@ -272,6 +285,9 @@ void Game::disegnaFondoViale() {
     v.isoleZ = isoleZ_.data();
     v.nIsole = (i32)isoleZ_.size();
     v.zFine = road_.bivioAttivo() ? road_.bivioInizioZ() : (f32)road_.totalLength();
+    v.isolaDalBordo = ISOLA_DAL_BORDO;
+    v.isolaR = ISOLA_R;
+    v.anello = ANELLO;
     ren_.disegnaFondoViale(v);
 }
 

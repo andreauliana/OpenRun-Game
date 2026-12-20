@@ -376,7 +376,19 @@ private:
     std::vector<u32> fotoShow_, fotoDopo_, stratoAuto_;
     std::vector<SpriteInstance> autoStrato_;
     void disegnaUfo();
-    void disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 progresso);
+    void disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 k, i32 gx, i32 gy);
+    // Andrea 20/12: l'UFO rapisce uno del pubblico vero (gruppi agli incroci o
+    // all'arrivo), non uno spettatore a caso. Il bersaglio si sceglie all'inizio
+    // durante il passaggio; senza pubblico davanti il passaggio e' normale.
+    struct BersaglioUfo {
+        bool trovato = false, attivo = false, fatto = false, preso = false;
+        f32 t0 = 0.0f;                       // ufoGaraS_ all'inizio del rapimento
+        f32 x = 0.0f, z = 0.0f, alto = 0.0f; // worldX, worldZ, altezza in unita' mondo
+        i32 presaX = 0, presaY = 0;          // punto a schermo dove viene preso
+    };
+    BersaglioUfo ufoBersaglio_;
+    bool cercaBersaglioUfo();
+    bool puntoBersaglioUfo(i32& gx, i32& gy) const;
     bool ufoRapisce_ = false;         // chiave ufo_rapisce (19/12): raggio traente sul pubblico
     gameplay::Ufo ufoVisivo_;         // UFO da vedere: segue solo gli show disegnati
     f32 ufoGaraS_ = 0.0f;             // secondi di gara per l'UFO (da init)
@@ -386,7 +398,10 @@ private:
     static constexpr f32 UFO_FUGA_ACCEL = 2400.0f; // px/s^2 verso sinistra in fuga
     static constexpr f32 UFO_FUGA_SALITA = 60.0f;  // px/s verso l'alto in fuga
     // ufo_rapisce: tratto del passaggio in cui rapisce e quanto scende.
-    static constexpr f32 RAPIMENTO_INIZIO = 0.38f, RAPIMENTO_FINE = 0.62f;
+    // Andrea 20/12: parte quando c'e' pubblico davanti, fra CERCA_DA e CERCA_A
+    // del passaggio, e dura RAPIMENTO_S (come il tratto fisso di prima).
+    static constexpr f32 RAPIMENTO_CERCA_DA = 0.12f, RAPIMENTO_CERCA_A = 0.70f;
+    static constexpr f32 RAPIMENTO_S = 1.3f;
     static constexpr f32 UFO_PICCHIATA_PX = 22.0f;
     void preparaPersonaggiFumetti();
     bool disegnaShowPersonaggi();     // true se ha disegnato uno show
@@ -758,6 +773,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     void leggiViale(const JsonValue* radice);
     void preparaViale(const std::string& livelloId); // dopo il paesaggio, prima di ordinaSpriteFissi
     bool toccaIsola() const;
+    f32 isolaBordoDestro() const; // bordo destro dell'isola toccata, -1e9 se nessuna
     void aggiornaViale();
     void disegnaFondoViale();                // dopo la strada, prima degli sprite
     const Tappa* trovaTappa(const std::string& id) const;
