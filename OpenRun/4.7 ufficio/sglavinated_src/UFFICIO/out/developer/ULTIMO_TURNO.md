@@ -1,10 +1,8 @@
 # ULTIMO TURNO developer
-- Blocco V49 | Passo V7 "Resa di tutto il V49" (18/12/2026 14:18)
-- File cambiati: nessun sorgente/dato di gioco; `motore_nuovo/dati/config.json` acceso (6 chiavi V49) per la misura e ripristinato spento. Output generati in `UFFICIO/Officina/Test area/v49_resa/`.
-- Comando: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v49_resa/spenta" 5` -> exit 0
-- Comando: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v49_resa/accesa" 5` -> exit 0
-- Comandi: 3 run singole lv_04 (2 accese, 1 spenta) -> exit 0
-- p99 ms (spenta -> accesa): lv_01 0.93->0.98, lv_02 0.91->0.92, lv_03 0.94->0.96, lv_04 1.00->1.23, lv_05 0.95->0.96, lv_06 0.91->1.00, gara 1.05->1.00.
-- lv_04 ripetuto: accesa 1.05/1.03 vs spenta 0.99 = +0.04-0.06 (la run 1.23 era jitter). Tutti gli scarti entro il tetto +0.10: nessuna chiave da alleggerire.
-- Caricamenti sul Mac (log CARICAMENTO): max livello 6.5 ms, init 18.4 ms, gara 16.9 ms - nessuno sopra 1 s, nessuna lettura doppia da togliere.
-- Gate non eseguito in questo turno.
+- Blocco V49 | Passo: nessun passo mio non fatto (lista developer completa) -> gate di verifica (20/12/2026 03:58).
+- File cambiati: nessuno di codice/test/dati; solo output generati del gate in `UFFICIO/Officina/build` e `UFFICIO/Officina/Test area`.
+- Comando: `sh UFFICIO/Officina/TOOL/gate_t1.sh` -> exit 0 (ultima riga del gate: GATE T1: TUTTO OK).
+- Gate: 6/6 GATE PERCORSO OK (fuori strada 0 frame); GARA OK replay IDENTICO su SS/SD/DS/DD (pos 2/5/2/1); accelerazione, ribaltamento, sterzo, curve, frequenza 60/50 Hz, screenshot P1 OK.
+- Resa: smoke ms/frame medio 0.606-0.702, max 2.772-3.449 (frame 0), limite 20; CARICAMENTO livello max 14.9 ms (lv_05), init max 31.0 ms.
+- Log: `UFFICIO/Officina/Test area/gate_t1.log` (28230 byte, 20/12 03:58).
+- Junior `REVIEW_V49.md`: V1-V8 POSITIVE; ctest 36/36 alle 03:40. GRAFICA, pose/auto giocatore e REGOLA BLOCCATA intoccati.

@@ -1,10 +1,12 @@
-# REVIEW V49 — @developer-junior (aggiornata 19/12/2026 01:44, HEAD 598fbec)
+# REVIEW V49 — @developer-junior (aggiornata 20/12/2026 turno 6, HEAD 22cf68c)
 
 ## J1 (ctest completo)
 - 18/12 09:10: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 — ctest -j1 30/30 PASSED (161.82 s).
 - 18/12 17:08: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 su HEAD 8bc5923 — ctest -j1 34/34 PASSED (172.89 s), 0 rossi (core_pari 5.91 s).
 - 18/12 17:33: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 dopo la modifica a `prova_gate.cpp` delle 17:26 (`prova_gate` ricompilato dal wrapper) — ctest -j1 34/34 PASSED (169.84 s), 0 rossi (core_pari 5.78 s).
 - 19/12 01:18: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 su HEAD 598fbec (primo turno del 19/12) — ctest -j1 34/34 PASSED (170.02 s), 0 rossi (core_pari 5.75 s).
+- 19/12 16:01: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 su HEAD 22cf68c (10+ commit di Claude da 598fbec: personaggi, V50) — ctest -j1 34/34 PASSED (183.78 s), 0 rossi (core_pari 5.72 s). `salvataggi/giocatore.json` cambiato dai test: normale, non toccato.
+- 20/12 03:40 turno 6 (primo turno del 20/12): `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 su HEAD 22cf68c, con la registrazione in CMakeLists del @developer del 20/12 03:40 (non committata, `git diff` verificato: solo blocco finale additivo per i due test) — ctest -j1 36/36 PASSED (175.27 s), 0 rossi (core_pari 5.71 s, curva_pulita Passed 0.01 s, carattere_rivali Passed 0.00 s); gate_t1 non eseguito in questo turno. `salvataggi/giocatore.json` cambiato dai test: normale, non toccato.
 
 ## J2 (review passi dev; commit 5c140d5 salvo nota)
 - V1 `pausa_menu` POSITIVA (16:01): `prova_gate .../review2_v49_pausa lv_01_neon pausa` exit 0 (menu in 14/120 frame); gara spenta IDENTICO; misure dev accesa/spenta max +0.07 ms.
@@ -27,5 +29,6 @@
 - 18/12 18:12: `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 GATE T1: TUTTO OK (6/6 GATE PERCORSO OK, GATE GARA OK replay IDENTICO su SS/SD/DS/DD, smoke ms/frame medio 0.609-0.710 max 2.902-3.085 al frame 0, limite 20, GATE FREQUENZA 60/50 Hz OK, GATE SCREENSHOT P1 OK) dopo la mia modifica a prova_gate.cpp del 17:26.
 - 18/12 19:25: `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 GATE T1: TUTTO OK su HEAD 598fbec (dopo i commit src V50 08cb5d9 e sprite personaggi c729238): 6/6 GATE PERCORSO OK, GATE GARA OK replay IDENTICO su SS/SD/DS/DD, smoke ms/frame medio 0.649-0.758 max 2.716-3.466 al frame 0 (limite 20), GATE FREQUENZA 60/50 Hz OK, GATE SCREENSHOT P1 OK.
 - 19/12 01:43: `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 GATE T1: TUTTO OK su HEAD 598fbec (dopo la mia modifica a prova_gate.cpp delle 01:35, modo nuovo `carattere_gara`): 6/6 GATE PERCORSO OK, GATE GARA OK replay IDENTICO su SS/SD/DS/DD (pos 2/5/2/1), smoke ms/frame medio 0.613-0.705 max 2.773-3.985 al frame 0 (limite 20), GATE FREQUENZA 60/50 Hz OK, GATE SCREENSHOT P1 OK.
+- 19/12 16:01: `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 GATE T1: TUTTO OK su HEAD 22cf68c: 6/6 GATE PERCORSO OK, GATE GARA OK replay IDENTICO su SS/SD/DS/DD (pos 2/5/2/1), smoke ms/frame medio 0.603-0.699 max 2.776-3.186 al frame 0 (limite 20), GATE FREQUENZA 60/50 Hz OK, GATE SCREENSHOT P1 OK.
 - J2: nessuna consegna dev nuova dopo 5c140d5 (HEAD 598fbec, ULTIMO_TURNO dev fermo a V7 14:18; diario dev 01:25: lista V1-V8 completa, in attesa di J1-J4); V2 chiusa POSITIVA con i numeri in gara misurati da me il 19/12.
-- `motore_nuovo/test/prova_curva_pulita.cpp` (unit test standalone, non registrato in ctest): la registrazione in CMakeLists spetta al @developer; le stesse verifiche ci sono gia' nel modo `curva_pulita` di prova_gate. `motore_nuovo/test/prova_carattere_rivali.cpp` (non registrata): dal 18:45 le sue verifiche girano nel modo `carattere` di prova_gate (gia' nel gate). Compilarli a mano non e' possibile al mio ruolo (shell `clang++ ...` negata dai permessi: solo i wrapper di build/test sono consentiti).
+- `prova_curva_pulita.cpp` / `prova_carattere_rivali.cpp`: CHIUSO il 20/12 — registrate in ctest dal @developer (03:40, blocco finale in `motore_nuovo/CMakeLists.txt` con EXISTS/BUILD_TESTING e `add_dependencies` da `prova_gate`; diff verificato, nessun codice di gioco toccato) e verificate da me nel J1 del 20/12 (ctest 36/36, entrambi Passed). Prima giravano solo come modi `curva_pulita`/`carattere` di `prova_gate`.

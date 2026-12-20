@@ -1,28 +1,27 @@
-# Riepilogo mattina — 2026-12-14 (Capo, V48)
+# Riepilogo mattina — OpenRun 4.7 (V49)
+
+Data: 2026-12-20 (capo, sintesi da STATO_CORRENTE/REGISTRO/ANDREA_REVIEW/handoff)
 
 ## Cosa e' stato fatto (per blocco/agente)
-- **V48 (Pi 400/RetroPie/60fps, unico blocco attivo):** base tenuta; ctest -j1 28/28 e 37.800 frame identici al 01/12 (verifica Claude 13/12, main 5e2e5cd). 60 Hz solo.
-- **@developer (14/12 09:04):** verifica post-merge V49 (HEAD 19b5834). `gate_t1.sh` exit 0 (6/6, gara 4/4, replay IDENTICO, screenshot P1 OK). W1/W3/W4 dichiarati chiusi; W2 fermo (manca misura Pi 400). Nessuna modifica codice/test/dati.
-- **@developer-junior (14/12 19:25):** WJ2 fino a PR #154/#155 (HEAD a64a3f1) POS 0 bloccanti; `gate_t1.sh` exit 0; backlog WJ2 chiuso (14/12 08:40). WJ1/WJ3 fatti in precedenza.
-- **@grafico (14/12 09:44):** WG2 fermo, nessun PNG Andrea da convertire. `vg3_controllo.py` exit 0 (contenuto diverso 0, 79 pari, 0 non catalogati noti; 5 pose mancanti Andrea). WG1 fatto.
-- **@capo:** coordinamento; 0 CP chiudibili (manca gate+review indipendente per nuovi CP). CP-008 CHIUSO (01/12). D20 B registrata chiusa.
+- **V48 [x]** chiuso da Andrea 17/12. **V49 [~]** attivo (pausa/menu, rivali con carattere, gioco, tempi, resa). Base legacy 08/11, drawPlayerCar/pose REGOLA BLOCCATA, solo 60 Hz.
+- **@developer (V1-V8):** V1 pausa_menu, V2 carattere_rivali, V3 tempi, V4 curva_pulita, V5 guida_leggibile, V6 cielo_musica, V7 misura_pi, V8 foto scene. 20/12 03:40: registrati in CMake `prova_curva_pulita` e `prova_carattere_rivali` (nessun codice gioco). Gate T1 20/12 03:58 exit 0 (6/6 percorso+gara+freq, replay IDENTICO, smoke 0.606-0.702 ms max 3.449, caricamento max 14.9 ms). ctest 36/36 exit 0.
+- **@developer-junior (J1-J4):** J1 ctest 36/36 exit 0 (20/12 03:40, HEAD 22cf68c). J2 review V1-V8 POSITIVE (V2/V4 avevano rilievi poi risolti; V2 POS 19/12 con carattere_gara 3 gare). J3 core_pari PASS. J4 libretro Mac exit 0; Pi provato da GitHub. Nessun passo nuovo da revisionare.
+- **@grafico (G1-G6):** G1 inventario, G2 proposte (palazzi tenuti da Andrea), G3 ottimizzazioni (lettura), G4 conversioni PNG→raw fatte, G5 tolto. G6 prove_2: albero/cespuglio/ciuffo fatti (18/12 16:46, exit 0), **resta bidone**. Nessuna modifica a GRAFICA/ o catalogo; proposte non approvate.
+- **@capo:** coordinamento/registri; nessun CP chiudibile. CHK6 auto 03:30 gate_t1 exit 0 (non peer, non in dossier come review indipendente).
 
 ## Cosa non funziona / blocchi
-- **Pi 400 non misurato:** W2 e gate V48 (p99<=12ms su Pi) non chiudibili; limite prova macOS/headless. `../pi/` fuori perimetro (solo lettura se esiste).
-- **Prove non ripetibili nel repo:** W3 ha un frame lv_02 22,66ms (soglia 16,7) non ripetuto; W4 solo nel diario; `Test area/gate_t1.log` fuori da git (segnalati 13/12, non modificati).
-- **CP-002/003/004 APERTI:** nessuna review indipendente/chiusura registrata; non chiudibili.
-- **Nessun passo dev nuovo da revisionare:** jr in attesa; dev fermo senza misura Pi reale.
-- **CHK SCAMBIO_RECENTE:** controlli automatici, non peer review.
+- **Nessun bug aperto confermato.** V9 (scenografia) tolto da Andrea 18/12: non rimettere.
+- **CP-002/003/004 APERTI** (storici); nessun CP con gate+review indipendente registrata → nessuna chiusura.
+- **Pi 400 misure assenti** (solo Mac/headless). CMakeLists con 2 test nuovi non committato (nota, non blocco).
+- Limite prova: macOS/headless; `../pi/` fuori sglavinated_src.
 
-## Decisioni aperte in ANDREA_REVIEW.md (le 3 piu' importanti)
-- **§7 = "Nessuna aperta".** D20 (drawPlayerCar ottimizzazioni) e' **CHIUSA** (27/11, risposta Andrea: B, si tengono; drawPlayerCar/pose restano REGOLA BLOCCATA).
-- **D21 (DEFAULT A, non confermato da Andrea):** residui vg3 (contenuto diverso/PNG non catalogati noti). Capo non edita ANDREA_REVIEW; proseguire con DEFAULT A finche' Andrea non risponde.
-- **Q-V48-WG1 (DEFAULT B, da trascrivere in ANDREA_REVIEW da Andrea/Claude):** 2 `vg3_converti_*` one-off da lasciare fermi o fondere. Proseguire con DEFAULT B.
-- **Dipendenza decisionale pratica (blocco):** misura Pi 400 di Andrea (`misure_pi400/<data>/riepilogo.txt` o `../pi/`) necessaria per chiudere W2/gate V48.
+## Decisioni aperte in ANDREA_REVIEW.md (3 piu' importanti)
+- **Sez.7: "Nessuna aperta".** D20 chiusa (B, tenere ottimizzazioni drawPlayerCar) — non riaprire.
+- **D21 (V48, default usato):** NON confermata in ANDREA_REVIEW; STATO_CORRENTE segna "DEFAULT A non confermato (si prosegue)". Serve conferma/chiusura esplicita di Andrea se vuole formalizzarla.
+- **Q-WG1 (default B):** non confermata (nota STATO_CORRENTE). Serve solo conferma formale, nessun impatto sul codice.
 
 ## Prossimo passo consigliato
-1. **Andrea:** eseguire misura su Pi 400 (`../pi/`/RetroPie) e fornire `riepilogo.txt`; confermare/chiudere D21 e Q-V48-WG1 in ANDREA_REVIEW.
-2. **@developer:** restare FERMO; al dato Pi, un solo hotspot reale da `misura_pi` con confronto prima/dopo (no micro-ottimizzazioni, no drawPlayerCar/pose).
-3. **@developer-junior:** WJ2 solo sul prossimo passo dev reale (rebuild + prova dedicata + riga in REVIEW_V48).
-4. **@grafico:** WG2 fermo salvo PNG nuovo di Andrea.
-5. **@capo:** nessun CP chiudibile ora; aprire/avanzare CP solo con gate+review indipendente registrata. | Stato V48: APERTO.
+1. @grafico: completare G6 bidone (un oggetto per turno) se Andrea vuole altre prove; altrimenti fermo.
+2. @developer/@junior: nessun passo V49 residuo; solo se nasce un blocco nuovo o una correzione richiesta da Andrea/review. Se serve, commit CMakeLists (decisione dev/fuori capo).
+3. @capo: non aprire/chiudere CP senza gate+review indipendente in dossier; quando Andrea decide su proposte G6/palazzi, registrare esito e aggiornare checkpoint/stato.
+4. Prima di qualunque chiusura V49: gate_t1 + review indipendente fresca registrate nello stesso dossier.
