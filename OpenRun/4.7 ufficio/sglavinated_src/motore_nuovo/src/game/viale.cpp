@@ -31,7 +31,8 @@ constexpr f32 H_ALBERO = 2700.0f;
 constexpr f32 H_SEMPREVERDE = 1700.0f;
 constexpr f32 H_CESPUGLIO = 520.0f;
 constexpr f32 H_LAMPIONE = 3300.0f;
-constexpr f32 H_SIEPE = 1300.0f; // Andrea 20/12, foto: siepe piu' alta, oltre una fascia d'erba
+constexpr f32 H_SIEPE = 800.0f; // Andrea 20/12: arbusti tondi oltre una fascia d'erba
+constexpr f32 H_DISTRIBUTORE = 2300.0f;
 constexpr f32 H_CASA = 2600.0f;
 constexpr f32 H_CONDOMINIO = 2900.0f;
 constexpr f32 H_CAPANNONE = 2200.0f;
@@ -85,19 +86,18 @@ void Game::preparaViale(const std::string& livelloId) {
     const char* nomi[VIALE_SPRITE] = {
         "albero_spoglio_a", "albero_spoglio_b", "albero_foglie", "sempreverde", "cespuglio_rosso",
         "lampione_y", "siepe", "casa_colonica", "condominio", "capannone", "cartello_rotatoria",
-        "triangolo_rotatoria", "cartello_udine", "isola_rotatoria", "freccia_blu", "pannello"};
+        "triangolo_rotatoria", "cartello_udine", "isola_rotatoria", "freccia_blu", "pannello", "distributore"};
     for (i32 i = 0; i < VIALE_SPRITE; ++i)
         spriteViale_[i] = caricaSpriteRaw(percorsoDati("motore_nuovo/dati/sprite_raw/scenari/" + livelloId +
                                                        "/viale_" + nomi[i] + ".sglraw"));
     enum { A_SPOGLIO, A_SPOGLIO_B, A_FOGLIE, SEMPREVERDE, CESPUGLIO, LAMPIONE, SIEPE, CASA, CONDOMINIO,
-           CAPANNONE, CART_ROT, TRIANGOLO, UDINE, ISOLA, FRECCIA, PANNELLO };
+           CAPANNONE, CART_ROT, TRIANGOLO, UDINE, ISOLA, FRECCIA, PANNELLO, DISTRIBUTORE };
 
     const f32 meta = Road::ROAD_HALF_WORLD;
     const f32 xSpart = -(meta + viale_.spartitraffico * 0.5f);              // centro dello spartitraffico
     const f32 oltre = viale_.spartitraffico + viale_.opposta;               // quanto si sposta la sinistra
     const f32 giro = (f32)road_.totalLength();
     const f32 fine = road_.bivioAttivo() ? road_.bivioInizioZ() : giro; // il bivio resta com'e'
-    for (f32 f : viale_.rotatorie) isoleZ_.push_back(std::round(f * giro / Road::SEG_LEN) * Road::SEG_LEN);
     auto vicinoIsola = [&](f32 z, f32 d) {
         for (f32 zi : isoleZ_) if (std::fabs(z - zi) < d) return true;
         return false;
@@ -108,6 +108,24 @@ void Game::preparaViale(const std::string& livelloId) {
     };
     auto extra = [&](f32 z) { return (road_.larghezzaAt(z) - 1.0f) * meta; };
     auto citta = [&](f32 z) { return zonaPaesaggioAt(z) == Zona::Citta; };
+    // Rotatorie fuori dal tratto in citta' e da incroci e gallerie (Andrea
+    // 20/12: due di seguito dopo un tratto lungo): se cade li', si sposta
+    // avanti; fra due rotatorie almeno MIN_FRA_ISOLE.
+    {
+        constexpr f32 MIN_FRA_ISOLE = 30000.0f, MARGINE = 4000.0f;
+        auto adatta = [&](f32 z) {
+            for (f32 d = -MARGINE; d <= MARGINE; d += 1000.0f)
+                if (citta(z + d) || road_.galleriaAt(z + d) || std::fabs(road_.incrocioD(z + d)) < Road::INCROCIO_ZONA + 1500.0f)
+                    return false;
+            return true;
+        };
+        f32 ultima = -1e9f;
+        for (f32 f : viale_.rotatorie) {
+            f32 z = std::max(std::round(f * giro / Road::SEG_LEN) * Road::SEG_LEN, ultima + MIN_FRA_ISOLE);
+            while (z < fine - 20000.0f && !adatta(z)) z += (f32)Road::SEG_LEN * 5.0f;
+            if (z < fine - 20000.0f) { isoleZ_.push_back(z); ultima = z; }
+        }
+    }
 
     // Il paesaggio psichedelico lascia il posto al viale: fuori citta' via
     // tutto tranne i cartelli di curva; in citta' (e i cartelloni) la
@@ -130,6 +148,11 @@ void Game::preparaViale(const std::string& livelloId) {
         SpriteInstance o;
         o.worldZ = z;
         o.worldX = x;
+        // Andrea 20/12: anche le case del viale con la parete laterale
+        // (chiave palazzi_profondi, come i palazzi del paesaggio).
+        o.palazzo = tipo == CASA || tipo == CONDOMINIO || tipo == CAPANNONE;
+        o.scale = scalaPer(s, altezza);
+        if (o.palazzo) o.profondita = 0.55f * (f32)s.width * Renderer::SPRITE_WORLD_PX * o.scale;
         o.scale = scalaPer(s, altezza);
         o.sprite = &s;
         lampioni_.push_back(o);
@@ -167,13 +190,22 @@ void Game::preparaViale(const std::string& livelloId) {
     const f32 mSiepe = metaLarga(SIEPE, H_SIEPE);
     f32 z = INIZIO_LIBERO_Z;
     bool siepe = true;
+    i32 distributori = 0;
     while (z < fine) {
         const f32 lungo = siepe ? 14000.0f + 22000.0f * caso() : 10000.0f + 16000.0f * caso();
         const f32 zFine = std::min(fine, z + lungo);
         if (siepe) {
-            for (f32 zz = z; zz < zFine; zz += 650.0f)
-                if (libero(zz) && !citta(zz) && !vicinoIsola(zz, 1500.0f))
-                    metti(SIEPE, meta + extra(zz) + 900.0f + mSiepe + 60.0f * caso(), zz, H_SIEPE * (0.9f + 0.2f * caso()));
+            // Andrea 20/12: arbusti bassi e misti (non blocchi alti che coprono
+            // le case), su due file: una vicina alla strada e una piu' in fondo.
+            for (f32 zz = z; zz < zFine; zz += 650.0f) {
+                if (!libero(zz) || citta(zz) || vicinoIsola(zz, 1500.0f)) continue;
+                const f32 k = caso();
+                const f32 x0 = meta + extra(zz) + 900.0f;
+                if (k < 0.62f) metti(SIEPE, x0 + mSiepe + 120.0f * caso(), zz, H_SIEPE * (0.7f + 0.5f * caso()));
+                else if (k < 0.82f) metti(CESPUGLIO, x0 + 300.0f + 400.0f * caso(), zz, H_CESPUGLIO * (1.0f + 0.6f * caso()));
+                else if (k < 0.92f) metti(SEMPREVERDE, x0 + 500.0f + 600.0f * caso(), zz, H_SEMPREVERDE * (0.55f + 0.3f * caso()));
+                if (caso() < 0.22f) metti(SIEPE, x0 + 2600.0f + mSiepe + 1500.0f * caso(), zz + 300.0f, H_SIEPE * (0.6f + 0.4f * caso()));
+            }
         } else {
             // Campo aperto: una casa o un capannone lontani, un pannello o un cartello.
             const f32 zc = z + lungo * (0.3f + 0.4f * caso());
@@ -189,11 +221,19 @@ void Game::preparaViale(const std::string& livelloId) {
                     if (libero(z2)) metti(t2, meta + extra(z2) + 3600.0f + metaLarga(t2, a2) + 2500.0f * caso(), z2, a2);
                 }
             }
+            // Distributore di benzina vicino alla strada (al massimo due per tappa).
+            const f32 zd = z + lungo * 0.12f;
+            bool distributoreQui = false;
+            if (distributori < 2 && libero(zd) && !citta(zd) && caso() < 0.55f) {
+                metti(DISTRIBUTORE, meta + extra(zd) + 900.0f + metaLarga(DISTRIBUTORE, H_DISTRIBUTORE), zd, H_DISTRIBUTORE);
+                ++distributori;
+                distributoreQui = true;
+            }
             const f32 zp = z + 1500.0f;
             if (libero(zp) && !citta(zp) && caso() < 0.6f)
                 metti(PANNELLO, meta + extra(zp) + 520.0f, zp, H_PANNELLO);
             for (f32 zz = z; zz < zFine; zz += 900.0f)
-                if (libero(zz) && caso() < 0.18f)
+                if (libero(zz) && caso() < 0.18f && !(distributoreQui && std::fabs(zz - zd) < 3000.0f))
                     metti(CESPUGLIO, meta + extra(zz) + 600.0f + 1200.0f * caso(), zz, H_CESPUGLIO);
         }
         z = zFine;
@@ -225,6 +265,10 @@ void Game::preparaViale(const std::string& livelloId) {
         metti(CART_ROT, meta + 560.0f, zi - 5200.0f, H_CARTELLO * 1.3f);
         metti(CART_ROT, -meta - 420.0f, zi - 5200.0f, H_CARTELLO * 1.3f);
         metti(LAMPIONE, meta + 700.0f, zi - 900.0f, H_LAMPIONE * 1.15f);
+        // Andrea 20/12: edifici attorno alla rotatoria (a destra e oltre l'opposta).
+        metti(CONDOMINIO, meta + 2300.0f + metaLarga(CONDOMINIO, H_CONDOMINIO), zi + 600.0f, H_CONDOMINIO);
+        metti(CASA, meta + 2600.0f + metaLarga(CASA, H_CASA), zi - 3200.0f, H_CASA);
+        metti(CAPANNONE, -meta - oltre - 1800.0f - metaLarga(CAPANNONE, H_CAPANNONE), zi + 1400.0f, H_CAPANNONE);
     }
 
     std::stable_sort(lampioni_.begin(), lampioni_.end(),

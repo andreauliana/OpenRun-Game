@@ -768,7 +768,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
         f32 alberiOgni = 2400.0f, lampioniOgni = 8000.0f;
         std::vector<f32> rotatorie;          // frazioni della tappa
     };
-    static constexpr i32 VIALE_SPRITE = 16;
+    static constexpr i32 VIALE_SPRITE = 17;
     Viale viale_;
     Sprite spriteViale_[VIALE_SPRITE];
     std::vector<f32> isoleZ_;               // z delle isole delle rotatorie (urti)
@@ -776,6 +776,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     void leggiViale(const JsonValue* radice);
     void preparaViale(const std::string& livelloId); // dopo il paesaggio, prima di ordinaSpriteFissi
     bool toccaIsola() const;
+    void skylineUdine(Sprite& skyline); // Andrea 20/12: alberi a meta' misura e castello
     f32 isolaBordoDestro() const; // bordo destro dell'isola toccata, -1e9 se nessuna
     void aggiornaViale();
     void disegnaFondoViale();                // dopo la strada, prima degli sprite

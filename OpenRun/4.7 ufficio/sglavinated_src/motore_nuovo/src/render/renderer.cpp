@@ -3289,7 +3289,7 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
             // La parete si ordina al suo capo lontano: copre i palazzi piu'
             // lontani ma resta sotto lampioni e oggetti fra facciata e retro.
             if (pareti && sprites[i].palazzo && sprites[i].sprite)
-                spriteOrd_[nVis++] = {z + PROFONDITA_PALAZZO, -1 - i};
+                spriteOrd_[nVis++] = {z + profonditaPalazzo(sprites[i]), -1 - i};
         }
     }
     // V50 (18/12, Andrea: "elementi che sfarfallano e si trapassano" nelle gare
@@ -3324,7 +3324,7 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
     for (i32 k = 0; k < nVis; ++k) {
         const auto& o = spriteOrd_[k];
         if (o.second < 0) { // parete laterale di un palazzo (palazzi_profondi)
-            drawFiancoPalazzo(sprites[-1 - o.second], o.first - PROFONDITA_PALAZZO);
+            drawFiancoPalazzo(sprites[-1 - o.second], o.first - profonditaPalazzo(sprites[-1 - o.second]));
             continue;
         }
         const auto& s = sprites[o.second];
@@ -3414,7 +3414,8 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
     };
     const size_t seg = primo(zRel);
     if (seg >= projs_.size() || projs_[seg].screenY < 0.0f) return;
-    const f32 zF = zRel + PROFONDITA_PALAZZO;
+    const f32 profondita = profonditaPalazzo(s);
+    const f32 zF = zRel + profondita;
     const size_t j = primo(zF);
     if (j >= projs_.size()) return; // spigolo lontano oltre la vista
     const f32 proj = Road::DEPTH / zRel * (f32)Framebuffer::WIDTH * 0.5f;
@@ -3437,7 +3438,7 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
     // Distanza laterale della parete dalla telecamera (unita' mondo), per la luce.
     const f32 latoMondo = std::max(1.0f, std::abs(projs_[seg].worldX + xe));
     // Colonne di facciata che coprono la profondita' della parete.
-    const f32 texProf = std::min((f32)sp->width, PROFONDITA_PALAZZO / (SPRITE_WORLD_PX * s.scale));
+    const f32 texProf = std::min((f32)sp->width, profondita / (SPRITE_WORLD_PX * s.scale));
     const bool palettePropria = !sp->palette.empty();
     const i32 nPal = (i32)sp->palette.size();
     const u32* palRaw = pal_.dati();
@@ -3450,7 +3451,7 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
     for (i32 x = xa; x <= xb; ++x) {
         const f32 t = std::clamp(((f32)x + 0.5f - xN) / dx, 0.0f, 1.0f);
         const f32 z = 1.0f / (invN + (invF - invN) * t);
-        const f32 prof = (z - zRel) / PROFONDITA_PALAZZO; // 0 facciata .. 1 retro
+        const f32 prof = (z - zRel) / profondita; // 0 facciata .. 1 retro
         i32 tx = (i32)(prof * texProf);
         tx = std::clamp(tx, 0, sp->width - 1);
         if (lato < 0.0f) tx = sp->width - 1 - tx; // palazzo a sinistra: spigolo destro
