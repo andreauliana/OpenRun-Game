@@ -3257,7 +3257,11 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
     // Ordina per distanza dalla telecamera decrescente (dietro prima). zRel
     // calcolato una volta per sprite (sort + draw) invece di rifare std::fmod
     // a ogni confronto e nel ciclo di disegno. spriteOrd_ riusato (zero alloc).
-    if (spriteOrd_.size() < sprites.size()) spriteOrd_.resize(sprites.size());
+    // palazzi_profondi (Andrea 20/12): ogni palazzo puo' aggiungere la sua
+    // parete laterale come voce a se' (indice negativo), quindi fino al doppio.
+    const bool pareti = palazziProfondi_ && !clipGalleria_ && !dentroGalleria_;
+    const size_t capienza = pareti ? 2 * sprites.size() : sprites.size();
+    if (spriteOrd_.size() < capienza) spriteOrd_.resize(capienza);
     const size_t nSprite = sprites.size();
     // V9 ∞ (23/11, lv_06_desktop giro 33): filtra in spriteOrd_ gli sprite
     // dietro la telecamera (zRel < Z_NEAR), che verrebbero scartati subito dopo:
@@ -3280,7 +3284,13 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
             z = std::fmod(z, totalLen);
             if (z < 0.0f) z += totalLen;
         }
-        if (z >= Road::Z_NEAR) spriteOrd_[nVis++] = {z, i};
+        if (z >= Road::Z_NEAR) {
+            spriteOrd_[nVis++] = {z, i};
+            // La parete si ordina al suo capo lontano: copre i palazzi piu'
+            // lontani ma resta sotto lampioni e oggetti fra facciata e retro.
+            if (pareti && sprites[i].palazzo && sprites[i].sprite)
+                spriteOrd_[nVis++] = {z + PROFONDITA_PALAZZO, -1 - i};
+        }
     }
     // V50 (18/12, Andrea: "elementi che sfarfallano e si trapassano" nelle gare
     // lente): a parita' di profondita' l'ordine dipende ora dalla posizione
@@ -3289,7 +3299,10 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
     std::sort(spriteOrd_.begin(), spriteOrd_.begin() + nVis,
               [&sprites](const auto& a, const auto& b) {
                   if (a.first != b.first) return a.first > b.first;
-                  return sprites[a.second].worldX < sprites[b.second].worldX;
+                  const i32 ia = a.second < 0 ? -1 - a.second : a.second;
+                  const i32 ib = b.second < 0 ? -1 - b.second : b.second;
+                  if (ia == ib) return a.second < b.second;
+                  return sprites[ia].worldX < sprites[ib].worldX;
               });
     // projs_ e' ordinato per worldZ crescente (distanza relativa alla telecamera).
     // V48 W2 (02/12, Pi 400): spriteOrd_ e' ordinato per z decrescente, quindi il
@@ -3310,6 +3323,10 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
     const u32 palRuota = pal_[14];
     for (i32 k = 0; k < nVis; ++k) {
         const auto& o = spriteOrd_[k];
+        if (o.second < 0) { // parete laterale di un palazzo (palazzi_profondi)
+            drawFiancoPalazzo(sprites[-1 - o.second], o.first - PROFONDITA_PALAZZO);
+            continue;
+        }
         const auto& s = sprites[o.second];
         const f32 zRel = o.first;
         // V9 ∞ (24/11, lv_02_atomico giro 34): qui c'era il controllo
@@ -3375,6 +3392,85 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
         }
     }
     for (i32 i = 0; i < nSegnalini; ++i) drawSegnalino(segnalini_[i]);
+}
+
+// Palazzi con profondita' (Andrea 20/12, dal video "How OutRun Faked 3D
+// Graphics": niente poligoni, solo immagini piatte messe a profondita' diverse).
+// La facciata resta lo sprite di sempre a zRel; qui si aggiunge la parete del
+// lato strada, che va dalla facciata (zRel) a zRel + PROFONDITA_PALAZZO. I due
+// spigoli verticali si proiettano con la stessa formula della strada e la
+// parete si riempie colonna per colonna: 1/z interpolato in x (prospettiva
+// giusta), base e tetto interpolati in linea retta. La trama e' la facciata
+// stessa (finestre che rientrano verso l'orizzonte), scurita come in ombra.
+// Solo fuori dalle gallerie; chiave spenta = funzione mai chiamata.
+void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
+    const Sprite* sp = s.sprite;
+    if (!sp || sp->width <= 0 || sp->height <= 0) return;
+    // Stessa base di drawSprites: primo segmento con worldZ >= z.
+    auto primo = [this](f32 z) {
+        return (size_t)(std::lower_bound(projs_.begin(), projs_.end(), z,
+                                         [](const Road::ProjectedSeg& p, f32 v) { return p.worldZ < v; }) -
+                        projs_.begin());
+    };
+    const size_t seg = primo(zRel);
+    if (seg >= projs_.size() || projs_[seg].screenY < 0.0f) return;
+    const f32 zF = zRel + PROFONDITA_PALAZZO;
+    const size_t j = primo(zF);
+    if (j >= projs_.size()) return; // spigolo lontano oltre la vista
+    const f32 proj = Road::DEPTH / zRel * (f32)Framebuffer::WIDTH * 0.5f;
+    const f32 sx = projs_[seg].screenX + proj * s.worldX;
+    const f32 sy = projs_[seg].screenY;
+    const f32 scala = proj * SPRITE_WORLD_PX * s.scale;
+    const f32 lato = s.worldX < 0.0f ? -1.0f : 1.0f;
+    const f32 metaMondo = 0.5f * (f32)sp->width * SPRITE_WORLD_PX * s.scale;
+    const f32 xe = s.worldX - lato * metaMondo; // spigolo verso la strada (unita' mondo)
+    const f32 projF = Road::DEPTH / zF * (f32)Framebuffer::WIDTH * 0.5f;
+    const f32 xN = sx - lato * 0.5f * (f32)sp->width * scala;
+    const f32 xF = projs_[j].screenX + projF * xe;
+    // La parete si vede solo se lo spigolo lontano sta piu' verso il centro.
+    if (lato < 0.0f ? xF <= xN + 0.5f : xF >= xN - 0.5f) return;
+    const f32 hN = (f32)sp->height * scala;
+    const f32 hF = hN * zRel / zF;
+    const f32 baseN = sy, baseF = projs_[j].screenY;
+    if (baseF < 0.0f) return;
+    const f32 invN = 1.0f / zRel, invF = 1.0f / zF;
+    // Colonne di facciata che coprono la profondita' della parete.
+    const f32 texProf = std::min((f32)sp->width, PROFONDITA_PALAZZO / (SPRITE_WORLD_PX * s.scale));
+    const bool palettePropria = !sp->palette.empty();
+    const i32 nPal = (i32)sp->palette.size();
+    const u32* palRaw = pal_.dati();
+    const f32 dx = xF - xN;
+    i32 xa = (i32)std::floor(std::min(xN, xF));
+    i32 xb = (i32)std::ceil(std::max(xN, xF));
+    xa = std::max(xa, 0);
+    xb = std::min(xb, Framebuffer::WIDTH - 1);
+    u32* fb = fb_.data();
+    for (i32 x = xa; x <= xb; ++x) {
+        const f32 t = std::clamp(((f32)x + 0.5f - xN) / dx, 0.0f, 1.0f);
+        const f32 z = 1.0f / (invN + (invF - invN) * t);
+        const f32 prof = (z - zRel) / PROFONDITA_PALAZZO; // 0 facciata .. 1 retro
+        i32 tx = (i32)(prof * texProf);
+        tx = std::clamp(tx, 0, sp->width - 1);
+        if (lato < 0.0f) tx = sp->width - 1 - tx; // palazzo a sinistra: spigolo destro
+        const f32 base = baseN + (baseF - baseN) * t;
+        const f32 alto = hN + (hF - hN) * t;
+        const f32 top = base - alto;
+        if (alto < 1.0f) continue;
+        i32 ya = std::max(0, (i32)std::ceil(top));
+        const i32 yb = std::min(Framebuffer::HEIGHT - 1, (i32)base);
+        const f32 passoV = (f32)sp->height / alto;
+        for (i32 y = ya; y <= yb; ++y) {
+            i32 ty = (i32)(((f32)y + 0.5f - top) * passoV);
+            ty = std::clamp(ty, 0, sp->height - 1);
+            const u8 idx = sp->pixels[(size_t)ty * (size_t)sp->width + (size_t)tx];
+            if (idx == 0) continue;
+            const u32 c = palettePropria ? sp->palette[idx % nPal] : palRaw[(s.paletteBase + idx) & 255];
+            if ((c >> 24) == 0) continue;
+            // In ombra: circa 5/8 del colore (meta' + un ottavo).
+            fb[(size_t)y * Framebuffer::WIDTH + (size_t)x] =
+                0xFF000000u | (((c >> 1) & 0x7F7F7Fu) + ((c >> 3) & 0x1F1F1Fu));
+        }
+    }
 }
 
 void Renderer::drawSegnalino(const Segnalino& e) {
