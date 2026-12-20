@@ -307,6 +307,7 @@ private:
     f32 ciglioRallenta_ = 0.7f;      // config.json ciglio_rallenta
     // V49 VELOCITA (Andrea 13/12): chiavi bool di config.json, spente = come sempre.
     bool bandeLunghe_ = false;       // config.json bande_lunghe (bande da 3 segmenti)
+    bool contagiriPulito_ = false;   // config.json contagiri_pulito (tacche a colore pieno)
     bool paliVariabili_ = false;     // config.json pali_variabili (road/paletti_variabili.h)
     i32 cordoli_ = 0;                // config.json cordoli: "bianchi" 0, "tema" 1, "pieni" 2
     f32 ciglioMemoriaDurataS_ = 6.0f; // config.json ciglio_memoria_s
@@ -383,6 +384,9 @@ private:
     static constexpr i32 UFO_Y = 40;               // quota (px) del bordo alto
     static constexpr f32 UFO_FUGA_ACCEL = 2400.0f; // px/s^2 verso sinistra in fuga
     static constexpr f32 UFO_FUGA_SALITA = 60.0f;  // px/s verso l'alto in fuga
+    // ufo_rapisce: tratto del passaggio in cui rapisce e quanto scende.
+    static constexpr f32 RAPIMENTO_INIZIO = 0.38f, RAPIMENTO_FINE = 0.62f;
+    static constexpr f32 UFO_PICCHIATA_PX = 22.0f;
     void preparaPersonaggiFumetti();
     bool disegnaShowPersonaggi();     // true se ha disegnato uno show
 public:

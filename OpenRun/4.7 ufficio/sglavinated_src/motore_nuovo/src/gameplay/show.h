@@ -76,6 +76,9 @@ struct DatiShow {
 
 class ShowManager {
 public:
+    // Andrea 19/12: gli show periodici (senza un motivo di gioco) si vedono
+    // solo con l'escalation almeno a 2, cioe' dopo parecchi errori.
+    static constexpr i32 LIVELLO_PERIODICO_VISTO = 2;
     explicit ShowManager(u32 seed = 1) { reset(seed); }
 
     void setConfig(const ShowConfig& c) { cfg_ = c; }
@@ -191,10 +194,18 @@ private:
     bool urtiPending_ = false;  // V49 (19/12): serie di urti di fianco
     // V49 (Andrea 19/12: "non escano uno dietro l'altro, si affatica la
     // guida"): pausa minima fra la fine di un personaggio e il prossimo.
-    static constexpr f32 PAUSA_S = 8.0f;
-    static constexpr f32 PAUSA_CRASH_S = 3.0f;
+    static constexpr f32 PAUSA_S = 12.0f;
+    static constexpr f32 PAUSA_FERMO_S = 8.0f; // auto ferma: non si guida, basta meno
+    static constexpr f32 PAUSA_CRASH_S = 6.0f;
+    // Andrea 19/12: lo stesso personaggio non torna di fila prima di 25 s
+    // (niente Gesu' quattro volte di seguito a ogni incidente).
+    static constexpr f32 PAUSA_STESSO_S = 25.0f;
     f32 fineVistoS_ = -1.0e9f;
+    Personaggio ultimoVisto_ = Personaggio::Nessuno;
     bool pausaOk(f32 minimo) const { return !coerente_ || tempoS_ - fineVistoS_ >= minimo; }
+    bool pausaOkPer(Personaggio p, f32 minimo) const {
+        return pausaOk(minimo) && (!coerente_ || p != ultimoVisto_ || tempoS_ - fineVistoS_ >= PAUSA_STESSO_S);
+    }
     u32 fraseInattivita() {
         return coerente_ ? pesca(tabelle::itab, 4) : sel_.scegli(TabId::Itab, tabelle::itab, 4);
     }
