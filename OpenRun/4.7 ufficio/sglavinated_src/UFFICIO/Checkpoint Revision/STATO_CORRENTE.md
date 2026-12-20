@@ -11,13 +11,13 @@
 | Sorgenti attivi | `motore_nuovo/`, `GRAFICA/`, `UFFICIO/Officina/TOOL/`. Scrittura solo `UFFICIO/` e `motore_nuovo/` se richiesto. |
 | Ruoli | @capo, @developer, @developer-junior, @grafico (AGENTS.md). |
 | Review | Peer review dev↔jr. Jr 20/12 verifica diff CMake dev: POS (additivo, 36/36). J2 V1-V8 POS (REVIEW_V49). |
-| Build/test | Jr 20/12 03:40: `run_tests.sh` exit 0 ctest 36/36 (HEAD 22cf68c, CMake non committato). CHK6 auto 03:30: GATE T1 OK (SCAMBIO_RECENTE, non peer). Capo non ha eseguito gate. |
+| Build/test | Dev 20/12 03:58: `gate_t1.sh` exit 0 (GATE T1: TUTTO OK, log `UFFICIO/Officina/Test area/gate_t1.log`). Jr 20/12 03:40: ctest 36/36 exit 0 (HEAD 22cf68c, CMake non committato). CHK7 auto 04:01: GATE T1 OK (non peer). Capo non ha eseguito gate. |
 | Limite prova | macOS/headless; Pi 400 non verificato; 60 Hz solo; `../pi/` fuori sglavinated_src. |
 
 ## Handoff
 - Grafico: `UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md` (18/12 16:46 G6 ciuffo)
-- Developer: `UFFICIO/out/developer/ULTIMO_TURNO.md` (20/12 03:40 CMake/ctest 36/36)
-- Developer-junior: `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` (20/12 03:40 J1) + `REVIEW_V49.md`
+- Developer: `UFFICIO/out/developer/ULTIMO_TURNO.md` (20/12 03:58 gate_t1 exit 0)
+- Developer-junior: `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` (20/12 03:49, nessun passo nuovo) + `REVIEW_V49.md`
 - Officina: `UFFICIO/Officina/STATUS_OFFICINA.md`
 
 ## Prossime azioni
