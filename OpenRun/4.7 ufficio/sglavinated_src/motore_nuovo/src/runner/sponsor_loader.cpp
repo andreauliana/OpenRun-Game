@@ -40,7 +40,7 @@ Sprite convertiSprite(SDL_Surface* surf) {
     for (i32 y = 0; y < surf->h; ++y) {
         const u8* row = src + (size_t)y * (size_t)pitch;
         for (i32 x = 0; x < surf->w; ++x) {
-            const u8* px = row + (size_t)x * 4; // RGBA8888 dopo SDL_ConvertSurfaceFormat
+            const u8* px = row + (size_t)x * 4; // byte R,G,B,A in memoria (SDL_PIXELFORMAT_RGBA32)
             u8 r = px[0], g = px[1], b = px[2], a = px[3];
             i32 idx = 0; // trasparente per default
             if (a >= 128) {
@@ -83,7 +83,7 @@ std::vector<std::pair<std::string, Sprite>> caricaSponsorSprite(const std::strin
 #ifdef SGL_HAVE_SDL2_IMAGE
             const std::string path = radice + "/" + kSponsorId[si] + "/cartellone_" + kStile[ti] + ".png";
             if (SDL_Surface* surf = IMG_Load(path.c_str())) {
-                SDL_Surface* conv = SDL_ConvertSurfaceFormat(surf, SDL_PIXELFORMAT_RGBA8888, 0);
+                SDL_Surface* conv = SDL_ConvertSurfaceFormat(surf, SDL_PIXELFORMAT_RGBA32, 0);
                 SDL_FreeSurface(surf);
                 if (conv) {
                     out.push_back({chiave, convertiSprite(conv)});
