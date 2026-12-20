@@ -3434,6 +3434,8 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
     const f32 baseN = sy, baseF = projs_[j].screenY;
     if (baseF < 0.0f) return;
     const f32 invN = 1.0f / zRel, invF = 1.0f / zF;
+    // Distanza laterale della parete dalla telecamera (unita' mondo), per la luce.
+    const f32 latoMondo = std::max(1.0f, std::abs(projs_[seg].worldX + xe));
     // Colonne di facciata che coprono la profondita' della parete.
     const f32 texProf = std::min((f32)sp->width, PROFONDITA_PALAZZO / (SPRITE_WORLD_PX * s.scale));
     const bool palettePropria = !sp->palette.empty();
@@ -3459,12 +3461,17 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
         i32 ya = std::max(0, (i32)std::ceil(top));
         const i32 yb = std::min(Framebuffer::HEIGHT - 1, (i32)base);
         const f32 passoV = (f32)sp->height / alto;
-        // Andrea 20/12 ("l'ombra va bene, migliora il feeling 3D"): la parete
-        // e' in ombra e si scurisce verso il retro (da ~2/3 a ~2/5 del colore,
-        // in 256esimi); lo spigolo verso la strada ha una riga ancora piu'
-        // scura, cosi' l'angolo del palazzo si legge netto.
-        u32 luce = (u32)(170.0f - 66.0f * prof);
-        if (std::abs((f32)x + 0.5f - xN) < 1.0f) luce = luce * 3 / 4;
+        // Andrea 20/12 ("la luce dei palazzi sia realistica: quando sono
+        // affiancato all'edificio dovrebbe essere normale"): la parete prende
+        // luce secondo l'angolo con cui la si guarda (legge del coseno, luce
+        // che viene dal punto di vista, come i fari e l'illuminazione della
+        // strada). Vista di fronte, quando l'auto le e' accanto, ha il colore
+        // pieno; vista di taglio, lontana davanti, e' in ombra (fino a ~2/5).
+        // cos = distanza laterale / distanza dal punto della parete.
+        const f32 cosV = latoMondo / std::sqrt(latoMondo * latoMondo + z * z);
+        u32 luce = (u32)std::clamp(100.0f + 156.0f * cosV, 100.0f, 256.0f);
+        if (std::abs((f32)x + 0.5f - xN) < 1.0f) luce = luce * 3 / 4; // spigolo
+        if (luce > 256u) luce = 256u;
         // Andrea 20/12 ("buchi, parti mancanti"): i pixel trasparenti dentro la
         // facciata (finestre vuote, retinature) bucavano la parete. Ora la
         // trasparenza conta solo sopra il tetto: dal primo texel pieno della
