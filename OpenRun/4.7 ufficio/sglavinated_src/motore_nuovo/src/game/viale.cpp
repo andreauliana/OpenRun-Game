@@ -44,12 +44,14 @@ constexpr f32 H_FRECCIA_BLU = 500.0f;
 // spartitraffico, centro ISOLA_DAL_BORDO a sinistra del nostro bordo, anello a
 // due corsie attorno. Le nostre corsie la sfiorano a destra; il traffico a -600
 // passa libero (bordo dell'isola a -850).
-constexpr f32 ISOLA_DAL_BORDO = 1000.0f;
-constexpr f32 ISOLA_R = 1350.0f;
-constexpr f32 ANELLO = 1100.0f;
+constexpr f32 ISOLA_DAL_BORDO = 1450.0f; // Andrea 20/12 sera: "maybe bigger", stessa sporgenza nelle corsie
+constexpr f32 ISOLA_R = 1800.0f;
+constexpr f32 ANELLO = 1300.0f;
 constexpr f32 META_AUTO = 120.0f;
 constexpr f32 SPOSTA_ROTATORIA = 2200.0f; // isola sulla linea dritta della strada
 constexpr f32 INIZIO_LIBERO_Z = 3000.0f; // griglia di partenza
+constexpr f32 VIALE_PIENO_DA = 16000.0f;    // strada singola alla partenza, poi il viale si apre (rampa 9000)
+constexpr f32 VIALE_FINE_LIBERA = 18000.0f; // e si richiude prima del bivio
 
 f32 numero(const JsonObject& o, const char* k, f32 def) {
     JsonValue v;
@@ -109,6 +111,12 @@ void Game::preparaViale(const std::string& livelloId) {
         return std::fabs(road_.incrocioD(z)) > Road::INCROCIO_ZONA + 600.0f;
     };
     auto extra = [&](f32 z) { return (road_.larghezzaAt(z) - 1.0f) * meta; };
+    // Andrea 20/12 sera: inizio e fine graduali come negli altri livelli,
+    // strada semplice prima del bivio. Spartitraffico, alberi e lampioni in
+    // mezzo solo dove il viale e' pieno.
+    vialePienoDa_ = VIALE_PIENO_DA;
+    vialePienoFino_ = fine - VIALE_FINE_LIBERA;
+    auto pieno = [&](f32 z) { return z >= vialePienoDa_ && z <= vialePienoFino_; };
     auto citta = [&](f32 z) { return zonaPaesaggioAt(z) == Zona::Citta; };
     // Rotatorie fuori dal tratto in citta' e da incroci e gallerie (Andrea
     // 20/12: due di seguito dopo un tratto lungo): se cade li', si sposta
@@ -126,7 +134,9 @@ void Game::preparaViale(const std::string& livelloId) {
         f32 ultima = -1e9f;
         for (f32 f : viale_.rotatorie) {
             f32 z = std::max(std::round(f * giro / Road::SEG_LEN) * Road::SEG_LEN, ultima + MIN_FRA_ISOLE);
-            while (z < fine - 20000.0f && !adatta(z)) z += (f32)Road::SEG_LEN * 5.0f;
+            z = std::max(z, VIALE_PIENO_DA + 6000.0f); // non nella rampa d'ingresso
+            while (z < fine - VIALE_FINE_LIBERA - 6000.0f && !adatta(z)) z += (f32)Road::SEG_LEN * 5.0f;
+            if (z >= fine - VIALE_FINE_LIBERA - 6000.0f) continue;
             if (z < fine - 20000.0f) { isoleZ_.push_back(z); ultima = z; }
         }
     }
@@ -147,9 +157,14 @@ void Game::preparaViale(const std::string& livelloId) {
                                             return !freccia && !citta(o.worldZ);
                                         }),
                          oggettiStrada_.end());
-    for (std::vector<SpriteInstance>* v : {&oggettiStrada_, &cartelloni_})
-        for (SpriteInstance& o : *v)
-            if (o.worldX < -meta * 0.5f) o.worldX -= oltre;
+    {
+        Renderer::VialeFrame vf;
+        vf.pienoDa = vialePienoDa_;
+        vf.pienoFino = vialePienoFino_;
+        for (std::vector<SpriteInstance>* v : {&oggettiStrada_, &cartelloni_})
+            for (SpriteInstance& o : *v)
+                if (o.worldX < -meta * 0.5f) o.worldX -= oltre * vf.presenza(o.worldZ);
+    }
 
     u32 h = seed_ ^ 0x56494C45u;
     auto caso = [&h]() { h = h * 1664525u + 1013904223u; return (f32)((h >> 8) & 0xFFFF) / 65536.0f; };
@@ -174,18 +189,31 @@ void Game::preparaViale(const std::string& livelloId) {
         const Sprite& s = spriteViale_[tipo];
         return 0.5f * (f32)s.width * Renderer::SPRITE_WORLD_PX * scalaPer(s, altezza);
     };
+    // Andrea 20/12 sera ("maybe add some cespugli around these buildings"):
+    // ogni casa ha qualche cespuglio basso davanti e sullo spigolo verso la
+    // strada, misto a un pezzo di siepe; mai piu' alti del piano terra.
+    auto casa = [&](i32 tipo, f32 x, f32 z, f32 alt) {
+        metti(tipo, x, z, alt);
+        const f32 m = metaLarga(tipo, alt);
+        const f32 verso = x > 0.0f ? -1.0f : 1.0f; // verso la strada
+        const f32 spigolo = x + verso * m;
+        metti(CESPUGLIO, spigolo + verso * (250.0f + 200.0f * caso()), z - 150.0f, H_CESPUGLIO * (0.8f + 0.3f * caso()));
+        metti(CESPUGLIO, spigolo - verso * (300.0f + 0.3f * m * caso()), z - 380.0f, H_CESPUGLIO * (0.7f + 0.3f * caso()));
+        if (caso() < 0.6f) metti(SIEPE, x + verso * (0.2f * m * caso()), z - 420.0f, H_SIEPE * (0.55f + 0.2f * caso()));
+        if (caso() < 0.5f) metti(CESPUGLIO, spigolo + verso * 150.0f, z + 0.6f * m, H_CESPUGLIO * (0.8f + 0.3f * caso()));
+    };
 
     // Lampioni a Y al centro dello spartitraffico.
     lampioniZ_.clear();
     if (viale_.lampioniOgni > 0.0f)
         for (f32 z = viale_.lampioniOgni * 0.5f; z < giro; z += viale_.lampioniOgni) {
-            if (!libero(z) || vicinoIsola(z, ISOLA_R + ANELLO + 600.0f)) continue;
+            if (!libero(z) || !pieno(z) || vicinoIsola(z, ISOLA_R + ANELLO + 600.0f)) continue;
             metti(LAMPIONE, xSpart - extra(z), z, H_LAMPIONE);
             lampioniZ_.push_back(z);
         }
     // Alberi misti dello spartitraffico (non a metronomo), qualche cespuglio.
     for (f32 z = INIZIO_LIBERO_Z; z < giro; z += viale_.alberiOgni * (0.7f + 0.6f * caso())) {
-        if (!libero(z) || vicinoIsola(z, ISOLA_R + ANELLO + 600.0f)) continue;
+        if (!libero(z) || !pieno(z) || vicinoIsola(z, ISOLA_R + ANELLO + 600.0f)) continue;
         bool vicinoLampione = false;
         for (f32 zl : lampioniZ_) if (std::fabs(zl - z) < 700.0f) vicinoLampione = true;
         if (vicinoLampione) continue;
@@ -228,12 +256,12 @@ void Game::preparaViale(const std::string& livelloId) {
                 const f32 alt = tipo == CASA ? H_CASA : (tipo == CONDOMINIO ? H_CONDOMINIO : H_CAPANNONE);
                 // Andrea 20/12 sera ("troppo sconnessi tra di loro"): le case stanno su
                 // una sola linea di facciata, come lungo una via vera.
-                metti(tipo, meta + extra(zc) + 2600.0f + metaLarga(tipo, alt) + 300.0f * caso(), zc, alt);
+                casa(tipo, meta + extra(zc) + 2600.0f + metaLarga(tipo, alt) + 300.0f * caso(), zc, alt);
                 if (caso() < 0.6f) {
                     const f32 z2 = zc + 4000.0f + 3000.0f * caso();
                     const i32 t2 = tipo == CONDOMINIO ? CASA : CONDOMINIO;
                     const f32 a2 = t2 == CASA ? H_CASA : H_CONDOMINIO;
-                    if (libero(z2)) metti(t2, meta + extra(z2) + 2600.0f + metaLarga(t2, a2) + 300.0f * caso(), z2, a2);
+                    if (libero(z2)) casa(t2, meta + extra(z2) + 2600.0f + metaLarga(t2, a2) + 300.0f * caso(), z2, a2);
                 }
             }
             // Distributore di benzina vicino alla strada (al massimo due per tappa).
@@ -293,15 +321,15 @@ void Game::preparaViale(const std::string& livelloId) {
         metti(CART_ROT, -meta - 420.0f, zi - 5200.0f, H_CARTELLO * 1.3f);
         metti(LAMPIONE, meta + 700.0f, zi - TRAVERSA - 500.0f, H_LAMPIONE * 1.15f); // all'angolo della traversa
         // Andrea 20/12: edifici attorno alla rotatoria (a destra e oltre l'opposta).
-        metti(CONDOMINIO, meta + 2300.0f + metaLarga(CONDOMINIO, H_CONDOMINIO), zi + TRAVERSA + 1100.0f, H_CONDOMINIO);
-        metti(CASA, meta + 2300.0f + metaLarga(CASA, H_CASA), zi - 3200.0f, H_CASA);
+        casa(CONDOMINIO, meta + 2300.0f + metaLarga(CONDOMINIO, H_CONDOMINIO), zi + TRAVERSA + 1100.0f, H_CONDOMINIO);
+        casa(CASA, meta + 2300.0f + metaLarga(CASA, H_CASA), zi - 3200.0f, H_CASA);
         metti(CAPANNONE, -meta - oltre - 1800.0f - metaLarga(CAPANNONE, H_CAPANNONE), zi + TRAVERSA + 900.0f, H_CAPANNONE);
     }
 
     std::stable_sort(lampioni_.begin(), lampioni_.end(),
                      [](const SpriteInstance& a, const SpriteInstance& b) { return a.worldZ < b.worldZ; });
-    std::printf("viale %s: %zu oggetti, %zu lampioni a Y, %zu rotatorie\n", livelloId.c_str(), lampioni_.size(),
-                lampioniZ_.size(), isoleZ_.size());
+    std::printf("viale %s: %zu oggetti, %zu lampioni a Y, %zu rotatorie, pieno %.0f..%.0f di %.0f\n", livelloId.c_str(),
+                lampioni_.size(), lampioniZ_.size(), isoleZ_.size(), vialePienoDa_, vialePienoFino_, giro);
 }
 
 bool Game::toccaIsola() const {
@@ -359,6 +387,8 @@ void Game::disegnaFondoViale() {
     v.isolaDalBordo = ISOLA_DAL_BORDO;
     v.isolaR = ISOLA_R;
     v.anello = ANELLO;
+    v.pienoDa = vialePienoDa_;
+    v.pienoFino = vialePienoFino_;
     ren_.disegnaFondoViale(v);
 }
 
