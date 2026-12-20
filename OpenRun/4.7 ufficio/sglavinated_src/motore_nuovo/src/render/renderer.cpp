@@ -3434,6 +3434,8 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
     const f32 baseN = sy, baseF = projs_[j].screenY;
     if (baseF < 0.0f) return;
     const f32 invN = 1.0f / zRel, invF = 1.0f / zF;
+    // Distanza laterale della parete dalla telecamera (unita' mondo), per la luce.
+    const f32 latoMondo = std::max(1.0f, std::abs(projs_[seg].worldX + xe));
     // Colonne di facciata che coprono la profondita' della parete.
     const f32 texProf = std::min((f32)sp->width, PROFONDITA_PALAZZO / (SPRITE_WORLD_PX * s.scale));
     const bool palettePropria = !sp->palette.empty();
@@ -3459,16 +3461,43 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
         i32 ya = std::max(0, (i32)std::ceil(top));
         const i32 yb = std::min(Framebuffer::HEIGHT - 1, (i32)base);
         const f32 passoV = (f32)sp->height / alto;
+        // Andrea 20/12 ("la luce dei palazzi sia realistica: quando sono
+        // affiancato all'edificio dovrebbe essere normale"): la parete prende
+        // luce secondo l'angolo con cui la si guarda (legge del coseno, luce
+        // che viene dal punto di vista, come i fari e l'illuminazione della
+        // strada). Vista di fronte, quando l'auto le e' accanto, ha il colore
+        // pieno; vista di taglio, lontana davanti, e' in ombra (fino a ~2/5).
+        // cos = distanza laterale / distanza dal punto della parete.
+        const f32 cosV = latoMondo / std::sqrt(latoMondo * latoMondo + z * z);
+        u32 luce = (u32)std::clamp(100.0f + 156.0f * cosV, 100.0f, 256.0f);
+        if (std::abs((f32)x + 0.5f - xN) < 1.0f) luce = luce * 3 / 4; // spigolo
+        if (luce > 256u) luce = 256u;
+        // Andrea 20/12 ("buchi, parti mancanti"): i pixel trasparenti dentro la
+        // facciata (finestre vuote, retinature) bucavano la parete. Ora la
+        // trasparenza conta solo sopra il tetto: dal primo texel pieno della
+        // colonna in giu' un texel vuoto prende il colore pieno appena sopra.
+        // Il tetto si cerca dalla cima della colonna, anche se e' fuori schermo.
+        i32 tyTetto = 0;
+        while (tyTetto < sp->height && sp->pixels[(size_t)tyTetto * (size_t)sp->width + (size_t)tx] == 0) ++tyTetto;
+        if (tyTetto >= sp->height) continue; // colonna tutta vuota
+        u32 ultimo = 0;
+        for (i32 r = tyTetto; r < sp->height; ++r) { // colore di partenza: primo texel pieno
+            const u8 i0 = sp->pixels[(size_t)r * (size_t)sp->width + (size_t)tx];
+            if (i0 == 0) continue;
+            const u32 c0 = palettePropria ? sp->palette[i0 % nPal] : palRaw[(s.paletteBase + i0) & 255];
+            if ((c0 >> 24) != 0) { ultimo = c0; break; }
+        }
+        if (ultimo == 0) continue;
         for (i32 y = ya; y <= yb; ++y) {
             i32 ty = (i32)(((f32)y + 0.5f - top) * passoV);
             ty = std::clamp(ty, 0, sp->height - 1);
+            if (ty < tyTetto) continue; // cielo sopra il tetto
             const u8 idx = sp->pixels[(size_t)ty * (size_t)sp->width + (size_t)tx];
-            if (idx == 0) continue;
-            const u32 c = palettePropria ? sp->palette[idx % nPal] : palRaw[(s.paletteBase + idx) & 255];
-            if ((c >> 24) == 0) continue;
-            // In ombra: circa 5/8 del colore (meta' + un ottavo).
+            u32 c = idx == 0 ? 0u : (palettePropria ? sp->palette[idx % nPal] : palRaw[(s.paletteBase + idx) & 255]);
+            if ((c >> 24) == 0) c = ultimo; else ultimo = c;
             fb[(size_t)y * Framebuffer::WIDTH + (size_t)x] =
-                0xFF000000u | (((c >> 1) & 0x7F7F7Fu) + ((c >> 3) & 0x1F1F1Fu));
+                0xFF000000u | ((((c >> 16) & 255) * luce >> 8) << 16) | ((((c >> 8) & 255) * luce >> 8) << 8) |
+                ((c & 255) * luce >> 8);
         }
     }
 }
