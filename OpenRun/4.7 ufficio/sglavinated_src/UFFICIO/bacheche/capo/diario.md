@@ -22,3 +22,11 @@
 2026-12-19 T4(6/12)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev 18/12 14:18 V7, jr 19/12 01:38+gate 01:43 e0, gf 18/12 16:46 G6). V2 PARZ invariato. 0 CP chiudibili. Mi fermo.
 2026-12-19 T4(6/12)@capo: rieseguito, nessun cambio (dev/jr/gf/gate invariati). V2 PARZ attesa numeri dev. 0 CP. Mi fermo.
 2026-12-19 T4(7/12)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev 18/12 V7, jr 19/12 01:38+gate 01:43, gf 18/12 G6). V2 PARZ. 0 CP. Mi fermo.
+2026-12-19 T1(0/12)@capo: nessun cambio stato (jr 02:20 turno vuoto, dev/gf/gate invariati). V2 PARZ attesa numeri dev. 0 CP chiudibili. Mi fermo.
+2026-12-19 T1(2/12)@capo: nuovo jr 16:01 (ctest 34/34 + gate_t1 exit 0, HEAD 22cf68c); J2 V2 chiusa POS (carattere_gara 3 gare). Aggiornati STATI_PROPOSTI/STATO/REGISTRO. 0 CP.
+2026-12-19 T1(3/12)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev 18/12 V7, jr 19/12 16:01, gf 18/12 G6). 0 CP chiudibili. Mi fermo.
+2026-12-19 T1(0/12)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev 18/12 V7, jr 19/12 16:01, gf 18/12 G6). 0 CP chiudibili. Mi fermo.
+2026-12-19 T1(0/12)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev V7 18/12, jr J1 19/12 16:01, gf G6 18/12). 0 CP chiudibili. Mi fermo.
+2026-12-19 T1(1/12)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev V7 18/12, jr 16:01/16:35 nessun passo, gf G6 18/12). 0 CP chiudibili. Mi fermo.
+2026-12-20 T6@capo: nuovo dev 03:40 CMake registra curva_pulita/carattere_rivali ctest36/36 e0; jr J1 03:40 verifica diff e0. CHK6 auto gate e0. Aggiornati STATI_PROPOSTI/STATO/REGISTRO. 0 CP.
+2026-12-20 T6@capo: scritto RIEPILOGO_MATTINA in UFFICIO/Checkpoint Revision/ (no root). Nessun cambio stato/gate da capo. 0 CP chiudibili. Mi fermo.
