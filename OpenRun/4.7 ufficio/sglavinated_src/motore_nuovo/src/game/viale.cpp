@@ -48,6 +48,7 @@ constexpr f32 ISOLA_DAL_BORDO = 1000.0f;
 constexpr f32 ISOLA_R = 1350.0f;
 constexpr f32 ANELLO = 1100.0f;
 constexpr f32 META_AUTO = 120.0f;
+constexpr f32 SPOSTA_ROTATORIA = 2200.0f; // isola sulla linea dritta della strada
 constexpr f32 INIZIO_LIBERO_Z = 3000.0f; // griglia di partenza
 
 f32 numero(const JsonObject& o, const char* k, f32 def) {
@@ -82,6 +83,7 @@ void Game::leggiViale(const JsonValue* radice) {
 
 void Game::preparaViale(const std::string& livelloId) {
     isoleZ_.clear();
+    road_.impostaSpostamenti({}, 0.0f, 0.0f, 0.0f);
     if (!viale_.attivo) return;
     const char* nomi[VIALE_SPRITE] = {
         "albero_spoglio_a", "albero_spoglio_b", "albero_foglie", "sempreverde", "cespuglio_rosso",
@@ -128,6 +130,10 @@ void Game::preparaViale(const std::string& livelloId) {
             if (z < fine - 20000.0f) { isoleZ_.push_back(z); ultima = z; }
         }
     }
+    // Rotatoria vera (Andrea 20/12): l'isola sta sulla linea dritta della
+    // strada e la carreggiata gira attorno, spostandosi a destra di
+    // SPOSTA_ROTATORIA e tornando dopo. Solo disegno (niente sterzo forzato).
+    road_.impostaSpostamenti(isoleZ_, SPOSTA_ROTATORIA, ISOLA_R + ANELLO + 600.0f, 10000.0f);
 
     // Il paesaggio psichedelico lascia il posto al viale: fuori citta' via
     // tutto tranne i cartelli di curva; in citta' (e i cartelloni) la
