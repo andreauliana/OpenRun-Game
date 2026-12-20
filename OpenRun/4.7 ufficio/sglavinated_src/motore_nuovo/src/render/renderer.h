@@ -190,6 +190,18 @@ public:
     // disegno a codice. Indici e non puntatori: il vettore puo' crescere.
     // Andrea 19/12 ("dalla galleria si vedono elementi grafici"): il cielo si
     // vede in (x, y)? Dentro la galleria solo dalla bocca d'uscita; fuori sempre.
+    // Punto a terra di un oggetto a zRel davanti alla telecamera, con la stessa
+    // proiezione di drawSprites (dopo drawRoad). false = fuori vista.
+    bool puntoATerra(f32 worldX, f32 zRel, f32& sx, f32& sy, f32& proj) const {
+        if (zRel < Road::Z_NEAR || projs_.empty()) return false;
+        const auto it = std::lower_bound(projs_.begin(), projs_.end(), zRel,
+                                         [](const Road::ProjectedSeg& p, f32 v) { return p.worldZ < v; });
+        if (it == projs_.end() || it->screenY < 0.0f) return false;
+        proj = Road::DEPTH / zRel * (f32)Framebuffer::WIDTH * 0.5f;
+        sx = it->screenX + proj * worldX;
+        sy = it->screenY;
+        return true;
+    }
     bool cieloVisibile(i32 x, i32 y) const {
         if (!dentroGalleria_) return true;
         return clipGalleria_ && !fuoriBocca(x, y);
@@ -461,6 +473,10 @@ public:
         const f32* isoleZ = nullptr;
         i32 nIsole = 0;
         f32 zFine = 1e9f;              // da qui il bivio: niente viale
+        // Rotatoria vera (Andrea 20/12): isola tonda centrata oltre il nostro
+        // bordo sinistro (sullo spartitraffico), anello a due corsie attorno.
+        f32 isolaDalBordo = 1000.0f;   // centro dell'isola a sinistra del nostro bordo
+        f32 isolaR = 1350.0f, anello = 1100.0f;
     };
     void disegnaFondoViale(const VialeFrame& v);
     // Skyline della tappa corrente fuori transizione: usato per fotografare lo

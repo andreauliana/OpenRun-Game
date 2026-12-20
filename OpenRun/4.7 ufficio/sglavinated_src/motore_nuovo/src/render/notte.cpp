@@ -117,7 +117,7 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
     mappaRighe(projs_, orizzonte_, rs);
     const f32 giro = giro_ > 0.0f ? giro_ : 1.0f;
     const f32 meta = Road::ROAD_HALF_WORLD;
-    constexpr u32 CORDOLO = 0xFFB4B4ACu, CORDOLO_S = 0xFF7C7C76u, RIGA = 0xFFDCDCD4u;
+    constexpr u32 CORDOLO = 0xFFB4B4ACu, CORDOLO_S = 0xFF7C7C76u, RIGA = 0xFFDCDCD4u, PRATO = 0xFF3E6E34u;
     for (i32 y = orizzonte_; y < H; ++y) {
         if (rs.z[y] < 0.0f || rs.salta[y]) continue;
         f32 zAss = std::fmod(v.playerZ + rs.z[y], giro);
@@ -152,13 +152,57 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
             if (std::fmod(zAss, 2400.0f) < 1100.0f)                   // tratteggio tra le corsie
                 fascia(xSpart - v.opposta * 0.5f - linea * 0.5f, xSpart - v.opposta * 0.5f + linea * 0.5f, RIGA);
         }
-        // Triangoli di dare precedenza davanti a ogni rotatoria (punta verso di noi).
+        // Rotatoria (Andrea 20/12: "una vera rotatoria a piu' corsie", non un
+        // ostacolo in mezzo alla strada tutto d'un tratto): la piu' vicina.
+        f32 dz = 1e9f;
         for (i32 k = 0; k < v.nIsole; ++k) {
-            const f32 d = zAss - (v.isoleZ[k] - 1750.0f);
-            if (d < 0.0f || d > 170.0f) continue;
-            const f32 mezzo = 60.0f * d / 170.0f;
-            for (f32 xt = bordo + 220.0f; xt < -bordo - 150.0f; xt += 260.0f)
-                fascia(xt - mezzo, xt + mezzo, RIGA);
+            f32 d = zAss - v.isoleZ[k];
+            if (d > giro * 0.5f) d -= giro;
+            if (d < -giro * 0.5f) d += giro;
+            if (std::fabs(d) < std::fabs(dz)) dz = d;
+        }
+        const f32 ro = v.isolaR + v.anello;
+        if (dz > -ro - 1400.0f && dz < ro) {
+            const f32 xi = bordo - v.isolaDalBordo; // centro dell'isola
+            // Strisce pedonali e triangoli di dare precedenza prima dell'anello.
+            const f32 dp = dz + ro + 1300.0f;
+            if (dp >= 0.0f && dp < 520.0f)
+                for (f32 xt = bordo + 170.0f; xt < -bordo - 170.0f; xt += 420.0f) fascia(xt, xt + 210.0f, RIGA);
+            const f32 dt = dz + ro + 330.0f;
+            if (dt >= 0.0f && dt < 170.0f) {
+                const f32 mezzo = 60.0f * dt / 170.0f;
+                for (f32 xt = bordo + 220.0f; xt < -bordo - 150.0f; xt += 260.0f) fascia(xt - mezzo, xt + mezzo, RIGA);
+            }
+            if (std::fabs(dz) < ro) {
+                const f32 hEst = std::sqrt(ro * ro - dz * dz);
+                // Anello: asfalto sopra spartitraffico e cordoli, fin dentro al nostro bordo.
+                fascia(xi - hEst, std::min(xi + hEst, bordo + 140.0f), asfalto);
+                const f32 linea = std::max(45.0f, 0.9f / std::max(pu, 1e-4f));
+                // Bordo esterno dell'anello (solo fuori dalla nostra carreggiata).
+                if (xi + hEst - linea < bordo) fascia(xi + hEst - linea, std::min(xi + hEst, bordo), RIGA);
+                fascia(xi - hEst, xi - hEst + linea, RIGA);
+                // Tratteggio fra le due corsie dell'anello.
+                const f32 rm = v.isolaR + v.anello * 0.5f;
+                if (std::fabs(dz) < rm) {
+                    const f32 hm = std::sqrt(rm * rm - dz * dz);
+                    for (i32 lato = -1; lato <= 1; lato += 2) {
+                        const f32 arco = std::atan2(dz, (f32)lato * hm) * rm + 20000.0f;
+                        if (std::fmod(arco, 760.0f) > 420.0f) continue;
+                        // Vicino ai poli il cerchio corre di traverso: riga lunga quanto serve.
+                        const f32 passo = std::max(linea, std::fabs(dz) / std::max(hm, 1.0f) * 70.0f);
+                        const f32 xm = xi + (f32)lato * hm;
+                        fascia(xm - passo * 0.5f, xm + passo * 0.5f, RIGA);
+                    }
+                }
+                if (std::fabs(dz) < v.isolaR) {
+                    // Isola: prato con il cordolo bianco tutto attorno.
+                    const f32 hi = std::sqrt(v.isolaR * v.isolaR - dz * dz);
+                    const f32 bordoIsola = std::max(kerb * 1.3f, std::fabs(dz) / std::max(hi, 1.0f) * 60.0f);
+                    fascia(xi - hi, xi + hi, CORDOLO);
+                    fascia(xi - hi + bordoIsola, xi + hi - bordoIsola, CORDOLO_S);
+                    fascia(xi - hi + bordoIsola * 1.6f, xi + hi - bordoIsola * 1.6f, PRATO);
+                }
+            }
         }
     }
 }
