@@ -388,6 +388,10 @@ private:
     };
     BersaglioUfo ufoBersaglio_;
     bool cercaBersaglioUfo();
+    bool pubblicoDavantiUfo() const;
+    i32 ufoPeriodoPassato_ = -1;   // periodo dell'ultimo passaggio partito (o saltato)
+    f32 ufoAttesaS_ = 0.0f;        // da quanto l'UFO aspetta pubblico davanti
+    static constexpr f32 UFO_ATTESA_MAX_S = 25.0f;
     bool puntoBersaglioUfo(i32& gx, i32& gy) const;
     bool ufoRapisce_ = false;         // chiave ufo_rapisce (19/12): raggio traente sul pubblico
     gameplay::Ufo ufoVisivo_;         // UFO da vedere: segue solo gli show disegnati
