@@ -299,7 +299,7 @@ void Renderer::applicaNotte(const NotteFrame& n) {
             // strada, tipo cono inverso"): il cono nasce stretto al muso
             // dell'auto (sotto l'auto niente luce) e si apre andando avanti.
             const f32 t = (f32)(n.fariBaseY - y) / fariAlto; // 0 vicino, 1 lontano
-            constexpr f32 MUSO = 0.14f;                      // fino a qui c'e' l'auto
+            constexpr f32 MUSO = 0.04f;                      // la luce esce da sotto il muso (Andrea: piu' indietro)
             if (t > MUSO) {
                 const f32 tt = (t - MUSO) / (1.0f - MUSO);   // 0 al muso, 1 in fondo
                 fariVal = std::pow(1.0f - tt, 0.9f);
@@ -308,7 +308,7 @@ void Renderer::applicaNotte(const NotteFrame& n) {
                     const f32 fanale = (f32)n.fariX + (q == 0 ? -10.0f : 10.0f);
                     cono[q] = fanale + ((f32)n.fariFugaX - fanale) * tt * 0.3f + (q == 0 ? -1.0f : 1.0f) * tt * 12.0f;
                 }
-                conoMeta = 2.0f + 30.0f * std::pow(tt, 0.8f);
+                conoMeta = 7.0f + 26.0f * std::pow(tt, 0.8f); // non uno spruzzo stretto: gia' largo al muso
             }
         }
         if (luceZ == 0 && fariT == 0) {

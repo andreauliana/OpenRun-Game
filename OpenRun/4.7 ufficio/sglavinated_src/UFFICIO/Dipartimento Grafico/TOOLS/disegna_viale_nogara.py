@@ -299,13 +299,13 @@ def casa_colonica(w=112, h=76):
     return t
 
 
-def condominio(seme, w=160, h=76):
-    """Condomini a schiera con tetti marroni (foto 2553-2556)."""
+def condominio(seme, w=106, h=76, blocchi=2):
+    """Condomini a schiera con tetti marroni (foto 2553-2556).
+    Andrea 20/12 sera: due palazzine, non tre ("il terzo e' irreale")."""
     rnd = random.Random(seme)
     t = Tela(w, h)
     muro, muro_s, muro_l = c("B88A6A"), c("94684E"), c("D0A484")
     tetto, tetto_s, vetro, balc = c("6A3A2A"), c("4C281C"), c("3A4652"), c("E6DCD0")
-    blocchi = 3
     bw = w // blocchi
     for b in range(blocchi):
         x0, x1 = b * bw + 2, (b + 1) * bw - 3
