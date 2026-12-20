@@ -4016,18 +4016,17 @@ void Game::disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 progresso) {
         for (i32 i = 0; i < 3; ++i) {
             const f32 f = std::fmod(ufoGaraS_ * 1.5f + (f32)i / 3.0f, 1.0f);
             const i32 sx = px + 6 + (i32)(2.0f * std::sin(f * 6.0f)), sy = py + 3 - (i32)(f * 10.0f);
-            if (sx >= 0 && sx < Framebuffer::WIDTH && sy >= 0 && sy < Framebuffer::HEIGHT)
+            if (sx >= 0 && sx < Framebuffer::WIDTH && sy >= 0 && sy < Framebuffer::HEIGHT && ren_.cieloVisibile(sx, sy))
                 fb_.put(sx, sy, 0xFFB8B8C8u);
         }
     }
     for (i32 r = 0; r < 9; ++r) {
         const i32 y = py + r;
         if (y <= top || y < 0 || y >= Framebuffer::HEIGHT) continue; // dentro il disco non si vede
-        for (i32 c = 0; c < 6; ++c) {
+        for (i32 c = 0; TIPO[r][c]; ++c) {
             const u32 col = colore(TIPO[r][c]);
-            if (col == 0) continue;
             const i32 x = px + c;
-            if (x >= 0 && x < Framebuffer::WIDTH && ren_.cieloVisibile(x, y)) fb_.put(x, y, col);
+            if (col && x >= 0 && x < Framebuffer::WIDTH && ren_.cieloVisibile(x, y)) fb_.put(x, y, col);
         }
     }
 }
