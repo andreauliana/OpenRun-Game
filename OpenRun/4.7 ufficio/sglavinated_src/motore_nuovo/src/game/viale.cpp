@@ -31,7 +31,7 @@ constexpr f32 H_ALBERO = 2700.0f;
 constexpr f32 H_SEMPREVERDE = 1700.0f;
 constexpr f32 H_CESPUGLIO = 520.0f;
 constexpr f32 H_LAMPIONE = 3300.0f;
-constexpr f32 H_SIEPE = 900.0f;
+constexpr f32 H_SIEPE = 1300.0f; // Andrea 20/12, foto: siepe piu' alta, oltre una fascia d'erba
 constexpr f32 H_CASA = 2600.0f;
 constexpr f32 H_CONDOMINIO = 2900.0f;
 constexpr f32 H_CAPANNONE = 2200.0f;
@@ -173,7 +173,7 @@ void Game::preparaViale(const std::string& livelloId) {
         if (siepe) {
             for (f32 zz = z; zz < zFine; zz += 650.0f)
                 if (libero(zz) && !citta(zz) && !vicinoIsola(zz, 1500.0f))
-                    metti(SIEPE, meta + extra(zz) + 380.0f + mSiepe + 60.0f * caso(), zz, H_SIEPE * (0.9f + 0.2f * caso()));
+                    metti(SIEPE, meta + extra(zz) + 900.0f + mSiepe + 60.0f * caso(), zz, H_SIEPE * (0.9f + 0.2f * caso()));
         } else {
             // Campo aperto: una casa o un capannone lontani, un pannello o un cartello.
             const f32 zc = z + lungo * (0.3f + 0.4f * caso());
