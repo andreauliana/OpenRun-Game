@@ -723,6 +723,29 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     f32 spruzziS_ = 0.0f, spruzziV_ = 0.0f;
     void aggiornaGuado();
     void disegnaSpruzziGuado(f32 offsetX);
+    // Notte (Andrea 20/12, livello.json "notte", game/notte.cpp): viale di
+    // notte con lampioni, sagome degli alberi e fari. Livello senza "notte":
+    // nessun effetto.
+    struct Notte {
+        bool attiva = false;
+        f32 lampioniOgni = 0.0f;           // passo dei lampioni (unita' mondo), 0 = niente lampioni
+        u32 coloreLampioni = 0xFFFFA040u;  // sodio
+        bool fari = true;
+        f32 spartitrafficoAlberiOgni = 0.0f; // alberi radi in mezzo (unita' mondo), 0 = niente
+    };
+    Notte notte_;
+    f32 notteForza_ = 0.0f;
+    std::vector<SpriteInstance> lampioni_;  // lampioni e alberi dello spartitraffico, ordinati per worldZ
+    Sprite spriteLampione_[2];              // 0 = a destra (braccio verso sinistra), 1 = a sinistra
+    Sprite spriteAlberoMezzo_;              // albero del livello sulla sua aiuola
+    std::vector<f32> alberiMezzo_;          // z degli alberi dello spartitraffico (urti)
+    std::vector<f32> lampioniZ_;            // z delle coppie di lampioni (pozze e aloni)
+    void leggiNotte(const JsonValue* radice);
+    void preparaNotte(Sprite& skyline, const std::string& livelloId); // in caricaLivello: skyline in sagoma, lampioni
+    bool toccaAlberoMezzo() const;
+    bool alberoToccato_ = false;
+    void aggiornaNotte(f32 dt);
+    void disegnaNotte();
     const Tappa* trovaTappa(const std::string& id) const;
     i32 indiceTappa(const std::string& id) const;
     // Lunghezza del tracciato di una tappa (somma dei segmenti di livello.json,
