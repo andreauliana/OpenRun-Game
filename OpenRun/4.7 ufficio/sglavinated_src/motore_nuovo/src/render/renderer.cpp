@@ -3448,6 +3448,17 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
     xa = std::max(xa, 0);
     xb = std::min(xb, Framebuffer::WIDTH - 1);
     u32* fb = fb_.data();
+    // Gronda: tetto della prima colonna piena dallo spigolo verso la strada.
+    i32 tettoGronda = 0;
+    if (s.fiancoPiatto) {
+        tettoGronda = sp->height;
+        for (i32 k = 0; k < sp->width && tettoGronda >= sp->height; ++k) {
+            const i32 cx = lato < 0.0f ? sp->width - 1 - k : k;
+            i32 r = 0;
+            while (r < sp->height && sp->pixels[(size_t)r * (size_t)sp->width + (size_t)cx] == 0) ++r;
+            tettoGronda = r;
+        }
+    }
     for (i32 x = xa; x <= xb; ++x) {
         const f32 t = std::clamp(((f32)x + 0.5f - xN) / dx, 0.0f, 1.0f);
         const f32 z = 1.0f / (invN + (invF - invN) * t);
@@ -3481,6 +3492,8 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
         i32 tyTetto = 0;
         while (tyTetto < sp->height && sp->pixels[(size_t)tyTetto * (size_t)sp->width + (size_t)tx] == 0) ++tyTetto;
         if (tyTetto >= sp->height) continue; // colonna tutta vuota
+        if (s.fiancoPiatto) tyTetto = std::max(tyTetto, tettoGronda);
+        if (tyTetto >= sp->height) continue;
         u32 ultimo = 0;
         for (i32 r = tyTetto; r < sp->height; ++r) { // colore di partenza: primo texel pieno
             const u8 i0 = sp->pixels[(size_t)r * (size_t)sp->width + (size_t)tx];

@@ -141,7 +141,10 @@ void Game::preparaViale(const std::string& livelloId) {
     oggettiStrada_.erase(std::remove_if(oggettiStrada_.begin(), oggettiStrada_.end(),
                                         [&](const SpriteInstance& o) {
                                             const bool freccia = o.sprite && o.sprite->width == 32 && o.sprite->height == 40;
-                                            return !freccia && (!citta(o.worldZ) || vicinoIsola(o.worldZ, 7000.0f)); // attorno alle rotatorie solo il viale
+                                            // Andrea 20/12 sera ("questi cartelli gialli non sono tanto corretti"):
+                                            // alla rotatoria bastano i suoi cartelli, via anche le frecce di curva.
+                                            if (vicinoIsola(o.worldZ, 7000.0f)) return true; // attorno alle rotatorie solo il viale
+                                            return !freccia && !citta(o.worldZ);
                                         }),
                          oggettiStrada_.end());
     for (std::vector<SpriteInstance>* v : {&oggettiStrada_, &cartelloni_})
@@ -160,8 +163,10 @@ void Game::preparaViale(const std::string& livelloId) {
         // (chiave palazzi_profondi, come i palazzi del paesaggio).
         o.palazzo = tipo == CASA || tipo == CONDOMINIO || tipo == CAPANNONE;
         o.scale = scalaPer(s, altezza);
-        if (o.palazzo) o.profondita = 0.55f * (f32)s.width * Renderer::SPRITE_WORLD_PX * o.scale;
-        o.scale = scalaPer(s, altezza);
+        // Andrea 20/12 sera: 0.55 della larghezza faceva un fianco piu' grande
+        // della facciata (prospettiva strana); ora un terzo, tetto piatto.
+        if (o.palazzo) o.profondita = 0.33f * (f32)s.width * Renderer::SPRITE_WORLD_PX * o.scale;
+        o.fiancoPiatto = o.palazzo;
         o.sprite = &s;
         lampioni_.push_back(o);
     };
@@ -221,12 +226,14 @@ void Game::preparaViale(const std::string& livelloId) {
                 const f32 k = caso();
                 const i32 tipo = k < 0.35f ? CASA : (k < 0.7f ? CONDOMINIO : CAPANNONE);
                 const f32 alt = tipo == CASA ? H_CASA : (tipo == CONDOMINIO ? H_CONDOMINIO : H_CAPANNONE);
-                metti(tipo, meta + extra(zc) + 2600.0f + metaLarga(tipo, alt) + 2500.0f * caso(), zc, alt);
+                // Andrea 20/12 sera ("troppo sconnessi tra di loro"): le case stanno su
+                // una sola linea di facciata, come lungo una via vera.
+                metti(tipo, meta + extra(zc) + 2600.0f + metaLarga(tipo, alt) + 300.0f * caso(), zc, alt);
                 if (caso() < 0.6f) {
                     const f32 z2 = zc + 4000.0f + 3000.0f * caso();
                     const i32 t2 = tipo == CONDOMINIO ? CASA : CONDOMINIO;
                     const f32 a2 = t2 == CASA ? H_CASA : H_CONDOMINIO;
-                    if (libero(z2)) metti(t2, meta + extra(z2) + 3600.0f + metaLarga(t2, a2) + 2500.0f * caso(), z2, a2);
+                    if (libero(z2)) metti(t2, meta + extra(z2) + 2600.0f + metaLarga(t2, a2) + 300.0f * caso(), z2, a2);
                 }
             }
             // Distributore di benzina vicino alla strada (al massimo due per tappa).
@@ -275,7 +282,7 @@ void Game::preparaViale(const std::string& livelloId) {
         metti(LAMPIONE, meta + 700.0f, zi - 900.0f, H_LAMPIONE * 1.15f);
         // Andrea 20/12: edifici attorno alla rotatoria (a destra e oltre l'opposta).
         metti(CONDOMINIO, meta + 2300.0f + metaLarga(CONDOMINIO, H_CONDOMINIO), zi + 600.0f, H_CONDOMINIO);
-        metti(CASA, meta + 2600.0f + metaLarga(CASA, H_CASA), zi - 3200.0f, H_CASA);
+        metti(CASA, meta + 2300.0f + metaLarga(CASA, H_CASA), zi - 3200.0f, H_CASA);
         metti(CAPANNONE, -meta - oltre - 1800.0f - metaLarga(CAPANNONE, H_CAPANNONE), zi + 1400.0f, H_CAPANNONE);
     }
 
