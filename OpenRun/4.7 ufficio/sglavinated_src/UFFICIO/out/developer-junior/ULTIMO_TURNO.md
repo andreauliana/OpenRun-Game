@@ -1,7 +1,8 @@
-# ULTIMO_TURNO — @developer-junior (20/12/2026 03:49, turno 6)
-- Blocco: V49, passi J1-J4. Nessun blocco nuovo azionabile in questo turno.
-- HEAD invariato a 22cf68c; J1 gia' eseguito oggi alle 03:40 (ctest 36/36, exit 0); J2 V1-V8 POSITIVE in REVIEW_V49.md; J3 PASS; J4 libretro Mac exit 0, Pi: provato da GitHub.
-- File cambiati in questo turno: `UFFICIO/bacheche/developer-junior/diario.md` (una riga), `UFFICIO/bacheche/developer-junior/RIASSUNTO.md` (riscritto), questo file, riga in `UFFICIO/Officina/STATUS_OFFICINA.md`. Nessun codice/test/dati toccato (nessun passo nuovo da revisionare).
-- Comandi (ognuno da solo): `git log --oneline -8` exit 0 (HEAD 22cf68c); `git status --short` exit 0 (solo doc/bacheche + CMakeLists dev non committato gia' verificato + salvataggi dai test + strumento grafico non tracciato).
-- gate non eseguito in questo turno.
-- Esito: in attesa di passi dev nuovi da revisionare o di un blocco nuovo di Andrea/Claude.
+# ULTIMO TURNO developer-junior
+- Blocco V49 | Passo: J2 review su HEAD ddf0c8e (fix build committato) - 20/12/2026 09:52.
+- File cambiati: UFFICIO/out/developer-junior/REVIEW_V49.md (J2 + limiti), diario, RIASSUNTO.
+- Verifica: ./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/jr_v49_0920_smoke" lv_01_neon smoke -> exit 0 GATE OK.
+- Misure smoke: ms/frame medio 0.733 max 3.315 (limite 20); cartelloni 21/21; replay 2x IDENTICO.
+- J1 (ctest) gia' fatto oggi 09:10: run_tests.sh exit 0, ctest -j1 36/36 PASSED (222.49 s). gate_t1 non eseguito in questo turno.
+- Nessun passo V nuovo: lista dev V1-V8+V7 completa, REVIEW_V49 POSITIVA. J3 PASS, J4 Mac exit 0.
+- Nota: pose PNG cambiate in GRAFICA senza rigenerare i .sglraw (conversione di @grafico/Andrea, non toccata).
