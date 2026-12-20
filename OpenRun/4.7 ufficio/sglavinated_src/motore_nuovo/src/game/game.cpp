@@ -4023,11 +4023,12 @@ void Game::disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 progresso) {
     for (i32 r = 0; r < 9; ++r) {
         const i32 y = py + r;
         if (y <= top || y < 0 || y >= Framebuffer::HEIGHT) continue; // dentro il disco non si vede
-        for (i32 c = 0; c < 3; ++c)
-            if ((OMINO[r] >> (2 - c)) & 1) {
-                const i32 x = px + c;
-                if (x >= 0 && x < Framebuffer::WIDTH && ren_.cieloVisibile(x, y)) fb_.put(x, y, COL[r]);
-            }
+        for (i32 c = 0; c < 6; ++c) {
+            const u32 col = colore(TIPO[r][c]);
+            if (col == 0) continue;
+            const i32 x = px + c;
+            if (x >= 0 && x < Framebuffer::WIDTH && ren_.cieloVisibile(x, y)) fb_.put(x, y, col);
+        }
     }
 }
 
