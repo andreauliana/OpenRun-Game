@@ -988,6 +988,12 @@ void Game::caricaOggettiStrada(const std::string& livelloId) {
         pz.frecciaCrestaSx = idxCrestaSx >= 0 ? ren_.oggettoSprite(idxCrestaSx) : nullptr;
         pz.densitaAlberi = paesaggioDensitaAlberi_;
         disponiPaesaggio(road_, zonaSeg_, pz, zBivioInizio, seed_, oggettiStrada_);
+        if (trafficoColori_) { // Andrea 20/12: carrozzerie coi colori disegnati per questo livello
+            std::vector<const Sprite*> pezzi = pz.edifici;
+            pezzi.insert(pezzi.end(), pz.arredo.begin(), pz.arredo.end());
+            pezzi.insert(pezzi.end(), pz.lampioni.begin(), pz.lampioni.end());
+            coloraTrafficoDaLivello(pezzi);
+        }
         // PERC1 D4: niente oggetti/cartelloni/alberi dentro la galleria.
         oggettiStrada_.erase(std::remove_if(oggettiStrada_.begin(), oggettiStrada_.end(),
                                             [&](const SpriteInstance& o) { return road_.galleriaAt(o.worldZ); }),
@@ -1981,6 +1987,70 @@ Sprite ricoloraCarrozzeria(const Sprite& base, u32 nuovo) {
     return s;
 }
 } // namespace
+
+// traffico_colori (Andrea 20/12: "colore basato sul livello o sulle nostre
+// palette, non a caso"): i colori delle carrozzerie si prendono dai disegni
+// del livello (palazzi, arredo, lampioni). Si contano i pixel di ogni colore
+// saturo e di luminosita' media; si tengono i 3 piu' usati con tinte diverse
+// (almeno 40 gradi). Se il livello ne ha meno, restano i colori di riserva.
+void Game::coloraTrafficoDaLivello(const std::vector<const Sprite*>& pezzi) {
+    if (nVariantiTraffico_ <= 0) return;
+    struct Voce { u32 c; i32 n; };
+    std::vector<Voce> voci;
+    for (const Sprite* sp : pezzi) {
+        if (!sp || sp->palette.empty()) continue;
+        std::vector<i32> conta(sp->palette.size(), 0);
+        for (u8 p : sp->pixels) if (p > 0 && p < conta.size()) ++conta[p];
+        for (size_t i = 1; i < conta.size(); ++i) {
+            if (conta[i] == 0) continue;
+            const u32 c = sp->palette[i] | 0xFF000000u;
+            auto it = std::find_if(voci.begin(), voci.end(), [c](const Voce& v) { return v.c == c; });
+            if (it != voci.end()) it->n += conta[i]; else voci.push_back({c, conta[i]});
+        }
+    }
+    auto hsv = [](u32 c, f32& h, f32& sat, f32& val) {
+        const f32 r = (f32)((c >> 16) & 255) / 255.0f, g = (f32)((c >> 8) & 255) / 255.0f, b = (f32)(c & 255) / 255.0f;
+        const f32 mx = std::max({r, g, b}), mn = std::min({r, g, b}), d = mx - mn;
+        val = mx;
+        sat = mx > 0.0f ? d / mx : 0.0f;
+        h = 0.0f;
+        if (d > 0.0f) {
+            if (mx == r) h = 60.0f * std::fmod((g - b) / d + 6.0f, 6.0f);
+            else if (mx == g) h = 60.0f * ((b - r) / d + 2.0f);
+            else h = 60.0f * ((r - g) / d + 4.0f);
+        }
+    };
+    std::sort(voci.begin(), voci.end(), [](const Voce& a, const Voce& b) { return a.n != b.n ? a.n > b.n : a.c < b.c; });
+    u32 scelti[VARIANTI_TRAFFICO];
+    f32 tinte[VARIANTI_TRAFFICO];
+    i32 n = 0;
+    // Primo giro severo (colori vivi, tinte lontane), secondo piu' largo se
+    // il livello ha pochi colori vivi (lv_01: magenta e blu notte).
+    for (i32 giro = 0; giro < 2; ++giro) {
+        const f32 satMin = giro == 0 ? 0.35f : 0.2f, valMin = giro == 0 ? 0.35f : 0.25f;
+        const f32 distTinta = giro == 0 ? 40.0f : 25.0f;
+        for (const Voce& v : voci) {
+            if (n >= VARIANTI_TRAFFICO) break;
+            f32 h, sat, val;
+            hsv(v.c, h, sat, val);
+            if (sat < satMin || val < valMin || val > 0.97f) continue;
+            bool diversa = true;
+            for (i32 k = 0; k < n; ++k) {
+                const f32 dh = std::abs(h - tinte[k]);
+                if (std::min(dh, 360.0f - dh) < distTinta || scelti[k] == v.c) diversa = false;
+            }
+            if (!diversa) continue;
+            tinte[n] = h;
+            scelti[n++] = v.c;
+        }
+    }
+    for (i32 i = 0; i < nSpriteTraffico_; ++i)
+        for (i32 v = 0; v < VARIANTI_TRAFFICO; ++v) {
+            const u32 colore = v < n ? scelti[(v + i) % n] : COLORI_CARROZZERIA[(i + 2 * v) % 6];
+            ren_.sostituisciTrafficoSprite(nSpriteTraffico_ + i * VARIANTI_TRAFFICO + v,
+                                           ricoloraCarrozzeria(*ren_.trafficoSprite(i), colore));
+        }
+}
 
 void Game::setTrafficoSprites(std::vector<Sprite> sprites) {
     ren_.clearTrafficoSprites();
