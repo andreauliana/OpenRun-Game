@@ -33,3 +33,4 @@
 2026-12-20 T1@capo: nuovo dev gate 03:58 exit0 e CHK7 auto 04:01 gate_t1 OK (non peer); jr 03:49 nessun passo nuovo. Nessun cambio stato passi/CP. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO. 0 CP chiudibili.
 2026-12-20 T1@capo: nuovi handoff dev 08:58 (fix build drawRaggioUfo HEAD220703c, gate_t1 exit0, ctest 36/36 exit0) e jr 09:10 (J1 ctest 36/36 exit0, review fix POS). Nessun passo V49 nuovo. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO. 0 CP chiudibili.
 2026-12-20 T1@capo: dev 09:30 ULTIMO_TURNO nuovo ma nessun passo/gate/cambio stato (solo build ok, no gate). jr/gf/CHK invariati. 0 CP chiudibili. Mi fermo.
+2026-12-20 T1@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev 09:38 solo gate e0, jr 09:10 J1+review POS, gf 18/12 G6). V49 [~], 0 CP chiudibili. Mi fermo.
