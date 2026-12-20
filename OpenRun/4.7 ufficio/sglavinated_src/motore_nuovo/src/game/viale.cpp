@@ -112,10 +112,12 @@ void Game::preparaViale(const std::string& livelloId) {
     // 20/12: due di seguito dopo un tratto lungo): se cade li', si sposta
     // avanti; fra due rotatorie almeno MIN_FRA_ISOLE.
     {
-        constexpr f32 MIN_FRA_ISOLE = 30000.0f, MARGINE = 4000.0f;
+        constexpr f32 MIN_FRA_ISOLE = 30000.0f, MARGINE = 4000.0f, MARGINE_CITTA = 14000.0f;
         auto adatta = [&](f32 z) {
+            for (f32 d = -MARGINE_CITTA; d <= MARGINE_CITTA; d += 1000.0f) // arredi della citta' (funghi, portali)
+                if (citta(z + d)) return false;
             for (f32 d = -MARGINE; d <= MARGINE; d += 1000.0f)
-                if (citta(z + d) || road_.galleriaAt(z + d) || std::fabs(road_.incrocioD(z + d)) < Road::INCROCIO_ZONA + 1500.0f)
+                if ( road_.galleriaAt(z + d) || std::fabs(road_.incrocioD(z + d)) < Road::INCROCIO_ZONA + 9000.0f) // lontano dagli arredi degli incroci
                     return false;
             return true;
         };
@@ -133,7 +135,7 @@ void Game::preparaViale(const std::string& livelloId) {
     oggettiStrada_.erase(std::remove_if(oggettiStrada_.begin(), oggettiStrada_.end(),
                                         [&](const SpriteInstance& o) {
                                             const bool freccia = o.sprite && o.sprite->width == 32 && o.sprite->height == 40;
-                                            return !freccia && !citta(o.worldZ);
+                                            return !freccia && (!citta(o.worldZ) || vicinoIsola(o.worldZ, 7000.0f)); // attorno alle rotatorie solo il viale
                                         }),
                          oggettiStrada_.end());
     for (std::vector<SpriteInstance>* v : {&oggettiStrada_, &cartelloni_})
