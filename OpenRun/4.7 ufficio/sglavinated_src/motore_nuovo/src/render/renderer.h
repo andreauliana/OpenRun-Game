@@ -190,6 +190,18 @@ public:
     // disegno a codice. Indici e non puntatori: il vettore puo' crescere.
     // Andrea 19/12 ("dalla galleria si vedono elementi grafici"): il cielo si
     // vede in (x, y)? Dentro la galleria solo dalla bocca d'uscita; fuori sempre.
+    // Punto a terra di un oggetto a zRel davanti alla telecamera, con la stessa
+    // proiezione di drawSprites (dopo drawRoad). false = fuori vista.
+    bool puntoATerra(f32 worldX, f32 zRel, f32& sx, f32& sy, f32& proj) const {
+        if (zRel < Road::Z_NEAR || projs_.empty()) return false;
+        const auto it = std::lower_bound(projs_.begin(), projs_.end(), zRel,
+                                         [](const Road::ProjectedSeg& p, f32 v) { return p.worldZ < v; });
+        if (it == projs_.end() || it->screenY < 0.0f) return false;
+        proj = Road::DEPTH / zRel * (f32)Framebuffer::WIDTH * 0.5f;
+        sx = it->screenX + proj * worldX;
+        sy = it->screenY;
+        return true;
+    }
     bool cieloVisibile(i32 x, i32 y) const {
         if (!dentroGalleria_) return true;
         return clipGalleria_ && !fuoriBocca(x, y);
@@ -432,6 +444,41 @@ public:
     // la facciata del palazzo dopo (disegnata da Andrea) si vede ancora.
     static constexpr f32 PROFONDITA_PALAZZO = 450.0f;
     void aggiornaCieloMusica(const InfoMusica& m, f32 dt) { cieloMusica_.aggiorna(m, dt); }
+    // Notte (Andrea 20/12, livello.json "notte", render/notte.cpp): passata
+    // sul framebuffer dopo strada e sprite, prima dell'auto e dell'HUD.
+    struct NotteFrame {
+        f32 forza = 0.0f;              // 0 = giorno (nessun effetto), 1 = notte piena
+        f32 playerZ = 0.0f;
+        f32 tempo = 0.0f;              // secondi di gioco (auto in senso opposto)
+        const f32* lampioniZ = nullptr; // z dei lampioni (ordinati)
+        i32 nLampioni = 0;
+        f32 teste[2] = {1100.0f, -1100.0f}; // x delle due lampade dal centro strada (unita' mondo)
+        f32 testaY = 880.0f;           // altezza delle lampade da terra
+        u32 coloreLampioni = 0xFFFFA040u;
+        f32 fari = 0.0f;               // 0..1 fari del giocatore
+        i32 fariX = 160, fariFugaX = 160, fariBaseY = 196, fariCimaY = 138;
+        bool controMano = false;       // viale: fari delle auto sulla carreggiata opposta
+        f32 xControMano = -3500.0f;
+    };
+    void applicaNotte(const NotteFrame& n);
+    static bool coloreAcceso(u32 c);
+    static u32 coloreNotte(u32 c);
+    static u32 coloreSagoma(u32 c);
+    // Viale (Andrea 20/12, via Monsignor Nogara, render/notte.cpp): cordoli
+    // dello spartitraffico, carreggiata opposta e triangoli di precedenza
+    // davanti alle rotatorie. Dopo drawRoad, prima degli sprite.
+    struct VialeFrame {
+        f32 playerZ = 0.0f;
+        f32 spartitraffico = 1400.0f, opposta = 2400.0f;
+        const f32* isoleZ = nullptr;
+        i32 nIsole = 0;
+        f32 zFine = 1e9f;              // da qui il bivio: niente viale
+        // Rotatoria vera (Andrea 20/12): isola tonda centrata oltre il nostro
+        // bordo sinistro (sullo spartitraffico), anello a due corsie attorno.
+        f32 isolaDalBordo = 1000.0f;   // centro dell'isola a sinistra del nostro bordo
+        f32 isolaR = 1350.0f, anello = 1100.0f;
+    };
+    void disegnaFondoViale(const VialeFrame& v);
     // Skyline della tappa corrente fuori transizione: usato per fotografare lo
     // skyline della tappa che finisce prima del cambio tappa (FORK1 punto 6).
     const Sprite& skylineCorrente() const { return skylineSprite_; }

@@ -1,0 +1,294 @@
+// SPDX-License-Identifier: MIT
+// Viale (Andrea 20/12, foto e video di via Monsignor Nogara a Udine):
+// lv_03 diventa un viale a doppia carreggiata. A sinistra lo spartitraffico
+// erboso col cordolo, con alberi spogli e misti, sempreverdi, cespugli rossi
+// e i lampioni a Y; oltre, la carreggiata opposta. A destra siepi fitte,
+// campi, casa colonica, condomini, capannoni, pannelli e cartelli; una o
+// piu' rotatorie con l'isola e gli alberi al centro.
+// Si accende col blocco "viale" di livello.json; toglierlo = livello di prima.
+//
+//   "viale": {
+//     "spartitraffico_largo": 1400,   larghezza dello spartitraffico (unita' mondo)
+//     "carreggiata_opposta": 2400,
+//     "alberi_ogni": 2400,            passo medio degli alberi dello spartitraffico
+//     "lampioni_ogni": 8000,          lampioni a Y sullo spartitraffico
+//     "rotatorie": [0.36, 0.72]       posizione delle rotatorie (frazione della tappa)
+//   }
+// Sprite: GRAFICA/scenari/lv_03_foglie/oggetti/obj_viale_*.png (disegna_viale_nogara.py).
+#include "game/game.h"
+#include "game/paesaggio.h"
+#include "core/json_mini.h"
+#include "render/sprite_raw.h"
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+
+namespace sgl {
+namespace {
+
+// Altezze a schermo (unita' mondo, come paesaggio.cpp: la strada e' larga 2400).
+constexpr f32 H_ALBERO = 2700.0f;
+constexpr f32 H_SEMPREVERDE = 1700.0f;
+constexpr f32 H_CESPUGLIO = 520.0f;
+constexpr f32 H_LAMPIONE = 3300.0f;
+constexpr f32 H_SIEPE = 1300.0f; // Andrea 20/12, foto: siepe piu' alta, oltre una fascia d'erba
+constexpr f32 H_CASA = 2600.0f;
+constexpr f32 H_CONDOMINIO = 2900.0f;
+constexpr f32 H_CAPANNONE = 2200.0f;
+constexpr f32 H_CARTELLO = 1100.0f;
+constexpr f32 H_PANNELLO = 1900.0f;
+constexpr f32 H_FRECCIA_BLU = 500.0f;
+// Rotatoria vera (Andrea 20/12: la prima, stretta in mezzo alla strada,
+// "sembra un ostacolo tutto d'un tratto"): isola tonda grande sullo
+// spartitraffico, centro ISOLA_DAL_BORDO a sinistra del nostro bordo, anello a
+// due corsie attorno. Le nostre corsie la sfiorano a destra; il traffico a -600
+// passa libero (bordo dell'isola a -850).
+constexpr f32 ISOLA_DAL_BORDO = 1000.0f;
+constexpr f32 ISOLA_R = 1350.0f;
+constexpr f32 ANELLO = 1100.0f;
+constexpr f32 META_AUTO = 120.0f;
+constexpr f32 INIZIO_LIBERO_Z = 3000.0f; // griglia di partenza
+
+f32 numero(const JsonObject& o, const char* k, f32 def) {
+    JsonValue v;
+    return jsonGet(o, k, v) && jsonIsNumber(v) ? (f32)jsonAsNumber(v) : def;
+}
+
+f32 scalaPer(const Sprite& s, f32 altezza) {
+    return s.height > 0 ? altezza / ((f32)s.height * Renderer::SPRITE_WORLD_PX) : 1.0f;
+}
+
+} // namespace
+
+void Game::leggiViale(const JsonValue* radice) {
+    viale_ = Viale{};
+    if (!radice || !jsonIsObject(*radice)) return;
+    JsonValue blocco;
+    if (!jsonGet(jsonAsObject(*radice), "viale", blocco) || !jsonIsObject(blocco)) return;
+    const JsonObject& o = jsonAsObject(blocco);
+    viale_.attivo = true;
+    viale_.spartitraffico = std::clamp(numero(o, "spartitraffico_largo", 1400.0f), 400.0f, 4000.0f);
+    viale_.opposta = std::clamp(numero(o, "carreggiata_opposta", 2400.0f), 0.0f, 4800.0f);
+    viale_.alberiOgni = std::max(800.0f, numero(o, "alberi_ogni", 2400.0f));
+    viale_.lampioniOgni = std::max(0.0f, numero(o, "lampioni_ogni", 8000.0f));
+    if (viale_.lampioniOgni > 0.0f) viale_.lampioniOgni = std::max(viale_.lampioniOgni, 2000.0f);
+    JsonValue r;
+    if (jsonGet(o, "rotatorie", r) && jsonIsArray(r))
+        for (const JsonValue& v : jsonAsArray(r))
+            if (jsonIsNumber(v) && jsonAsNumber(v) > 0.05 && jsonAsNumber(v) < 0.9)
+                viale_.rotatorie.push_back((f32)jsonAsNumber(v));
+}
+
+void Game::preparaViale(const std::string& livelloId) {
+    isoleZ_.clear();
+    if (!viale_.attivo) return;
+    const char* nomi[VIALE_SPRITE] = {
+        "albero_spoglio_a", "albero_spoglio_b", "albero_foglie", "sempreverde", "cespuglio_rosso",
+        "lampione_y", "siepe", "casa_colonica", "condominio", "capannone", "cartello_rotatoria",
+        "triangolo_rotatoria", "cartello_udine", "isola_rotatoria", "freccia_blu", "pannello"};
+    for (i32 i = 0; i < VIALE_SPRITE; ++i)
+        spriteViale_[i] = caricaSpriteRaw(percorsoDati("motore_nuovo/dati/sprite_raw/scenari/" + livelloId +
+                                                       "/viale_" + nomi[i] + ".sglraw"));
+    enum { A_SPOGLIO, A_SPOGLIO_B, A_FOGLIE, SEMPREVERDE, CESPUGLIO, LAMPIONE, SIEPE, CASA, CONDOMINIO,
+           CAPANNONE, CART_ROT, TRIANGOLO, UDINE, ISOLA, FRECCIA, PANNELLO };
+
+    const f32 meta = Road::ROAD_HALF_WORLD;
+    const f32 xSpart = -(meta + viale_.spartitraffico * 0.5f);              // centro dello spartitraffico
+    const f32 oltre = viale_.spartitraffico + viale_.opposta;               // quanto si sposta la sinistra
+    const f32 giro = (f32)road_.totalLength();
+    const f32 fine = road_.bivioAttivo() ? road_.bivioInizioZ() : giro; // il bivio resta com'e'
+    for (f32 f : viale_.rotatorie) isoleZ_.push_back(std::round(f * giro / Road::SEG_LEN) * Road::SEG_LEN);
+    auto vicinoIsola = [&](f32 z, f32 d) {
+        for (f32 zi : isoleZ_) if (std::fabs(z - zi) < d) return true;
+        return false;
+    };
+    auto libero = [&](f32 z) {
+        if (z < INIZIO_LIBERO_Z || z >= fine || road_.galleriaAt(z)) return false;
+        return std::fabs(road_.incrocioD(z)) > Road::INCROCIO_ZONA + 600.0f;
+    };
+    auto extra = [&](f32 z) { return (road_.larghezzaAt(z) - 1.0f) * meta; };
+    auto citta = [&](f32 z) { return zonaPaesaggioAt(z) == Zona::Citta; };
+
+    // Il paesaggio psichedelico lascia il posto al viale: fuori citta' via
+    // tutto tranne i cartelli di curva; in citta' (e i cartelloni) la
+    // sinistra si sposta oltre la carreggiata opposta.
+    oggettiStrada_.erase(std::remove_if(oggettiStrada_.begin(), oggettiStrada_.end(),
+                                        [&](const SpriteInstance& o) {
+                                            const bool freccia = o.sprite && o.sprite->width == 32 && o.sprite->height == 40;
+                                            return !freccia && !citta(o.worldZ);
+                                        }),
+                         oggettiStrada_.end());
+    for (std::vector<SpriteInstance>* v : {&oggettiStrada_, &cartelloni_})
+        for (SpriteInstance& o : *v)
+            if (o.worldX < -meta * 0.5f) o.worldX -= oltre;
+
+    u32 h = seed_ ^ 0x56494C45u;
+    auto caso = [&h]() { h = h * 1664525u + 1013904223u; return (f32)((h >> 8) & 0xFFFF) / 65536.0f; };
+    auto metti = [&](i32 tipo, f32 x, f32 z, f32 altezza) {
+        const Sprite& s = spriteViale_[tipo];
+        if (s.width <= 0) return;
+        SpriteInstance o;
+        o.worldZ = z;
+        o.worldX = x;
+        o.scale = scalaPer(s, altezza);
+        o.sprite = &s;
+        lampioni_.push_back(o);
+    };
+    auto metaLarga = [&](i32 tipo, f32 altezza) {
+        const Sprite& s = spriteViale_[tipo];
+        return 0.5f * (f32)s.width * Renderer::SPRITE_WORLD_PX * scalaPer(s, altezza);
+    };
+
+    // Lampioni a Y al centro dello spartitraffico.
+    lampioniZ_.clear();
+    if (viale_.lampioniOgni > 0.0f)
+        for (f32 z = viale_.lampioniOgni * 0.5f; z < giro; z += viale_.lampioniOgni) {
+            if (!libero(z) || vicinoIsola(z, ISOLA_R + ANELLO + 600.0f)) continue;
+            metti(LAMPIONE, xSpart - extra(z), z, H_LAMPIONE);
+            lampioniZ_.push_back(z);
+        }
+    // Alberi misti dello spartitraffico (non a metronomo), qualche cespuglio.
+    for (f32 z = INIZIO_LIBERO_Z; z < giro; z += viale_.alberiOgni * (0.7f + 0.6f * caso())) {
+        if (!libero(z) || vicinoIsola(z, ISOLA_R + ANELLO + 600.0f)) continue;
+        bool vicinoLampione = false;
+        for (f32 zl : lampioniZ_) if (std::fabs(zl - z) < 700.0f) vicinoLampione = true;
+        if (vicinoLampione) continue;
+        const f32 x = xSpart - extra(z) + (caso() - 0.5f) * viale_.spartitraffico * 0.3f;
+        const f32 k = caso();
+        if (k < 0.12f) continue; // un buco ogni tanto
+        if (k < 0.34f) metti(SEMPREVERDE, x, z, H_SEMPREVERDE * (0.8f + 0.4f * caso()));
+        else if (k < 0.56f) metti(A_SPOGLIO_B, x, z, H_ALBERO * (0.85f + 0.3f * caso()));
+        else if (k < 0.74f) metti(A_FOGLIE, x, z, H_ALBERO * (0.85f + 0.3f * caso()));
+        else metti(A_SPOGLIO, x, z, H_ALBERO * (0.85f + 0.3f * caso()));
+        if (caso() < 0.3f) metti(CESPUGLIO, x + (caso() - 0.5f) * 300.0f, z + 300.0f, H_CESPUGLIO);
+    }
+
+    // Destra: tratti di siepe alta e tratti aperti sui campi con le case.
+    const f32 mSiepe = metaLarga(SIEPE, H_SIEPE);
+    f32 z = INIZIO_LIBERO_Z;
+    bool siepe = true;
+    while (z < fine) {
+        const f32 lungo = siepe ? 14000.0f + 22000.0f * caso() : 10000.0f + 16000.0f * caso();
+        const f32 zFine = std::min(fine, z + lungo);
+        if (siepe) {
+            for (f32 zz = z; zz < zFine; zz += 650.0f)
+                if (libero(zz) && !citta(zz) && !vicinoIsola(zz, 1500.0f))
+                    metti(SIEPE, meta + extra(zz) + 900.0f + mSiepe + 60.0f * caso(), zz, H_SIEPE * (0.9f + 0.2f * caso()));
+        } else {
+            // Campo aperto: una casa o un capannone lontani, un pannello o un cartello.
+            const f32 zc = z + lungo * (0.3f + 0.4f * caso());
+            if (libero(zc) && !citta(zc)) {
+                const f32 k = caso();
+                const i32 tipo = k < 0.35f ? CASA : (k < 0.7f ? CONDOMINIO : CAPANNONE);
+                const f32 alt = tipo == CASA ? H_CASA : (tipo == CONDOMINIO ? H_CONDOMINIO : H_CAPANNONE);
+                metti(tipo, meta + extra(zc) + 2600.0f + metaLarga(tipo, alt) + 2500.0f * caso(), zc, alt);
+                if (caso() < 0.6f) {
+                    const f32 z2 = zc + 4000.0f + 3000.0f * caso();
+                    const i32 t2 = tipo == CONDOMINIO ? CASA : CONDOMINIO;
+                    const f32 a2 = t2 == CASA ? H_CASA : H_CONDOMINIO;
+                    if (libero(z2)) metti(t2, meta + extra(z2) + 3600.0f + metaLarga(t2, a2) + 2500.0f * caso(), z2, a2);
+                }
+            }
+            const f32 zp = z + 1500.0f;
+            if (libero(zp) && !citta(zp) && caso() < 0.6f)
+                metti(PANNELLO, meta + extra(zp) + 520.0f, zp, H_PANNELLO);
+            for (f32 zz = z; zz < zFine; zz += 900.0f)
+                if (libero(zz) && caso() < 0.18f)
+                    metti(CESPUGLIO, meta + extra(zz) + 600.0f + 1200.0f * caso(), zz, H_CESPUGLIO);
+        }
+        z = zFine;
+        siepe = !siepe;
+    }
+
+    // Cartello UDINE all'inizio della citta' (primo segmento in zona citta').
+    bool eraCitta = false;
+    for (f32 zz = INIZIO_LIBERO_Z; zz < fine; zz += (f32)Road::SEG_LEN) {
+        const bool c = citta(zz);
+        if (c && !eraCitta && libero(zz - 1200.0f)) metti(UDINE, meta + extra(zz) + 520.0f, zz - 1200.0f, H_CARTELLO);
+        eraCitta = c;
+    }
+
+    // Rotatorie: isola tonda con alberi misti (come lo spartitraffico), il
+    // cartello blu "passa a destra" sul davanti, preavvisi a destra.
+    for (f32 zi : isoleZ_) {
+        const f32 xi = -(meta + extra(zi)) - ISOLA_DAL_BORDO;
+        const f32 r = ISOLA_R;
+        metti(A_SPOGLIO, xi + r * 0.05f, zi + r * 0.15f, H_ALBERO * 1.15f);
+        metti(SEMPREVERDE, xi - r * 0.45f, zi - r * 0.10f, H_SEMPREVERDE);
+        metti(A_FOGLIE, xi + r * 0.40f, zi + r * 0.45f, H_ALBERO * 0.95f);
+        metti(A_SPOGLIO_B, xi - r * 0.30f, zi + r * 0.55f, H_ALBERO * 0.9f);
+        metti(CESPUGLIO, xi + r * 0.30f, zi - r * 0.62f, H_CESPUGLIO);
+        metti(CESPUGLIO, xi - r * 0.15f, zi - r * 0.70f, H_CESPUGLIO * 0.9f);
+        metti(FRECCIA, xi + r * 0.62f, zi - r * 0.68f, H_FRECCIA_BLU * 1.8f);
+        metti(LAMPIONE, xi - r * 0.05f, zi - r * 0.35f, H_LAMPIONE * 1.1f);
+        metti(TRIANGOLO, meta + 520.0f, zi - 9000.0f, H_CARTELLO * 1.1f);
+        metti(CART_ROT, meta + 560.0f, zi - 5200.0f, H_CARTELLO * 1.3f);
+        metti(CART_ROT, -meta - 420.0f, zi - 5200.0f, H_CARTELLO * 1.3f);
+        metti(LAMPIONE, meta + 700.0f, zi - 900.0f, H_LAMPIONE * 1.15f);
+    }
+
+    std::stable_sort(lampioni_.begin(), lampioni_.end(),
+                     [](const SpriteInstance& a, const SpriteInstance& b) { return a.worldZ < b.worldZ; });
+    std::printf("viale %s: %zu oggetti, %zu lampioni a Y, %zu rotatorie\n", livelloId.c_str(), lampioni_.size(),
+                lampioniZ_.size(), isoleZ_.size());
+}
+
+bool Game::toccaIsola() const {
+    // Isola della rotatoria: ostacolo vero (Andrea 19/12: niente urti
+    // invisibili ne' oggetti attraversati). L'auto copre a schermo da
+    // URTO_Z_MIN a URTO_Z_MAX davanti alla telecamera: si prende il punto
+    // dell'isola piu' largo in quel tratto.
+    return isolaBordoDestro() > -1e8f;
+}
+
+f32 Game::isolaBordoDestro() const {
+    const f32 giro = (f32)road_.totalLength();
+    if (isoleZ_.empty() || giro <= 0.0f) return -1e9f;
+    for (f32 z : isoleZ_) {
+        f32 dz = std::fmod(z - road_.playerZ, giro);
+        if (dz < 0.0f) dz += giro;
+        const f32 d = std::max(0.0f, std::max(URTO_Z_MIN - dz, dz - URTO_Z_MAX));
+        if (d >= ISOLA_R) continue;
+        const f32 meta = Road::ROAD_HALF_WORLD;
+        const f32 xi = -(meta + (road_.larghezzaAt(z) - 1.0f) * meta) - ISOLA_DAL_BORDO;
+        const f32 h = std::sqrt(ISOLA_R * ISOLA_R - d * d);
+        if (player_.x - META_AUTO < xi + h && player_.x + META_AUTO > xi - h) return xi + h;
+    }
+    return -1e9f;
+}
+
+void Game::aggiornaViale() {
+    // Isola presa in pieno: botta secca, -15% (come un rivale) e l'auto
+    // rimbalza nella corsia dal lato dove stava. Niente ribaltamento.
+    const bool tocca = toccaIsola() && !playerFlipping_ && !arrivo_;
+    if (tocca && !isolaToccata_) {
+        ++urtiGara_;
+        // Si rimbalza sempre a destra, nella nostra corsia (l'isola sta a sinistra).
+        const f32 bordoIsola = isolaBordoDestro();
+        segnaBotta(-1);
+        player_.speed *= 0.85f;
+        player_.x = bordoIsola + META_AUTO + 60.0f;
+        urtoTraffico_ = true;
+        urtoEffettoDurataS_ = 0.55f;
+        urtoEffettoS_ = urtoEffettoDurataS_;
+        mixer_.suonaUrto(false);
+    }
+    isolaToccata_ = tocca;
+}
+
+void Game::disegnaFondoViale() {
+    if (!viale_.attivo) return;
+    Renderer::VialeFrame v;
+    v.playerZ = road_.playerZ;
+    v.spartitraffico = viale_.spartitraffico;
+    v.opposta = viale_.opposta;
+    v.isoleZ = isoleZ_.data();
+    v.nIsole = (i32)isoleZ_.size();
+    v.zFine = road_.bivioAttivo() ? road_.bivioInizioZ() : (f32)road_.totalLength();
+    v.isolaDalBordo = ISOLA_DAL_BORDO;
+    v.isolaR = ISOLA_R;
+    v.anello = ANELLO;
+    ren_.disegnaFondoViale(v);
+}
+
+} // namespace sgl
