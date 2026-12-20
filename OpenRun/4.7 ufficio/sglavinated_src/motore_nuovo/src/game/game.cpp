@@ -1420,6 +1420,8 @@ void Game::init(const std::string& livelloId) {
     showManager_.reset(seed_); // stesso seed = stessi show (determinismo)
     ufoVisivo_.reset();
     ufoGaraS_ = 0.0f;
+    ufoPeriodoPassato_ = -1;
+    ufoAttesaS_ = 0.0f;
     serieUrti_ = 0.0f;
     consiglioDato_ = false;
 
@@ -3561,7 +3563,32 @@ void Game::aggiornaGuida(f32 dt) {
         // UFO da vedere (19/12): scappa quando Gianni o Gesu' arrivano davvero.
         const bool showVisto = ds.attivo &&
             (ds.origine != gameplay::OrigineShow::Periodico || periodicoDisegnabile_);
-        ufoGaraS_ += dt;
+        // Andrea 20/12 ("cattura uno del pubblico, altrimenti non lo si vede
+        // tanto", "a sorpresa"): con ufo_rapisce il passaggio non parte a orario
+        // fisso ma quando, dopo l'orario, c'e' pubblico davanti; l'orologio
+        // dell'UFO si ferma ad aspettarlo. Se in UFO_ATTESA_MAX_S non arriva
+        // nessuno, passa senza rapire (raro).
+        bool trattieni = false;
+        if (ufoRapisce_ && !demo_ && !ufoVisivo_.attivo() && ufoFrame_[0].width > 0) {
+            const gameplay::UfoConfig& uc = ufoVisivo_.config();
+            const f32 t = ufoGaraS_ + dt + uc.sfasamento;
+            const i32 periodo = uc.periodo > 0.0f ? (i32)(t / uc.periodo) : -1;
+            if (periodo >= 0 && periodo != ufoPeriodoPassato_ && std::fmod(t, uc.periodo) < uc.finestra) {
+                if (pubblicoDavantiUfo()) {
+                    ufoPeriodoPassato_ = periodo;
+                    ufoAttesaS_ = 0.0f;
+                } else if (ufoAttesaS_ < UFO_ATTESA_MAX_S) {
+                    ufoAttesaS_ += dt;
+                    trattieni = true;
+                } else {
+                    // Nessun pubblico dopo l'attesa (caso raro, Andrea 20/12:
+                    // "puo' darsi che non trovi nessuno"): passa e basta.
+                    ufoPeriodoPassato_ = periodo;
+                    ufoAttesaS_ = 0.0f;
+                }
+            }
+        }
+        if (!trattieni) ufoGaraS_ += dt;
         const bool ufoPassava = ufoVisivo_.attivo();
         ufoVisivo_.aggiorna(ufoGaraS_, showVisto);
         // Passaggio finito (anche in fuga): il prossimo Gianni ne parla.
@@ -4132,6 +4159,21 @@ bool Game::puntoBersaglioUfo(i32& gx, i32& gy) const {
     gx = (i32)sx;
     gy = (i32)(sy - ufoBersaglio_.alto * proj);
     return gx >= 8 && gx < Framebuffer::WIDTH - 8 && gy > UFO_Y + 20 && gy < Framebuffer::HEIGHT;
+}
+
+bool Game::pubblicoDavantiUfo() const {
+    // Un gruppo di pubblico (incroci, arrivo) fra 25000 e 60000 unita' davanti:
+    // durante il passaggio arrivera' a tiro del raggio.
+    const f32 giro = (f32)road_.totalLength();
+    auto davanti = [&](const std::vector<SpriteInstance>& gruppi) {
+        for (const SpriteInstance& g : gruppi) {
+            f32 z = g.worldZ - road_.playerZ;
+            if (giro > 0.0f && (z < 0.0f || z >= giro)) { z = std::fmod(z, giro); if (z < 0.0f) z += giro; }
+            if (z > 25000.0f && z < 60000.0f) return true;
+        }
+        return false;
+    };
+    return (pubblicoIncroci_ && davanti(pubblicoIncrocio_)) || davanti(folla_);
 }
 
 bool Game::cercaBersaglioUfo() {

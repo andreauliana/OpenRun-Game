@@ -36,6 +36,15 @@ struct SpriteInstance {
     // paesaggio segna i palazzi; con la chiave accesa drawSprites disegna anche
     // la parete laterale verso la strada. Chiave spenta: nessun effetto.
     bool palazzo = false;
+    // Profondita' della parete (unita' mondo); 0 = PROFONDITA_PALAZZO. Le case
+    // del viale (Andrea 20/12) sono profonde quasi quanto larghe.
+    f32 profondita = 0.0f;
+    // Andrea 20/12 sera ("la prospettiva di questo building e' strana",
+    // "sembra tagliato"): le case del viale hanno il tetto a falde, e la parete
+    // copiava il profilo del tetto visto di fronte, che sul fianco saliva verso
+    // il retro. Con fiancoPiatto la linea del tetto del fianco resta all'altezza
+    // della gronda (lo spigolo verso la strada), come un muro vero.
+    bool fiancoPiatto = false;
 };
 
 // Memoria degli urti sull'auto del giocatore (Andrea 29/10): ammaccature che
@@ -447,6 +456,7 @@ public:
     // palazzi in fila (800), cosi' fra un palazzo e l'altro resta un vicolo e
     // la facciata del palazzo dopo (disegnata da Andrea) si vede ancora.
     static constexpr f32 PROFONDITA_PALAZZO = 450.0f;
+    static f32 profonditaPalazzo(const SpriteInstance& s) { return s.profondita > 0.0f ? s.profondita : PROFONDITA_PALAZZO; }
     void aggiornaCieloMusica(const InfoMusica& m, f32 dt) { cieloMusica_.aggiorna(m, dt); }
     // Notte (Andrea 20/12, livello.json "notte", render/notte.cpp): passata
     // sul framebuffer dopo strada e sprite, prima dell'auto e dell'HUD.
@@ -481,6 +491,9 @@ public:
         // bordo sinistro (sullo spartitraffico), anello a due corsie attorno.
         f32 isolaDalBordo = 1000.0f;   // centro dell'isola a sinistra del nostro bordo
         f32 isolaR = 1350.0f, anello = 1100.0f;
+        // Strada di traverso che entra da destra ed esce a sinistra della
+        // rotonda (Andrea 20/12 sera): mezza larghezza in unita' mondo.
+        static constexpr f32 TRAVERSA_META = 950.0f;
     };
     void disegnaFondoViale(const VialeFrame& v);
     // Skyline della tappa corrente fuori transizione: usato per fotografare lo

@@ -388,6 +388,10 @@ private:
     };
     BersaglioUfo ufoBersaglio_;
     bool cercaBersaglioUfo();
+    bool pubblicoDavantiUfo() const;
+    i32 ufoPeriodoPassato_ = -1;   // periodo dell'ultimo passaggio partito (o saltato)
+    f32 ufoAttesaS_ = 0.0f;        // da quanto l'UFO aspetta pubblico davanti
+    static constexpr f32 UFO_ATTESA_MAX_S = 25.0f;
     bool puntoBersaglioUfo(i32& gx, i32& gy) const;
     bool ufoRapisce_ = false;         // chiave ufo_rapisce (19/12): raggio traente sul pubblico
     gameplay::Ufo ufoVisivo_;         // UFO da vedere: segue solo gli show disegnati
@@ -768,7 +772,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
         f32 alberiOgni = 2400.0f, lampioniOgni = 8000.0f;
         std::vector<f32> rotatorie;          // frazioni della tappa
     };
-    static constexpr i32 VIALE_SPRITE = 16;
+    static constexpr i32 VIALE_SPRITE = 17;
     Viale viale_;
     Sprite spriteViale_[VIALE_SPRITE];
     std::vector<f32> isoleZ_;               // z delle isole delle rotatorie (urti)
@@ -776,6 +780,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     void leggiViale(const JsonValue* radice);
     void preparaViale(const std::string& livelloId); // dopo il paesaggio, prima di ordinaSpriteFissi
     bool toccaIsola() const;
+    void skylineUdine(Sprite& skyline); // Andrea 20/12: alberi a meta' misura e castello
     f32 isolaBordoDestro() const; // bordo destro dell'isola toccata, -1e9 se nessuna
     void aggiornaViale();
     void disegnaFondoViale();                // dopo la strada, prima degli sprite
