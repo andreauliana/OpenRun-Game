@@ -1,4 +1,4 @@
-# REVIEW V49 — @developer-junior (aggiornata 20/12/2026 turno 6, HEAD 22cf68c)
+# REVIEW V49 — @developer-junior (aggiornata 20/12/2026 09:52 turno 1, HEAD ddf0c8e)
 
 ## J1 (ctest completo)
 - 18/12 09:10: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 — ctest -j1 30/30 PASSED (161.82 s).
@@ -7,6 +7,7 @@
 - 19/12 01:18: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 su HEAD 598fbec (primo turno del 19/12) — ctest -j1 34/34 PASSED (170.02 s), 0 rossi (core_pari 5.75 s).
 - 19/12 16:01: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 su HEAD 22cf68c (10+ commit di Claude da 598fbec: personaggi, V50) — ctest -j1 34/34 PASSED (183.78 s), 0 rossi (core_pari 5.72 s). `salvataggi/giocatore.json` cambiato dai test: normale, non toccato.
 - 20/12 03:40 turno 6 (primo turno del 20/12): `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 su HEAD 22cf68c, con la registrazione in CMakeLists del @developer del 20/12 03:40 (non committata, `git diff` verificato: solo blocco finale additivo per i due test) — ctest -j1 36/36 PASSED (175.27 s), 0 rossi (core_pari 5.71 s, curva_pulita Passed 0.01 s, carattere_rivali Passed 0.00 s); gate_t1 non eseguito in questo turno. `salvataggi/giocatore.json` cambiato dai test: normale, non toccato.
+- 20/12 09:10 turno 1 (HEAD nuovo 220703c + fix build non committato del @developer delle 08:58): `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 — ctest -j1 36/36 PASSED (222.49 s), 0 rossi (core_pari 8.20 s); gate_t1 non eseguito in questo turno (eseguito dal @developer alle 08:58, exit 0).
 
 ## J2 (review passi dev; commit 5c140d5 salvo nota)
 - V1 `pausa_menu` POSITIVA (16:01): `prova_gate .../review2_v49_pausa lv_01_neon pausa` exit 0 (menu in 14/120 frame); gara spenta IDENTICO; misure dev accesa/spenta max +0.07 ms.
@@ -18,6 +19,8 @@
 - V7 `resa` POSITIVA (16:01, misure dev + mia spenta): dev accesa/spenta entro tetto (lv_04 ripetuta +0.04-0.06); mia `misura_pi .../review2_v49_pi 5` exit 0 spenta p99 1.45/1.11/1.25/1.10/1.13/1.17 ms, gara p99 10.76 max 110.03 = outlier jitter/avvio, media 1.73.
 - V8 `foto dei punti` POSITIVA (16:01): `.../review2_v49_scene lv_01_neon scene` exit 0 GATE SCREENSHOT SCENE OK (ponte, citta, incrocio, curva 15 px, bivio).
 - V9 `scenografia` [-] TOLTO da Andrea 18/12: nessuna azione.
+- Fix build HEAD 220703c `disegnaRaggioUfo` POSITIVA (20/12 09:10): `git diff` solo `motore_nuovo/src/game/game.cpp:4023-4031` (`OMINO`/`COL` non dichiarati -> `TIPO[r][c]`+`colore()`, larghezza 6 px), nessuna posa/auto giocatore toccata; build+ctest miei 36/36 verdi (vedi J1 09:10), concordi con gate del @developer 08:58. Ora committato in ddf0c8e (09:46): `git show ddf0c8e -- game.cpp` = stesso diff gia' verificato; `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/jr_v49_0920_smoke" lv_01_neon smoke` exit 0 GATE OK alle 09:52 (cartelloni 21/21, replay 2x IDENTICO, ms/frame medio 0.733 max 3.315).
+- Nessun passo V nuovo: la lista @developer V1-V8+V7 e' completa e gia' POSITIVE qui sopra; ddf0c8e non contiene nuovi passi di gioco.
 
 ## J3 (core_pari)
 - 18/12 11:15: `cmake --build ... --target prova_core_pari` exit 0; `ctest -R core_pari -V` exit 0 PASSED 6.07 s (gara/lv_01_neon/lv_02_atomico IDENTICI, 0 diff, 2058000 campioni, 1400 frame, 3/3).
@@ -26,9 +29,11 @@
 - 18/12 09:35: build libretro exit 0 (`sglavinated_libretro.dylib` 889416 byte). Pi: provato da GitHub; browser non piu' (Andrea 18/12).
 
 ## Limiti / gate (18:12)
+- 20/12 09:10: in `git status --short` risulta cancellato (non committato) `GRAFICA/sponsor/brinis_udine/cartellone_neon.png`: non toccato da me (cartelloni solo Andrea, ANDREA_REVIEW.md); ctest comunque 36/36.
 - 18/12 18:12: `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 GATE T1: TUTTO OK (6/6 GATE PERCORSO OK, GATE GARA OK replay IDENTICO su SS/SD/DS/DD, smoke ms/frame medio 0.609-0.710 max 2.902-3.085 al frame 0, limite 20, GATE FREQUENZA 60/50 Hz OK, GATE SCREENSHOT P1 OK) dopo la mia modifica a prova_gate.cpp del 17:26.
 - 18/12 19:25: `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 GATE T1: TUTTO OK su HEAD 598fbec (dopo i commit src V50 08cb5d9 e sprite personaggi c729238): 6/6 GATE PERCORSO OK, GATE GARA OK replay IDENTICO su SS/SD/DS/DD, smoke ms/frame medio 0.649-0.758 max 2.716-3.466 al frame 0 (limite 20), GATE FREQUENZA 60/50 Hz OK, GATE SCREENSHOT P1 OK.
 - 19/12 01:43: `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 GATE T1: TUTTO OK su HEAD 598fbec (dopo la mia modifica a prova_gate.cpp delle 01:35, modo nuovo `carattere_gara`): 6/6 GATE PERCORSO OK, GATE GARA OK replay IDENTICO su SS/SD/DS/DD (pos 2/5/2/1), smoke ms/frame medio 0.613-0.705 max 2.773-3.985 al frame 0 (limite 20), GATE FREQUENZA 60/50 Hz OK, GATE SCREENSHOT P1 OK.
 - 19/12 16:01: `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0 GATE T1: TUTTO OK su HEAD 22cf68c: 6/6 GATE PERCORSO OK, GATE GARA OK replay IDENTICO su SS/SD/DS/DD (pos 2/5/2/1), smoke ms/frame medio 0.603-0.699 max 2.776-3.186 al frame 0 (limite 20), GATE FREQUENZA 60/50 Hz OK, GATE SCREENSHOT P1 OK.
 - J2: nessuna consegna dev nuova dopo 5c140d5 (HEAD 598fbec, ULTIMO_TURNO dev fermo a V7 14:18; diario dev 01:25: lista V1-V8 completa, in attesa di J1-J4); V2 chiusa POSITIVA con i numeri in gara misurati da me il 19/12.
 - `prova_curva_pulita.cpp` / `prova_carattere_rivali.cpp`: CHIUSO il 20/12 — registrate in ctest dal @developer (03:40, blocco finale in `motore_nuovo/CMakeLists.txt` con EXISTS/BUILD_TESTING e `add_dependencies` da `prova_gate`; diff verificato, nessun codice di gioco toccato) e verificate da me nel J1 del 20/12 (ctest 36/36, entrambi Passed). Prima giravano solo come modi `curva_pulita`/`carattere` di `prova_gate`.
+- 20/12 09:52: ddf0c8e cambia 5 PNG in `GRAFICA/sprite/giocatore_pose/` (auto_dritta, auto_dritta_b, auto_dx2, auto_dx2_b, auto_dx4) ma non i `.sglraw` in `motore_nuovo/dati/sprite_raw/giocatore/pose/` che il gioco carica (game.cpp:1316): la conversione e' di @grafico/Andrea (`converti_pose_auto.py`), non l'ho toccata. Gli `.sglraw` sponsor invece sono stati rigenerati nello stesso commit (smoke: cartelloni 21/21).

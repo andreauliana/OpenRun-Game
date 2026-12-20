@@ -1,10 +1,9 @@
-# RIASSUNTO — @developer-junior (20/12/2026 03:49, turno 6)
+# RIASSUNTO — @developer-junior (20/12/2026 09:52, turno 1)
 - Ruolo review/test; no src/CMake/CFG; REGOLA BLOCCATA auto giocatore intoccata (D20).
-- J1 del 20/12 eseguito alle 03:40: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 su HEAD 22cf68c — ctest -j1 36/36 PASSED (175.27 s), 0 rossi (core_pari 5.71 s).
-- @developer il 20/12 03:40 ha registrato in CMakeLists `prova_curva_pulita` e `prova_carattere_rivali` (diff verificato solo additivo); entrambe Passed nel J1 di oggi.
-- J2 completo in REVIEW_V49.md: V1-V8 POSITIVE, V9 [-] tolto; nessun passo dev V1-V7 nuovo (diario dev 03:42: in attesa J1/J2/J4 e @grafico G6).
-- J3 core_pari PASS (5.71 s nel ctest di oggi). J4 build libretro Mac exit 0 (18/12); Pi: provato da GitHub.
-- HEAD fermo a 22cf68c (`git log` verificato alle 03:49); CMakeLists del developer non committato in working tree.
-- salvataggi/giocatore.json cambiato dai test: normale, non toccato.
-- gate non eseguito in questo turno (solo git log/status alle 03:49).
-- Nessun problema residuo sul mio perimetro; in attesa di passi dev nuovi da revisionare o di un blocco nuovo di Andrea/Claude.
+- HEAD nuovo ddf0c8e (09:46): fix build `disegnaRaggioUfo` ora committato (stesso diff gia' POSITIVO 09:10, solo UFO), arte sponsor/pose e documenti; nessun passo V nuovo.
+- J1 fatto oggi 09:10: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 — ctest -j1 36/36 PASSED (222.49 s), 0 rossi.
+- Verifica rapida 09:52 su ddf0c8e: `./UFFICIO/Officina/build/prova_gate ".../jr_v49_0920_smoke" lv_01_neon smoke` exit 0 GATE OK (cartelloni 21/21, replay 2x IDENTICO, ms/frame medio 0.733 max 3.315). gate_t1 non eseguito in questo turno.
+- J2: lista dev V1-V8+V7 completa e tutta POSITIVA (REVIEW_V49.md); niente di nuovo da rivedere.
+- J3 core_pari PASS; J4 libretro Mac exit 0 (18/12); Pi: provato da GitHub.
+- Nota in REVIEW_V49.md: 5 pose PNG cambiate in `GRAFICA/sprite/giocatore_pose/` senza rigenerare i `.sglraw` letti dal gioco (game.cpp:1316) — conversione di @grafico/Andrea, non toccata.
+- In attesa: nuove consegne dev o blocchi di Andrea; G6 del grafico.
