@@ -436,6 +436,8 @@ public:
     // Andrea 20/12 (video OutRun "finto 3D"): come le chiavi di config.
     void impostaPalazziProfondi(bool c) { palazziProfondi_ = c; ren_.impostaPalazziProfondi(c); }
     void impostaTrafficoColori(bool c) { trafficoColori_ = c; }
+    // Sprite di traffico (originali, poi VARIANTI_TRAFFICO varianti per ognuno): per i fogli di prova.
+    const Sprite* spriteTraffico(i32 i) const { return ren_.trafficoSprite(i); }
     // V49 V9: come la chiave, ma da chiamare PRIMA di init (la disposizione
     // degli oggetti avviene al caricamento del livello).
     void impostaScenografia(bool c) { scenografia_ = c; scenografiaForzata_ = true; }
@@ -723,6 +725,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     bool trafficoColori_ = false;  // Andrea 20/12: carrozzerie ricolorate (palette swap)
     i32 nVariantiTraffico_ = 0;    // varianti pronte per ogni sprite di traffico (0 o VARIANTI_TRAFFICO)
     static constexpr i32 VARIANTI_TRAFFICO = 3;
+    void coloraTrafficoDaLivello(const std::vector<const Sprite*>& pezzi); // traffico_colori
     // V49 V9 scenografia (chiave config, spenta di serie): oggetti di scenario
     // in piu' dal campo "scenografia" di livello.json. Chiave spenta = oggi.
     bool scenografia_ = false;

@@ -281,6 +281,10 @@ public:
         return indice >= 0 && indice < (i32)trafficoSprites_.size() ? &trafficoSprites_[indice] : nullptr;
     }
     void clearTrafficoSprites() { trafficoSprites_.clear(); }
+    // traffico_colori (Andrea 20/12): le varianti si rifanno a ogni livello.
+    void sostituisciTrafficoSprite(i32 indice, Sprite sprite) {
+        if (indice >= 0 && indice < (i32)trafficoSprites_.size()) trafficoSprites_[indice] = std::move(sprite);
+    }
     // Auto viste di lato per gli incroci (muso a destra); la copia specchiata
     // per chi va a sinistra si fa qui, una volta.
     void aggiungiIncrocioSprite(const Sprite& s) {
