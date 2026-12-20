@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: MIT
 // Notte (Andrea 20/12): "un livello piu' notturno, quello con gli alberi in
 // sfondo", ispirato alle strade di Udine di notte (viale Monsignor Nogara):
-// luci delle auto e dei lampioni, alberi radi sullo spartitraffico centrale.
+// luci delle auto e dei lampioni. Spartitraffico, alberi e rotatoria sono
+// nel blocco "viale" (game/viale.cpp).
 // Si accende con il blocco "notte" di livello.json; toglierlo = giorno di
 // sempre. Il disegno della notte e' in render/notte.cpp.
 //
 //   "notte": {
 //     "lampioni_ogni": 8000,          passo dei lampioni (unita' mondo), 0 = niente
 //     "colore_lampioni": "#FFA040",   luce al sodio
-//     "fari": true,                   fari dell'auto del giocatore sull'asfalto
-//     "spartitraffico_alberi_ogni": 9000   alberi radi in mezzo alla strada, 0 = niente
+//     "fari": true                    fari dell'auto del giocatore sull'asfalto
 //   }
+// Con il blocco "viale" i lampioni sono quelli a Y dello spartitraffico.
 #include "game/game.h"
 #include "core/json_mini.h"
 #include "render/sprite_raw.h"
@@ -26,10 +27,12 @@ constexpr f32 LAMPIONE_SCALA = 2.0f;
 // Lampada rispetto al palo e a terra (sprite 40x120: palo a x 34, vetro a y 17).
 constexpr f32 LAMPIONE_TESTA_DAL_PALO = 25.5f * Renderer::SPRITE_WORLD_PX * LAMPIONE_SCALA;
 constexpr f32 LAMPIONE_TESTA_Y = 102.0f * Renderer::SPRITE_WORLD_PX * LAMPIONE_SCALA;
+// Lampione a Y del viale (obj_viale_lampione_y.png 72x150, alto 3300 come in
+// game/viale.cpp): lampade a 34 px dal palo, 135 px da terra.
+constexpr f32 VIALE_PX = 3300.0f / 150.0f;
+constexpr f32 VIALE_BRACCIO = 34.0f * VIALE_PX;
+constexpr f32 VIALE_TESTA_Y = 135.0f * VIALE_PX;
 constexpr f32 LAMPIONE_PALO_X = Road::ROAD_HALF_WORLD + 260.0f; // palo oltre i paletti
-constexpr f32 ALBERO_MEZZO_SCALA = 1.4f;
-constexpr f32 PARTENZA_LIBERA_Z = 70000.0f; // inizio tappa libero, come sfoltisciIngressoTappa (INGRESSO_Z)
-constexpr f32 ALBERO_MEZZO_LARGO = 220.0f; // meta' aiuola + meta' auto (urto, unita' mondo)
 
 f32 numero(const JsonObject& o, const char* k, f32 def) {
     JsonValue v;
@@ -93,40 +96,6 @@ Sprite disegnaLampione(u32 sodio, bool specchia) {
     return s;
 }
 
-// Albero dello spartitraffico: l'albero del livello sopra un'aiuola bassa
-// con il cordolo (cosi' si capisce che sta su un'isola, non in strada).
-Sprite alberoSuAiuola(const Sprite& albero) {
-    if (albero.width <= 0 || albero.height <= 0 || albero.palette.empty()) return Sprite{};
-    constexpr i32 AIUOLA_H = 7;
-    Sprite s;
-    s.width = albero.width;
-    s.height = albero.height + AIUOLA_H - 2; // le radici affondano un poco nell'aiuola
-    s.palette = albero.palette;
-    if (s.palette.size() > 252) s.palette.resize(252);
-    const u8 cordolo = (u8)s.palette.size();
-    s.palette.push_back(0xFFB8B8B0u);  // cordolo chiaro
-    s.palette.push_back(0xFF6E6E68u);  // cordolo in ombra
-    s.palette.push_back(0xFF1E3A1Eu);  // terra e erba dell'aiuola
-    s.pixels.assign((size_t)s.width * s.height, 0);
-    for (i32 y = 0; y < albero.height; ++y)
-        for (i32 x = 0; x < albero.width; ++x) {
-            const u8 c = albero.pixels[(size_t)y * albero.width + x];
-            if (c != 0 && c < cordolo) s.pixels[(size_t)y * s.width + x] = c;
-        }
-    const i32 y0 = s.height - AIUOLA_H;
-    const f32 cx = (f32)(s.width - 1) * 0.5f, rx = (f32)s.width * 0.48f, ry = (f32)AIUOLA_H * 0.5f;
-    for (i32 y = y0; y < s.height; ++y)
-        for (i32 x = 0; x < s.width; ++x) {
-            const f32 dx = ((f32)x - cx) / rx, dy = ((f32)(y - y0) - ry + 0.5f) / ry;
-            const f32 d = dx * dx + dy * dy;
-            if (d > 1.0f) continue;
-            u8& p = s.pixels[(size_t)y * s.width + x];
-            if (d > 0.55f) p = (u8)(dy > 0.0f ? cordolo + 1 : cordolo);
-            else if (p == 0 || y >= s.height - 3) p = (u8)(cordolo + 2);
-        }
-    return s;
-}
-
 } // namespace
 
 void Game::leggiNotte(const JsonValue* radice) {
@@ -141,15 +110,11 @@ void Game::leggiNotte(const JsonValue* radice) {
     coloreHex(o, "colore_lampioni", notte_.coloreLampioni);
     JsonValue f;
     if (jsonGet(o, "fari", f) && std::holds_alternative<bool>(f.v)) notte_.fari = std::get<bool>(f.v);
-    notte_.spartitrafficoAlberiOgni = std::max(0.0f, numero(o, "spartitraffico_alberi_ogni", 0.0f));
-    if (notte_.spartitrafficoAlberiOgni > 0.0f)
-        notte_.spartitrafficoAlberiOgni = std::max(notte_.spartitrafficoAlberiOgni, 3000.0f);
 }
 
 void Game::preparaNotte(Sprite& skyline, const std::string& livelloId) {
     lampioni_.clear();
     lampioniZ_.clear();
-    alberiMezzo_.clear();
     if (!notte_.attiva) return;
     // Skyline: alberi e colline in sagoma contro il cielo, luci accese.
     for (size_t i = 1; i < skyline.palette.size(); ++i)
@@ -163,7 +128,7 @@ void Game::preparaNotte(Sprite& skyline, const std::string& livelloId) {
     };
     auto larghezzaExtra = [&](f32 z) { return (road_.larghezzaAt(z) - 1.0f) * Road::ROAD_HALF_WORLD; };
 
-    if (notte_.lampioniOgni > 0.0f) {
+    if (notte_.lampioniOgni > 0.0f && !viale_.attivo) { // col viale: lampioni a Y (game/viale.cpp)
         spriteLampione_[0] = disegnaLampione(notte_.coloreLampioni, false);
         spriteLampione_[1] = disegnaLampione(notte_.coloreLampioni, true);
         // Centro dello sprite -> palo: 14.5 px a destra (lampione di destra).
@@ -183,65 +148,13 @@ void Game::preparaNotte(Sprite& skyline, const std::string& livelloId) {
         }
     }
 
-    if (notte_.spartitrafficoAlberiOgni > 0.0f) {
-        spriteAlberoMezzo_ = alberoSuAiuola(caricaSpriteRaw(
-            percorsoDati("motore_nuovo/dati/sprite_raw/scenari/" + livelloId + "/albero.sglraw")));
-        if (spriteAlberoMezzo_.width > 0) {
-            // Radi e non a metronomo: ogni albero si sposta un poco (seme fisso).
-            u32 h = seed_ ^ 0x4E4F5454u;
-            for (f32 z = PARTENZA_LIBERA_Z; z < giro; z += notte_.spartitrafficoAlberiOgni) {
-                h = h * 1664525u + 1013904223u;
-                const f32 zz = z + (f32)((h >> 8) % 1000u) / 1000.0f * notte_.spartitrafficoAlberiOgni * 0.4f;
-                if (!libero(zz) || !libero(zz + 1500.0f) || !libero(zz - 1500.0f)) continue;
-                if (road_.larghezzaAt(zz) > 1.05f) continue; // strada larga: corsie in mezzo
-                SpriteInstance s;
-                s.worldZ = zz;
-                s.worldX = 0.0f;
-                s.scale = ALBERO_MEZZO_SCALA;
-                s.sprite = &spriteAlberoMezzo_;
-                lampioni_.push_back(s);
-                alberiMezzo_.push_back(zz);
-            }
-        }
-    }
     std::stable_sort(lampioni_.begin(), lampioni_.end(),
                      [](const SpriteInstance& a, const SpriteInstance& b) { return a.worldZ < b.worldZ; });
-    std::printf("notte %s: %zu lampioni, %zu alberi in mezzo\n", livelloId.c_str(),
-                lampioni_.size() - alberiMezzo_.size(), alberiMezzo_.size());
-}
-
-bool Game::toccaAlberoMezzo() const {
-    // Albero in mezzo: e' un ostacolo vero (Andrea 19/12, niente urti
-    // invisibili ne' alberi attraversati). Stessa finestra degli urti con le
-    // auto: dove a schermo c'e' il muso dell'auto.
-    if (alberiMezzo_.empty() || std::fabs(player_.x) >= ALBERO_MEZZO_LARGO) return false;
-    const f32 giro = (f32)road_.totalLength();
-    if (giro <= 0.0f) return false;
-    for (f32 z : alberiMezzo_) {
-        f32 dz = std::fmod(z - road_.playerZ, giro);
-        if (dz < 0.0f) dz += giro;
-        if (dz > URTO_Z_MIN && dz < URTO_Z_MAX) return true;
-    }
-    return false;
+    std::printf("notte %s: %zu lampioni ai lati\n", livelloId.c_str(), lampioni_.size());
 }
 
 void Game::aggiornaNotte(f32 dt) {
-    // Albero dello spartitraffico preso in pieno: botta secca, si perde
-    // velocita' e l'auto rimbalza nella corsia dal lato dove stava. Niente
-    // ribaltamento: e' un ostacolo del viale, non una trappola.
-    const bool tocca = toccaAlberoMezzo() && !playerFlipping_ && !arrivo_;
-    if (tocca && !alberoToccato_) {
-        ++urtiGara_;
-        const i32 lato = player_.x >= 0.0f ? 1 : -1;
-        segnaBotta(-lato);
-        player_.speed *= 0.85f; // come la botta con un rivale (-15%)
-        player_.x = (f32)lato * (ALBERO_MEZZO_LARGO + 40.0f);
-        urtoTraffico_ = true;
-        urtoEffettoDurataS_ = 0.55f;
-        urtoEffettoS_ = urtoEffettoDurataS_;
-        mixer_.suonaUrto(false);
-    }
-    alberoToccato_ = tocca;
+    if (viale_.attivo) aggiornaViale(); // isola della rotatoria (game/viale.cpp)
     const f32 obiettivo = notte_.attiva ? 1.0f : 0.0f;
     const f32 passo = dt / NOTTE_TRANSIZIONE_S;
     if (notteForza_ < obiettivo) notteForza_ = std::min(obiettivo, notteForza_ + passo);
@@ -257,12 +170,25 @@ void Game::disegnaNotte() {
         n.lampioniZ = lampioniZ_.data();
         n.nLampioni = (i32)lampioniZ_.size();
     }
-    n.testaX = LAMPIONE_PALO_X - LAMPIONE_TESTA_DAL_PALO;
-    n.testaY = LAMPIONE_TESTA_Y;
+    if (viale_.attivo) {
+        // Lampione a Y al centro dello spartitraffico: una lampada sopra la
+        // nostra carreggiata, una sopra quella opposta.
+        const f32 xSpart = -(Road::ROAD_HALF_WORLD + viale_.spartitraffico * 0.5f);
+        n.teste[0] = xSpart + VIALE_BRACCIO;
+        n.teste[1] = xSpart - VIALE_BRACCIO;
+        n.testaY = VIALE_TESTA_Y;
+        n.controMano = viale_.opposta > 0.0f;
+        n.xControMano = -(Road::ROAD_HALF_WORLD + viale_.spartitraffico + viale_.opposta * 0.3f);
+    } else {
+        n.teste[0] = LAMPIONE_PALO_X - LAMPIONE_TESTA_DAL_PALO;
+        n.teste[1] = -n.teste[0];
+        n.testaY = LAMPIONE_TESTA_Y;
+    }
     n.coloreLampioni = notte_.coloreLampioni;
     n.fari = notte_.attiva && notte_.fari && !playerFlipping_ ? 1.0f : 0.0f;
     n.fariX = autoSchermoX_;
     n.fariFugaX = autoSchermoX_;
+    n.tempo = tempoGiocoS_;
     ren_.applicaNotte(n);
 }
 

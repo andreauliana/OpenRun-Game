@@ -437,17 +437,32 @@ public:
     struct NotteFrame {
         f32 forza = 0.0f;              // 0 = giorno (nessun effetto), 1 = notte piena
         f32 playerZ = 0.0f;
-        const f32* lampioniZ = nullptr; // z dei lampioni (ordinati), una coppia per z
+        f32 tempo = 0.0f;              // secondi di gioco (auto in senso opposto)
+        const f32* lampioniZ = nullptr; // z dei lampioni (ordinati)
         i32 nLampioni = 0;
-        f32 testaX = 1100.0f, testaY = 880.0f; // lampada: dal centro strada e da terra (unita' mondo)
+        f32 teste[2] = {1100.0f, -1100.0f}; // x delle due lampade dal centro strada (unita' mondo)
+        f32 testaY = 880.0f;           // altezza delle lampade da terra
         u32 coloreLampioni = 0xFFFFA040u;
         f32 fari = 0.0f;               // 0..1 fari del giocatore
-        i32 fariX = 160, fariFugaX = 160, fariBaseY = 196, fariCimaY = 140;
+        i32 fariX = 160, fariFugaX = 160, fariBaseY = 196, fariCimaY = 138;
+        bool controMano = false;       // viale: fari delle auto sulla carreggiata opposta
+        f32 xControMano = -3500.0f;
     };
     void applicaNotte(const NotteFrame& n);
     static bool coloreAcceso(u32 c);
     static u32 coloreNotte(u32 c);
     static u32 coloreSagoma(u32 c);
+    // Viale (Andrea 20/12, via Monsignor Nogara, render/notte.cpp): cordoli
+    // dello spartitraffico, carreggiata opposta e triangoli di precedenza
+    // davanti alle rotatorie. Dopo drawRoad, prima degli sprite.
+    struct VialeFrame {
+        f32 playerZ = 0.0f;
+        f32 spartitraffico = 1400.0f, opposta = 2400.0f;
+        const f32* isoleZ = nullptr;
+        i32 nIsole = 0;
+        f32 zFine = 1e9f;              // da qui il bivio: niente viale
+    };
+    void disegnaFondoViale(const VialeFrame& v);
     // Skyline della tappa corrente fuori transizione: usato per fotografare lo
     // skyline della tappa che finisce prima del cambio tappa (FORK1 punto 6).
     const Sprite& skylineCorrente() const { return skylineSprite_; }

@@ -728,24 +728,38 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // nessun effetto.
     struct Notte {
         bool attiva = false;
-        f32 lampioniOgni = 0.0f;           // passo dei lampioni (unita' mondo), 0 = niente lampioni
+        f32 lampioniOgni = 0.0f;           // passo dei lampioni ai lati (unita' mondo), 0 = niente
         u32 coloreLampioni = 0xFFFFA040u;  // sodio
         bool fari = true;
-        f32 spartitrafficoAlberiOgni = 0.0f; // alberi radi in mezzo (unita' mondo), 0 = niente
     };
     Notte notte_;
     f32 notteForza_ = 0.0f;
-    std::vector<SpriteInstance> lampioni_;  // lampioni e alberi dello spartitraffico, ordinati per worldZ
+    std::vector<SpriteInstance> lampioni_;  // lampioni e oggetti del viale, ordinati per worldZ
+    std::vector<f32> lampioniZ_;            // z dei lampioni (pozze e aloni)
     Sprite spriteLampione_[2];              // 0 = a destra (braccio verso sinistra), 1 = a sinistra
-    Sprite spriteAlberoMezzo_;              // albero del livello sulla sua aiuola
-    std::vector<f32> alberiMezzo_;          // z degli alberi dello spartitraffico (urti)
-    std::vector<f32> lampioniZ_;            // z delle coppie di lampioni (pozze e aloni)
     void leggiNotte(const JsonValue* radice);
     void preparaNotte(Sprite& skyline, const std::string& livelloId); // in caricaLivello: skyline in sagoma, lampioni
-    bool toccaAlberoMezzo() const;
-    bool alberoToccato_ = false;
     void aggiornaNotte(f32 dt);
     void disegnaNotte();
+    // Viale (Andrea 20/12, via Monsignor Nogara, livello.json "viale",
+    // game/viale.cpp): doppia carreggiata, spartitraffico alberato, siepi,
+    // case e rotatorie. Livello senza "viale": nessun effetto.
+    struct Viale {
+        bool attivo = false;
+        f32 spartitraffico = 1400.0f, opposta = 2400.0f;
+        f32 alberiOgni = 2400.0f, lampioniOgni = 8000.0f;
+        std::vector<f32> rotatorie;          // frazioni della tappa
+    };
+    static constexpr i32 VIALE_SPRITE = 16;
+    Viale viale_;
+    Sprite spriteViale_[VIALE_SPRITE];
+    std::vector<f32> isoleZ_;               // z delle isole delle rotatorie (urti)
+    bool isolaToccata_ = false;
+    void leggiViale(const JsonValue* radice);
+    void preparaViale(const std::string& livelloId); // dopo il paesaggio, prima di ordinaSpriteFissi
+    bool toccaIsola() const;
+    void aggiornaViale();
+    void disegnaFondoViale();                // dopo la strada, prima degli sprite
     const Tappa* trovaTappa(const std::string& id) const;
     i32 indiceTappa(const std::string& id) const;
     // Lunghezza del tracciato di una tappa (somma dei segmenti di livello.json,
