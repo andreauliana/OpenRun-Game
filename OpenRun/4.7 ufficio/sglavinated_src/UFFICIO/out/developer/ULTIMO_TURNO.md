@@ -1,15 +1,8 @@
 # ULTIMO TURNO developer
-- Blocco V51 | Passo U2 (costo di ogni novita' di dicembre, misura_pi) - 21/12/2026.
-- Metodo: sandbox in UFFICIO/Officina/build/v51_u2/ (dati veri collegati, solo config.json copiato con UNA chiave spenta); config.json e livello.json del repo mai toccati; CMakeLists ripristinato (git diff pulito). Log: UFFICIO/Officina/Test area/v51_u2/<chiave>/misura.txt
-- Baseline p99, 2 run identiche: lv01 1.05/1.95, lv02 1.32/1.56, lv03 1.97/2.00, lv04 1.41/2.02, lv05 1.08/1.61, lv06 0.96/1.75, gara 1.64/1.68 -> rumore host fino a 0.9 ms.
-- Delta p99 con la chiave SPENTA meno la baseline minima (lv01 lv02 lv03 lv04 lv05 lv06 gara):
-- palazzi_profondi: -0.1 -0.4 -0.7 -0.4 -0.1 +0.3 +0.2 · traffico_colori: +0.6 +0.2 -0.6 +0.3 +0.5 +0.1 0.0
-- camera_mobile: +0.6 -0.1 -0.1 +0.1 +0.3 +0.2 0.0 · fondi_variabili: +0.4 -0.1 +0.1 +0.8 +0.5 +0.5 -0.2
-- citta_viva: +0.1 -0.4 -0.2 +0.7 +0.9 0.0 -0.4 · ponti_cinema: +0.5 +0.5 -0.4 0.0 +0.3 +0.8 -0.1
-- uscita_ponte: +1.0 +0.2 +0.1 +5.1 +0.8 0.0 0.0 · effetti_rivali: +0.8 +0.3 +0.2 +0.4 +0.7 +0.6 +0.1
-- scia_visibile: +0.6 0.0 +0.4 +0.6 +0.3 +0.5 0.0 · personaggi_fumetti: +0.2 +0.3 +0.1 +0.4 +0.1 0.0 0.0
-- ufo_rapisce: +0.5 -0.3 +0.2 0.0 +0.3 +1.4 -0.2 · coda_traffico: +1.1 -0.4 -0.2 +0.5 +0.7 +0.7 +0.1
-- pubblico_incroci: +0.6 0.0 0.0 -0.2 0.0 +1.0 +0.2
-- Nessuna chiave supera il rumore in modo riproducibile (valori sparsi, anche negativi = rumore). Unico effetto stabile: lv_03 senza notte/viale render 0.60 vs 0.81-0.86 ms (le due novita' costano ~0.21-0.26 ms).
-- U7: misura_pi su 6 livelli + gara exit 0: p99 1.27-1.94 ms, media 0.96-1.10 ms, nessuno oltre 12 ms (Mac; riferimento Linux x86 piu' basso = differenza host).
-- Nessuna modifica a codice/dati/GRAFICA; REGOLA BLOCCATA e D20 intoccati. gate non eseguito (misura, non gate).
+- 21/12/2026, Turno 1 - Blocco V51 [~], passo U3 (primo giro): applicaNotte alleggerita.
+- File: motore_nuovo/src/render/notte.cpp (una passata sola per riga, cache letta solo al cambio di colore; la variante run-length con doppia scansione misurava peggio ed e' stata scartata).
+- Pixel: ./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u3/hash_finale" lv_03_foglie soak -> exit 0 GATE OK, replay 2x IDENTICO, 500/500 frameHash campionati uguali a prima (primi 1000 frame: 17/17).
+- Gara: ./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u3/gara_finale" lv_01_neon gara -> exit 0 GATE GARA OK, 4 percorsi replay IDENTICO, pos 2/5/3/1, sovrapposizioni 0/1/0/0.
+- Resa lv_03 (misura_pi 5 s, render media / p99 totale): prima 0.83/1.72, 0.78/1.55, 0.82/1.80; dopo 0.83/3.22 (picco host), 0.77/1.32.
+- Differenza dentro il rumore host: nessun p99 dimostrabilmente piu' basso; U3 continua su disegnaFondoViale.
+- Nessuna modifica a dati o GRAFICA; REGOLA BLOCCATA/D20 intoccati. gate_t1.sh non eseguito.
