@@ -659,7 +659,6 @@ void sistemaDistanzaOggetti(std::vector<SpriteInstance>& mobili, const std::vect
     constexpr f32 FINESTRA_Z = 300.0f;   // oltre questa distanza in profondita' non si toccano
     constexpr f32 DISTANZA_MIN = 120.0f; // spazio libero minimo tra le sagome (unita' mondo)
     constexpr f32 SPOSTA_MAX = 600.0f;   // quanto un oggetto puo' allontanarsi dal bordo
-    constexpr f32 FUORI_VISTA = 1800.0f; // oltre questa distanza dal bordo: solo niente sovrapposizioni
     struct Ingombro { f32 z, x, mezzo; };
     auto mezzoDi = [](const SpriteInstance& o) -> f32 {
         return o.sprite ? 0.5f * (f32)o.sprite->width * Renderer::SPRITE_WORLD_PX * o.scale : 0.0f;
@@ -684,10 +683,7 @@ void sistemaDistanzaOggetti(std::vector<SpriteInstance>& mobili, const std::vect
             for (const Ingombro& k : libero) {
                 if (std::fabs(k.z - m.worldZ) >= FINESTRA_Z) continue;
                 if ((k.x < 0.0f) != (m.worldX < 0.0f)) continue; // lati opposti: non si toccano
-                // Lontano dalla strada (fuori dalla vista da vicino) basta non sovrapporsi:
-                // li' restano anche vicinanze leggere (Andrea 19/12).
-                const f32 spazio = std::fabs(m.worldX) < FUORI_VISTA ? DISTANZA_MIN : 0.0f;
-                const f32 minimo = mezzo + k.mezzo + spazio;
+                const f32 minimo = mezzo + k.mezzo + DISTANZA_MIN;
                 const f32 distanza = std::fabs(m.worldX - k.x);
                 if (distanza >= minimo) continue;
                 ok = false;
@@ -698,11 +694,7 @@ void sistemaDistanzaOggetti(std::vector<SpriteInstance>& mobili, const std::vect
             }
             if (std::fabs(m.worldX - x0) > SPOSTA_MAX) break;
         }
-        // Lontano dalla strada un oggetto che non trova spazio resta dov'e': da
-        // li' la vicinanza non si nota. Vicino alla strada si toglie.
-        const bool lontano = std::fabs(m.worldX) >= FUORI_VISTA;
-        if (!lontano && (!ok || std::fabs(m.worldX - x0) > SPOSTA_MAX)) { ++tolti; continue; }
-        if (lontano && std::fabs(m.worldX - x0) > SPOSTA_MAX) m.worldX = x0 + lato * SPOSTA_MAX;
+        if (!ok || std::fabs(m.worldX - x0) > SPOSTA_MAX) { ++tolti; continue; }
         if (m.worldX != x0) ++spostati;
         libero.push_back({m.worldZ, m.worldX, mezzo});
         tenuti.push_back(m);
@@ -912,7 +904,6 @@ void Game::caricaLivello(const std::string& livelloId) {
         sistemaDistanzaOggetti(oggettiStrada_, cartelloni_, spostati, tolti);
         std::printf("distanza oggetti %s: %d spostati, %d tolti\n", livelloId.c_str(), spostati, tolti);
     }
-    preparaViale(livelloId); // Andrea 20/12: via Monsignor Nogara (game/viale.cpp)
     ordinaSpriteFissi();
     // V8: riga di misura, ms da inizio a fine funzione (solo log, niente logica).
     const f32 msLivello = std::chrono::duration<f32, std::milli>(
