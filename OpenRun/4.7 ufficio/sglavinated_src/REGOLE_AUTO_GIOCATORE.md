@@ -45,8 +45,8 @@ sembra richiederlo, l'agente si ferma e lo scrive in PER_CLAUDE.md. Solo Andrea
   "razzo" del 07/11): dopo `RAZZO_ATTESA_S = 1` s alla punta in rettilineo
   l'auto si stacca appena dalla strada, `SOLLEVAMENTO_MAX_PX = 3` px, e
   galleggia piano; l'ombra resta a terra e diventa PIU' scura e netta. Niente
-  getti sotto la pancia, niente fiamme dagli scarichi ("non e' un'astronave");
-  restano solo leggere scie di velocita' ai lati. Ricade in 0.3 s in curva,
+  getti sotto la pancia, niente fiamme dagli scarichi ("non e' un'astronave"),
+  niente righe bianche ai lati (tolte da Andrea il 21/12, non rimetterle). Ricade in 0.3 s in curva,
   frenando o fuori strada.
 - **Animazioni** (`EffettiAuto`, renderer): sgommata con fumo dalla ruota
   esterna e segni a terra sterzando forte dentro una curva veloce; zolle

@@ -64,7 +64,7 @@ struct DanniAuto {
 // drawPlayerCar attorno all'auto; nessuno stato nel Renderer (tutto da tempoS).
 struct EffettiAuto {
     f32 tempoS = 0.0f;       // orologio di gioco (sfarfallii, sbuffi)
-    f32 razzo = 0.0f;        // 0..1 modalita' razzo: getti sotto l'auto, fiamme, scie
+    f32 razzo = 0.0f;        // 0..1 modalita' razzo: sollevamento alla punta (niente scie: Andrea 21/12)
     f32 sgommata = 0.0f;     // 0..1 fumo dalle gomme in curva veloce
     i32 latoSgommata = 0;    // lato esterno della curva: -1 sinistra, +1 destra
     f32 polvere = 0.0f;      // 0..1 fuori strada: zolle che schizzano dalle ruote
@@ -234,7 +234,7 @@ public:
     void drawHud(f32 speedPct, i32 gear, bool offroad);
     // Effetti attorno all'auto (EffettiAuto): getti del razzo sotto la
     // carrozzeria (sotto=true, prima dell'auto) oppure fumo, zolle, polvere
-    // dell'atterraggio, fiamme e scie (sotto=false, dopo l'auto).
+    // dell'atterraggio (sotto=false, dopo l'auto).
     void drawEffettiAuto(const EffettiAuto& fx, i32 cx, i32 cy, i32 w, i32 h, bool sotto);
 
     // HUD da hud.json: se impostato, sostituisce drawHud/drawGara.
