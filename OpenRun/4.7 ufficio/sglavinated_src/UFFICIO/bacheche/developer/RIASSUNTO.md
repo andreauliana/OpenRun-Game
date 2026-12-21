@@ -1,11 +1,10 @@
 # RIASSUNTO developer (max 12 righe)
 - Data/ora: 21/12/2026 (Turno 1).
-- Blocco V51 [~]: U1 completato; U2 completato in questo turno; prossimo passo U3 (alleggerire la novita' piu' cara).
-- U2: misura_pi 5 s per pista su sandbox in build/v51_u2 (dati veri collegati, solo config.json copiato; repo non toccato).
-- 13 chiavi di dicembre spente una alla volta x 7 piste + lv_03 senza i blocchi notte/viale; log in UFFICIO/Officina/Test area/v51_u2/<chiave>/misura.txt.
-- Rumore host alto: la stessa baseline ripetuta varia fino a 0,9 ms di p99; nessuna chiave singola si distingue dal rumore.
-- Unico effetto stabile: lv_03 senza notte/viale render 0,60 vs 0,81-0,86 ms (notte+viale ~0,21-0,26 ms).
-- U7 (sempre disponibile): misura_pi su 6 livelli + gara exit 0, p99 1,27-1,94 ms, media 0,96-1,10 ms (Mac; riferimento Linux x86 piu' basso = host).
-- CMakeLists usato solo per la sandbox e ripristinato: git diff pulito.
-- Nessuna modifica a codice, dati o GRAFICA; REGOLA BLOCCATA/D20 intoccati. gate non eseguito.
-- In attesa: review UJ2 del @developer-junior.
+- Blocco V51 [~]: U1 e U2 completati; U3 in corso (primo giro su applicaNotte).
+- U3: in motore_nuovo/src/render/notte.cpp una passata sola per riga, cache letta solo al cambio di colore.
+- La variante run-length (doppia scansione della riga) misurava peggio ed e' stata scartata: non resta nel codice.
+- Pixel: soak lv_03_foglie 30000 frame x2 exit 0 GATE OK, replay 2x IDENTICO, 500/500 frameHash uguali a prima (primi 1000 frame 17/17).
+- Gara: prova_gate gara exit 0 GATE GARA OK, 4 percorsi replay IDENTICO, pos 2/5/3/1, sovrapposizioni 0/1/0/0.
+- Resa lv_03 con misura_pi 5 s: prima render 0.78-0.83 ms (p99 1.55-1.80), dopo 0.77-0.83 (p99 1.32-3.22): nessun p99 dimostrabilmente piu' basso, rumore host +/-0.1 ms.
+- U3 si ripete sul prossimo passo: disegnaFondoViale.
+- Nessuna modifica a dati o GRAFICA; REGOLA BLOCCATA/D20 intoccati. gate_t1.sh non eseguito.
