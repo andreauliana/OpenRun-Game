@@ -10,9 +10,12 @@
   "ciglio_crash_velocita": 0.45,
   "tempo_extra_fattore": 0.8,
   "bande_lunghe": true,
+  "contagiri_pulito": true,
   "pali_variabili": true,
   "personaggi_fumetti": true,
-  "cordoli": "righe",
+  "fumetti_italiano": true,
+  "ufo_rapisce": true,
+  "cordoli": "tema",
   "menu_decorato": true,
   "menu_radio": false,
   "jingle_radio": false,
@@ -35,5 +38,7 @@
   "carattere_rivali": false,
   "curva_pulita": false,
   "guida_leggibile": false,
-  "cielo_musica": false
+  "cielo_musica": false,
+  "palazzi_profondi": true,
+  "traffico_colori": true
 }

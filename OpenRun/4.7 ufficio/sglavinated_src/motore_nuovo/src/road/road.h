@@ -2,6 +2,8 @@
 #pragma once
 #include "core/types.h"
 #include "road/road_segment.h"
+#include <algorithm>
+#include <cmath>
 #include <vector>
 
 namespace sgl {
@@ -96,6 +98,27 @@ public:
     static constexpr f32 INCROCIO_ZONA = INCROCIO_MEZZA + INCROCIO_MARCIAPIEDE + 160.0f + INCROCIO_STRISCE;
     // Centri degli incroci (z sulla tappa, unita' mondo), in ordine.
     const std::vector<f32>& incroci() const { return incrociZ_; }
+    // Rotatorie vere del viale (Andrea 20/12): attorno a ogni centro zc la
+    // strada si sposta di lato di `ampiezza` (piano per +-piano, raccordo lungo
+    // `rampa`), poi torna. Solo disegno: la x dell'auto resta relativa alla
+    // strada, quindi si gira attorno all'isola senza sterzare. Vuoto = niente.
+    void impostaSpostamenti(const std::vector<f32>& centri, f32 ampiezza, f32 piano, f32 rampa) {
+        spostCentri_ = centri; spostA_ = ampiezza; spostPiano_ = piano; spostRampa_ = rampa;
+    }
+    f32 spostamentoAt(f32 z) const {
+        if (spostCentri_.empty() || spostRampa_ <= 0.0f) return 0.0f;
+        const f32 giro = (f32)totalLen_;
+        f32 s = 0.0f;
+        for (f32 c : spostCentri_) {
+            f32 d = std::fabs(z - c);
+            if (giro > 0.0f && d > giro * 0.5f) d = giro - d;
+            if (d >= spostPiano_ + spostRampa_) continue;
+            if (d <= spostPiano_) return spostA_;
+            const f32 t = 1.0f - (d - spostPiano_) / spostRampa_;
+            s = std::max(s, spostA_ * t * t * (3.0f - 2.0f * t));
+        }
+        return s;
+    }
     // Distanza con segno di z dal centro dell'incrocio vicino (1e9 se lontano).
     f32 incrocioD(f32 z) const;
     // Segmenti per allargare/stringere la strada: ~1 s a tutta velocita', cosi'
@@ -263,6 +286,8 @@ public:
     void setCollinaInizioTappa(f32 c) { collinaInizioTappa_ = c; collinaInizioTappaSet_ = true; }
 
 private:
+    std::vector<f32> spostCentri_;
+    f32 spostA_ = 0.0f, spostPiano_ = 0.0f, spostRampa_ = 0.0f;
     bool cameraMobile_ = false;
     std::vector<RoadSegment> segs_;
     i32 totalLen_ = 0;

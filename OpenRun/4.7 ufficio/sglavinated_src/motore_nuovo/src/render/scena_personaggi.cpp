@@ -2,6 +2,7 @@
 // V49 personaggi_fumetti: personaggio e fumetto degli show. Vedi scena_personaggi.h.
 #include "render/scena_personaggi.h"
 #include "render/font_hud.h"
+#include "render/font_mini.h"
 #include "render/framebuffer.h"
 #include "render/renderer.h"
 #include "render/segnale_personaggi.h"
@@ -63,6 +64,64 @@ void disegnaBolla(Framebuffer& fb, const gameplay::ScenaShow& sc) {
     }
 }
 
+// Fumetto piccolo (Andrea 19/12: "i fumetti devono essere piu' piccoli",
+// misura della bolla originale 96x24): font mini 3x5 dell'HUD, piu' i segni
+// che le frasi usano e il font mini non ha (qui soltanto, l'HUD non cambia).
+const u8* glifoFumetto(char c) {
+    static constexpr u8 VIRGOLA[5] = {0, 0, 0, 2, 4}, ESCLAMATIVO[5] = {2, 2, 2, 0, 2},
+                        DOMANDA[5] = {6, 1, 2, 0, 2};
+    switch (c) {
+        case ',': return VIRGOLA;
+        case '!': return ESCLAMATIVO;
+        case '?': return DOMANDA;
+        default: return fontMini(c);
+    }
+}
+
+void testoFumetto(Framebuffer& fb, i32 x, i32 y, const char* t, u32 colore) {
+    for (i32 cx = x; *t; ++t, cx += FONT_MINI_W) {
+        const u8* g = glifoFumetto(*t);
+        for (i32 r = 0; r < FONT_MINI_H; ++r)
+            for (i32 k = 0; k < 3; ++k)
+                if (g[r] & (4u >> k)) punto(fb, cx + k, y + r, colore);
+    }
+}
+
+// Luce di Gesu' (Andrea 19/12: "scende dall'alto, illuminato"): un ovale
+// di luce attorno a lui. Schiarisce verso un bianco caldo.
+void schiarisci(Framebuffer& fb, i32 x, i32 y, u32 quanto) { // quanto 0..256
+    if (x < 0 || y < 0 || x >= Framebuffer::WIDTH || y >= Framebuffer::HEIGHT) return;
+    u32* p = fb.data() + (size_t)y * Framebuffer::WIDTH + (size_t)x;
+    const u32 c = *p;
+    const u32 lr = 255, lg = 240, lb = 190;
+    const u32 r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
+    const u32 nr = r + (((lr > r ? lr - r : 0) * quanto) >> 8);
+    const u32 ng = g + (((lg > g ? lg - g : 0) * quanto) >> 8);
+    const u32 nb = b + (((lb > b ? lb - b : 0) * quanto) >> 8);
+    *p = 0xFF000000u | (nr << 16) | (ng << 8) | nb;
+}
+
+void luceGesu(Framebuffer& fb, i32 cx, i32 testa, i32 piedi, f32 t) {
+    // Andrea 19/12 (secondo giro): meno bagliore esterno, solo un ovale di
+    // luce che contiene la figura come nelle icone (mandorla). Niente fascio
+    // dal cielo; dentro una luce piena e calma, sul bordo un filo dorato di
+    // 1 px che respira piano. Fuori dall'ovale la scena resta com'e'.
+    const i32 cy = (testa + piedi) / 2;
+    const f32 rx = 15.0f;
+    const f32 ry = (f32)(piedi - testa) * 0.5f + 4.0f;
+    const auto dentro = [&](i32 x, i32 y) {
+        const f32 dx = (f32)(x - cx) / rx, dy = (f32)(y - cy) / ry;
+        return dx * dx + dy * dy <= 1.0f;
+    };
+    const u32 bordo = (((i32)(t / 0.4f)) & 1) ? 150u : 120u;
+    for (i32 y = cy - (i32)ry - 1; y <= cy + (i32)ry + 1; ++y)
+        for (i32 x = cx - (i32)rx - 1; x <= cx + (i32)rx + 1; ++x) {
+            if (!dentro(x, y)) continue;
+            const bool filo = !dentro(x - 1, y) || !dentro(x + 1, y) || !dentro(x, y - 1) || !dentro(x, y + 1);
+            schiarisci(fb, x, y, filo ? bordo : 60u);
+        }
+}
+
 } // namespace
 
 void disegnaScenaPersonaggi(Renderer& ren, Framebuffer& fb, const gameplay::ScenaShow& sc,
@@ -72,6 +131,7 @@ void disegnaScenaPersonaggi(Renderer& ren, Framebuffer& fb, const gameplay::Scen
     const i32 cx = sc.persX + sc.persW / 2;
     const bool conPosa = posa && posa->width > 0;
     i32 testa; // riga piu' alta del personaggio disegnato
+    if (conPosa && gesu) luceGesu(fb, cx, sc.persY + sc.persH - posa->height, sc.persY + sc.persH, sc.tempoShowS);
     if (conPosa) {
         disegnaPosa(fb, *posa, cx, sc.persY + sc.persH);
         testa = sc.persY + sc.persH - posa->height;
@@ -84,7 +144,7 @@ void disegnaScenaPersonaggi(Renderer& ren, Framebuffer& fb, const gameplay::Scen
     // DisegnoShow mette la scatola sopra (persY - persH), un riquadro piu' su
     // della testa: qui la si appoggia sulla testa vera (6 px sopra), dentro
     // lo schermo. Larghezza, x e righe restano quelle calcolate.
-    constexpr i32 SOPRA = 6, MARGINE = 4;
+    constexpr i32 SOPRA = 4, MARGINE = 4;
     gameplay::ScenaShow b = sc;
     const i32 y = std::clamp(testa - SOPRA - sc.bollaH, MARGINE, Framebuffer::HEIGHT - MARGINE - sc.bollaH);
     const i32 dy = y - sc.bollaY;
@@ -96,9 +156,9 @@ void disegnaScenaPersonaggi(Renderer& ren, Framebuffer& fb, const gameplay::Scen
     const char* righe[2] = {b.linea1, b.linea2};
     for (i32 i = 0; i < 2; ++i) {
         if (!righe[i] || !righe[i][0]) continue;
-        const i32 larga = (i32)std::strlen(righe[i]) * FONT_HUD_W;
+        const i32 larga = (i32)std::strlen(righe[i]) * FONT_MINI_W - 1;
         const i32 x = b.bollaX + (b.bollaW - larga) / 2;
-        ren.drawTesto(x, b.rigaY[i], righe[i], SCURO, 1, false);
+        testoFumetto(fb, x, b.rigaY[i], righe[i], SCURO);
     }
 }
 

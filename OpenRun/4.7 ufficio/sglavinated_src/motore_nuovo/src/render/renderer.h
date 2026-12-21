@@ -32,6 +32,19 @@ struct SpriteInstance {
     // la strada) e sprite specchiato a scatti mentre gira su se stesso.
     f32 alza = 0.0f;
     bool specchia = false;
+    // Palazzi con profondita' (Andrea 20/12, chiave palazzi_profondi): il
+    // paesaggio segna i palazzi; con la chiave accesa drawSprites disegna anche
+    // la parete laterale verso la strada. Chiave spenta: nessun effetto.
+    bool palazzo = false;
+    // Profondita' della parete (unita' mondo); 0 = PROFONDITA_PALAZZO. Le case
+    // del viale (Andrea 20/12) sono profonde quasi quanto larghe.
+    f32 profondita = 0.0f;
+    // Andrea 20/12 sera ("la prospettiva di questo building e' strana",
+    // "sembra tagliato"): le case del viale hanno il tetto a falde, e la parete
+    // copiava il profilo del tetto visto di fronte, che sul fianco saliva verso
+    // il retro. Con fiancoPiatto la linea del tetto del fianco resta all'altezza
+    // della gronda (lo spigolo verso la strada), come un muro vero.
+    bool fiancoPiatto = false;
 };
 
 // Memoria degli urti sull'auto del giocatore (Andrea 29/10): ammaccature che
@@ -184,6 +197,24 @@ public:
     // Galleria (PERC1 G2 del grafico): indici in oggettoSprite() della trama
     // parete_galleria (32x32) e della plafoniera luce_galleria (16x8); -1 =
     // disegno a codice. Indici e non puntatori: il vettore puo' crescere.
+    // Andrea 19/12 ("dalla galleria si vedono elementi grafici"): il cielo si
+    // vede in (x, y)? Dentro la galleria solo dalla bocca d'uscita; fuori sempre.
+    // Punto a terra di un oggetto a zRel davanti alla telecamera, con la stessa
+    // proiezione di drawSprites (dopo drawRoad). false = fuori vista.
+    bool puntoATerra(f32 worldX, f32 zRel, f32& sx, f32& sy, f32& proj) const {
+        if (zRel < Road::Z_NEAR || projs_.empty()) return false;
+        const auto it = std::lower_bound(projs_.begin(), projs_.end(), zRel,
+                                         [](const Road::ProjectedSeg& p, f32 v) { return p.worldZ < v; });
+        if (it == projs_.end() || it->screenY < 0.0f) return false;
+        proj = Road::DEPTH / zRel * (f32)Framebuffer::WIDTH * 0.5f;
+        sx = it->screenX + proj * worldX;
+        sy = it->screenY;
+        return true;
+    }
+    bool cieloVisibile(i32 x, i32 y) const {
+        if (!dentroGalleria_) return true;
+        return clipGalleria_ && !fuoriBocca(x, y);
+    }
     void impostaGalleriaSprites(i32 parete, i32 luce) { galleriaParete_ = parete; galleriaLuce_ = luce; texGalleriaOk_ = false; }
     // Disegna gli sprite ordinati per distanza (piu' lontani prima).
     // totalLen: lunghezza totale del tracciato (per il wrap di zRel quando
@@ -259,6 +290,10 @@ public:
         return indice >= 0 && indice < (i32)trafficoSprites_.size() ? &trafficoSprites_[indice] : nullptr;
     }
     void clearTrafficoSprites() { trafficoSprites_.clear(); }
+    // traffico_colori (Andrea 20/12): le varianti si rifanno a ogni livello.
+    void sostituisciTrafficoSprite(i32 indice, Sprite sprite) {
+        if (indice >= 0 && indice < (i32)trafficoSprites_.size()) trafficoSprites_[indice] = std::move(sprite);
+    }
     // Auto viste di lato per gli incroci (muso a destra); la copia specchiata
     // per chi va a sinistra si fa qui, una volta.
     void aggiungiIncrocioSprite(const Sprite& s) {
@@ -343,13 +378,14 @@ public:
     // pali_variabili: paletti ogni 1200 o piu', a intensita' che cambia per
     //   tratti (road/paletti_variabili.h, la stessa regola dell'urto in Game).
     void impostaBandeLunghe(bool attive) { bandeLunghe_ = attive; }
+    // contagiri_pulito (Andrea 19/12): tacche del contagiri a colore pieno.
+    void impostaContagiriPulito(bool attivo) { contagiriPulito_ = attivo; }
     void impostaPaliVariabili(bool attivi) { paliVariabili_ = attivi; }
     // V49 chiave "cordoli" (Andrea 13/12: "le strisce bianche ai lati ad alta
     // velocita' non mi piacciono"): 0 bianchi (di sempre: bianco e colore del
     // tema a bande), 1 tema (colore del tema e la sua ombra, niente bianco),
     // 2 pieni (solo colore del tema). Ponti e rampe restano col parapetto.
-    // V50 (18/12): 3 "righe" = a bande come il bianco, ma con il chiaro smorzato.
-    void impostaCordoli(i32 tipo) { cordoli_ = (tipo >= 0 && tipo <= 3) ? tipo : 0; }
+    void impostaCordoli(i32 tipo) { cordoli_ = (tipo >= 0 && tipo <= 2) ? tipo : 0; }
     // V49 chiave "fondi_variabili" (render/fondi_variabili.cpp, zone in
     // road/fondi_variabili.h): lastricato attorno agli incroci, cemento sul
     // ponte, tratto allagato prima dell'incrocio. Spenta: asfalto di sempre.
@@ -414,7 +450,66 @@ public:
     // tema, solo sopra l'orizzonte. impostaCieloMusica accende il disegno (in
     // init); aggiornaCieloMusica riceve il brano che suona una volta per frame.
     void impostaCieloMusica(bool attivo) { cieloMusicaAttivo_ = attivo; }
+    // Palazzi con profondita' (Andrea 20/12): parete laterale finta 3D.
+    void impostaPalazziProfondi(bool attivo) { palazziProfondi_ = attivo; }
+    // Profondita' della parete (unita' mondo): ben meno del passo fra due
+    // palazzi in fila (800), cosi' fra un palazzo e l'altro resta un vicolo e
+    // la facciata del palazzo dopo (disegnata da Andrea) si vede ancora.
+    static constexpr f32 PROFONDITA_PALAZZO = 450.0f;
+    static f32 profonditaPalazzo(const SpriteInstance& s) { return s.profondita > 0.0f ? s.profondita : PROFONDITA_PALAZZO; }
     void aggiornaCieloMusica(const InfoMusica& m, f32 dt) { cieloMusica_.aggiorna(m, dt); }
+    // Notte (Andrea 20/12, livello.json "notte", render/notte.cpp): passata
+    // sul framebuffer dopo strada e sprite, prima dell'auto e dell'HUD.
+    struct NotteFrame {
+        f32 forza = 0.0f;              // 0 = giorno (nessun effetto), 1 = notte piena
+        f32 playerZ = 0.0f;
+        f32 tempo = 0.0f;              // secondi di gioco (auto in senso opposto)
+        const f32* lampioniZ = nullptr; // z dei lampioni (ordinati)
+        i32 nLampioni = 0;
+        f32 teste[2] = {1100.0f, -1100.0f}; // x delle due lampade dal centro strada (unita' mondo)
+        f32 testaY = 880.0f;           // altezza delle lampade da terra
+        u32 coloreLampioni = 0xFFFFA040u;
+        f32 fari = 0.0f;               // 0..1 fari del giocatore
+        i32 fariX = 160, fariFugaX = 160, fariBaseY = 196, fariCimaY = 138;
+        f32 controManoDa = 0.0f, controManoFino = 1e9f; // viale pieno: solo qui le auto opposte
+        f32 fariSterzo = 0.0f;         // -1..1 posa dell'auto: i fari girano con lei (Andrea 20/12 sera)
+        bool controMano = false;       // viale: fari delle auto sulla carreggiata opposta
+        f32 xControMano = -3500.0f;
+    };
+    void applicaNotte(const NotteFrame& n);
+    static bool coloreAcceso(u32 c);
+    static u32 coloreNotte(u32 c);
+    static u32 coloreSagoma(u32 c);
+    // Viale (Andrea 20/12, via Monsignor Nogara, render/notte.cpp): cordoli
+    // dello spartitraffico, carreggiata opposta e triangoli di precedenza
+    // davanti alle rotatorie. Dopo drawRoad, prima degli sprite.
+    struct VialeFrame {
+        f32 playerZ = 0.0f;
+        f32 spartitraffico = 1400.0f, opposta = 2400.0f;
+        const f32* isoleZ = nullptr;
+        i32 nIsole = 0;
+        f32 zFine = 1e9f;              // da qui il bivio: niente viale
+        // Rotatoria vera (Andrea 20/12): isola tonda centrata oltre il nostro
+        // bordo sinistro (sullo spartitraffico), anello a due corsie attorno.
+        f32 isolaDalBordo = 1000.0f;   // centro dell'isola a sinistra del nostro bordo
+        f32 isolaR = 1350.0f, anello = 1100.0f;
+        // Strada di traverso che entra da destra ed esce a sinistra della
+        // rotonda (Andrea 20/12 sera): mezza larghezza in unita' mondo.
+        static constexpr f32 TRAVERSA_META = 950.0f;
+        // Andrea 20/12 sera ("intro and outro gradually as the other levels,
+        // the road simple at the end with no extra splits"): il viale c'e'
+        // pieno solo fra pienoDa e pienoFino; prima e dopo una rampa RAMPA in
+        // cui spartitraffico e carreggiata opposta si aprono/chiudono; fuori,
+        // strada singola come negli altri livelli.
+        f32 pienoDa = 0.0f, pienoFino = 1e9f;
+        static constexpr f32 RAMPA = 9000.0f;
+        f32 presenza(f32 z) const {
+            f32 t = std::min((z - (pienoDa - RAMPA)) / RAMPA, ((pienoFino + RAMPA) - z) / RAMPA);
+            t = std::clamp(t, 0.0f, 1.0f);
+            return t * t * (3.0f - 2.0f * t);
+        }
+    };
+    void disegnaFondoViale(const VialeFrame& v);
     // Skyline della tappa corrente fuori transizione: usato per fotografare lo
     // skyline della tappa che finisce prima del cambio tappa (FORK1 punto 6).
     const Sprite& skylineCorrente() const { return skylineSprite_; }
@@ -497,12 +592,28 @@ private:
         if (x0 > x1) return;
         u8* riga = tubo_.data() + (size_t)y * Framebuffer::WIDTH;
         std::fill(riga + x0, riga + x1 + 1, (u8)1);
+        // Andrea 19/12: distanza della parete in quel pixel (l'ultima scritta,
+        // cioe' la piu' vicina: i segmenti vanno dal lontano al vicino).
+        f32* rigaZ = tuboZ_.data() + (size_t)y * Framebuffer::WIDTH;
+        std::fill(rigaZ + x0, rigaZ + x1 + 1, tuboZCorr_);
     }
+    // Andrea 19/12 ("da dentro la galleria si vedono ancora elementi grafici"):
+    // nella galleria in curva le auto oltre la svolta passavano sopra le
+    // pareti piu' vicine. tuboZ_ = distanza della parete per pixel; uno sprite
+    // dentro la galleria non si disegna dove una parete piu' vicina lo copre.
+    std::vector<f32> tuboZ_;
+    f32 tuboZCorr_ = 0.0f;     // distanza del segmento che si sta disegnando
+    f32 tuboZSoglia_ = 1e30f;  // sprite corrente: parete piu' vicina di cosi' = coperto
     bool inTubo(i32 x, i32 y) const {
         return dentroGalleria_ && x >= 0 && y >= 0 && x < Framebuffer::WIDTH && y < Framebuffer::HEIGHT &&
                tubo_[(size_t)y * Framebuffer::WIDTH + (size_t)x] != 0;
     }
     bool dentroGalleria_ = false; // telecamera dentro: clipGalleriaZ_ = uscita
+    // Andrea 19/12: un pixel ritagliato come gli sprite oltre la bocca della
+    // galleria (fuori dalla bocca o coperto da pareti e soffitto).
+    bool fuoriBocca(i32 x, i32 y) const {
+        return x < clipGx0_ || x > clipGx1_ || y < clipGy0_ || inTubo(x, y);
+    }
     f32 occhiGalleria_ = 0.0f;    // 1 appena entrati (occhi non abituati), 0 dopo ~40 segmenti
     i32 galleriaParete_ = -1, galleriaLuce_ = -1;
     // Colore della trama della galleria in (u, v) (unita' texel, si ripete),
@@ -568,6 +679,7 @@ private:
     i32 paliAbbattutiLato_[PALI_ABBATTUTI_MAX] = {};
     i32 nPaliAbbattuti_ = 0;
     bool bandeLunghe_ = false;   // V49 chiave "bande_lunghe"
+    bool contagiriPulito_ = false; // chiave "contagiri_pulito"
     bool paliVariabili_ = false; // V49 chiave "pali_variabili"
     const std::vector<u8>* uscitaSeg_ = nullptr; // V49 chiave "uscita_ponte"
     bool palettiUscita(i32 idx) const;           // paletti sulla discesa del ponte (sopra la terra)
@@ -662,6 +774,7 @@ private:
     const u32* lucePalLutPal_ = nullptr;
     i32 lucePalLutNPal_ = -1;
     void drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32 scale);
+    void drawFiancoPalazzo(const SpriteInstance& s, f32 zRel);
     void drawSkyline(const Sprite& s, f32 visibile = 1.0f); // visibile < 1: sfuma nel cielo
     // Crossfade dello skyline durante la transizione di tema: t = 0 disegna solo
     // da (tappa che finisce), t = 1 solo a (tappa nuova); i pixel trasparenti
@@ -671,7 +784,9 @@ private:
     std::vector<Road::ProjectedSeg> projs_; // riutilizzato frame su frame (zero alloc a regime)
     // Frecce dei rivali del frame: disegnate dopo tutti gli sprite, cosi'
     // un cartello o un'auto piu' vicina non le copre (array fisso, zero alloc).
-    struct Segnalino { i32 x = 0, y = 0, h = 0; u32 colore = 0; };
+    // clip (Andrea 19/12): il rivale sta oltre la bocca della galleria; la
+    // freccia segue lo stesso ritaglio dello sprite (bocca e pareti del tubo).
+    struct Segnalino { i32 x = 0, y = 0, h = 0; u32 colore = 0; bool clip = false; f32 sogliaTubo = 1e30f; };
     static constexpr i32 SEGNALINI_MAX = 8;
     Segnalino segnalini_[SEGNALINI_MAX];
     void drawSegnalino(const Segnalino& e);
@@ -696,6 +811,7 @@ private:
     f32 skylineScrollX_ = 0.0f;             // scorrere orizzontale skyline, parallasse in curva (DECO1 2e)
     // V49 V6 cielo_musica (chiave config): fascia e finestre dietro/sopra lo skyline.
     CieloMusica cieloMusica_;
+    bool palazziProfondi_ = false; // chiave palazzi_profondi (Andrea 20/12)
     bool cieloMusicaAttivo_ = false;
     f32 lastPlayerX_ = 0.0f;                // playerX dell'ultima drawRoad (per drawSprites)
     bool lineaArrivo_ = false;              // scacchi sul traguardo (fine del tracciato)

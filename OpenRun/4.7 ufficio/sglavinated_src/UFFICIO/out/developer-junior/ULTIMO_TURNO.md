@@ -1,8 +1,8 @@
 # ULTIMO TURNO developer-junior
-- Blocco V49 | Passo J2 (review V2 carattere_rivali) (18/12/2026 18:45)
-- File cambiati: `motore_nuovo/test/prova_gate.cpp` (nuovo modo `carattere`: porta nel gate le verifiche di `prova_carattere_rivali.cpp`, non registrata in ctest).
-- Comando: `cmake --build UFFICIO/Officina/build --target prova_gate` -> exit 0
-- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/review_v2_jr" lv_01_neon carattere` -> exit 0, GATE CARATTERE RIVALI OK (7/7 profili; carogna xObiettivo=200; tontolone passo 2820 + testacoda dal dado; rilassato 2700; regolare neutro).
-- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/review_v2_jr" lv_01_neon smoke` -> exit 0, GATE OK (ms/frame medio 0.631 max 3.158, replay 2x IDENTICO): nessuna regressione.
-- V2 resta PARZIALE: mancano i numeri in gara per profilo (sportellate cercate, uscite lunghe, testacoda su 3 gare) nel ULTIMO_TURNO del @developer.
-- Gate T1 completo non eseguito in questo turno.
+- Blocco V49 | Passo: J2 review su HEAD ddf0c8e (fix build committato) - 20/12/2026 09:52.
+- File cambiati: UFFICIO/out/developer-junior/REVIEW_V49.md (J2 + limiti), diario, RIASSUNTO.
+- Verifica: ./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/jr_v49_0920_smoke" lv_01_neon smoke -> exit 0 GATE OK.
+- Misure smoke: ms/frame medio 0.733 max 3.315 (limite 20); cartelloni 21/21; replay 2x IDENTICO.
+- J1 (ctest) gia' fatto oggi 09:10: run_tests.sh exit 0, ctest -j1 36/36 PASSED (222.49 s). gate_t1 non eseguito in questo turno.
+- Nessun passo V nuovo: lista dev V1-V8+V7 completa, REVIEW_V49 POSITIVA. J3 PASS, J4 Mac exit 0.
+- Nota: pose PNG cambiate in GRAFICA senza rigenerare i .sglraw (conversione di @grafico/Andrea, non toccata).

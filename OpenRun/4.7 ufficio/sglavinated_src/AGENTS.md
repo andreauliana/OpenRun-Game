@@ -22,13 +22,13 @@ sglavinated_src/
 └── UFFICIO/Checkpoint Revision/     # revisioni aggregate, scrittura del Capo
 ```
 
-`4.7 ufficio/` e i suoi `comandi/` restano l'area di Claude e revisione 'esterna' AI, fuori dal perimetro operativo degli agenti OpenCode. `../ANDREA/` è privata.
+`4.7 ufficio/` e i suoi `comandi/` restano l'area di Claude e revisione 'esterna' AI, fuori dal perimetro operativo degli agenti OpenCode.
 
 ## Migrazione
 
 La struttura 4.7 è attiva per ruoli, review, checkpoint e output di build/test. CMake e gli strumenti esistenti usano `motore_nuovo/` e `GRAFICA/`; gli script di build/test (`gate_t1.sh`, `run_tests.sh`, `check_sdl_init.sh`) stanno in `UFFICIO/Officina/TOOL/`. 
 **Cartelle:** si scrive solo dentro `UFFICIO/` (la tua bacheca `UFFICIO/bacheche/<ruolo>/`, le tue uscite `UFFICIO/out/<ruolo>/`, Officina, Dipartimento Grafico) e in `motore_nuovo/` quando il blocco lo chiede. Vietato creare cartelle nuove o file alla radice di `sglavinated_src/`; niente file .md in `motore_nuovo/test/`.
-**Grafica (legacy):** `GRAFICA/` contiene solo gli originali che il gioco usa (elenco: `UFFICIO/Dipartimento Grafico/INVENTARIO_ASSET.md`). Ogni PNG usato ha il suo `.sglraw` in `motore_nuovo/dati/sprite_raw/` e una voce in `CATALOGO_GRAFICO.json`. Vietato rimettere varianti, anteprime o bozze non caricate dal gioco. La musica sta in `motore_nuovo/dati/audio/musica/*.xm` (divisa in ) e la tocca solo Andrea.
+**Grafica (legacy):** `GRAFICA/` contiene solo gli originali che il gioco usa (elenco: `UFFICIO/Dipartimento Grafico/INVENTARIO_ASSET.md`). Ogni PNG usato ha il suo `.sglraw` in `motore_nuovo/dati/sprite_raw/` e una voce aggiornata in `CATALOGO_GRAFICO.json`, se ci sono nuove proposte grafiche alternative allora tenere organizzate. Vietato rimettere varianti, anteprime o bozze non caricate dal gioco. La musica sta in `motore_nuovo/dati/audio/musica/*.xm` e la tocca solo Andrea, c'e solo un effetto sonoro al momento di 'jingle vocale'.
 
 **Chi scrive dove (Andrea 08/11, permessi in `.opencode/agents/`):**
 | Ruolo | Scrive | Legge |
@@ -78,9 +78,10 @@ Agenti e modelli sono intercambiabili: le responsabilità seguono il ruolo asseg
 
 ## Vincoli di progetto
 
-- Motore C++17 deterministico: tempo a contatore di frame, RNG con seed, core indipendente da SDL; obiettivo Raspberry Pi 400 a 50 fps e 320x224.
+- Motore C++17 deterministico: tempo a contatore di frame, RNG con seed, core indipendente da SDL.
+- Raspberry Pi 400 con RetroPie a 50 fps e 320x224.
 - Nessun materiale Sega (ROM, sprite, musica, tracciati, palette o codice 68000). Codice/risorse esterni solo con licenza compatibile, fonte e attribuzione registrate.
-- La musica segue `motore_nuovo/dati/audio/playlist.json`; MD0 è sospeso.
+- La musica segue `motore_nuovo/dati/audio/playlist.json`;
 - Quota open almeno 50%. Per verificare il catalogo e la quota, usare gli strumenti esistenti sotto `motore_nuovo/strumenti_py/` solo se assegnati.
 - Non cancellare file, non creare copie di sorgenti e non modificare documenti storici in `archivio_v4/`.
 - Documenti (Andrea 05/11): nessun documento nuovo. Ogni ruolo scrive solo una riga di diario, il proprio RIASSUNTO, `UFFICIO/out/<ruolo>/ULTIMO_TURNO.md` riscritto (Grafico: `STATUS_GRAFICO_PER_CAPO.md`; Capo: `STATI_PROPOSTI.md` e `UFFICIO/Checkpoint Revision/`) e `REVIEW_<BLOCCO>.md` solo se il blocco chiede una review. Le direzioni stanno solo nella riga "Tocca a" di `RICHIESTA.md`. `UFFICIO/archivio_per_claude/` non si legge.
@@ -93,7 +94,7 @@ Dalla radice `sglavinated_src/`, usare un comando semplice:
 - `sh UFFICIO/Officina/TOOL/gate_t1.sh soak` — smoke test più 30.000 frame.
 
 Il gate configura e compila il sorgente ancora in `motore_nuovo/`; build, log, screenshot e altri output sono collocati in `UFFICIO/Officina/build/` e `UFFICIO/Officina/Test area/`. Riportare l'exit code e le righe misurate del log; non dedurre il successo dal codice o dal solo avvio della build. Un errore torna all'autore per la correzione.
-`UFFICIO/Officina/build/` e' solo per i test macOS (runner, ctest, gate, misura): non configurarla con `-DBUILD_LIBRETRO=ON`. Il core RetroPie si compila con `TOOL/build_libretro.sh` in `UFFICIO/Officina/build_libretro/`; il Pi usa le sue cartelle (`build_pi`, `build_misura`, `build_libretro` in `motore_nuovo/`).
+`UFFICIO/Officina/build/` e' solo per i test macOS (runner, ctest, gate, misura): non configurarla con `-DBUILD_LIBRETRO=ON`. Il core RetroPie si compila con `TOOL/build_libretro.sh` in `UFFICIO/Officina/build_libretro/`; sul Pi gli script di `pi/` usano `UFFICIO/Officina/build_pi` e `build_libretro` (cartelle del Pi, fuori da git).
 
 ## Memoria operativa
 

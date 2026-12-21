@@ -1,12 +1,11 @@
 # RIASSUNTO capo (max 12 righe)
-- Turno: 2026-12-18 T1 (11/12) V49.
-- Tappa attiva: V49 [~] pausa/menu, rivali con carattere, gioco, tempi, resa. Additivo dietro chiavi config. 60 Hz solo.
+- Turno: 2026-12-20 T1 @capo.
+- Tappa attiva: V49 [~] pausa/menu, rivali con carattere, gioco, tempi, resa. V48 [x]. Base legacy 08/11, drawPlayerCar/pose REGOLA BLOCCATA, 60 Hz.
 - CP: 0 chiudibili. CP-002/003/004 APERTI. CP-008 CHIUSO.
-- Jr J1 17:33 (HEAD 8bc5923): `run_tests.sh` exit 0, ctest 34/34 (169.84s). Nota: `prova_curva_pulita.cpp` non registrato in CMakeLists (serve @developer). J2 16:01 invariato.
-- Review jr J2: V1/V3/V5/V6/V7/V8 POS; V2 PARZ (numeri profilo non in ULTIMO_TURNO); V4 PARZ/NEG (trigger non provato); V9 tolto.
-- Dev ultimo 14:18 V7 misura_pi off/on e0 (delta<=0.10, lv04 jitter). Gf 16:46 G6 ciuffo (prove_2; resta bidone); G4 15:30.
-- CHK auto 14:59: gate_t1 OK, screenshot P1 OK (non peer review). gate_t1 post-HEAD 8bc5923 mancante.
-- Deleghe: @developer registra prova_curva_pulita in CMakeLists + chiude V4 trigger e V2 numeri + conferma gate_t1; @developer-junior gate_t1 post-HEAD e re-review V4; @grafico G6 bidone o G4 solo se PNG Andrea.
-- Blocchi: V4 trigger non provato + prova non in CMakeLists; V2 numeri mancanti; gate_t1 post-HEAD mancante.
-- Decisioni: D20 B chiusa. D21 DEFAULT A / Q-WG1 DEFAULT B non confermati. §7 nessuna APERTA. Pi 400 assente.
-- Prossimo: dev registra prova V4/chiude V2; jr gate_t1 post-HEAD; CP solo con review POS+gate. | FINITO no.
+- Dev 20/12 08:58: fix build drawRaggioUfo (HEAD 220703c, game.cpp) + gate_t1 exit 0 (6/6, replay IDENTICO) + ctest 36/36 exit 0.
+- Jr 20/12 09:10: J1 ctest 36/36 exit 0 su HEAD+fix; review fix POSITIVA. J2 V1-V8 POS, J3 PASS, J4 libretro Mac exit 0 (Pi GitHub).
+- Gf 18/12 16:46: G6 ciuffo fatto (prove_2). Resta bidone. Nessuna modifica GRAFICA/catalogo; proposte non approvate.
+- Non funziona/blocchi: nessun bug confermato; Pi 400 misure assenti; fix/CMakeLists non committati (nota). V9 tolto.
+- Residuo: `GRAFICA/sponsor/brinis_udine/cartellone_neon.png` cancellato non committato in git status; solo Andrea decide.
+- Decisioni ANDREA_REVIEW: §7 nessuna APERTA. D20 B chiusa. D21 DEFAULT A e Q-WG1 DEFAULT B non confermati (si prosegue).
+- Prossimo: @grafico G6 bidone se vuole; @dev/@jr solo su nuovo blocco/correzione; @capo chiude CP solo con gate+review indipendente in dossier. FINITO no.

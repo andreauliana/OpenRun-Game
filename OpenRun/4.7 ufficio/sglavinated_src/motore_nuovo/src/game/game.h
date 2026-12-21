@@ -125,6 +125,7 @@ public:
         i32 spriteIdx = -1;
         bool attivo = false;
         f32 passoOra = -1.0f; // V49 coda_traffico: passo tenuto nell'ultimo aggiornamento (-1 = non ancora)
+        i32 variante = 0;     // traffico_colori (Andrea 20/12): 0 = colore disegnato, 1..3 = carrozzeria ricolorata
     };
     static constexpr i32 TRAFFICO = 4;
     const Veicolo& veicolo(i32 i) const { return traffico_[i]; }
@@ -192,6 +193,7 @@ public:
     static constexpr f32 URTO_Z_MIN = 750.0f;
     static constexpr f32 URTO_Z_MAX = 1250.0f;
     static constexpr f32 URTO_LARGHEZZA = 240.0f;
+    static constexpr f32 INCROCIO_SCALA_AUTO = 3.6f; // auto di traverso agli incroci (game.cpp, auto_visibili.cpp)
 
     // Classifica d'arrivo (Andrea 29/10): tempo di ognuno sul traguardo,
     // ordinata dal piu' veloce. Vuota finche' il giocatore non arriva.
@@ -220,6 +222,9 @@ public:
     // di personaggio, fumetto e UFO. Finche' mancano gli sprite veri non si
     // disegna (Andrea 06/11), quindi i test la leggono da qui e non dai pixel.
     const ScenaShow& scenaShow() const { return disegnoShow_.scena(); }
+    bool ufoDisegnato() const { return ufoDisegnato_; } // V49 personaggi_fumetti (19/12)
+    bool personaggioDisegnato() const { return personaggioDisegnato_; } // Gianni/Gesu' a schermo
+    i32 ufoX() const { return ufoX_; }
 
     // Esporta lo stato (per HUD, moduli fx, replay, test).
     const GameState& state() const { return state_; }
@@ -287,6 +292,10 @@ private:
     void toccaCiglio();
     void abbattiPali(f32 zPrima); // paletti del bordo abbattuti (Andrea 06/11 sera)
     f32 colpiMemoria_ = 0.0f;     // memoria delle sportellate (incidente a COLPI_INCIDENTE)
+    f32 serieUrti_ = 0.0f;        // V49 19/12: urti di fianco di fila (Gianni consigliere)
+    bool consiglioDato_ = false;  // Gianni ha gia' parlato in questa serie
+    static constexpr f32 URTI_CONSIGLIO = 2.0f;
+    void urtoDiFianco();
     f32 rientroS_ = -1.0f;        // secondi dal rientro in strada (sobbalzo), -1 = niente
     bool cartelloneToccato_ = false;
     // MIG1 D1: paletto abbattuto in coordinate mondo. Abbattuto a bordo strada
@@ -299,6 +308,7 @@ private:
     f32 ciglioRallenta_ = 0.7f;      // config.json ciglio_rallenta
     // V49 VELOCITA (Andrea 13/12): chiavi bool di config.json, spente = come sempre.
     bool bandeLunghe_ = false;       // config.json bande_lunghe (bande da 3 segmenti)
+    bool contagiriPulito_ = false;   // config.json contagiri_pulito (tacche a colore pieno)
     bool paliVariabili_ = false;     // config.json pali_variabili (road/paletti_variabili.h)
     i32 cordoli_ = 0;                // config.json cordoli: "bianchi" 0, "tema" 1, "pieni" 2
     f32 ciglioMemoriaDurataS_ = 6.0f; // config.json ciglio_memoria_s
@@ -350,13 +360,60 @@ private:
     f32 periodicoInizioS_ = -1.0f;    // inizio dell'ultimo show visto
     bool periodicoDisegnabile_ = false; // periodico partito con escalation >= 1
     bool posePersonaggiCercate_ = false;
+    f32 vialePienoDa_ = 0.0f, vialePienoFino_ = 1e9f; // viale lv_03: tratto a doppia carreggiata piena
+    i32 autoSchermoX_ = 160;          // centro dell'auto sullo schermo (ultimo render)
     Sprite poseGianni_[8];            // pose di Andrea, se ci sono (sprite_raw/personaggi/)
     Sprite poseGesu_[4];
+    Sprite ufoFrame_[2];              // UFO (19/12, spec v85c): 2 fotogrammi, sprite_raw/personaggi/ufo/
+    bool fumettiItaliano_ = false;    // chiave fumetti_italiano (19/12): testi it1/it2 di frasi.json
+    bool ufoDisegnato_ = false;       // UFO disegnato nell'ultimo render
+    bool personaggioDisegnato_ = false; // Gianni o Gesu' disegnati nell'ultimo render
+    // Andrea 19/12 (game/auto_visibili.cpp): le auto in strada restano visibili
+    // anche dove passano personaggio, fumetto o UFO (prima coprivano un rivale
+    // davanti e l'urto arrivava senza vederlo).
+    void fotoPrimaDelloShow();
+    void scansaDaDietro(i32 fonte, f32 worldZ, f32 dx); // auto sotto il bordo dello schermo: si scansa lei
+    void autoSopraLoShow();
+    std::vector<u32> fotoShow_, fotoDopo_, stratoAuto_;
+    std::vector<SpriteInstance> autoStrato_;
+    void disegnaUfo();
+    void disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 k, i32 gx, i32 gy);
+    // Andrea 20/12: l'UFO rapisce uno del pubblico vero (gruppi agli incroci o
+    // all'arrivo), non uno spettatore a caso. Il bersaglio si sceglie all'inizio
+    // durante il passaggio; senza pubblico davanti il passaggio e' normale.
+    struct BersaglioUfo {
+        bool trovato = false, attivo = false, fatto = false, preso = false;
+        f32 t0 = 0.0f;                       // ufoGaraS_ all'inizio del rapimento
+        f32 x = 0.0f, z = 0.0f, alto = 0.0f; // worldX, worldZ, altezza in unita' mondo
+        i32 presaX = 0, presaY = 0;          // punto a schermo dove viene preso
+    };
+    BersaglioUfo ufoBersaglio_;
+    bool cercaBersaglioUfo();
+    bool pubblicoDavantiUfo() const;
+    i32 ufoPeriodoPassato_ = -1;   // periodo dell'ultimo passaggio partito (o saltato)
+    f32 ufoAttesaS_ = 0.0f;        // da quanto l'UFO aspetta pubblico davanti
+    static constexpr f32 UFO_ATTESA_MAX_S = 25.0f;
+    bool puntoBersaglioUfo(i32& gx, i32& gy) const;
+    bool ufoRapisce_ = false;         // chiave ufo_rapisce (19/12): raggio traente sul pubblico
+    gameplay::Ufo ufoVisivo_;         // UFO da vedere: segue solo gli show disegnati
+    f32 ufoGaraS_ = 0.0f;             // secondi di gara per l'UFO (da init)
+    i32 ufoX_ = 0;                    // x dell'UFO nell'ultimo render (prove)
+    static constexpr f32 UFO_PRIMO_S = 12.0f;      // primo passaggio dopo il via
+    static constexpr i32 UFO_Y = 40;               // quota (px) del bordo alto
+    static constexpr f32 UFO_FUGA_ACCEL = 2400.0f; // px/s^2 verso sinistra in fuga
+    static constexpr f32 UFO_FUGA_SALITA = 60.0f;  // px/s verso l'alto in fuga
+    // ufo_rapisce: tratto del passaggio in cui rapisce e quanto scende.
+    // Andrea 20/12: parte quando c'e' pubblico davanti, fra CERCA_DA e CERCA_A
+    // del passaggio, e dura RAPIMENTO_S (come il tratto fisso di prima).
+    static constexpr f32 RAPIMENTO_CERCA_DA = 0.12f, RAPIMENTO_CERCA_A = 0.70f;
+    static constexpr f32 RAPIMENTO_S = 1.3f;
+    static constexpr f32 UFO_PICCHIATA_PX = 22.0f;
     void preparaPersonaggiFumetti();
     bool disegnaShowPersonaggi();     // true se ha disegnato uno show
 public:
     // Come la chiave "personaggi_fumetti", per i gate (dopo init()).
     void impostaPersonaggiFumetti(bool attivi);
+    void impostaUfoRapisce(bool s) { ufoRapisce_ = s; } // chiave ufo_rapisce (prove)
     bool personaggiFumetti() const { return personaggiFumetti_; }
     // Per i gate: livello di escalation (0-3) e show in corso.
     i32 livelloEscalationShow() const { return showManager_.livelloEscalation(); }
@@ -381,6 +438,11 @@ public:
     void impostaCurvaPulita(bool c) { curvaPulita_ = c; } // V49 V4: chiave accesa senza toccare config.json
     void impostaGuidaLeggibile(bool c) { guidaLeggibile_ = c; } // V49 V5: come la chiave
     void impostaCieloMusica(bool c) { cieloMusica_ = c; ren_.impostaCieloMusica(c); } // V49 V6: come la chiave
+    // Andrea 20/12 (video OutRun "finto 3D"): come le chiavi di config.
+    void impostaPalazziProfondi(bool c) { palazziProfondi_ = c; ren_.impostaPalazziProfondi(c); }
+    void impostaTrafficoColori(bool c) { trafficoColori_ = c; }
+    // Sprite di traffico (originali, poi VARIANTI_TRAFFICO varianti per ognuno): per i fogli di prova.
+    const Sprite* spriteTraffico(i32 i) const { return ren_.trafficoSprite(i); }
     // V49 V9: come la chiave, ma da chiamare PRIMA di init (la disposizione
     // degli oggetti avviene al caricamento del livello).
     void impostaScenografia(bool c) { scenografia_ = c; scenografiaForzata_ = true; }
@@ -664,6 +726,11 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // V49 V6 cielo_musica (chiave config, spenta di serie): finestre e fascia
     // di cielo che seguono la musica. Solo disegno: la guida non cambia.
     bool cieloMusica_ = false;
+    bool palazziProfondi_ = false; // Andrea 20/12: parete laterale dei palazzi
+    bool trafficoColori_ = false;  // Andrea 20/12: carrozzerie ricolorate (palette swap)
+    i32 nVariantiTraffico_ = 0;    // varianti pronte per ogni sprite di traffico (0 o VARIANTI_TRAFFICO)
+    static constexpr i32 VARIANTI_TRAFFICO = 3;
+    void coloraTrafficoDaLivello(const std::vector<const Sprite*>& pezzi); // traffico_colori
     // V49 V9 scenografia (chiave config, spenta di serie): oggetti di scenario
     // in piu' dal campo "scenografia" di livello.json. Chiave spenta = oggi.
     bool scenografia_ = false;
@@ -679,6 +746,45 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     f32 spruzziS_ = 0.0f, spruzziV_ = 0.0f;
     void aggiornaGuado();
     void disegnaSpruzziGuado(f32 offsetX);
+    // Notte (Andrea 20/12, livello.json "notte", game/notte.cpp): viale di
+    // notte con lampioni, sagome degli alberi e fari. Livello senza "notte":
+    // nessun effetto.
+    struct Notte {
+        bool attiva = false;
+        f32 lampioniOgni = 0.0f;           // passo dei lampioni ai lati (unita' mondo), 0 = niente
+        u32 coloreLampioni = 0xFFFFA040u;  // sodio
+        bool fari = true;
+    };
+    Notte notte_;
+    f32 notteForza_ = 0.0f;
+    std::vector<SpriteInstance> lampioni_;  // lampioni e oggetti del viale, ordinati per worldZ
+    std::vector<f32> lampioniZ_;            // z dei lampioni (pozze e aloni)
+    Sprite spriteLampione_[2];              // 0 = a destra (braccio verso sinistra), 1 = a sinistra
+    void leggiNotte(const JsonValue* radice);
+    void preparaNotte(Sprite& skyline, const std::string& livelloId); // in caricaLivello: skyline in sagoma, lampioni
+    void aggiornaNotte(f32 dt);
+    void disegnaNotte();
+    // Viale (Andrea 20/12, via Monsignor Nogara, livello.json "viale",
+    // game/viale.cpp): doppia carreggiata, spartitraffico alberato, siepi,
+    // case e rotatorie. Livello senza "viale": nessun effetto.
+    struct Viale {
+        bool attivo = false;
+        f32 spartitraffico = 1400.0f, opposta = 2400.0f;
+        f32 alberiOgni = 2400.0f, lampioniOgni = 8000.0f;
+        std::vector<f32> rotatorie;          // frazioni della tappa
+    };
+    static constexpr i32 VIALE_SPRITE = 17;
+    Viale viale_;
+    Sprite spriteViale_[VIALE_SPRITE];
+    std::vector<f32> isoleZ_;               // z delle isole delle rotatorie (urti)
+    bool isolaToccata_ = false;
+    void leggiViale(const JsonValue* radice);
+    void preparaViale(const std::string& livelloId); // dopo il paesaggio, prima di ordinaSpriteFissi
+    bool toccaIsola() const;
+    void skylineUdine(Sprite& skyline); // Andrea 20/12: alberi a meta' misura e castello
+    f32 isolaBordoDestro() const; // bordo destro dell'isola toccata, -1e9 se nessuna
+    void aggiornaViale();
+    void disegnaFondoViale();                // dopo la strada, prima degli sprite
     const Tappa* trovaTappa(const std::string& id) const;
     i32 indiceTappa(const std::string& id) const;
     // Lunghezza del tracciato di una tappa (somma dei segmenti di livello.json,

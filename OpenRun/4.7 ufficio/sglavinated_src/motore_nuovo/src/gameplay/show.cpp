@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+#include <algorithm>
 #include <limits>
 #include "gameplay/show.h"
 
@@ -26,6 +27,12 @@ void ShowManager::reset(u32 seed) {
     inattivitaArmata_ = false;
     garaVista_ = false;
     rotRampa_ = 0;
+    ufoVisto_ = false;
+    urtiPending_ = false;
+    fineVistoS_ = -1.0e9f;
+    ultimoVisto_ = Personaggio::Nessuno;
+    nRecenti_ = 0;
+    rng_ = (seed ^ 0x9E3779B9u) | 1u;
     fermoPending_ = false;
     uscitaContata_ = false;
     rotFermo_ = 0;
@@ -57,6 +64,12 @@ void ShowManager::avviaShow(f32 tempoS, Personaggio p, OrigineShow o, u32 idFras
     show_.tempoInizio = tempoS;
     show_.durata = cfg_.durataShow;
     tempoUltimoShowS_ = tempoS;
+    // V49 (Andrea 19/12): fine dell'ultimo show che si vede (i periodici al
+    // livello 0 non si disegnano e non contano).
+    if (coerente_ && (o != OrigineShow::Periodico || esc_.livello() >= LIVELLO_PERIODICO_VISTO)) {
+        fineVistoS_ = tempoS + show_.durata;
+        ultimoVisto_ = p;
+    }
 }
 
 void ShowManager::chiudiShow() { show_ = DatiShow{}; }
@@ -71,7 +84,42 @@ bool ShowManager::bollaVisibile() const {
     return rimasti >= nascondi;
 }
 
+u32 ShowManager::pesca(const u32* a, u32 na, const u32* b, u32 nb) {
+    const u32 n = na + nb;
+    if (n == 0) return 0;
+    auto prendi = [&](u32 i) { return i < na ? a[i] : b[i - na]; };
+    // Finestra delle ripetute: meta' della scelta (max RECENTI), cosi' anche
+    // una tabella corta resta imprevedibile e non diventa un giro fisso.
+    const u32 finestra = std::min(RECENTI, n / 2);
+    auto recente = [&](u32 id) {
+        for (u32 k = 1; k <= finestra && k <= nRecenti_; ++k)
+            if (recenti_[(nRecenti_ - k) % RECENTI] == id) return true;
+        return false;
+    };
+    u32 id = 0;
+    for (u32 prova = 0; prova < 24; ++prova) {
+        rng_ ^= rng_ << 13; rng_ ^= rng_ >> 17; rng_ ^= rng_ << 5; // xorshift32
+        id = prendi(rng_ % n);
+        if (!recente(id)) break;
+    }
+    recenti_[nRecenti_ % RECENTI] = id;
+    ++nRecenti_;
+    return id;
+}
+
+// V49 (Andrea 19/12): Gesu' breve e saggio finche' si guida quasi bene; con
+// l'escalation (incidenti, uscite ripetute) le frasi diventano piu' dure.
+u32 ShowManager::fraseGesu(i32 livello) {
+    switch (livello) {
+        case 0:
+        case 1:  return pesca(tabelle::jsaggio, 24);
+        case 2:  return pesca(tabelle::jsaggio, 24, tabelle::j2t, 6);
+        default: return pesca(tabelle::j3t, 6, tabelle::j2t, 6);
+    }
+}
+
 u32 ShowManager::fraseCrash() {
+    if (coerente_) return fraseGesu(esc_.livello()); // V49 19/12
     const i32 liv = esc_.livello();
     if (liv <= 0) return sel_.scegli(TabId::Xtab, tabelle::xtab, 32);
     switch (liv) {
@@ -180,7 +228,15 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
             offRoadPending_ = false;
             tempoOffRoadS_ = 0;
             if (coerente_) esc_.notificaCrash(in.frame); // V49: l'incidente e' un errore
-            avviaShow(tempoS_, Personaggio::Gesu, OrigineShow::Crash, fraseCrash());
+            // V49 (19/12): Gesu' prende il posto di chi e' a schermo, ma non
+            // arriva subito dopo un altro personaggio (pausa minima).
+            // Giro 3: sostituisce solo uno show periodico, e Gesu' non torna di
+            // fila a ogni incidente (pausaOkPer).
+            // Uno show periodico che non si vede (escalation bassa) si sostituisce.
+            const bool sostituisce = show_.attivo && show_.origine == OrigineShow::Periodico &&
+                                     esc_.livello() < LIVELLO_PERIODICO_VISTO;
+            if (!coerente_ || ((!show_.attivo || sostituisce) && pausaOkPer(Personaggio::Gesu, PAUSA_CRASH_S)))
+                avviaShow(tempoS_, Personaggio::Gesu, OrigineShow::Crash, fraseCrash());
         }
         ufo_.aggiorna(tempoS_, show_.attivo);
         return show_;
@@ -188,13 +244,14 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
 
     // V49 personaggi_fumetti: auto ferma in gara. Solo se il nucleo ha
     // chiamato fermo() (chiave accesa); l'incidente ha la precedenza.
-    if (fermoPending_) {
+    if (fermoPending_ && (!coerente_ || pausaOk(PAUSA_FERMO_S))) {
         fermoPending_ = false;
         if (in.inGara && !(show_.attivo && show_.origine == OrigineShow::Crash)) {
             const bool gesu = (rotFermo_++ & 1u) != 0u;
             if (gesu)
                 avviaShow(tempoS_, Personaggio::Gesu, OrigineShow::Fermo,
-                          sel_.scegli(TabId::J, tabelle::jtab, 32));
+                          coerente_ ? pesca(tabelle::ftab, 4)
+                                    : sel_.scegli(TabId::Ftab, tabelle::ftab, 4)); // "tutto a posto?
             else
                 avviaShow(tempoS_, Personaggio::Gianni, OrigineShow::Fermo, fraseInattivita());
             ufo_.aggiorna(tempoS_, show_.attivo);
@@ -202,9 +259,22 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
         }
     }
 
+    // V49 (Andrea 19/12): dopo una serie di urti di fianco Gianni consiglia.
+    // Solo se il nucleo l'ha chiesto (chiave accesa); passa sopra a uno show
+    // periodico o a un'uscita di strada, non a un incidente.
+    if (urtiPending_) {
+        urtiPending_ = false;
+        if (in.inGara && pausaOkPer(Personaggio::Gianni, PAUSA_S) && !(show_.attivo && show_.origine == OrigineShow::Crash)) {
+            avviaShow(tempoS_, Personaggio::Gianni, OrigineShow::Urti, pesca(tabelle::atab, 4));
+            ufo_.aggiorna(tempoS_, show_.attivo);
+            return show_;
+        }
+    }
+
     // V49 coerente: l'inattivita' passa sopra a uno show periodico.
     if (coerente_ && in.inGara && inattivitaArmata_ && tempoIdleS_ >= cfg_.inattivitaSoglia &&
-        prontoPerShow(tempoS_) && (!show_.attivo || show_.origine == OrigineShow::Periodico)) {
+        prontoPerShow(tempoS_) && (!show_.attivo || show_.origine == OrigineShow::Periodico) &&
+        pausaOk(PAUSA_S)) {
         inattivitaArmata_ = false;
         tempoIdleS_ = 0;
         avviaShow(tempoS_, Personaggio::Gianni, OrigineShow::Inattivita, fraseInattivita());
@@ -216,22 +286,41 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
     if (!show_.attivo && in.inGara && prontoPerShow(tempoS_) && !ufo_.attivo()) {
         // Con un evento off-road in attesa il cooldown di 0.48 s non vale (v87).
         const bool cooldownOk = (tempoS_ - tempoUltimoShowS_) >= cfg_.cooldownShow;
-        if (offRoadPending_ &&
+        if (offRoadPending_ && !pausaOkPer(Personaggio::Gianni, PAUSA_S) &&
+            tempoS_ - tempoOffRoadAttesaS_ >= PAUSA_S) {
+            offRoadPending_ = false; // V49 19/12: troppo vecchia, si lascia perdere
+        } else if (offRoadPending_ && pausaOkPer(Personaggio::Gianni, PAUSA_S) &&
             tempoS_ - tempoOffRoadAttesaS_ >= cfg_.offRoadAttesa) {
             offRoadPending_ = false;
             tempoOffRoadAttesaS_ = 0;
             avviaShow(tempoS_, Personaggio::Gianni, OrigineShow::UscitaStrada,
                       fraseOffRoad());
         } else if (cooldownOk &&
-                   tempoS_ - tempoUltimoShowS_ >= prTab(in.stage)) {
+                   tempoS_ - tempoUltimoShowS_ >= prTab(in.stage) &&
+                   (esc_.livello() < LIVELLO_PERIODICO_VISTO || pausaOk(PAUSA_STESSO_S))) {
             Personaggio p = Personaggio::Nessuno;
             TabId tab = TabId::Ph;
             const u32* ids = tabelle::ptab;
             u32 n = 32;
             frasePeriodica(esc_.livello(), p, tab, ids, n);
-            avviaShow(tempoS_, p, OrigineShow::Periodico, sel_.scegli(tab, ids, n));
+            // V49 (19/12): a caso tra l'escalation e le frasi del primo gioco
+            // mai usate; Gesu' breve e saggio; Gianni ricorda l'UFO appena passato.
+            u32 id = 0;
+            if (coerente_ && p == Personaggio::Gianni && ufoVisto_) {
+                ufoVisto_ = false;
+                id = pesca(tabelle::utab, 2);
+            } else if (coerente_ && p == Personaggio::Gianni) {
+                // Escalation (Andrea 19/12): al livello 3 solo le frasi dure.
+                id = esc_.livello() >= 3 ? pesca(tabelle::g3t, 6, tabelle::g2t, 6)
+                                         : pesca(ids, n, tabelle::gextra, 48);
+            } else if (coerente_) {
+                id = fraseGesu(esc_.livello());
+            } else {
+                id = sel_.scegli(tab, ids, n);
+            }
+            avviaShow(tempoS_, p, OrigineShow::Periodico, id);
         } else if (cooldownOk && inattivitaArmata_ &&
-                   tempoIdleS_ >= cfg_.inattivitaSoglia) {
+                   tempoIdleS_ >= cfg_.inattivitaSoglia && pausaOk(PAUSA_S)) {
             inattivitaArmata_ = false;
             tempoIdleS_ = 0;
             avviaShow(tempoS_, Personaggio::Gianni, OrigineShow::Inattivita,
