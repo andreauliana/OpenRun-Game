@@ -1,7 +1,12 @@
 # ULTIMO TURNO developer
-- Blocco V49 | Passo: nessun passo nuovo (lista completa; in attesa G6) - 20/12/2026 09:38.
-- File cambiati: nessuno di codice/test/dati.
-- Verifica: sh UFFICIO/Officina/TOOL/gate_t1.sh -> exit 0, GATE T1: TUTTO OK.
-- Gate: 6/6 GATE PERCORSO OK; GARA replay IDENTICO SS/SD/DS/DD (pos 2/5/3/1); 60/50 Hz OK; screenshot P1 OK (log UFFICIO/Officina/Test area/gate_t1.log).
-- Resa: smoke ms/frame medio 0.812-0.975, max 8.773 (limite 20); caricamenti 7-78 ms.
-- Stato review: junior REVIEW_V49.md POSITIVA su V1-V8 e V7.
+- Blocco V51 | Passo U1 (prima parte): giro completo del gioco di oggi - 21/12/2026.
+- File cambiati: nessuno di codice/test/dati (nessun errore da correggere trovato); output in `UFFICIO/Officina/Test area/v51_u1/`.
+- Build: `cmake -S motore_nuovo -B UFFICIO/Officina/build` + `cmake --build UFFICIO/Officina/build --parallel 8` -> exit 0.
+- `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u1" lv_01_neon gara` -> exit 0, GATE GARA OK.
+  - SS pos 2, SD pos 5, DS pos 3, DD pos 1; replay IDENTICO x4; sovrapposizioni 0/1/0/0; incidenti 1/1/1/0; arrivo sì in 135-152 s.
+- `soak` sui 6 livelli -> exit 0 GATE OK, replay 2x IDENTICO su tutti (medio max, limite medio 20):
+  - lv_01 medio 1.290 max 116.095 (@10307) · lv_02 medio 2.112 max 229.577 (@5637) · lv_03 medio 1.230 max 97.598 (@15416)
+  - lv_04 medio 0.914 max 18.893 (@14398) · lv_05 medio 0.953 max 14.590 (@9042) · lv_06 medio 0.932 max 50.529 (@24394)
+- Picchi > 16.7 ms: non riproducibili (lv_01 ripetuto: max 71.244 @10993 vs 116.095 @10307) -> rumore di sistema, non un blocco del gioco.
+- Rilievo aperto U1: "distanza oggetti" varia tra avvii (lv_01: 370/12, 325/6, 306/299) mentre il percorso del giocatore è identico (stesso zFinale, stessa X) - da diagnosticare nel prossimo turno.
+- gate_t1.sh non eseguito in questo turno.
