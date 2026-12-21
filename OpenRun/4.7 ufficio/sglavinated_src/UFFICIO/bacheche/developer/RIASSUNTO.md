@@ -1,12 +1,11 @@
 # RIASSUNTO developer (max 12 righe)
-- Data: 21/12/2026 (Turno 1).
-- Blocco V51 [~]: miei passi U1-U7 (U7 sempre); un passo per turno.
-- Questo turno: U1 prima parte - giro completo con prova_gate.
-- Build da zero: `cmake -S motore_nuovo -B UFFICIO/Officina/build` + `cmake --build ...` exit 0.
-- `gara` exit 0 GATE GARA OK: 4 percorsi, replay IDENTICO SS/SD/DS/DD, pos 2/5/3/1, sovrapposizioni 0/1/0/0, incidenti 1/1/1/0.
-- `soak` 6/6 livelli exit 0 GATE OK, replay 2x IDENTICO: medio 0.914-2.112 ms/frame (limite 20), max 14.590-229.577 ms.
-- Picchi max su frame diversi a ogni avvio (lv_01 ripetuto: 116.095 @10307 vs 71.244 @10993): rumore di sistema, non del gioco.
-- Rilievo aperto: "distanza oggetti" cambia tra processi (370/12, 325/6, 306/299) con percorso giocatore identico - da diagnosticare.
-- Nessuna modifica a codice/dati; output prove in `UFFICIO/Officina/Test area/v51_u1/`; gate_t1.sh non eseguito in questo turno.
-- Prossimo: diagnosi rilievo U1, poi U2 (costo delle novita' di dicembre).
-- In attesa: UJ2 junior sui passi U, UG1/UG2 grafico.
+- Data/ora: 21/12/2026 (Turno 1).
+- Blocco V51 [~]: U1 completato; U2 completato in questo turno; prossimo passo U3 (alleggerire la novita' piu' cara).
+- U2: misura_pi 5 s per pista su sandbox in build/v51_u2 (dati veri collegati, solo config.json copiato; repo non toccato).
+- 13 chiavi di dicembre spente una alla volta x 7 piste + lv_03 senza i blocchi notte/viale; log in UFFICIO/Officina/Test area/v51_u2/<chiave>/misura.txt.
+- Rumore host alto: la stessa baseline ripetuta varia fino a 0,9 ms di p99; nessuna chiave singola si distingue dal rumore.
+- Unico effetto stabile: lv_03 senza notte/viale render 0,60 vs 0,81-0,86 ms (notte+viale ~0,21-0,26 ms).
+- U7 (sempre disponibile): misura_pi su 6 livelli + gara exit 0, p99 1,27-1,94 ms, media 0,96-1,10 ms (Mac; riferimento Linux x86 piu' basso = host).
+- CMakeLists usato solo per la sandbox e ripristinato: git diff pulito.
+- Nessuna modifica a codice, dati o GRAFICA; REGOLA BLOCCATA/D20 intoccati. gate non eseguito.
+- In attesa: review UJ2 del @developer-junior.
