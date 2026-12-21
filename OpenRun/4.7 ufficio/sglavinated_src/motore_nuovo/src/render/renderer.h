@@ -471,6 +471,8 @@ public:
         u32 coloreLampioni = 0xFFFFA040u;
         f32 fari = 0.0f;               // 0..1 fari del giocatore
         i32 fariX = 160, fariFugaX = 160, fariBaseY = 196, fariCimaY = 138;
+        f32 controManoDa = 0.0f, controManoFino = 1e9f; // viale pieno: solo qui le auto opposte
+        f32 fariSterzo = 0.0f;         // -1..1 posa dell'auto: i fari girano con lei (Andrea 20/12 sera)
         bool controMano = false;       // viale: fari delle auto sulla carreggiata opposta
         f32 xControMano = -3500.0f;
     };
@@ -494,6 +496,18 @@ public:
         // Strada di traverso che entra da destra ed esce a sinistra della
         // rotonda (Andrea 20/12 sera): mezza larghezza in unita' mondo.
         static constexpr f32 TRAVERSA_META = 950.0f;
+        // Andrea 20/12 sera ("intro and outro gradually as the other levels,
+        // the road simple at the end with no extra splits"): il viale c'e'
+        // pieno solo fra pienoDa e pienoFino; prima e dopo una rampa RAMPA in
+        // cui spartitraffico e carreggiata opposta si aprono/chiudono; fuori,
+        // strada singola come negli altri livelli.
+        f32 pienoDa = 0.0f, pienoFino = 1e9f;
+        static constexpr f32 RAMPA = 9000.0f;
+        f32 presenza(f32 z) const {
+            f32 t = std::min((z - (pienoDa - RAMPA)) / RAMPA, ((pienoFino + RAMPA) - z) / RAMPA);
+            t = std::clamp(t, 0.0f, 1.0f);
+            return t * t * (3.0f - 2.0f * t);
+        }
     };
     void disegnaFondoViale(const VialeFrame& v);
     // Skyline della tappa corrente fuori transizione: usato per fotografare lo
