@@ -26,6 +26,7 @@ constexpr f32 OVATTATO_FC_PIENA = 18000.0f; // Hz: filtro aperto
 constexpr f32 OVATTATO_FC_CHIUSA = 650.0f;  // Hz: tutto ovattato
 constexpr f32 OVATTATO_TEMPO_S = 0.12f;     // quanto ci mette ad aprirsi/chiudersi
 constexpr f32 STRIDIO_VOLUME = 3600.0f;     // stridio pieno: si sente sopra il motore, sotto la musica
+constexpr f32 STRIDIO_CAMPIONE_VOLUME = 0.30f; // registrazione dello stridio, stesso peso
 constexpr f32 VOCE_STERZO_VOLUME = 0.35f;   // voce dello sterzo: picco ~10000, sopra lo stridio
 } // namespace
 
@@ -139,6 +140,14 @@ bool Mixer::caricaVoceSterzo(const std::string& path) {
     if (!leggiWav(path, v.dati, v.rate) || v.rate == 0) return false;
     voceSterzo_ = std::move(v);
     posVoce_ = -1.0;
+    return true;
+}
+
+bool Mixer::caricaStridio(const std::string& path) {
+    Campione v;
+    if (!leggiWav(path, v.dati, v.rate) || v.rate == 0) return false;
+    stridioCampione_ = std::move(v);
+    posStridio_ = 0.0;
     return true;
 }
 
@@ -490,23 +499,29 @@ f32 Mixer::sfxPaletto() {
     return s * std::max(0.0f, inv);
 }
 
-// Stridio delle gomme: due toni acuti (circa 1.2 e 1.75 kHz) che salgono e
-// scendono un po' a caso, con un tremolo veloce e un filo di fruscio. Volume
-// sotto il motore pieno; deterministico (generatore interno, niente orologi).
+// Stridio delle gomme (Andrea 21/12: quello a due toni acuti era troppo alto e
+// finto). Se c'e' la registrazione vera (dati/audio/effetti/stridio.wav) gira
+// quella in continuo. Senza il file: fruscio che passa in due risonanze basse
+// (circa 620 e 940 Hz), gomma che gratta invece di un fischio.
 f32 Mixer::sfxStridio() {
     const f32 sr = (f32)sampleRate_;
+    if (!stridioCampione_.dati.empty())
+        return STRIDIO_CAMPIONE_VOLUME * stridio_ *
+               leggiCampione(stridioCampione_.dati, posStridio_, (f64)stridioCampione_.rate / (f64)sr, true);
     rumore_ = rumore_ * 1664525u + 1013904223u;
     const f32 n = (f32)(i32)(rumore_ >> 8 & 0xFFFF) / 32768.0f - 1.0f;
     stridioDeriva_ += (n * 0.5f - stridioDeriva_) * 0.0004f;
-    stridioRumore_ += (n - stridioRumore_) * 0.35f;
-    const f32 f0 = 1180.0f * (1.0f + 0.35f * stridioDeriva_);
-    stridioFase_[0] += f0 / sr;
-    stridioFase_[1] += f0 * 1.47f / sr;
-    stridioFase_[2] += 23.0f / sr;
-    for (f32& f : stridioFase_) if (f > 1.0f) f -= 1.0f;
-    const f32 trem = 0.7f + 0.3f * std::sin(2.0f * PI * stridioFase_[2]);
-    const f32 tono = 0.6f * std::sin(2.0f * PI * stridioFase_[0]) + 0.4f * std::sin(2.0f * PI * stridioFase_[1]);
-    return STRIDIO_VOLUME * stridio_ * (tono * trem + 0.3f * stridioRumore_);
+    stridioRumore_ += (n - stridioRumore_) * 0.12f;
+    const f32 f0 = 620.0f * (1.0f + 1.5f * stridioDeriva_);
+    f32 tono = 0.0f;
+    for (i32 k = 0; k < 2; ++k) {
+        // Filtro a stato variabile: esce la banda stretta attorno a f0 (e a 1.52 f0).
+        const f32 g = 2.0f * std::sin(PI * f0 * (k ? 1.52f : 1.0f) / sr);
+        stridioBasso_[k] += g * stridioBanda_[k];
+        stridioBanda_[k] += g * (n - stridioBasso_[k] - 0.07f * stridioBanda_[k]);
+        tono += (k ? 0.35f : 0.65f) * stridioBanda_[k];
+    }
+    return STRIDIO_VOLUME * stridio_ * (0.95f * tono + 0.6f * stridioRumore_);
 }
 
 void Mixer::mix(i16* out, i32 frames, f32 engineRpm) {

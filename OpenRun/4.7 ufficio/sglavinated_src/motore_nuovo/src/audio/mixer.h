@@ -69,6 +69,7 @@ public:
     // Voce dello sterzo (Andrea 18/11, effetto nuovo): jingle vocale 8 bit
     // (dati/audio/effetti/voce_sterzo.wav) che suona insieme allo stridio.
     // Se sta gia' suonando non riparte da capo. false = file assente: niente voce.
+    bool caricaStridio(const std::string& path); // WAV in giro continuo, al posto della sintesi
     bool caricaVoceSterzo(const std::string& path);
     void suonaVoceSterzo() { if (!voceSterzo_.dati.empty() && posVoce_ < 0.0) posVoce_ = 0.0; }
     bool voceSterzoInCorso() const { return posVoce_ >= 0.0; }
@@ -174,7 +175,9 @@ private:
     f32 filtro_[4] = {};                   // passa-basso a due poli: L1, R1, L2, R2
     // --- Stridio delle gomme (Andrea 08/11) ---
     f32 stridioVoluto_ = 0.0f, stridio_ = 0.0f;
-    f32 stridioFase_[3] = {};              // due toni acuti + tremolo
+    Campione stridioCampione_;             // registrazione in giro continuo (vuota: sintesi)
+    f64 posStridio_ = 0.0;
+    f32 stridioBasso_[2] = {}, stridioBanda_[2] = {}; // le due risonanze della sintesi
     f32 stridioDeriva_ = 0.0f;             // il tono sale e scende a caso
     f32 stridioRumore_ = 0.0f;             // rumore filtrato (fruscio dell'asfalto)
     f32 sfxStridio();

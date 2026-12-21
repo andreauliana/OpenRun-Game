@@ -502,7 +502,7 @@ public:
         // cui spartitraffico e carreggiata opposta si aprono/chiudono; fuori,
         // strada singola come negli altri livelli.
         f32 pienoDa = 0.0f, pienoFino = 1e9f;
-        static constexpr f32 RAMPA = 9000.0f;
+        static constexpr f32 RAMPA = 20000.0f; // Andrea 21/12: apertura graduale (~0,7 s alla punta)
         f32 presenza(f32 z) const {
             f32 t = std::min((z - (pienoDa - RAMPA)) / RAMPA, ((pienoFino + RAMPA) - z) / RAMPA);
             t = std::clamp(t, 0.0f, 1.0f);

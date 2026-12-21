@@ -50,8 +50,12 @@ constexpr f32 ANELLO = 1300.0f;
 constexpr f32 META_AUTO = 120.0f;
 constexpr f32 SPOSTA_ROTATORIA = 2200.0f; // isola sulla linea dritta della strada
 constexpr f32 INIZIO_LIBERO_Z = 3000.0f; // griglia di partenza
-constexpr f32 VIALE_PIENO_DA = 16000.0f;    // strada singola alla partenza, poi il viale si apre (rampa 9000)
-constexpr f32 VIALE_FINE_LIBERA = 18000.0f; // e si richiude prima del bivio
+// Andrea 21/12: "nella parte iniziale e finale di quel percorso non ci deve
+// essere la doppia corsia". Alla punta si fanno ~29000 unita' al secondo e se
+// ne vedono 60000 davanti: strada singola per i primi ~2,5 s (all'inizio il
+// viale non si vede ancora) e per gli ultimi ~2 s prima del bivio.
+constexpr f32 VIALE_PIENO_DA = 90000.0f;    // viale tutto aperto da qui (la rampa finisce qui)
+constexpr f32 VIALE_FINE_LIBERA = 80000.0f; // e comincia a richiudersi qui, prima del bivio
 
 f32 numero(const JsonObject& o, const char* k, f32 def) {
     JsonValue v;
