@@ -11,35 +11,11 @@
 #include "render/renderer.h"
 
 #include <algorithm>
-#include <chrono>
 #include <cmath>
-#include <cstdio>
 
 namespace sgl {
 
 namespace {
-
-// TEMPORANEO (misura del costo per funzione, da togliere): accumula il tempo
-// dentro disegnaFondoViale e applicaNotte e lo stampa all'uscita.
-double g_msViale = 0.0, g_msNotte = 0.0;
-long g_nViale = 0, g_nNotte = 0;
-struct StampaTempi {
-    ~StampaTempi() {
-        std::fprintf(stderr, "TEMPI notte.cpp: viale %.3f ms/frame (%ld), notte %.3f ms/frame (%ld)\n",
-                     g_nViale ? g_msViale / g_nViale : 0.0, g_nViale,
-                     g_nNotte ? g_msNotte / g_nNotte : 0.0, g_nNotte);
-    }
-} g_stampaTempi;
-struct Crono {
-    double& acc;
-    long& n;
-    std::chrono::steady_clock::time_point t0;
-    Crono(double& a, long& c) : acc(a), n(c), t0(std::chrono::steady_clock::now()) {}
-    ~Crono() {
-        acc += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-        ++n;
-    }
-};
 
 inline i32 canR(u32 c) { return (i32)((c >> 16) & 0xFF); }
 inline i32 canG(u32 c) { return (i32)((c >> 8) & 0xFF); }
@@ -135,7 +111,6 @@ void mappaRighe(const std::vector<Road::ProjectedSeg>& projs, i32 orizzonte, Rig
 
 void Renderer::disegnaFondoViale(const VialeFrame& v) {
     if (projs_.empty()) return;
-    Crono crono{g_msViale, g_nViale};
     constexpr i32 W = Framebuffer::WIDTH, H = Framebuffer::HEIGHT;
     u32* const px = fb_.data();
     RigheStrada rs;
@@ -293,7 +268,6 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
 
 void Renderer::applicaNotte(const NotteFrame& n) {
     if (n.forza <= 0.0f || projs_.empty()) return;
-    Crono crono{g_msNotte, g_nNotte};
     u32* const px = fb_.data();
     constexpr i32 W = Framebuffer::WIDTH, H = Framebuffer::HEIGHT;
     const i32 forza = std::clamp((i32)(n.forza * 256.0f), 0, 256);
@@ -335,6 +309,12 @@ void Renderer::applicaNotte(const NotteFrame& n) {
         valore[h] = v;
         return v;
     };
+    // Cache per colore delle 4 varianti coi fari (colore di notte + luce 0..3).
+    struct VoceFari {
+        u32 chiave = 0;
+        u32 v[4] = {0, 0, 0, 0};
+    };
+    VoceFari fariCache[CACHE];
 
     const u32 sodio = n.coloreLampioni;
     const f32 raggioZ = 900.0f;      // lunghezza della pozza lungo la strada (unita' mondo)
@@ -388,50 +368,74 @@ void Renderer::applicaNotte(const NotteFrame& n) {
             }
         }
         if (luceZ == 0 && fariT == 0) {
-            // Stesso colore ripetuto (asfalto, cielo, prato): una tratta per
-            // colore, la cache si legge una volta e il riempimento e' in blocco.
-            i32 x = 0;
-            while (x < W) {
+            // Stesso colore ripetuto (asfalto, cielo, prato): la cache si legge
+            // solo quando il colore cambia, una passata sola sulla riga.
+            u32 cPrima = riga[0];
+            u32 vPrima = notte(cPrima);
+            riga[0] = vPrima;
+            for (i32 x = 1; x < W; ++x) {
                 const u32 c = riga[x];
-                const u32 v = notte(c);
-                i32 x1 = x + 1;
-                while (x1 < W && riga[x1] == c) ++x1;
-                std::fill(riga + x, riga + x1, v);
-                x = x1;
+                if (c != cPrima) {
+                    cPrima = c;
+                    vPrima = notte(c);
+                }
+                riga[x] = vPrima;
             }
             continue;
         }
         if (luceZ == 0) {
-            // Solo fari: prima la fascia di luce (0..3) di ogni x con gli stessi
-            // numeri di prima, calcolata solo dentro i coni; poi ogni tratta di
-            // colore uguale: 4 risultati pronti e un solo indice per pixel.
+            // Solo fari, senza pozze: la luce arriva solo dentro i coni. Fuori
+            // dai coni la riga si scurisce a tratte; dentro, la fascia (0..3)
+            // si calcola con gli stessi numeri di prima e il colore esce da una
+            // cache per colore con le 4 varianti gia' pronte (dipendono solo dal
+            // colore, non dalla riga).
             const f32 invCono = 1.0f / conoMeta;
-            u8 fasciaLuce[W];
-            std::fill(fasciaLuce, fasciaLuce + W, (u8)0);
-            for (i32 q = 0; q < 2; ++q) {
-                const i32 xa = std::max(0, (i32)std::floor(cono[q] - conoMeta));
-                const i32 xb = std::min(W - 1, (i32)std::ceil(cono[q] + conoMeta));
-                for (i32 x = xa; x <= xb; ++x) {
-                    const f32 a = std::fabs((f32)x - cono[0]) * invCono;
-                    const f32 b = std::fabs((f32)x - cono[1]) * invCono;
-                    const f32 m = std::min(a, b);
-                    if (m >= 1.0f) continue;
-                    static constexpr f32 RETINO[4] = {0.125f, 0.625f, 0.875f, 0.375f};
-                    const f32 val = fariVal * (1.0f - m * m) * 3.0f + RETINO[(x & 1) | ((y & 1) << 1)];
-                    fasciaLuce[x] = (u8)std::min(3, (i32)val);
+            auto fasciaA = [&](i32 x) {
+                const f32 a = std::fabs((f32)x - cono[0]) * invCono;
+                const f32 b = std::fabs((f32)x - cono[1]) * invCono;
+                const f32 m = std::min(a, b);
+                if (m >= 1.0f) return 0;
+                static constexpr f32 RETINO[4] = {0.125f, 0.625f, 0.875f, 0.375f};
+                const f32 val = fariVal * (1.0f - m * m) * 3.0f + RETINO[(x & 1) | ((y & 1) << 1)];
+                return std::min(3, (i32)val);
+            };
+            auto conFari = [&](u32 c) -> const u32* {
+                const u32 h = ((c * 2654435761u) >> 23) & (CACHE - 1);
+                VoceFari& vo = fariCache[h];
+                if (vo.chiave != (c | 1u) || c == 0) {
+                    const u32 v = notte(c);
+                    const u32 caldo = mescola(c, 0xFFFFF4D8u, 50);
+                    for (i32 k = 0; k < 4; ++k) vo.v[k] = lFari[k] > 0 ? mescola(v, caldo, lFari[k]) : v;
+                    vo.chiave = c | 1u;
                 }
-            }
-            i32 x = 0;
-            while (x < W) {
-                const u32 c = riga[x];
-                const u32 v = notte(c);
-                const u32 caldo = mescola(c, 0xFFFFF4D8u, 50);
-                u32 res[4];
-                for (i32 k = 0; k < 4; ++k) res[k] = lFari[k] > 0 ? mescola(v, caldo, lFari[k]) : v;
-                i32 x1 = x + 1;
-                while (x1 < W && riga[x1] == c) ++x1;
-                for (; x < x1; ++x) riga[x] = res[fasciaLuce[x]];
-            }
+                return vo.v;
+            };
+            auto trattaNotte = [&](i32 x0, i32 x1) {
+                i32 x = x0;
+                while (x < x1) {
+                    const u32 c = riga[x];
+                    const u32 v = notte(c);
+                    i32 x2 = x + 1;
+                    while (x2 < x1 && riga[x2] == c) ++x2;
+                    std::fill(riga + x, riga + x2, v);
+                    x = x2;
+                }
+            };
+            auto trattaFari = [&](i32 x0, i32 x1) {
+                for (i32 x = x0; x < x1; ++x) riga[x] = conFari(riga[x])[fasciaA(x)];
+            };
+            // Intervalli dei due coni (dove |x - cono| < conoMeta), in ordine e fusi.
+            i32 a0 = std::clamp((i32)std::floor(cono[0] - conoMeta), 0, W);
+            i32 a1 = std::clamp((i32)std::ceil(cono[0] + conoMeta) + 1, 0, W);
+            i32 b0 = std::clamp((i32)std::floor(cono[1] - conoMeta), 0, W);
+            i32 b1 = std::clamp((i32)std::ceil(cono[1] + conoMeta) + 1, 0, W);
+            if (a0 > b0) { std::swap(a0, b0); std::swap(a1, b1); }
+            if (b0 < a1) { a1 = std::max(a1, b1); b0 = b1 = a1; } // coni che si toccano
+            trattaNotte(0, a0);
+            trattaFari(a0, a1);
+            trattaNotte(a1, b0);
+            trattaFari(b0, b1);
+            trattaNotte(b1, W);
             continue;
         }
         const f32 invCono = 1.0f / conoMeta;
