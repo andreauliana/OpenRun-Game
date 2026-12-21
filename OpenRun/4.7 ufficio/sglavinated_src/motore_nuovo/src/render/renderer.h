@@ -782,6 +782,18 @@ private:
     void drawSkylineTransizione(const Sprite& da, const Sprite& a, f32 t);
 
     std::vector<Road::ProjectedSeg> projs_; // riutilizzato frame su frame (zero alloc a regime)
+    // Mappa riga schermo -> segmento strada (distanza/scala/centro), riusata da
+    // viale e notte nello stesso frame (stessi projs_/orizzonte_ -> stesso risultato).
+    struct RigheStrada {
+        static constexpr i32 H = Framebuffer::HEIGHT;
+        f32 z[H];
+        f32 scala[H];
+        f32 centro[H];
+        bool salta[H]; // galleria o bivio a due rami: niente viale su questa riga
+    };
+    void mappaRigheStrada();
+    RigheStrada righeStrada_{};
+    bool righeStradaOk_ = false;
     // Frecce dei rivali del frame: disegnate dopo tutti gli sprite, cosi'
     // un cartello o un'auto piu' vicina non le copre (array fisso, zero alloc).
     // clip (Andrea 19/12): il rivale sta oltre la bocca della galleria; la

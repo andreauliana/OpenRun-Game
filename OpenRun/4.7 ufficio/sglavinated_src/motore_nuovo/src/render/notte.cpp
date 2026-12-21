@@ -67,23 +67,15 @@ u32 Renderer::coloreSagoma(u32 c) {
     return rgb(std::min(36, 12 + l / 9), std::min(38, 14 + l / 8), 39);
 }
 
-namespace {
-
-// Riga dello schermo -> segmento di strada piu' vicino che la copre.
-struct RigheStrada {
-    static constexpr i32 H = Framebuffer::HEIGHT;
-    f32 z[H], scala[H], centro[H];
-    bool salta[H]; // galleria o bivio a due rami: niente viale su questa riga
-};
-
-void mappaRighe(const std::vector<Road::ProjectedSeg>& projs, i32 orizzonte, RigheStrada& r) {
-    // Fra due segmenti la riga prende distanza, scala e centro interpolati:
-    // senza, vicino all'auto un segmento copre molte righe e le pozze di luce
-    // uscivano a fasce orizzontali (Andrea 20/12).
+// Mappa riga schermo -> segmento di strada piu' vicino che la copre.
+// Calcolata una volta per frame (drawRoad) e riusata da viale e notte: stessi
+// projs_ e orizzonte_ -> stesso risultato, niente scansione ripetuta.
+void Renderer::mappaRigheStrada() {
+    RigheStrada& r = righeStrada_;
     for (i32 y = 0; y < RigheStrada::H; ++y) r.z[y] = -1.0f;
     f32 minY = (f32)RigheStrada::H;
     const Road::ProjectedSeg* prima = nullptr; // segmento piu' vicino gia' visto (in basso)
-    for (const Road::ProjectedSeg& p : projs) {
+    for (const Road::ProjectedSeg& p : projs_) {
         if (p.screenY >= minY) continue;
         const i32 y0 = std::max(0, (i32)std::ceil(p.screenY));
         const i32 y1 = std::min(RigheStrada::H - 1, (i32)minY);
@@ -104,24 +96,26 @@ void mappaRighe(const std::vector<Road::ProjectedSeg>& projs, i32 orizzonte, Rig
         }
         minY = p.screenY;
         prima = &p;
-        if (minY <= (f32)orizzonte) break;
+        if (minY <= (f32)orizzonte_) break;
     }
+    righeStradaOk_ = true;
 }
-
-} // namespace
 
 void Renderer::disegnaFondoViale(const VialeFrame& v) {
     if (projs_.empty()) return;
+    if (!righeStradaOk_) mappaRigheStrada();
     constexpr i32 W = Framebuffer::WIDTH, H = Framebuffer::HEIGHT;
     u32* const px = fb_.data();
-    RigheStrada rs;
-    mappaRighe(projs_, orizzonte_, rs);
+    const RigheStrada& rs = righeStrada_;
     const f32 giro = giro_ > 0.0f ? giro_ : 1.0f;
     const f32 meta = Road::ROAD_HALF_WORLD;
     constexpr u32 CORDOLO = 0xFFB4B4ACu, CORDOLO_S = 0xFF7C7C76u, RIGA = 0xFFDCDCD4u, PRATO = 0xFF3E6E34u,
                   BORDO = 0xFFC8C8C4u; // bianco-grigio dei bordi
     constexpr f32 TRAVERSA = VialeFrame::TRAVERSA_META; // mezza larghezza della strada di traverso
     constexpr f32 RACCORDO = 1300.0f;                   // raggio degli angoli della traversa
+    // V51 U3 (21/12): costanti del frame, invarianti per riga (stessi valori).
+    const f32 ro = v.isolaR + v.anello;
+    const bool haIsole = v.nIsole > 0;
     for (i32 y = orizzonte_; y < H; ++y) {
         if (rs.z[y] < 0.0f || rs.salta[y]) continue;
         // V51 U3 (21/12): playerZ + z relativa e' gia' in [0, giro) quasi sempre
@@ -140,42 +134,49 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
         const f32 bordo = -(meta + extra);
         u32* riga = px + (size_t)y * W;
         const f32 pres = v.presenza(zAss); // 0 strada singola .. 1 viale pieno
-        // Asfalto: lo stesso della nostra corsia su questa riga (stesse bande).
-        const i32 xc = std::clamp((i32)(c + 320.0f * pu), 0, W - 1);
-        const u32 asfalto = riga[xc];
         auto fascia = [&](f32 xa, f32 xb, u32 col) { // xa < xb, unita' mondo dal centro
             const i32 a = std::max(0, (i32)std::floor(c + xa * pu));
             const i32 b = std::min(W - 1, (i32)std::floor(c + xb * pu));
             for (i32 x = a; x <= b; ++x) riga[x] = col;
         };
-        const f32 kerb = std::max(70.0f, 1.2f / puMax); // almeno ~1 px
-        const f32 xSpart = bordo - v.spartitraffico * pres;
-        const f32 opposta = v.opposta * pres;
-        // Cordoli bassi dello spartitraffico (verso di noi e verso l'opposta).
+        // V51 U3 (21/12): asfalto/kerb/xSpart solo quando la fascia viale e' attiva
+        // (pres>0.02). La rotatoria richiede pres>=0.999f, quindi li trova gia' pronti.
+        // Fuori dalla fascia si saltano lettura e conti: stessi pixel.
+        u32 asfalto = 0;
+        f32 kerb = 0.0f;
+        f32 xSpart = bordo;
         if (pres > 0.02f) {
+            // Asfalto: lo stesso della nostra corsia su questa riga (stesse bande).
+            const i32 xc = std::clamp((i32)(c + 320.0f * pu), 0, W - 1);
+            asfalto = riga[xc];
+            kerb = std::max(70.0f, 1.2f / puMax); // almeno ~1 px
+            xSpart = bordo - v.spartitraffico * pres;
+            // Cordoli bassi dello spartitraffico (verso di noi e verso l'opposta).
             fascia(bordo - kerb * 1.4f, bordo - kerb * 0.4f, CORDOLO);
             fascia(xSpart, xSpart + kerb, CORDOLO);
             fascia(xSpart + kerb, xSpart + kerb * 1.6f, CORDOLO_S);
-        }
-        if (v.opposta > 0.0f && pres > 0.02f) {
-            const f32 xa = xSpart - opposta;
-            fascia(xa, xSpart - 1.0f, asfalto);
-            const f32 linea = std::max(45.0f, 0.9f / puMax);
-            fascia(xSpart - 160.0f - linea, xSpart - 160.0f, RIGA);  // linea continua lato spartitraffico
-            fascia(xa + 160.0f, xa + 160.0f + linea, RIGA);          // linea continua esterna
-            if (std::fmod(zAss, 2400.0f) < 1100.0f && pres > 0.6f)    // tratteggio tra le corsie
-                fascia(xSpart - opposta * 0.5f - linea * 0.5f, xSpart - opposta * 0.5f + linea * 0.5f, RIGA);
+            const f32 opposta = v.opposta * pres;
+            if (v.opposta > 0.0f) {
+                const f32 xa = xSpart - opposta;
+                fascia(xa, xSpart - 1.0f, asfalto);
+                const f32 linea = std::max(45.0f, 0.9f / puMax);
+                fascia(xSpart - 160.0f - linea, xSpart - 160.0f, RIGA);  // linea continua lato spartitraffico
+                fascia(xa + 160.0f, xa + 160.0f + linea, RIGA);          // linea continua esterna
+                if (std::fmod(zAss, 2400.0f) < 1100.0f && pres > 0.6f)    // tratteggio tra le corsie
+                    fascia(xSpart - opposta * 0.5f - linea * 0.5f, xSpart - opposta * 0.5f + linea * 0.5f, RIGA);
+            }
         }
         // Rotatoria (Andrea 20/12: "una vera rotatoria a piu' corsie", non un
         // ostacolo in mezzo alla strada tutto d'un tratto): la piu' vicina.
         f32 dz = 1e9f;
-        for (i32 k = 0; k < v.nIsole; ++k) {
-            f32 d = zAss - v.isoleZ[k];
-            if (d > giro * 0.5f) d -= giro;
-            if (d < -giro * 0.5f) d += giro;
-            if (std::fabs(d) < std::fabs(dz)) dz = d;
+        if (haIsole) {
+            for (i32 k = 0; k < v.nIsole; ++k) {
+                f32 d = zAss - v.isoleZ[k];
+                if (d > giro * 0.5f) d -= giro;
+                if (d < -giro * 0.5f) d += giro;
+                if (std::fabs(d) < std::fabs(dz)) dz = d;
+            }
         }
-        const f32 ro = v.isolaR + v.anello;
         if (pres >= 0.999f && dz > -ro - 1400.0f && dz < ro) {
             const f32 xi = bordo - v.isolaDalBordo; // centro dell'isola
             // Strisce pedonali e triangoli di dare precedenza prima dell'anello.
@@ -280,20 +281,26 @@ void Renderer::applicaNotte(const NotteFrame& n) {
     const i32 forza = std::clamp((i32)(n.forza * 256.0f), 0, 256);
     const f32 giro = giro_ > 0.0f ? giro_ : 1.0f;
 
-    // Lampione piu' vicino a una z assoluta (lista ordinata, giro chiuso).
-    auto distanzaLampione = [&](f32 z) {
-        if (n.nLampioni <= 0) return 1e9f;
+    // Normalizza z in [0, giro) (giro chiuso). V51 U3 (21/12): calcolata una
+    // volta per punto e riusata per distanza lampione e larghezza strada.
+    auto normalizzaZ = [&](f32 z) {
         z = std::fmod(z, giro);
         if (z < 0.0f) z += giro;
+        return z;
+    };
+    // Lampione piu' vicino a una z normalizzata [0,giro) (lista ordinata).
+    // V51 U3 (21/12): riceve z gia' normalizzata (evita fmod duplicato al call
+    // site); n.nLampioni>0 garantito dai chiamanti. Stesso risultato.
+    auto distanzaLampione = [&](f32 zNorm) {
         const f32* fine = n.lampioniZ + n.nLampioni;
-        const f32* it = std::lower_bound(n.lampioniZ, fine, z);
-        const f32 dopo = it != fine ? *it - z : n.lampioniZ[0] + giro - z;
-        const f32 prima = it != n.lampioniZ ? z - *(it - 1) : z + giro - fine[-1];
+        const f32* it = std::lower_bound(n.lampioniZ, fine, zNorm);
+        const f32 dopo = it != fine ? *it - zNorm : n.lampioniZ[0] + giro - zNorm;
+        const f32 prima = it != n.lampioniZ ? zNorm - *(it - 1) : zNorm + giro - fine[-1];
         return std::min(dopo, prima);
     };
 
-    RigheStrada rs;
-    mappaRighe(projs_, orizzonte_, rs);
+    if (!righeStradaOk_) mappaRigheStrada();
+    const RigheStrada& rs = righeStrada_;
 
     // Piccola cache colore -> colore di notte (la pixel art ha pochi colori).
     // Il cordolo del tema non e' una luce: si spegne come il resto.
@@ -345,13 +352,13 @@ void Renderer::applicaNotte(const NotteFrame& n) {
         i32 luceZ = 0;
         f32 xL[2] = {0.0f, 0.0f}, invLargo = 0.0f;
         if (n.nLampioni > 0 && rs.z[y] >= 0.0f) {
-            const f32 zAss = n.playerZ + rs.z[y];
-            const f32 d = distanzaLampione(zAss);
+            const f32 zNorm = normalizzaZ(n.playerZ + rs.z[y]);
+            const f32 d = distanzaLampione(zNorm);
             if (d < raggioZ) {
                 const f32 k = 1.0f - d / raggioZ;
                 luceZ = (i32)(k * k * 160.0f);
                 const f32 pu = rs.scala[y] * (W / 2.0f);
-                const f32 extra = roadCorr_ ? (roadCorr_->larghezzaAt(std::fmod(zAss, giro)) - 1.0f) * meta : 0.0f;
+                const f32 extra = roadCorr_ ? (roadCorr_->larghezzaAt(zNorm) - 1.0f) * meta : 0.0f;
                 for (i32 q = 0; q < 2; ++q) {
                     const f32 tx = n.teste[q] + (n.teste[q] > 0.0f ? extra : -extra);
                     xL[q] = rs.centro[y] + tx * pu;
@@ -395,6 +402,8 @@ void Renderer::applicaNotte(const NotteFrame& n) {
             // immagine, frameHash invariato.
             u32 cPrima = riga[0];
             u32 vPrima = notte(cPrima);
+            u64 cDoppia = ((u64)cPrima << 32) | (u64)cPrima;
+            u64 vDoppia = ((u64)vPrima << 32) | (u64)vPrima;
             riga[0] = vPrima;
             i32 x = 1;
             for (; x + 3 < W; x += 4) {
@@ -405,9 +414,7 @@ void Renderer::applicaNotte(const NotteFrame& n) {
                 u64 c01, c23;
                 std::memcpy(&c01, riga + x, sizeof c01);
                 std::memcpy(&c23, riga + x + 2, sizeof c23);
-                const u64 cDoppia = ((u64)cPrima << 32) | (u64)cPrima;
                 if (c01 == cDoppia && c23 == cDoppia) {
-                    const u64 vDoppia = ((u64)vPrima << 32) | (u64)vPrima;
                     std::memcpy(riga + x, &vDoppia, sizeof vDoppia);
                     std::memcpy(riga + x + 2, &vDoppia, sizeof vDoppia);
                     continue;
@@ -417,6 +424,8 @@ void Renderer::applicaNotte(const NotteFrame& n) {
                     if (c != cPrima) {
                         cPrima = c;
                         vPrima = notte(c);
+                        cDoppia = ((u64)cPrima << 32) | (u64)cPrima;
+                        vDoppia = ((u64)vPrima << 32) | (u64)vPrima;
                     }
                     riga[x + k] = vPrima;
                 }
@@ -424,9 +433,7 @@ void Renderer::applicaNotte(const NotteFrame& n) {
             for (; x + 1 < W; x += 2) {
                 u64 cc;
                 std::memcpy(&cc, riga + x, sizeof cc);
-                const u64 cDoppia = ((u64)cPrima << 32) | (u64)cPrima;
                 if (cc == cDoppia) {
-                    const u64 vDoppia = ((u64)vPrima << 32) | (u64)vPrima;
                     std::memcpy(riga + x, &vDoppia, sizeof vDoppia);
                     continue;
                 }
@@ -435,6 +442,8 @@ void Renderer::applicaNotte(const NotteFrame& n) {
                     if (c != cPrima) {
                         cPrima = c;
                         vPrima = notte(c);
+                        cDoppia = ((u64)cPrima << 32) | (u64)cPrima;
+                        vDoppia = ((u64)vPrima << 32) | (u64)vPrima;
                     }
                     riga[x + k] = vPrima;
                 }
@@ -449,6 +458,62 @@ void Renderer::applicaNotte(const NotteFrame& n) {
             }
             continue;
         }
+        // V51 U3 (21/12): tratte buie (fuori pozza lampione / fuori coni fari)
+        // uguali alla riga tutta buia: si usano 4-pixel-u64 quando il colore non
+        // cambia, stesso risultato pixel-per-pixel (notte() pura, stesso ordine).
+        // Unica definizione, riusata dai tre rami con luci parziali.
+        auto trattaNotte = [&](i32 da, i32 a) {
+            if (da >= a) return;
+            u32 cPrima = riga[da];
+            u32 vPrima = notte(cPrima);
+            u64 cDoppia = ((u64)cPrima << 32) | (u64)cPrima;
+            u64 vDoppia = ((u64)vPrima << 32) | (u64)vPrima;
+            riga[da] = vPrima;
+            i32 x = da + 1;
+            for (; x + 3 < a; x += 4) {
+                u64 c01, c23;
+                std::memcpy(&c01, riga + x, sizeof c01);
+                std::memcpy(&c23, riga + x + 2, sizeof c23);
+                if (c01 == cDoppia && c23 == cDoppia) {
+                    std::memcpy(riga + x, &vDoppia, sizeof vDoppia);
+                    std::memcpy(riga + x + 2, &vDoppia, sizeof vDoppia);
+                    continue;
+                }
+                for (i32 k = 0; k < 4; ++k) {
+                    const u32 c = riga[x + k];
+                    if (c != cPrima) {
+                        cPrima = c;
+                        vPrima = notte(c);
+                        cDoppia = ((u64)cPrima << 32) | (u64)cPrima;
+                        vDoppia = ((u64)vPrima << 32) | (u64)vPrima;
+                    }
+                    riga[x + k] = vPrima;
+                }
+            }
+            for (; x + 1 < a; x += 2) {
+                u64 cc;
+                std::memcpy(&cc, riga + x, sizeof cc);
+                if (cc == cDoppia) {
+                    std::memcpy(riga + x, &vDoppia, sizeof vDoppia);
+                    continue;
+                }
+                for (i32 k = 0; k < 2; ++k) {
+                    const u32 c = riga[x + k];
+                    if (c != cPrima) {
+                        cPrima = c;
+                        vPrima = notte(c);
+                        cDoppia = ((u64)cPrima << 32) | (u64)cPrima;
+                        vDoppia = ((u64)vPrima << 32) | (u64)vPrima;
+                    }
+                    riga[x + k] = vPrima;
+                }
+            }
+            for (; x < a; ++x) {
+                const u32 c = riga[x];
+                if (c != cPrima) { cPrima = c; vPrima = notte(c); }
+                riga[x] = vPrima;
+            }
+        };
         if (luceZ == 0) {
             // Solo fari, senza pozze: la luce arriva solo dentro i coni. Fuori
             // dai coni la riga si scurisce a tratte; dentro, la fascia (0..3)
@@ -475,17 +540,6 @@ void Renderer::applicaNotte(const NotteFrame& n) {
                     vo.chiave = c | 1u;
                 }
                 return vo.v;
-            };
-            auto trattaNotte = [&](i32 x0, i32 x1) {
-                i32 x = x0;
-                while (x < x1) {
-                    const u32 c = riga[x];
-                    const u32 v = notte(c);
-                    i32 x2 = x + 1;
-                    while (x2 < x1 && riga[x2] == c) ++x2;
-                    std::fill(riga + x, riga + x2, v);
-                    x = x2;
-                }
             };
             auto trattaFari = [&](i32 x0, i32 x1) {
                 // V51 U3 (21/12): tratti dello stesso colore (asfalto sotto il
@@ -518,18 +572,35 @@ void Renderer::applicaNotte(const NotteFrame& n) {
             continue;
         }
         const f32 invCono = 1.0f / conoMeta;
-        for (i32 x = 0; x < W; ++x) {
-            const u32 c = riga[x];
-            // V51 U3 (21/12): stesso colore del pixel precedente -> stessa luce
-            // di notte (notte() e' pura), niente hash/cache per pixel. Stesso
-            // valore, stessi pixel, frameHash invariato.
-            if (!notteNota || c != cUltimoNotte) {
-                cUltimoNotte = c;
-                vUltimoNotte = notte(c);
-                notteNota = true;
-            }
-            u32 v = vUltimoNotte;
-            if (luceZ > 0) {
+        if (fariT == 0) {
+            // V51 U3 (21/12): solo pozze dei lampioni, senza fari. La pozza tocca un
+            // intervallo attorno alle due lampade; fuori intervallo il pixel e' solo
+            // notte(c). Si scuriscono i lati a tratte (come il ramo senza luci) e si
+            // calcola la pozza solo dentro l'intervallo. Stessi pixel, frameHash invariato.
+            const f32 raggioPx = 1.0f / invLargo;
+            const f32 cMin = std::min(xL[0], xL[1]);
+            const f32 cMax = std::max(xL[0], xL[1]);
+            const i32 x0 = std::clamp((i32)std::floor(cMin - raggioPx), 0, W);
+            const i32 x1 = std::clamp((i32)std::ceil(cMax + raggioPx) + 1, 0, W);
+            trattaNotte(0, x0);
+            u32 cUltima = 0;
+            u32 vUltima = 0;
+            u32 caldoSodioUltimo = 0;
+            bool nota = false;
+            bool sodioPronto = false;
+            for (i32 x = x0; x < x1; ++x) {
+                const u32 c = riga[x];
+                // V51 U3 (21/12): stesso colore -> stessa notte(); il mix sodio
+                // (mescola c,sodio,90, costanti per frame) si calcola solo se la
+                // pozza lo usa davvero, e solo al cambio colore. Stesso valore,
+                // stessi pixel, frameHash invariato.
+                if (!nota || c != cUltima) {
+                    cUltima = c;
+                    vUltima = notte(c);
+                    sodioPronto = false;
+                    nota = true;
+                }
+                u32 v = vUltima;
                 const f32 a = std::fabs((f32)x - xL[0]) * invLargo, b = std::fabs((f32)x - xL[1]) * invLargo;
                 const f32 m = std::min(a, b);
                 if (m < 1.0f) {
@@ -540,25 +611,105 @@ void Renderer::applicaNotte(const NotteFrame& n) {
                     const i32 fascia = std::min(3, (i32)val);
                     const i32 l = (160 * fascia / 3) * forza >> 8;
                     // Sotto il lampione: il colore vero, scaldato dal sodio.
-                    if (l > 0) v = mescola(v, mescola(c, sodio, 90), l);
+                    if (l > 0) {
+                        if (!sodioPronto) { caldoSodioUltimo = mescola(c, sodio, 90); sodioPronto = true; }
+                        v = mescola(v, caldoSodioUltimo, l);
+                    }
                 }
+                riga[x] = v;
             }
-            if (fariT > 0) {
-                const f32 a = std::fabs((f32)x - cono[0]) * invCono, b = std::fabs((f32)x - cono[1]) * invCono;
-                const f32 m = std::min(a, b);
-                if (m < 1.0f) {
+            trattaNotte(x1, W);
+            // sincronizza carry-over con l'ultimo pixel della riga
+            if (x1 > x0) {
+                cUltimoNotte = cUltima;
+                vUltimoNotte = vUltima;
+                notteNota = nota;
+            } else {
+                // nessun pixel nel range lamp: prendi l'ultimo pixel scurito
+                cUltimoNotte = riga[W - 1];
+                // vUltimoNotte non serve ricomputare esatto qui; invalida carry-over
+                notteNota = false;
+            }
+        } else {
+            // V51 U3 (21/12): lampioni e fari insieme. La luce (pozze + coni) tocca
+            // un intervallo limitato; fuori intervallo il pixel e' solo notte(c).
+            // Si scuriscono i lati a tratte e si calcola il mix solo dentro l'unione
+            // dei bounds. Stessi calcoli di prima, stessi pixel, frameHash invariato.
+            const f32 raggioPx = 1.0f / invLargo;
+            const f32 cMin = std::min(xL[0], xL[1]);
+            const f32 cMax = std::max(xL[0], xL[1]);
+            i32 x0 = std::clamp((i32)std::floor(cMin - raggioPx), 0, W);
+            i32 x1 = std::clamp((i32)std::ceil(cMax + raggioPx) + 1, 0, W);
+            i32 a0 = std::clamp((i32)std::floor(cono[0] - conoMeta), 0, W);
+            i32 a1 = std::clamp((i32)std::ceil(cono[0] + conoMeta) + 1, 0, W);
+            i32 b0 = std::clamp((i32)std::floor(cono[1] - conoMeta), 0, W);
+            i32 b1 = std::clamp((i32)std::ceil(cono[1] + conoMeta) + 1, 0, W);
+            x0 = std::min(x0, std::min(a0, b0));
+            x1 = std::max(x1, std::max(a1, b1));
+            trattaNotte(0, x0);
+            u32 cUltima = 0;
+            u32 vUltima = 0;
+            u32 caldoUltimo = 0;
+            u32 caldoSodioUltimo = 0;
+            bool nota = false;
+            bool caldoPronto = false;
+            bool sodioPronto = false;
+            for (i32 x = x0; x < x1; ++x) {
+                const u32 c = riga[x];
+                // V51 U3 (21/12): stesso colore del pixel precedente -> stessa luce
+                // di notte (notte() e' pura), niente hash/cache per pixel. Stesso
+                // valore, stessi pixel, frameHash invariato.
+                if (!nota || c != cUltima) {
+                    cUltima = c;
+                    vUltima = notte(c);
+                    caldoPronto = false;
+                    sodioPronto = false;
+                    nota = true;
+                }
+                u32 v = vUltima;
+                const f32 al = std::fabs((f32)x - xL[0]) * invLargo, bl = std::fabs((f32)x - xL[1]) * invLargo;
+                const f32 ml = std::min(al, bl);
+                if (ml < 1.0f) {
+                    // Andrea 20/12 sera ("la luce sotto semplifica, piu' pixel
+                    // art"): pozza a tre fasce piene con retino 2x2, come i fari.
+                    static constexpr f32 RET[4] = {0.125f, 0.625f, 0.875f, 0.375f};
+                    const f32 val = (f32)luceZ / 160.0f * (1.0f - ml * ml) * 3.0f + RET[(x & 1) | ((y & 1) << 1)];
+                    const i32 fascia = std::min(3, (i32)val);
+                    const i32 l = (160 * fascia / 3) * forza >> 8;
+                    // Sotto il lampione: il colore vero, scaldato dal sodio.
+                    if (l > 0) {
+                        if (!sodioPronto) { caldoSodioUltimo = mescola(c, sodio, 90); sodioPronto = true; }
+                        v = mescola(v, caldoSodioUltimo, l);
+                    }
+                }
+                const f32 af = std::fabs((f32)x - cono[0]) * invCono, bf = std::fabs((f32)x - cono[1]) * invCono;
+                const f32 mf = std::min(af, bf);
+                if (mf < 1.0f) {
                     // Andrea 20/12 sera ("la luce dei fari la vedo un po'
                     // moderna, effetto retro"): niente sfumatura continua, tre
                     // fasce di luce piene raccordate da un retino 2x2 ordinato,
                     // come i giochi a 16 bit.
                     static constexpr f32 RETINO[4] = {0.125f, 0.625f, 0.875f, 0.375f};
-                    const f32 val = fariVal * (1.0f - m * m) * 3.0f + RETINO[(x & 1) | ((y & 1) << 1)];
+                    const f32 val = fariVal * (1.0f - mf * mf) * 3.0f + RETINO[(x & 1) | ((y & 1) << 1)];
                     const i32 fascia = std::min(3, (i32)val);
-                    const i32 l = (i32)(n.fari * 95.0f * (f32)fascia / 3.0f) * forza >> 8;
-                    if (l > 0) v = mescola(v, mescola(c, 0xFFFFF4D8u, 50), l);
+                    // V51 U3 (21/12): usa lFari[fascia] precalcolato (stessa formula, stesso frame).
+                    const i32 l = lFari[fascia];
+                    if (l > 0) {
+                        if (!caldoPronto) { caldoUltimo = mescola(c, 0xFFFFF4D8u, 50); caldoPronto = true; }
+                        v = mescola(v, caldoUltimo, l);
+                    }
                 }
+                riga[x] = v;
             }
-            riga[x] = v;
+            trattaNotte(x1, W);
+            if (x1 > x0) {
+                cUltimoNotte = cUltima;
+                vUltimoNotte = vUltima;
+                notteNota = nota;
+            } else {
+                cUltimoNotte = riga[W - 1];
+                notteNota = false;
+            }
         }
     }
 
@@ -585,10 +736,10 @@ void Renderer::applicaNotte(const NotteFrame& n) {
         for (size_t i = projs_.size(); i-- > 0;) {
             const Road::ProjectedSeg& p = projs_[i];
             if (p.galleria || p.carr.doppia) continue;
-            const f32 zAss = n.playerZ + p.worldZ;
-            if (distanzaLampione(zAss) >= (f32)Road::SEG_LEN * 0.5f) continue;
+            const f32 zNorm = normalizzaZ(n.playerZ + p.worldZ);
+            if (distanzaLampione(zNorm) >= (f32)Road::SEG_LEN * 0.5f) continue;
             const f32 pu = p.scale * (W / 2.0f);
-            const f32 extra = roadCorr_ ? (roadCorr_->larghezzaAt(std::fmod(zAss, giro)) - 1.0f) * meta : 0.0f;
+            const f32 extra = roadCorr_ ? (roadCorr_->larghezzaAt(zNorm) - 1.0f) * meta : 0.0f;
             const i32 cy = (i32)(p.screenY - pu * n.testaY);
             // Alone piccolo e attaccato alla lampada (Andrea 20/12 sera).
             const i32 r = std::clamp((i32)(pu * 150.0f), 1, 5);

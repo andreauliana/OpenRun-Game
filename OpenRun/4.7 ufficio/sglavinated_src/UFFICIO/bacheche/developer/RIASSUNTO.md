@@ -1,12 +1,11 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 21/12/2026, Turno 1 (12:05).
+- Data/ora: 21/12/2026, Turno 2 (15:39).
 - Blocco V51 [~]: U1 e U2 completati; U3 in corso (una funzione per turno).
-- Questo turno: U3 su disegnaFondoViale (render/notte.cpp): ramo rapido per zAss (senza fmod se in [0,giro)) e puMax calcolato una volta per riga.
-- Nota: il turno precedente aveva lasciato in notte.cpp la cache di notte(c) in applicaNotte (non committata); verificata insieme a questo passo.
-- Pixel: prova_gate lv_03_foglie smoke exit 0 GATE OK replay 2x IDENTICO, prova_gate.log 500/500 righe identiche al baseline v51_u3_drawsprite2.
-- gate_t1.sh exit 0 GATE T1 TUTTO OK (6/6 GATE PERCORSO OK); run_tests.sh exit 0 ctest 36/36.
-- gara exit 0 GATE GARA OK: 4 percorsi replay IDENTICO pos 2/5/3/1 tempi 137.3/149.7/152.1/135.5 s.
-- Resa: misura_pi 5 s lv_03 render 0.77 p99 1.27 (media 1.11) vs render 0.77 p99 1.25/1.26 prima = rumore host, nessun p99 piu' basso dimostrabile.
-- Log: UFFICIO/Officina/Test area/v51_u3_viale/.
-- Prossimo: road (drawRoad/drawSegmentTrapezoid) o drawSprites rimasto (lv_03 render 0.77, obiettivo U3 <= 0.45).
+- Questo turno: U3 applicaNotte (render/notte.cpp) - z normalizzata una volta (normalizzaZ) riusata per distanzaLampione e larghezzaAt; tolto fmod duplicato su riga pozza lampione e su alone lampada; stesso risultato.
+- Build: `cmake --build "UFFICIO/Officina/build" --target prova_gate -j4` exit 0.
+- Prove: `prova_gate .../v51_u3_notte13 lv_03_foglie smoke` exit 0 GATE OK replay 2x IDENTICO; `prova_gate .../v51_u3_notte13_gara lv_03_foglie gara` exit 0 GATE GARA OK (SS 137.3/2 SD 149.7/5 DS 152.1/3 DD 135.5/1, replay IDENTICO).
+- CTest: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 (36/36). gate_t1.sh non eseguito questo turno.
+- Misura: `misura_pi .../v51_u3_notte13_misura 5 lv_03_foglie` render 0.79 p99 1.40 media 1.13 max 5.95 (ref 60s 15:23: 0.79 p99 1.51 media 1.14; 5s rumoroso, no regresso).
+- Prossimo: U3 continua (altro punto caldo lv_03: drawSprites/drawSegmentTrapezoid o resto renderer; obiettivo render lv_03 <=0.45 ms Mac/Linux).
 - Nessuna modifica a dati o GRAFICA; REGOLA BLOCCATA/D20 intoccati.
+- Log: UFFICIO/Officina/Test area/v51_u3_notte13*/ (smoke/gara/misura).
