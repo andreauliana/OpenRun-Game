@@ -1,9 +1,12 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 20/12/2026 09:38 (Turno 1).
-- Blocco V49: lista developer completa (V1-V8 e V7 fatti 18/12; V9 tolto).
-- Junior `REVIEW_V49.md`: POSITIVA su tutti i passi, nessuna NEGATIVA.
-- Questo turno: nessun passo nuovo; gate rieseguito in questo turno.
-- Gate: `sh UFFICIO/Officina/TOOL/gate_t1.sh` exit 0, GATE T1: TUTTO OK (6/6 percorso, gara IDENTICO SS/SD/DS/DD, 60/50 Hz, screenshot P1).
-- Resa gate: smoke medio 0.812-0.975 ms, max 8.773 (limite 20); caricamenti 7-78 ms.
-- Nessuna modifica a codice, dati, tracciati o GRAFICA; REGOLA BLOCCATA/D20 e pose/auto giocatore intoccati.
-- In attesa: @grafico G6.
+- Data: 21/12/2026 (Turno 1).
+- Blocco V51 [~]: miei passi U1-U7 (U7 sempre); un passo per turno.
+- Questo turno: U1 prima parte - giro completo con prova_gate.
+- Build da zero: `cmake -S motore_nuovo -B UFFICIO/Officina/build` + `cmake --build ...` exit 0.
+- `gara` exit 0 GATE GARA OK: 4 percorsi, replay IDENTICO SS/SD/DS/DD, pos 2/5/3/1, sovrapposizioni 0/1/0/0, incidenti 1/1/1/0.
+- `soak` 6/6 livelli exit 0 GATE OK, replay 2x IDENTICO: medio 0.914-2.112 ms/frame (limite 20), max 14.590-229.577 ms.
+- Picchi max su frame diversi a ogni avvio (lv_01 ripetuto: 116.095 @10307 vs 71.244 @10993): rumore di sistema, non del gioco.
+- Rilievo aperto: "distanza oggetti" cambia tra processi (370/12, 325/6, 306/299) con percorso giocatore identico - da diagnosticare.
+- Nessuna modifica a codice/dati; output prove in `UFFICIO/Officina/Test area/v51_u1/`; gate_t1.sh non eseguito in questo turno.
+- Prossimo: diagnosi rilievo U1, poi U2 (costo delle novita' di dicembre).
+- In attesa: UJ2 junior sui passi U, UG1/UG2 grafico.

@@ -2,6 +2,7 @@
   "nome": "DNDR",
   "classifica": [
     {"nome": "DNDR  ", "punti": 921, "data": "0000-00-00"},
+    {"nome": "DNDR", "punti": 864, "data": "0000-00-00"},
     {"nome": "DNDR  ", "punti": 824, "data": "0000-00-00"},
     {"nome": "ANDR  ", "punti": 818, "data": "0000-00-00"},
     {"nome": "ANDR  ", "punti": 812, "data": "0000-00-00"},
@@ -9,8 +10,7 @@
     {"nome": "PLAYER", "punti": 740, "data": "0000-00-00"},
     {"nome": "PLAYER", "punti": 738, "data": "0000-00-00"},
     {"nome": "PLAYER", "punti": 729, "data": "0000-00-00"},
-    {"nome": "DNDR  ", "punti": 728, "data": "0000-00-00"},
-    {"nome": "DNDR", "punti": 725, "data": "0000-00-00"}
+    {"nome": "DNDR  ", "punti": 728, "data": "0000-00-00"}
   ],
   "classifica_singola": [
     {"nome": "DNDR  ", "punti": 338, "data": "0000-00-00"},
