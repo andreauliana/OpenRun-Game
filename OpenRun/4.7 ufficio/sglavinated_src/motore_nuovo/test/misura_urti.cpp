@@ -1,0 +1,213 @@
+// SPDX-License-Identifier: MIT
+// misura_urti — cosa si vede a schermo quando il giocatore prende un urto.
+//
+// Andrea 21/12: gli urti invisibili "appaiono ancora durante il percorso,
+// specialmente nelle curve". Un guidatore automatico impreciso corre la gara a
+// tappe; per ogni urto si guarda il fotogramma PRIMA dell'urto (dopo, il
+// gioco ha gia' spostato le auto) e si scrive:
+//   tipo       traffico, rivale, incrocio, cartellone, isola, ciglio,
+//              testacoda, fuoristrada ("+incidente" = l'auto si ribalta)
+//   curva      curvatura sotto l'auto (|curva| >= 0.2 conta come "in curva")
+//   spazio     pixel vuoti fra le due carrozzerie (positivo = si sbatte senza
+//              che le auto si tocchino a schermo; negativo = si toccano)
+//   errore     pixel fra dove l'altra auto e' disegnata e dove l'urto la crede
+// Solo misura: nessun test ctest collegato, il gioco non cambia.
+//
+// Uso (dalla radice sglavinated_src): misura_urti [gare] [dettaglio]
+//   gare       numero di semi, ognuno sui 4 percorsi (default 10 = 40 gare)
+//   dettaglio  1 = una riga per urto, oltre al riepilogo
+// Exit code: 0 misura fatta | 1 gara non avviata (cwd errata o dati mancanti).
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <deque>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <map>
+#include <memory>
+#include <random>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+// La misura legge lo stato interno della gara senza aggiungere accessi al gioco.
+#define private public
+#define protected public
+#include "game/game.h"
+#undef private
+#undef protected
+#include "render/sprite_raw.h"
+
+using namespace sgl;
+
+namespace {
+
+constexpr f32 CURVA_MIN = 0.2f;      // da qui un urto conta come "in curva"
+constexpr f32 AUTO_LARGA_PX = 46.0f; // carrozzeria del giocatore a schermo
+
+struct Posizione { // un'auto nel fotogramma prima dell'urto
+    f32 schermoX = 0.0f, larghezza = 0.0f, dx = 0.0f, dz = 0.0f, pxPerUnita = 0.0f;
+};
+
+struct Conto {
+    i32 n = 0, vuoti = 0;
+    std::vector<f32> spazi, errori;
+};
+
+void caricaAuto(Game& g) {
+    const std::string radice = "motore_nuovo/dati/sprite_raw/";
+    std::vector<Sprite> rivali, traffico;
+    for (const char* c : {"rosso", "azzurro", "giallo", "verde", "bianco", "arancio", "viola"}) {
+        Sprite s = caricaSpriteRaw(radice + "rivali/auto_rivale_" + c + "_retro.sglraw");
+        if (s.width > 0) rivali.push_back(std::move(s));
+    }
+    for (const char* c : {"utilitaria_bianca", "furgone_grigio", "berlina_blu", "camioncino_beige"}) {
+        Sprite s = caricaSpriteRaw(radice + "traffico/traffico_" + c + "_retro.sglraw");
+        if (s.width > 0) traffico.push_back(std::move(s));
+    }
+    g.setRivaliSprites(std::move(rivali));
+    g.setTrafficoSprites(std::move(traffico));
+}
+
+// Guidatore impreciso: ondeggia fra le corsie, non sempre evita il traffico e
+// ogni tanto molla lo sterzo, come chi gioca coi tasti.
+void guida(Game& g, i32 frame, u32 seme, const char* scelte, i32 nScelta) {
+    const GameState& s = g.state();
+    Pad pad{};
+    pad.held = Pad::A;
+    f32 obiettivo = 450.0f * std::sin((f32)frame * 0.011f + (f32)seme);
+    if (g.road_.bivioAttivo() && s.latoBivio == 0 && s.playerZ > g.road_.bivioInizioZ())
+        obiettivo = (scelte[nScelta % 2] == 'S' ? -1.0f : 1.0f) * Road::BIVIO_DIST;
+    for (size_t k = 0; k < g.sprites_.size(); ++k) {
+        if (((size_t)(frame / 240) + k + seme) % 3 == 0) continue; // distratto
+        const SpriteInstance& t = g.sprites_[k];
+        const f32 dz = t.worldZ - s.playerZ;
+        if (dz > 0.0f && dz < 5000.0f && std::abs(t.worldX - s.playerX) < 380.0f)
+            obiettivo = t.worldX + (t.worldX > obiettivo ? -650.0f : 650.0f);
+    }
+    if (((u32)(frame / 9) + seme) % 7 != 0) {
+        if (s.playerX > obiettivo + 150.0f) pad.held |= Pad::Left;
+        else if (s.playerX < obiettivo - 150.0f) pad.held |= Pad::Right;
+    }
+    g.setInput(pad);
+}
+
+// Dove si vedono le auto vicine: stessa proiezione di Renderer::drawSprites.
+std::map<i32, Posizione> fotografa(const Game& g) {
+    std::map<i32, Posizione> m;
+    const auto& projs = g.ren_.projs_;
+    for (size_t k = 0; k < g.sprites_.size() && k < g.spritesFonte_.size(); ++k) {
+        const SpriteInstance& s = g.sprites_[k];
+        const f32 dz = s.worldZ - g.road_.playerZ;
+        if (!s.sprite || dz < 300.0f || dz > 1700.0f) continue;
+        for (const Road::ProjectedSeg& p : projs) {
+            if (p.worldZ < dz) continue;
+            Posizione q;
+            q.pxPerUnita = Road::DEPTH / dz * (f32)Framebuffer::WIDTH * 0.5f;
+            q.schermoX = p.screenX + q.pxPerUnita * s.worldX;
+            q.larghezza = (f32)s.sprite->width * q.pxPerUnita * Renderer::SPRITE_WORLD_PX * s.scale;
+            q.dx = s.worldX - g.player_.x;
+            q.dz = dz;
+            m[g.spritesFonte_[k]] = q;
+            break;
+        }
+    }
+    return m;
+}
+
+bool correGara(u32 seme, const char* scelte, bool dettaglio, std::map<std::string, Conto>& conti) {
+    Game g(seme);
+    caricaAuto(g);
+    if (!g.avviaGara()) return false;
+    i32 urti = 0, cigli = 0, nScelta = 0, tappa = 1;
+    bool ribaltata = false, cartellone = false;
+    f32 testacoda = 0.0f;
+    for (i32 f = 0; f < 60 * 400 && !g.state().arrivo && !g.state().tempoScaduto; ++f) {
+        if (g.state().tappa != tappa) { tappa = g.state().tappa; ++nScelta; }
+        g.render();
+        const std::map<i32, Posizione> prima = fotografa(g);
+        const f32 autoX = (f32)g.autoSchermoX_;
+        guida(g, f, seme, scelte, nScelta);
+        g.update();
+
+        const bool nUrto = g.urtiGara_ > urti, nCiglio = g.toccateCiglio_ > cigli;
+        const bool nRibalta = g.playerFlipping_ && !ribaltata, nTestacoda = g.testacodaS_ > 0.0f && testacoda <= 0.0f;
+        const bool nCartellone = g.cartelloneToccato_ && !cartellone;
+        urti = g.urtiGara_;
+        cigli = g.toccateCiglio_;
+        ribaltata = g.playerFlipping_;
+        testacoda = g.testacodaS_;
+        cartellone = g.cartelloneToccato_;
+        if (!nUrto && !nCiglio && !nRibalta && !nTestacoda) continue;
+
+        std::string tipo;
+        const Posizione* altra = nullptr;
+        if (nCiglio) tipo = "ciglio";
+        else if (nTestacoda) tipo = "testacoda";
+        else if (nCartellone) tipo = "cartellone";
+        else if (g.incrocioAttivo_ >= 0 && nRibalta) tipo = "incrocio";
+        else {
+            f32 migliore = 1e9f;
+            for (const auto& [fonte, q] : prima) {
+                const f32 d = std::abs(q.dx) + 0.5f * std::abs(q.dz - 1000.0f);
+                if (std::abs(q.dx) > 330.0f || d >= migliore) continue;
+                migliore = d;
+                altra = &q;
+                tipo = fonte < 0 ? "traffico" : "rivale";
+            }
+            if (!altra) tipo = g.incrocioAttivo_ >= 0 ? "incrocio" : g.isolaToccata_ ? "isola" : "fuoristrada";
+        }
+        if (nRibalta) tipo += "+incidente";
+        const f32 curva = g.road_.curvaAt(g.player_.z);
+        Conto& c = conti[tipo + (std::abs(curva) >= CURVA_MIN ? " in curva" : " dritto")];
+        ++c.n;
+        f32 spazio = 0.0f, errore = 0.0f;
+        if (altra) {
+            const f32 distanza = altra->schermoX - autoX;
+            spazio = std::abs(distanza) - 0.5f * (AUTO_LARGA_PX + altra->larghezza);
+            errore = std::abs(distanza - altra->dx * altra->pxPerUnita);
+            c.spazi.push_back(spazio);
+            c.errori.push_back(errore);
+            if (spazio > 0.0f) ++c.vuoti;
+        }
+        if (dettaglio) {
+            std::printf("URTO seme %u %s f%d %s %s curva %.2f x %.0f", seme, scelte, f, g.tappaId_.c_str(), tipo.c_str(),
+                        curva, g.player_.x - g.player_.centroCorsia);
+            if (altra) std::printf(" dz %.0f dx %.0f spazio %.0f px errore %.0f px", altra->dz, altra->dx, spazio, errore);
+            std::printf("\n");
+        }
+    }
+    return true;
+}
+
+f32 mediana(std::vector<f32> v) {
+    if (v.empty()) return 0.0f;
+    std::sort(v.begin(), v.end());
+    return v[v.size() / 2];
+}
+
+} // namespace
+
+int main(int argc, char** argv) {
+    const i32 semi = argc > 1 ? std::max(1, std::atoi(argv[1])) : 10;
+    const bool dettaglio = argc > 2 && std::atoi(argv[2]) != 0;
+    std::map<std::string, Conto> conti;
+    for (i32 s = 1; s <= semi; ++s)
+        for (const char* scelte : {"SS", "SD", "DS", "DD"})
+            if (!correGara((u32)s, scelte, dettaglio, conti)) {
+                std::printf("misura_urti: FALLITO, gara non avviata (lanciare dalla radice sglavinated_src)\n");
+                return 1;
+            }
+    std::printf("\nmisura_urti: %d gare\n", semi * 4);
+    std::printf("%-34s %6s %14s %14s %14s\n", "tipo", "urti", "senza contatto", "spazio med px", "errore med px");
+    for (const auto& [nome, c] : conti) {
+        if (c.spazi.empty()) std::printf("%-34s %6d %14s %14s %14s\n", nome.c_str(), c.n, "-", "-", "-");
+        else std::printf("%-34s %6d %14d %14.0f %14.0f\n", nome.c_str(), c.n, c.vuoti, mediana(c.spazi), mediana(c.errori));
+    }
+    return 0;
+}

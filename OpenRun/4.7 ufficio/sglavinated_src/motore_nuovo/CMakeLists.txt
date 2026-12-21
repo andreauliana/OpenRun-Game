@@ -282,6 +282,14 @@ add_custom_target(misura_pi_esegui
 )
 
 # ---------------------------------------------------------------------------
+# Target: misura_urti — cosa si vede a schermo a ogni urto del giocatore
+# (Andrea 21/12: urti invisibili in curva). Solo misura: nessun test ctest.
+# ---------------------------------------------------------------------------
+add_executable(misura_urti test/misura_urti.cpp)
+target_include_directories(misura_urti PRIVATE src)
+target_link_libraries(misura_urti PRIVATE sglavinated_core)
+
+# ---------------------------------------------------------------------------
 # Target: prova_gate — test automatico del gate Tappa 1 (blocco P1e/H).
 # Guida da solo 10 s e salva 3 screenshot (partenza/curva/fuori-strada) in
 # UFFICIO/Officina/Test area/ con velocita' e posizione nel log.
