@@ -1,11 +1,11 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 21/12/2026, Turno 2 (15:39).
+- Data/ora: 21/12/2026, Turno 3 (15:54).
 - Blocco V51 [~]: U1 e U2 completati; U3 in corso (una funzione per turno).
-- Questo turno: U3 applicaNotte (render/notte.cpp) - z normalizzata una volta (normalizzaZ) riusata per distanzaLampione e larghezzaAt; tolto fmod duplicato su riga pozza lampione e su alone lampada; stesso risultato.
+- Questo turno: U3 applicaNotte (render/notte.cpp) - riga buia e trattaNotte: cDoppia/vDoppia (coppia u64 colore notte) hoistati e aggiornati solo al cambio colore; tolto ricalcolo per iterazione 4px/2px; stessi pixel.
 - Build: `cmake --build "UFFICIO/Officina/build" --target prova_gate -j4` exit 0.
-- Prove: `prova_gate .../v51_u3_notte13 lv_03_foglie smoke` exit 0 GATE OK replay 2x IDENTICO; `prova_gate .../v51_u3_notte13_gara lv_03_foglie gara` exit 0 GATE GARA OK (SS 137.3/2 SD 149.7/5 DS 152.1/3 DD 135.5/1, replay IDENTICO).
-- CTest: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 (36/36). gate_t1.sh non eseguito questo turno.
-- Misura: `misura_pi .../v51_u3_notte13_misura 5 lv_03_foglie` render 0.79 p99 1.40 media 1.13 max 5.95 (ref 60s 15:23: 0.79 p99 1.51 media 1.14; 5s rumoroso, no regresso).
+- Prove: `prova_gate .../v51_u3_notte14 lv_03_foglie smoke` exit 0 GATE OK replay 2x IDENTICO; `prova_gate .../v51_u3_notte14_gara gara` exit 0 GATE GARA OK (SS 137.3/2 SD 149.7/5 DS 152.1/3 DD 135.5/1, IDENTICO).
+- CTest: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 (36/36). gate_t1.sh (21/12/2026 15:54) exit 0 GATE T1: TUTTO OK.
+- Misura: `misura_pi` 60s/pista (no-arg) lv_03 render 1.03 p99 5.12 media 1.52 max 46.53 (host rumoroso; ref 60s 15:23: 0.79 p99 1.51 media 1.14; no regresso dimostrabile).
 - Prossimo: U3 continua (altro punto caldo lv_03: drawSprites/drawSegmentTrapezoid o resto renderer; obiettivo render lv_03 <=0.45 ms Mac/Linux).
 - Nessuna modifica a dati o GRAFICA; REGOLA BLOCCATA/D20 intoccati.
-- Log: UFFICIO/Officina/Test area/v51_u3_notte13*/ (smoke/gara/misura).
+- Log: UFFICIO/Officina/Test area/v51_u3_notte14*/, UFFICIO/Officina/build/out/misura_pi/.

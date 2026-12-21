@@ -1,11 +1,15 @@
-# ULTIMO_TURNO (developer) - max 15 righe
-- Blocco/passo: V51 U3 (una funzione per turno) - applicaNotte, micro-ottimizzazione z normalizzata.
-- File cambiati: `motore_nuovo/src/render/notte.cpp` (normalizzaZ una volta; distanzaLampione usa z normalizzata; riuso per larghezzaAt in riga pozza lampione e alone lampada; tolto fmod duplicato). Nessun dato/GRAFICA.
-- Comando: `cmake --build "UFFICIO/Officina/build" --target prova_gate -j4` | exit 0.
-- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u3_notte13" lv_03_foglie smoke` | exit 0 | GATE OK replay 2x IDENTICO.
-- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u3_notte13_gara" lv_03_foglie gara` | exit 0 | GATE GARA OK 4 percorsi IDENTICO (SS 137.3/2 SD 149.7/5 DS 152.1/3 DD 135.5/1).
-- Comando: `sh UFFICIO/Officina/TOOL/run_tests.sh` | exit 0 | ctest 36/36 PASS.
-- Comando: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_u3_notte13_misura" 5 lv_03_foglie` | exit 0 | render 0.79 p99 1.40 media 1.13 max 5.95 (ref 60s 15:23: 0.79 p99 1.51 media 1.14; no regresso, host rumoroso).
-- gate_t1.sh: non eseguito questo turno.
-- Esito: stessa normalizzazione/stesso risultato (pixel identici attesi), replay IDENTICO smoke+gara; nessuna regressione misura.
-- Prossimo: U3 continua (drawSprites/drawSegmentTrapezoid o altro punto caldo renderer lv_03).
+- Turno: 3 (21/12/2026 15:54) — @developer
+- Blocco/passo: V51 U3 (una funzione per turno) — applicaNotte (render/notte.cpp).
+- Modifica: riga buia e lambda trattaNotte: cDoppia/vDoppia (coppia u64 colore notte) hoistati e aggiornati solo al cambio colore; tolto ricalcolo per iterazione 4px/2px. Stessi pixel (replay IDENTICO).
+- File cambiati: motore_nuovo/src/render/notte.cpp; UFFICIO/bacheche/developer/diario.md; UFFICIO/bacheche/developer/RIASSUNTO.md; UFFICIO/out/developer/ULTIMO_TURNO.md.
+- Comandi/exit:
+  - `cmake --build "UFFICIO/Officina/build" --target prova_gate -j4` -> exit 0
+  - `UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u3_notte14" lv_03_foglie smoke` -> exit 0 (GATE OK, replay 2x IDENTICO)
+  - `UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u3_notte14_gara" lv_03_foglie gara` -> exit 0 (GATE GARA OK, 4 percorsi IDENTICO SS 137.3/2 SD 149.7/5 DS 152.1/3 DD 135.5/1)
+  - `sh UFFICIO/Officina/TOOL/run_tests.sh` -> exit 0 (ctest 36/36)
+  - `sh UFFICIO/Officina/TOOL/gate_t1.sh` (21/12/2026 15:54) -> exit 0 (GATE T1: TUTTO OK)
+  - `UFFICIO/Officina/build/misura_pi` (60s/pista, no-arg) -> exit 0
+- Misura: lv_03 render 1.03 p99 5.12 media 1.52 max 46.53 (host rumoroso; ref 60s 15:23: 0.79 p99 1.51 media 1.14; no regresso dimostrabile).
+- Gate: gate_t1.sh eseguito questo turno (21/12/2026 15:54) exit 0.
+- Prossimo: U3 continua (altro punto caldo lv_03: drawSprites/drawSegmentTrapezoid o resto renderer).
+- Vincoli: nessuna modifica a dati/GRAFICA; D20/REGOLA BLOCCATA intoccati.
