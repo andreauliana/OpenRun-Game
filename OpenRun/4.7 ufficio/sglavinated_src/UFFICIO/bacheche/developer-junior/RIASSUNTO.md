@@ -1,9 +1,9 @@
-# RIASSUNTO — @developer-junior (20/12/2026 09:52, turno 1)
-- Ruolo review/test; no src/CMake/CFG; REGOLA BLOCCATA auto giocatore intoccata (D20).
-- HEAD nuovo ddf0c8e (09:46): fix build `disegnaRaggioUfo` ora committato (stesso diff gia' POSITIVO 09:10, solo UFO), arte sponsor/pose e documenti; nessun passo V nuovo.
-- J1 fatto oggi 09:10: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 — ctest -j1 36/36 PASSED (222.49 s), 0 rossi.
-- Verifica rapida 09:52 su ddf0c8e: `./UFFICIO/Officina/build/prova_gate ".../jr_v49_0920_smoke" lv_01_neon smoke` exit 0 GATE OK (cartelloni 21/21, replay 2x IDENTICO, ms/frame medio 0.733 max 3.315). gate_t1 non eseguito in questo turno.
-- J2: lista dev V1-V8+V7 completa e tutta POSITIVA (REVIEW_V49.md); niente di nuovo da rivedere.
-- J3 core_pari PASS; J4 libretro Mac exit 0 (18/12); Pi: provato da GitHub.
-- Nota in REVIEW_V49.md: 5 pose PNG cambiate in `GRAFICA/sprite/giocatore_pose/` senza rigenerare i `.sglraw` letti dal gioco (game.cpp:1316) — conversione di @grafico/Andrea, non toccata.
-- In attesa: nuove consegne dev o blocchi di Andrea; G6 del grafico.
+# RIASSUNTO — @developer-junior (21/12/2026 08:57, turno 1)
+- V51 aperto [~]: miei passi UJ1-UJ5; UJ2 solo quando ci sono passi U1-U7 nuovi da rivedere.
+- UJ1 fatto oggi: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 su HEAD 96999e36, ctest -j1 36/36 PASSED (216.27 s), 0 rossi.
+- UJ3: `prova_core_pari` con livello opzionale; senza argomento invariato (ctest core_pari exit 0, 3/3 IDENTICI). Lanci manuali lv_03..lv_06 BLOCCATI dalla permission.
+- UJ4: modo `tempi` con percorso opzionale; SS/SD/DS/DD exit 0, tutti ARRIVO, nessun TIME UP, margine minimo +9,0 s.
+- UJ5: core libretro Mac compilato con i comandi cmake del blocco (exit 0); `build_libretro.sh` non in allowlist.
+- File miei cambiati: `motore_nuovo/test/prova_core_pari.cpp`, `motore_nuovo/test/prova_gate.cpp`, `UFFICIO/Officina/TOOL/prova_core_pari.sh` (nuovo, non eseguibile per permission).
+- gate_t1 non eseguito in questo turno.
+- Dettagli e misure: `UFFICIO/out/developer-junior/REVIEW_V51.md` e `ULTIMO_TURNO.md`.

@@ -19,9 +19,12 @@
 // deterministica): Start per saltare il caricamento, navigazione menu, poi
 // guida (gas, sterzo, una frenata).
 //
-// Uso: ./prova_core_pari [cartella_out]
+// Uso: ./prova_core_pari [cartella_out] [livello]
 //   cartella_out (opzionale): su differenza salva il primo frame diverso in
 //   PPM (diretto/core) dentro <cartella_out>/core_pari_<scenario>_f<frame>_.
+//   livello (opzionale, V51 UJ3): es. lv_03_foglie; prova solo quel livello
+//   (SINGLE RACE) invece dei 3 scenari (gara, lv_01_neon, lv_02_atomico).
+//   Senza argomenti il comportamento e' identico a prima (ctest invariato).
 // Eseguire dalla radice sglavinated_src (dati a percorsi relativi).
 // Exit code: 0 OK (tutti identici) | 1 setup/caricamento fallito |
 //            2 immagine diversa | 3 audio diverso | 4 cwd errata.
@@ -40,6 +43,7 @@
 
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -132,15 +136,16 @@ std::vector<u64> creaScript(const std::string& scenario) {
     if (scenario == "gara") {
         // Menu: sel 0 = RACE SERIES, Start conferma.
         s[60] = Pad::Start;
-    } else if (scenario == "lv_01_neon") {
-        // Menu: Down -> sel 1 = SINGLE RACE (liv_ 0 = lv_01_neon), Start.
+    } else {
+        // SINGLE RACE: ROUTE n = lv_0n (ordine di percorso_gara.json).
+        // lv_01 e' il default del menu; ogni Right passa alla ROUTE dopo.
+        i32 route = 1;
+        if (scenario.size() > 3 && scenario.compare(0, 3, "lv_") == 0)
+            route = std::atoi(scenario.c_str() + 3);
+        if (route < 1) route = 1;
         s[60] = Pad::Down;
-        s[70] = Pad::Start;
-    } else { // lv_02_atomico
-        // Menu: Down -> SINGLE RACE, Right -> ROUTE 2 (lv_02_atomico), Start.
-        s[60] = Pad::Down;
-        s[70] = Pad::Right;
-        s[80] = Pad::Start;
+        for (i32 i = 1; i < route; ++i) s[(size_t)(70 + (i - 1) * 10)] = Pad::Right;
+        s[(size_t)(70 + (route - 1) * 10)] = Pad::Start;
     }
     for (i32 f = FRAME_GUIDA; f < FRAME_TOT; ++f) {
         const i32 k = f - FRAME_GUIDA;
@@ -352,6 +357,7 @@ EsitoScenario eseguiScenario(const std::string& scenario, const std::string& rad
 
 int main(int argc, char** argv) {
     const std::string outDir = argc > 1 ? argv[1] : "";
+    const std::string livello = argc > 2 ? argv[2] : "";
     if (!outDir.empty()) {
         std::error_code ec;
         std::filesystem::create_directories(outDir, ec);
@@ -391,10 +397,23 @@ int main(int argc, char** argv) {
 
     // Ordine fisso: `gara` non tocca il livello scelto, poi lv_01 (default del
     // menu) e lv_02 (Right una volta da lv_01). Stesso ordine per i due motori.
-    static const char* kScenari[3] = { "gara", "lv_01_neon", "lv_02_atomico" };
+    // V51 UJ3: con un livello come argomento si prova solo quello.
+    std::vector<std::string> scenari;
+    if (livello.empty()) {
+        scenari = { "gara", "lv_01_neon", "lv_02_atomico" };
+    } else {
+        std::error_code ecL;
+        if (livello != "gara" &&
+            (!std::filesystem::is_directory(std::filesystem::path(radice) / "motore_nuovo/dati/livelli" / livello, ecL) || ecL)) {
+            std::printf("core_pari: FALLITO livello sconosciuto '%s'\n", livello.c_str());
+            return 1;
+        }
+        scenari.push_back(livello);
+    }
+    const i32 nScenari = (i32)scenari.size();
     i32 rc = 0;
     i32 scenariOk = 0;
-    for (const char* sc : kScenari) {
+    for (const std::string& sc : scenari) {
         const EsitoScenario es = eseguiScenario(sc, radice.string(), outDir);
         if (es.primoFramePixel == -2) { rc = 1; continue; }
         const bool imageOk = es.framePixelDiversi == 0;
@@ -402,23 +421,24 @@ int main(int argc, char** argv) {
         if (imageOk && audioOk) ++scenariOk;
         std::printf("core_pari %s: immagine %s (%d frame diversi), audio %s (%d frame diversi, %d campioni), "
                     "frame %d, hash finale diretto %08x\n",
-                    sc, imageOk ? "IDENTICA" : "DIVERSA", es.framePixelDiversi,
+                    sc.c_str(), imageOk ? "IDENTICA" : "DIVERSA", es.framePixelDiversi,
                     audioOk ? "IDENTICO" : "DIVERSO", es.frameAudioDiversi, es.campioniConfrontati,
                     FRAME_TOT, es.hashFinale);
         if (!imageOk) {
             rc = (rc == 0) ? 2 : rc;
             std::printf("core_pari %s: primo scarto immagine al frame %d, pixel (%d,%d) diretto=%08x core=%08x\n",
-                        sc, es.primoFramePixel, es.primoPixelX, es.primoPixelY,
+                        sc.c_str(), es.primoFramePixel, es.primoPixelX, es.primoPixelY,
                         es.primoPixelDiretto, es.primoPixelCore);
         }
         if (!audioOk) {
             if (rc == 0) rc = 3;
-            std::printf("core_pari %s: primo scarto audio al frame %d\n", sc, es.primoFrameAudio);
+            std::printf("core_pari %s: primo scarto audio al frame %d\n", sc.c_str(), es.primoFrameAudio);
         }
     }
     if (rc == 0)
-        std::printf("core_pari: %d/%d scenari IDENTICI (2 livelli + gara)\n", scenariOk, 3);
+        std::printf("core_pari: %d/%d scenari IDENTICI%s\n", scenariOk, nScenari,
+                    livello.empty() ? " (2 livelli + gara)" : "");
     else
-        std::printf("core_pari: FALLITO (%d/3 scenari identici)\n", scenariOk);
+        std::printf("core_pari: FALLITO (%d/%d scenari identici)\n", scenariOk, nScenari);
     return rc;
 }

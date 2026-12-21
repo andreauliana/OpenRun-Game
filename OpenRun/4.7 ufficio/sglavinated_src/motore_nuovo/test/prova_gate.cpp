@@ -4073,11 +4073,12 @@ EsitoTempi corriTempi(const char* stile, const char* scelte) {
     return e;
 }
 
-bool verificaTempi() {
+bool verificaTempi(const char* scelte = "SS") {
     const char* stili[] = {"pulito", "medio", "disordinato"};
     bool ok = true;
+    std::printf("tempi percorso %s:\n", scelte);
     for (const char* stile : stili) {
-        const EsitoTempi e = corriTempi(stile, "SS");
+        const EsitoTempi e = corriTempi(stile, scelte);
         if (!e.partita) { std::printf("tempi %s: FALLITO avvio gara\n", stile); ok = false; continue; }
         for (size_t i = 0; i < e.tappe.size(); ++i) {
             const bool ultima = i + 1 == e.tappe.size();
@@ -5914,7 +5915,9 @@ int main(int argc, char** argv) {
 
     if (modo == "tempi") {
         // V49 V3: misura (non un gate) - margini di tempo per 3 stili di guida.
-        const bool ok = verificaTempi();
+        // V51 UJ4: percorso opzionale (SS/SD/DS/DD) come quarto argomento.
+        const char* scelte = argc > 4 ? argv[4] : "SS";
+        const bool ok = verificaTempi(scelte);
         std::printf("%s\n", ok ? "MISURA TEMPI OK" : "FALLITO: tempi non misurati");
         return ok ? 0 : 15;
     }
