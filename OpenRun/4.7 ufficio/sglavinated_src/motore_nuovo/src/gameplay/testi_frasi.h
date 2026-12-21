@@ -31,7 +31,9 @@ public:
     // livello.json in game.cpp). Ritorna false se il file o il campo "frasi"
     // mancano; in quel caso resta tutto vuoto (il renderer disegna solo la
     // scatola del fumetto, senza testo). Tutte le allocazioni stanno qui.
-    bool carica(const char* percorso);
+    // italiano = true (chiave fumetti_italiano, Andrea 19/12): testi originali
+    // della prima versione (campi it1/it2); se mancano resta l'inglese.
+    bool carica(const char* percorso, bool italiano = false);
 
     // Testo di un id frase; nullptr se l'id non esiste o la voce e' vuota.
     const FraseTesto* get(u32 id) const {

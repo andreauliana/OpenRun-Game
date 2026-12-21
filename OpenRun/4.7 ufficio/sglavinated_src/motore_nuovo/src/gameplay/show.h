@@ -76,6 +76,9 @@ struct DatiShow {
 
 class ShowManager {
 public:
+    // Andrea 19/12: gli show periodici (senza un motivo di gioco) si vedono
+    // solo con l'escalation almeno a 2, cioe' dopo parecchi errori.
+    static constexpr i32 LIVELLO_PERIODICO_VISTO = 2;
     explicit ShowManager(u32 seed = 1) { reset(seed); }
 
     void setConfig(const ShowConfig& c) { cfg_ = c; }
@@ -99,6 +102,9 @@ public:
     // sopra a uno show periodico ma mai sopra a quello di un incidente.
     // Mai chiamata = comportamento di sempre.
     void fermo() { fermoPending_ = true; }
+    // V49 (19/12): l'auto e' ripartita; una richiesta "fermo" in attesa della
+    // pausa minima non serve piu'.
+    void ripartito() { fermoPending_ = false; }
 
     // V49 personaggi_fumetti, show coerenti (Andrea 13/12: "togli le
     // incoerenze logiche di gioco"). Spento = regole di sempre. Acceso:
@@ -110,6 +116,11 @@ public:
     // - un'uscita di strada si conta una volta sola (prima a ogni frame fuori
     //   strada: bastava un'uscita per portare l'escalation al massimo).
     void impostaCoerente(bool c) { coerente_ = c; }
+    // V49 (19/12): il nucleo segnala che l'UFO e' passato a schermo; il
+    // prossimo Gianni (uscita di strada o periodico) parla dell'UFO.
+    void ufoVisto() { ufoVisto_ = true; }
+    // V49 (19/12): serie di urti di fianco -> Gianni consigliere (chiave accesa).
+    void urtiLaterali() { urtiPending_ = true; }
 
     // Avanza di un frame e restituisce lo show attivo (o vuoto).
     const DatiShow& aggiorna(const StatoGameplayInput& in);
@@ -149,6 +160,7 @@ private:
     bool coerente_ = false;     // V49: regole coerenti (impostaCoerente)
     bool uscitaContata_ = false; // V49 coerente: questa uscita di strada e' gia' contata
     u32 rotFermo_ = 0;          // V49: a turno Gianni (pari) e Gesu' (dispari)
+    bool ufoVisto_ = false;     // V49 (19/12): l'UFO e' appena passato a schermo
 
     void avviaShow(f32 tempoS, Personaggio p, OrigineShow o, u32 idFrase);
     void chiudiShow();
@@ -165,8 +177,38 @@ private:
 
     // Scelte frase: crash / off-road / periodico / inattivita'.
     u32 fraseCrash();
-    u32 fraseOffRoad() { return sel_.scegli(TabId::Otab, tabelle::otab, 32); }
-    u32 fraseInattivita() { return sel_.scegli(TabId::Itab, tabelle::itab, 4); }
+    u32 fraseOffRoad() {
+        if (coerente_ && ufoVisto_) { ufoVisto_ = false; return pesca(tabelle::utab, 2); }
+        if (coerente_) return pesca(tabelle::otab, 32, tabelle::gextra, 48);
+        return sel_.scegli(TabId::Otab, tabelle::otab, 32);
+    }
+    // V49 (Andrea 19/12, "i messaggi devono variare di volta in volta,
+    // inaspettatamente"): pesca a caso (seme della gara, replay identico) da
+    // una o due tabelle, mai una delle ultime RECENTI frasi dette.
+    u32 pesca(const u32* a, u32 na, const u32* b = nullptr, u32 nb = 0);
+    u32 fraseGesu(i32 livello);
+    static constexpr u32 RECENTI = 12;
+    u32 recenti_[RECENTI] = {};
+    u32 nRecenti_ = 0;
+    u32 rng_ = 1;
+    bool urtiPending_ = false;  // V49 (19/12): serie di urti di fianco
+    // V49 (Andrea 19/12: "non escano uno dietro l'altro, si affatica la
+    // guida"): pausa minima fra la fine di un personaggio e il prossimo.
+    static constexpr f32 PAUSA_S = 12.0f;
+    static constexpr f32 PAUSA_FERMO_S = 8.0f; // auto ferma: non si guida, basta meno
+    static constexpr f32 PAUSA_CRASH_S = 6.0f;
+    // Andrea 19/12: lo stesso personaggio non torna di fila prima di 25 s
+    // (niente Gesu' quattro volte di seguito a ogni incidente).
+    static constexpr f32 PAUSA_STESSO_S = 25.0f;
+    f32 fineVistoS_ = -1.0e9f;
+    Personaggio ultimoVisto_ = Personaggio::Nessuno;
+    bool pausaOk(f32 minimo) const { return !coerente_ || tempoS_ - fineVistoS_ >= minimo; }
+    bool pausaOkPer(Personaggio p, f32 minimo) const {
+        return pausaOk(minimo) && (!coerente_ || p != ultimoVisto_ || tempoS_ - fineVistoS_ >= PAUSA_STESSO_S);
+    }
+    u32 fraseInattivita() {
+        return coerente_ ? pesca(tabelle::itab, 4) : sel_.scegli(TabId::Itab, tabelle::itab, 4);
+    }
     bool parlaGesuPeriodico(i32 livello);
     void frasePeriodica(i32 livello, Personaggio& p, TabId& tab, const u32*& ids,
                         u32& n);

@@ -195,6 +195,7 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
     if (projs_.front().galleria && projs_.size() > 1 && projs_[1].galleria) {
         dentroGalleria_ = true;
         tubo_.assign((size_t)Framebuffer::WIDTH * Framebuffer::HEIGHT, 0);
+        tuboZ_.assign((size_t)Framebuffer::WIDTH * Framebuffer::HEIGHT, 0.0f); // Andrea 19/12
         // Andrea 11/11: entrando dal giorno il tubo sembra piu' buio, poi gli
         // occhi si abituano. Segmenti gia' percorsi dentro la galleria.
         {
@@ -625,6 +626,7 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                                     const Road::ProjectedSeg& next,
                                     bool band, f32 playerZ) {
     // cur = bordo VICINO (y maggiore), next = bordo LONTANO (y minore).
+    tuboZCorr_ = cur.worldZ; // Andrea 19/12: distanza delle pareti segnate in tubo_
     // Riferimento tecnico: bande alternate di colore per segmento come nei racer
     // pseudo-3D (Lou's Pseudo 3d Page, Cannonball come riferimento di resa) — solo idea.
     const i32 cy = (i32)cur.screenY;
@@ -717,9 +719,6 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
     auto cordolo = [&](bool b, u32 alt) -> u32 {
         if (cordoli_ == 1) return b ? lerpColore(alt, 0xFF000000u, 0.35f) : alt;
         if (cordoli_ == 2) return alt;
-        // V50 "righe" (Andrea 18/12): a bande come prima, ma il colore chiaro
-        // e' smorzato verso il grigio: niente bianco abbagliante, niente tinta piatta.
-        if (cordoli_ == 3) return b ? lerpColore(alt, 0xFFB8B8C4u, 0.45f) : alt;
         return b ? pal_[5] : alt;
     };
     const u32 rumbleQui = sospeso ? (band ? pal_[5] : 0xFF9A9AA6) : cordolo(band, tema_.rumbleAlt);
@@ -3258,7 +3257,11 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
     // Ordina per distanza dalla telecamera decrescente (dietro prima). zRel
     // calcolato una volta per sprite (sort + draw) invece di rifare std::fmod
     // a ogni confronto e nel ciclo di disegno. spriteOrd_ riusato (zero alloc).
-    if (spriteOrd_.size() < sprites.size()) spriteOrd_.resize(sprites.size());
+    // palazzi_profondi (Andrea 20/12): ogni palazzo puo' aggiungere la sua
+    // parete laterale come voce a se' (indice negativo), quindi fino al doppio.
+    const bool pareti = palazziProfondi_ && !clipGalleria_ && !dentroGalleria_;
+    const size_t capienza = pareti ? 2 * sprites.size() : sprites.size();
+    if (spriteOrd_.size() < capienza) spriteOrd_.resize(capienza);
     const size_t nSprite = sprites.size();
     // V9 ∞ (23/11, lv_06_desktop giro 33): filtra in spriteOrd_ gli sprite
     // dietro la telecamera (zRel < Z_NEAR), che verrebbero scartati subito dopo:
@@ -3281,7 +3284,13 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
             z = std::fmod(z, totalLen);
             if (z < 0.0f) z += totalLen;
         }
-        if (z >= Road::Z_NEAR) spriteOrd_[nVis++] = {z, i};
+        if (z >= Road::Z_NEAR) {
+            spriteOrd_[nVis++] = {z, i};
+            // La parete si ordina al suo capo lontano: copre i palazzi piu'
+            // lontani ma resta sotto lampioni e oggetti fra facciata e retro.
+            if (pareti && sprites[i].palazzo && sprites[i].sprite)
+                spriteOrd_[nVis++] = {z + profonditaPalazzo(sprites[i]), -1 - i};
+        }
     }
     // V50 (18/12, Andrea: "elementi che sfarfallano e si trapassano" nelle gare
     // lente): a parita' di profondita' l'ordine dipende ora dalla posizione
@@ -3290,7 +3299,10 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
     std::sort(spriteOrd_.begin(), spriteOrd_.begin() + nVis,
               [&sprites](const auto& a, const auto& b) {
                   if (a.first != b.first) return a.first > b.first;
-                  return sprites[a.second].worldX < sprites[b.second].worldX;
+                  const i32 ia = a.second < 0 ? -1 - a.second : a.second;
+                  const i32 ib = b.second < 0 ? -1 - b.second : b.second;
+                  if (ia == ib) return a.second < b.second;
+                  return sprites[ia].worldX < sprites[ib].worldX;
               });
     // projs_ e' ordinato per worldZ crescente (distanza relativa alla telecamera).
     // V48 W2 (02/12, Pi 400): spriteOrd_ e' ordinato per z decrescente, quindi il
@@ -3311,6 +3323,10 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
     const u32 palRuota = pal_[14];
     for (i32 k = 0; k < nVis; ++k) {
         const auto& o = spriteOrd_[k];
+        if (o.second < 0) { // parete laterale di un palazzo (palazzi_profondi)
+            drawFiancoPalazzo(sprites[-1 - o.second], o.first - profonditaPalazzo(sprites[-1 - o.second]));
+            continue;
+        }
         const auto& s = sprites[o.second];
         const f32 zRel = o.first;
         // V9 ∞ (24/11, lv_02_atomico giro 34): qui c'era il controllo
@@ -3340,7 +3356,9 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
             fb_.fillRect(cx - w / 4, cy - h + 1, cx + w / 4, cy - h / 2, palSegno);
             fb_.fillRect(cx - w / 2, cy - 2, cx - w / 3, cy + 1, palRuota);
             fb_.fillRect(cx + w / 3, cy - 2, cx + w / 2, cy + 1, palRuota);
-            if (s.segnalino && nSegnalini < SEGNALINI_MAX) segnalini_[nSegnalini++] = {cx, cy - h, h, s.segnalino};
+            if (s.segnalino && nSegnalini < SEGNALINI_MAX)
+                segnalini_[nSegnalini++] = {cx, cy - h, h, s.segnalino, clipGalleria_ && zRel >= clipGalleriaZ_,
+                                            dentroGalleria_ ? zRel - (f32)Road::SEG_LEN : 1e30f};
             continue;
         }
         // Scala in pixel: stessa proiezione della strada (proj per unita' mondo)
@@ -3353,17 +3371,205 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
         // Stesso clip, stessi pixel, resa e replay IDENTICI.
         if (clipGalleria_) {
             clipAttivo_ = zRel >= clipGalleriaZ_;
+            if (!clipAttivo_ && dentroGalleria_) tuboZSoglia_ = zRel - (f32)Road::SEG_LEN; // Andrea 19/12
             drawSprite(s, sx, sy, scala);
             clipAttivo_ = false;
+            tuboZSoglia_ = 1e30f;
+        } else if (dentroGalleria_) {
+            // Andrea 19/12: dentro la galleria senza uscita in vista, coperto
+            // solo dalle pareti piu' vicine di lui (curve del tubo).
+            tuboZSoglia_ = zRel - (f32)Road::SEG_LEN;
+            drawSprite(s, sx, sy, scala);
+            tuboZSoglia_ = 1e30f;
         } else {
             drawSprite(s, sx, sy, scala);
         }
         if (s.segnalino && nSegnalini < SEGNALINI_MAX) {
             const i32 h = (i32)(s.sprite->height * scala);
-            segnalini_[nSegnalini++] = {(i32)sx, (i32)sy - h, h, s.segnalino};
+            // Andrea 19/12: oltre la bocca della galleria la freccia si ritaglia come l'auto.
+            segnalini_[nSegnalini++] = {(i32)sx, (i32)sy - h, h, s.segnalino, clipGalleria_ && zRel >= clipGalleriaZ_,
+                                        dentroGalleria_ ? zRel - (f32)Road::SEG_LEN : 1e30f};
         }
     }
     for (i32 i = 0; i < nSegnalini; ++i) drawSegnalino(segnalini_[i]);
+}
+
+// Palazzi con profondita' (Andrea 20/12, dal video "How OutRun Faked 3D
+// Graphics": niente poligoni, solo immagini piatte messe a profondita' diverse).
+// La facciata resta lo sprite di sempre a zRel; qui si aggiunge la parete del
+// lato strada, che va dalla facciata (zRel) a zRel + PROFONDITA_PALAZZO. I due
+// spigoli verticali si proiettano con la stessa formula della strada e la
+// parete si riempie colonna per colonna: 1/z interpolato in x (prospettiva
+// giusta), base e tetto interpolati in linea retta. La trama e' la facciata
+// stessa (finestre che rientrano verso l'orizzonte), scurita come in ombra.
+// Solo fuori dalle gallerie; chiave spenta = funzione mai chiamata.
+void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
+    const Sprite* sp = s.sprite;
+    if (!sp || sp->width <= 0 || sp->height <= 0) return;
+    // Stessa base di drawSprites: primo segmento con worldZ >= z.
+    auto primo = [this](f32 z) {
+        return (size_t)(std::lower_bound(projs_.begin(), projs_.end(), z,
+                                         [](const Road::ProjectedSeg& p, f32 v) { return p.worldZ < v; }) -
+                        projs_.begin());
+    };
+    const size_t seg = primo(zRel);
+    if (seg >= projs_.size() || projs_[seg].screenY < 0.0f) return;
+    const f32 profondita = profonditaPalazzo(s);
+    const f32 zF = zRel + profondita;
+    const size_t j = primo(zF);
+    if (j >= projs_.size()) return; // spigolo lontano oltre la vista
+    const f32 proj = Road::DEPTH / zRel * (f32)Framebuffer::WIDTH * 0.5f;
+    const f32 sx = projs_[seg].screenX + proj * s.worldX;
+    const f32 sy = projs_[seg].screenY;
+    const f32 scala = proj * SPRITE_WORLD_PX * s.scale;
+    const f32 lato = s.worldX < 0.0f ? -1.0f : 1.0f;
+    // Andrea 20/12 sera ("questa profondita' non e' buona, sembra troppo
+    // flat"): con fiancoPiatto lo spigolo e' quello vero del muro a terra
+    // (prima colonna piena nell'ultima riga), non il bordo trasparente dello
+    // sprite ne' la gronda che sporge: niente fessura scura tra muro e facciata.
+    i32 margine = 0;
+    if (s.fiancoPiatto) {
+        const size_t riga = (size_t)(sp->height - 1) * (size_t)sp->width;
+        while (margine < sp->width / 2 &&
+               sp->pixels[riga + (size_t)(lato < 0.0f ? sp->width - 1 - margine : margine)] == 0)
+            ++margine;
+    }
+    const f32 metaMondo = (0.5f * (f32)sp->width - (f32)margine) * SPRITE_WORLD_PX * s.scale;
+    const f32 xe = s.worldX - lato * metaMondo; // spigolo verso la strada (unita' mondo)
+    const f32 projF = Road::DEPTH / zF * (f32)Framebuffer::WIDTH * 0.5f;
+    const f32 xN = sx - lato * (0.5f * (f32)sp->width - (f32)margine) * scala;
+    const f32 xF = projs_[j].screenX + projF * xe;
+    // La parete si vede solo se lo spigolo lontano sta piu' verso il centro.
+    if (lato < 0.0f ? xF <= xN + 0.5f : xF >= xN - 0.5f) return;
+    const f32 hN = (f32)sp->height * scala;
+    const f32 hF = hN * zRel / zF;
+    const f32 baseN = sy, baseF = projs_[j].screenY;
+    if (baseF < 0.0f) return;
+    const f32 invN = 1.0f / zRel, invF = 1.0f / zF;
+    // Distanza laterale della parete dalla telecamera (unita' mondo), per la luce.
+    const f32 latoMondo = std::max(1.0f, std::abs(projs_[seg].worldX + xe));
+    // Colonne di facciata che coprono la profondita' della parete.
+    const f32 texProf = std::min((f32)sp->width, profondita / (SPRITE_WORLD_PX * s.scale));
+    const bool palettePropria = !sp->palette.empty();
+    const i32 nPal = (i32)sp->palette.size();
+    const u32* palRaw = pal_.dati();
+    const f32 dx = xF - xN;
+    i32 xa = (i32)std::floor(std::min(xN, xF));
+    i32 xb = (i32)std::ceil(std::max(xN, xF));
+    xa = std::max(xa, 0);
+    xb = std::min(xb, Framebuffer::WIDTH - 1);
+    u32* fb = fb_.data();
+    // Gronda: dove finisce il muro nella colonna dello spigolo vero; sopra,
+    // se la facciata ha il tetto a falde, la falda laterale vista di fianco:
+    // una fascia del colore del tetto alta quanto il colmo, piu' scura.
+    i32 tettoGronda = 0, tettoPicco = 0;
+    u32 coloreTetto = 0;
+    auto colore = [&](i32 cx, i32 r) -> u32 {
+        const u8 i0 = sp->pixels[(size_t)r * (size_t)sp->width + (size_t)cx];
+        if (i0 == 0) return 0u;
+        return !sp->palette.empty() ? sp->palette[i0 % (i32)sp->palette.size()] : pal_.dati()[(s.paletteBase + i0) & 255];
+    };
+    if (s.fiancoPiatto) {
+        const i32 cx = lato < 0.0f ? sp->width - 1 - margine : margine;
+        const u32 muro = colore(cx, sp->height - 1); // muro a terra
+        auto luma = [](u32 c) { return (i32)((c >> 16) & 255) + (i32)((c >> 8) & 255) + (i32)(c & 255); };
+        // Tegola: rossiccia e ben piu' scura del muro.
+        auto tegola = [&](u32 c) {
+            return c != 0u && (i32)((c >> 16) & 255) > (i32)(c & 255) + 20 && luma(c) * 10 < luma(muro) * 7;
+        };
+        tettoGronda = 0;
+        while (tettoGronda < sp->height && colore(cx, tettoGronda) == 0u) ++tettoGronda;
+        while (tettoGronda < sp->height - 1 && tegola(colore(cx, tettoGronda))) ++tettoGronda;
+        // Colore del tetto: la tegola piu' frequente sopra la gronda.
+        i32 conta[2] = {0, 0};
+        u32 cand[2] = {0u, 0u};
+        tettoPicco = tettoGronda;
+        for (i32 c = 0; c < sp->width; ++c)
+            for (i32 r = 0; r < tettoGronda; ++r) {
+                const u32 v = colore(c, r);
+                if (v == 0u) continue;
+                tettoPicco = std::min(tettoPicco, r);
+                if (!tegola(v)) continue;
+                const i32 q = v == cand[0] || cand[0] == 0u ? 0 : (v == cand[1] || cand[1] == 0u ? 1 : -1);
+                if (q < 0) continue;
+                cand[q] = v;
+                ++conta[q];
+            }
+        coloreTetto = conta[0] >= conta[1] ? cand[0] : cand[1];
+    }
+    for (i32 x = xa; x <= xb; ++x) {
+        const f32 t = std::clamp(((f32)x + 0.5f - xN) / dx, 0.0f, 1.0f);
+        const f32 z = 1.0f / (invN + (invF - invN) * t);
+        const f32 prof = (z - zRel) / profondita; // 0 facciata .. 1 retro
+        i32 tx = margine + (i32)(prof * texProf);
+        tx = std::clamp(tx, 0, sp->width - 1);
+        if (lato < 0.0f) tx = sp->width - 1 - tx; // palazzo a sinistra: spigolo destro
+        const f32 base = baseN + (baseF - baseN) * t;
+        const f32 alto = hN + (hF - hN) * t;
+        const f32 top = base - alto;
+        if (alto < 1.0f) continue;
+        i32 ya = std::max(0, (i32)std::ceil(top));
+        const i32 yb = std::min(Framebuffer::HEIGHT - 1, (i32)base);
+        const f32 passoV = (f32)sp->height / alto;
+        // Andrea 20/12 ("la luce dei palazzi sia realistica: quando sono
+        // affiancato all'edificio dovrebbe essere normale"): la parete prende
+        // luce secondo l'angolo con cui la si guarda (legge del coseno, luce
+        // che viene dal punto di vista, come i fari e l'illuminazione della
+        // strada). Vista di fronte, quando l'auto le e' accanto, ha il colore
+        // pieno; vista di taglio, lontana davanti, e' in ombra (fino a ~2/5).
+        // cos = distanza laterale / distanza dal punto della parete.
+        const f32 cosV = latoMondo / std::sqrt(latoMondo * latoMondo + z * z);
+        u32 luce = (u32)std::clamp(100.0f + 156.0f * cosV, 100.0f, 256.0f);
+        if (std::abs((f32)x + 0.5f - xN) < 1.0f) luce = luce * 3 / 4; // spigolo
+        if (luce > 256u) luce = 256u;
+        // Viale (fiancoPiatto): il fianco resta sempre un piano diverso dalla
+        // facciata, piu' scuro, cosi' il volume si legge anche da vicino.
+        if (s.fiancoPiatto) luce = luce * 190u >> 8;
+        if (coloreTetto != 0u && tettoPicco < tettoGronda) {
+            const f32 yGronda = top + (f32)tettoGronda * alto / (f32)sp->height;
+            const f32 hFalda = (f32)(tettoGronda - tettoPicco) * alto / (f32)sp->height;
+            const i32 y0 = std::max(0, (i32)std::ceil(yGronda - hFalda));
+            const i32 y1 = std::min(Framebuffer::HEIGHT - 1, (i32)std::ceil(yGronda) - 1);
+            const u32 lt = luce * 7u / 8u;
+            for (i32 y = y0; y <= y1; ++y) {
+                // Tegole a righe alterne, colmo scuro in cima.
+                const u32 k = y == y0 ? lt * 5u / 8u : (((y - y0) & 1) ? lt : lt * 7u / 8u);
+                const u32 c = coloreTetto;
+                fb[(size_t)y * Framebuffer::WIDTH + (size_t)x] =
+                    0xFF000000u | ((((c >> 16) & 255) * k >> 8) << 16) | ((((c >> 8) & 255) * k >> 8) << 8) |
+                    ((c & 255) * k >> 8);
+            }
+        }
+        // Andrea 20/12 ("buchi, parti mancanti"): i pixel trasparenti dentro la
+        // facciata (finestre vuote, retinature) bucavano la parete. Ora la
+        // trasparenza conta solo sopra il tetto: dal primo texel pieno della
+        // colonna in giu' un texel vuoto prende il colore pieno appena sopra.
+        // Il tetto si cerca dalla cima della colonna, anche se e' fuori schermo.
+        i32 tyTetto = 0;
+        while (tyTetto < sp->height && sp->pixels[(size_t)tyTetto * (size_t)sp->width + (size_t)tx] == 0) ++tyTetto;
+        if (tyTetto >= sp->height) continue; // colonna tutta vuota
+        if (s.fiancoPiatto) tyTetto = std::max(tyTetto, tettoGronda);
+        if (tyTetto >= sp->height) continue;
+        u32 ultimo = 0;
+        for (i32 r = tyTetto; r < sp->height; ++r) { // colore di partenza: primo texel pieno
+            const u8 i0 = sp->pixels[(size_t)r * (size_t)sp->width + (size_t)tx];
+            if (i0 == 0) continue;
+            const u32 c0 = palettePropria ? sp->palette[i0 % nPal] : palRaw[(s.paletteBase + i0) & 255];
+            if ((c0 >> 24) != 0) { ultimo = c0; break; }
+        }
+        if (ultimo == 0) continue;
+        for (i32 y = ya; y <= yb; ++y) {
+            i32 ty = (i32)(((f32)y + 0.5f - top) * passoV);
+            ty = std::clamp(ty, 0, sp->height - 1);
+            if (ty < tyTetto) continue; // cielo sopra il tetto
+            const u8 idx = sp->pixels[(size_t)ty * (size_t)sp->width + (size_t)tx];
+            u32 c = idx == 0 ? 0u : (palettePropria ? sp->palette[idx % nPal] : palRaw[(s.paletteBase + idx) & 255]);
+            if ((c >> 24) == 0) c = ultimo; else ultimo = c;
+            fb[(size_t)y * Framebuffer::WIDTH + (size_t)x] =
+                0xFF000000u | ((((c >> 16) & 255) * luce >> 8) << 16) | ((((c >> 8) & 255) * luce >> 8) << 8) |
+                ((c & 255) * luce >> 8);
+        }
+    }
 }
 
 void Renderer::drawSegnalino(const Segnalino& e) {
@@ -3372,6 +3578,21 @@ void Renderer::drawSegnalino(const Segnalino& e) {
     // Auto gia' a fianco (base sotto lo schermo): niente freccia sospesa sull'erba.
     if (e.y < 4 || e.y + e.h >= Framebuffer::HEIGHT) return;
     const i32 punta = e.y - 2 - std::min(4, e.h / 6); // stacco dal tetto, cresce un poco da vicino
+    if (e.clip || e.sogliaTubo < 1e29f) {
+        // Andrea 19/12 ("il triangolo dei rivali si vede da dentro la galleria"):
+        // la freccia si ritaglia come l'auto: oltre la bocca solo dentro la
+        // bocca, nel tubo non sopra le pareti piu' vicine del rivale.
+        auto riga = [this, &e](i32 x0, i32 x1, i32 y, u32 c) {
+            for (i32 x = x0; x <= x1; ++x) {
+                if (e.clip ? fuoriBocca(x, y)
+                           : (inTubo(x, y) && tuboZ_[(size_t)y * Framebuffer::WIDTH + (size_t)x] < e.sogliaTubo)) continue;
+                fb_.put(x, y, c);
+            }
+        };
+        for (i32 r = 0; r <= 5; ++r) riga(e.x - std::min(r, 4), e.x + std::min(r, 4), punta + 1 - r, 0xFF000000u);
+        for (i32 r = 0; r <= 3; ++r) riga(e.x - r, e.x + r, punta - r, e.colore);
+        return;
+    }
     for (i32 r = 0; r <= 5; ++r) // bordo nero: la freccia allargata di 1 px
         fb_.hline(e.x - std::min(r, 4), e.x + std::min(r, 4), punta + 1 - r, 0xFF000000u);
     for (i32 r = 0; r <= 3; ++r)
@@ -3405,7 +3626,10 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
     // qui sopra, dunque sempre in range) e il prodotto y*WIDTH. Precalcolo qui
     // la condizione e, per riga, la base della tabella tubo_: il testo per pixel
     // diventa un solo accesso indicizzato. Stessi pixel ritagliati, stessa resa.
-    const bool clipTubo = clipAttivo_ && dentroGalleria_;
+    // Andrea 19/12: anche lo sprite dentro la galleria (tuboZSoglia_ finita)
+    // passa dal ramo del tubo, coperto solo da pareti piu' vicine.
+    const bool clipTubo = (clipAttivo_ || tuboZSoglia_ < 1e29f) && dentroGalleria_;
+    const f32 sogliaTubo = clipAttivo_ ? 1e30f : tuboZSoglia_;
     const i32 sw = s.sprite->width;
     const i32 sh = s.sprite->height;
     const u8* px = s.sprite->pixels.data();
@@ -3518,6 +3742,7 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
     // V9 ∞ lv_05_spray (giro 24): base della riga di tubo_ calcolata una volta
     // per riga schermo (screenYRow e' costante nel ciclo colonna sottostante).
     const u8* tuboRiga = clipTubo ? (tubo_.data() + (size_t)screenYRow * Framebuffer::WIDTH) : nullptr;
+    const f32* tuboZRiga = clipTubo ? (tuboZ_.data() + (size_t)screenYRow * Framebuffer::WIDTH) : nullptr;
     // V9 ∞ (23/11, lv_03_foglie giro 33): ty1 della riga sy e' esattamente lo stesso
     // valore di ty0 della riga sy+1, ((sy+1)*sh)/h. Prima la divisione a 64 bit
     // veniva rifatta due volte per riga (2*(syFin-syIni) divisioni, e qui si
@@ -3536,7 +3761,8 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
     i32 sySh = syIni * sh;
     i32 tyNext = (i32)(sySh / h);
     for (i32 sy = syIni; sy < syFin; ++sy, ++screenYRow, riga += Framebuffer::WIDTH,
-             tuboRiga = clipTubo ? tuboRiga + Framebuffer::WIDTH : nullptr) {
+             tuboRiga = clipTubo ? tuboRiga + Framebuffer::WIDTH : nullptr,
+             tuboZRiga = clipTubo ? tuboZRiga + Framebuffer::WIDTH : nullptr) {
         // Righe sorgente coperte da questo pixel schermo: [ty0, ty1).
         const i32 ty0 = tyNext;
         sySh += sh;
@@ -3623,7 +3849,7 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
                     }
                 }
                 if (trasp) continue; // trasparente (canale alpha nullo)
-                if (tuboRiga[scrX]) continue; // dietro la parete (V9 ∞ lv_05_spray)
+                if (tuboRiga[scrX] && tuboZRiga[scrX] < sogliaTubo) continue; // dietro la parete (V9 ∞ lv_05_spray; Andrea 19/12 per distanza)
                 riga[scrX] = col; // V9 ∞ lv_03_foglie (bounds gia' garantiti dal clip)
             }
         } else {
@@ -4485,6 +4711,40 @@ void Renderer::drawHudDati(const HudDati& d) {
             // stessi float/u32, stessi pixel, resa e replay IDENTICI.
             const f32 denomScala = (f32)std::max(1, limite - 1);
             const bool lampeggioMassimo = (d.frame / 3) % 2 != 0;
+            if (contagiriPulito_) {
+                // Andrea 19/12: stesso contagiri, pixel piu' puliti. Ogni tacca
+                // e' di un colore pieno (sfumatura per tacca ciano -> viola ->
+                // magenta, niente trama Bayer dentro i 2 px), riga alta un filo
+                // piu' chiara come un LED, ombra di 1 px come prima.
+                const auto mescola = [](u32 a, u32 b, f32 f) {
+                    const auto ch = [&](i32 s) {
+                        const f32 x = (f32)((a >> s) & 0xFF), y = (f32)((b >> s) & 0xFF);
+                        return (u32)(x + (y - x) * f + 0.5f) << s;
+                    };
+                    return 0xFF000000u | ch(16) | ch(8) | ch(0);
+                };
+                for (i32 i = 0; i < n; ++i) {
+                    const i32 x = e.x + i * 3;
+                    const i32 alto = e.h + (i * 3) / n; // 2, 3, 4 px
+                    if (i >= accese) {
+                        fb_.fillRect(x, fondo, x + 1, fondo, i >= limite ? 0xFF5A2048u : 0xFF3C3C54u);
+                        continue;
+                    }
+                    fb_.fillRect(x + 1, fondo - alto + 2, x + 2, fondo + 1, 0xFF000000u); // ombra
+                    u32 col;
+                    if (i == accese - 1 && !alMassimo) col = 0xFFFFFFFFu; // punta
+                    else if (i >= limite) col = alMassimo && lampeggioMassimo ? 0xFFFFFFFFu : 0xFFE6FF32u;
+                    else {
+                        const f32 t = (f32)i / denomScala * 2.0f; // 0..2 lungo la scala
+                        const i32 c = std::min(1, (i32)t);
+                        col = mescola(SCALA[c], SCALA[c + 1], t - (f32)c);
+                    }
+                    const u32 luce = col == 0xFFFFFFFFu ? col : mescola(col, 0xFFFFFFFFu, 0.45f);
+                    fb_.fillRect(x, fondo - alto + 1, x + 1, fondo, col);
+                    fb_.fillRect(x, fondo - alto + 1, x + 1, fondo - alto + 1, luce);
+                }
+                continue;
+            }
             for (i32 i = 0; i < n; ++i) {
                 const i32 x = e.x + i * 3;
                 const i32 alto = e.h + (i * 3) / n; // 2, 3, 4 px

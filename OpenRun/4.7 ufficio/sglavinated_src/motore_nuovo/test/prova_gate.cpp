@@ -34,6 +34,8 @@
 //                       oggetti sempre a |x| > 900, chiave spenta = stessa simulazione)
 //                carattere (V49 V2: profili rivali da rivali_carattere.json e
 //                       uscite del modulo nuovo, review J2)
+//                carattere_gara (V49 V2: 3 gare con la chiave accesa solo per la
+//                       prova; numeri per profilo stampati dal gioco)
 // Esegue la stessa simulazione 2 volte (seed e input fissi) e verifica:
 //   1. partenza: playerSpeed > 0 al frame 60 (smoke/soak)
 //   2. determinismo: frameHash identico ogni 60 frame fra run A e run B
@@ -51,6 +53,8 @@
 //            42 personaggi e fumetti (V49 personaggi_fumetti) non superato
 //            43 rivale mandato fuori (V49 rivale_fuori) non superato
 //            44 menu pausa (V49 pausa_menu) non superato
+//            45 carattere rivali (V49 carattere_rivali) non superato
+//            46 gara con carattere_rivali accesa non completa
 #include <cstdint>
 using i32 = std::int32_t;
 #include "game/game.h"
@@ -3832,6 +3836,50 @@ static bool verificaCiclo(const std::string& outDir) {
 // Guida automatica: gas pieno, schiva gli avversari davanti, al bivio va sul
 // ramo voluto. Per ogni combinazione di scelte controlla le tappe attraversate,
 // l'arrivo e il determinismo (due corse identiche danno lo stesso risultato).
+// --- V49 V2 (review J2): numeri dei profili in gara ------------------------
+// La chiave "carattere_rivali" si accende solo per la durata della prova, come
+// impostaFrequenzaDaConfig fa con frequenza_hz: si riscrive il solo valore
+// booleano e il file torna identico all'uscita (nessuna modifica permanente ai
+// dati di gioco, che non sono del ruolo junior).
+struct ChiaveConfigTemporanea {
+    std::string originale;
+    bool daRipristinare = false;
+    ChiaveConfigTemporanea(const char* chiave, bool valore) {
+        std::ifstream in("motore_nuovo/dati/config.json", std::ios::binary);
+        if (!in) return;
+        std::ostringstream ss;
+        ss << in.rdbuf();
+        in.close();
+        originale = ss.str();
+        const std::string k = std::string("\"") + chiave + "\"";
+        const size_t pos = originale.find(k);
+        if (pos == std::string::npos) return;
+        const size_t dp = originale.find(':', pos);
+        if (dp == std::string::npos) return;
+        size_t ini = dp + 1;
+        while (ini < originale.size() && (originale[ini] == ' ' || originale[ini] == '\t')) ++ini;
+        size_t fin = ini;
+        while (fin < originale.size() &&
+               (originale[fin] == 't' || originale[fin] == 'r' || originale[fin] == 'u' ||
+                originale[fin] == 'e' || originale[fin] == 'f' || originale[fin] == 'a' ||
+                originale[fin] == 'l' || originale[fin] == 's'))
+            ++fin;
+        if (fin == ini) return;
+        std::string patchato = originale;
+        patchato.replace(ini, fin - ini, valore ? "true" : "false");
+        std::ofstream out("motore_nuovo/dati/config.json", std::ios::binary | std::ios::trunc);
+        if (!out) return;
+        out << patchato;
+        out.close();
+        daRipristinare = true;
+    }
+    ~ChiaveConfigTemporanea() {
+        if (!daRipristinare) return;
+        std::ofstream out("motore_nuovo/dati/config.json", std::ios::binary | std::ios::trunc);
+        if (out) out << originale;
+    }
+};
+
 struct EsitoGara {
     std::vector<std::string> tappe;
     bool arrivo = false;
@@ -4478,6 +4526,65 @@ static bool verificaCarattereRivali() {
         const CROutput o = aggiornaCarattereRivali(st, in);
         if (o.spostaX || o.impostaPasso || o.testacoda) viola("regolare: aggiunta inattesa");
     }
+    // Contatori per profilo: sono i numeri che il V2 riporta (sportellate
+    // cercate, uscite lunghe, testacoda). Il cooldown di 0.8 s non conta
+    // doppio, dopo il cooldown si conta di nuovo, i profili non si mescolano.
+    {
+        const ContatoriCR prima = st.conta(ProfiloCR::Carogna);
+        CRInput in;
+        in.profilo = ProfiloCR::Carogna;
+        in.indice = 5;
+        in.dt = dt;
+        in.distacco = 500.0f;
+        in.x = 0.0f;
+        in.dxGiocRel = 100.0f;
+        in.passo = in.passoMax = 3000.0f;
+        in.inGioco = true;
+        aggiornaCarattereRivali(st, in);
+        const ContatoriCR dopo = st.conta(ProfiloCR::Carogna);
+        std::printf("carattere contatori carogna: sportellate=%d uscite=%d testacoda=%d\n",
+                    dopo.sportellateCercate, dopo.usciteLunghe, dopo.testacoda);
+        if (dopo.sportellateCercate != prima.sportellateCercate + 1)
+            viola("carogna: sportellate_cercate +1 affiancata");
+        aggiornaCarattereRivali(st, in);
+        if (st.conta(ProfiloCR::Carogna).sportellateCercate != dopo.sportellateCercate)
+            viola("carogna: il cooldown non conta doppio");
+        in.inGioco = false;
+        for (int k = 0; k < 49; ++k) aggiornaCarattereRivali(st, in); // 0.82 s
+        in.inGioco = true;
+        aggiornaCarattereRivali(st, in);
+        if (st.conta(ProfiloCR::Carogna).sportellateCercate != dopo.sportellateCercate + 1)
+            viola("carogna: dopo il cooldown conta di nuovo");
+    }
+    {
+        const ContatoriCR prima = st.conta(ProfiloCR::Tontolone);
+        CRInput in;
+        in.profilo = ProfiloCR::Tontolone;
+        in.indice = 6;
+        in.dt = dt;
+        in.x = 0.0f;
+        in.passo = in.passoMax = 3000.0f;
+        in.curva = -0.001f;
+        in.inGioco = true;
+        in.dado = 1499u; // non multiplo di 1500: niente testacoda
+        aggiornaCarattereRivali(st, in);
+        if (st.conta(ProfiloCR::Tontolone).usciteLunghe != prima.usciteLunghe + 1)
+            viola("tontolone: uscite_lunghe +1 in curva");
+        if (st.conta(ProfiloCR::Tontolone).testacoda != prima.testacoda)
+            viola("tontolone: testacoda con dado non multiplo");
+        in.dado = 3000u; // % 1500 == 0
+        aggiornaCarattereRivali(st, in);
+        if (st.conta(ProfiloCR::Tontolone).testacoda != prima.testacoda + 1)
+            viola("tontolone: testacoda +1 con dado multiplo");
+        std::printf("carattere contatori tontolone: uscite=%d testacoda=%d\n",
+                    st.conta(ProfiloCR::Tontolone).usciteLunghe,
+                    st.conta(ProfiloCR::Tontolone).testacoda);
+    }
+    if (st.conta(ProfiloCR::Regolare).sportellateCercate != 0 ||
+        st.conta(ProfiloCR::Regolare).usciteLunghe != 0 ||
+        st.conta(ProfiloCR::Regolare).testacoda != 0)
+        viola("regolare: contatori a zero");
+    stampaContatoriCarattereRivali(st); // la riga di diagnostica di fine gara
     return errori == 0;
 }
 
@@ -5440,6 +5547,9 @@ struct CorsaPersonaggi {
     std::string riga1, riga2;            // testo copiato: la Game della corsa non c'e' piu'
     std::vector<u32> fbBolla;            // fotogramma al frameBolla
     i32 showFermo = 0;                   // quanti show "fermo" sono partiti
+    std::vector<u8> ufo;                 // 1 = UFO disegnato nel frame (19/12)
+    i32 ufoFrame = 0;                    // frame con l'UFO disegnato
+    i32 primoPeriodico = -1;             // primo show periodico disegnato (diagnosi)
 };
 
 static CorsaPersonaggi corsaPersonaggi(bool accesi) {
@@ -5468,6 +5578,10 @@ static CorsaPersonaggi corsaPersonaggi(bool accesi) {
             c.hash.push_back(game.frameHash());
             const gameplay::ScenaShow& sc = game.scenaShow();
             c.origine.push_back(sc.personaggioVisibile ? sc.origine : gameplay::OrigineShow::Nessuna);
+            c.ufo.push_back(game.ufoDisegnato() || game.personaggioDisegnato() ? 1 : 0);
+            if (game.ufoDisegnato()) ++c.ufoFrame;
+            if (game.personaggioDisegnato() && sc.origine == gameplay::OrigineShow::Periodico &&
+                c.primoPeriodico < 0) c.primoPeriodico = f;
             const bool fermo = sc.personaggioVisibile && sc.origine == gameplay::OrigineShow::Fermo;
             if (fermo && !eraFermo) {
                 ++c.showFermo;
@@ -5552,6 +5666,34 @@ static i32 verificaCoerenzaShow() {
     return errori;
 }
 
+// UFO (19/12): 60 s di gas al centro strada; quanti frame con l'UFO disegnato.
+static i32 corsaUfo(bool accesi, const std::string& outDir) {
+    Game game(12345u);
+    caricaSponsor(game); caricaRivali(game);
+    game.init("lv_01_neon");
+    game.impostaPersonaggiFumetti(accesi);
+    const i32 hz = game.frequenzaHz();
+    i32 n = 0;
+    bool salvato = false;
+    for (i32 f = 0; f < 60 * hz; ++f) {
+        Pad pad{};
+        pad.held = Pad::A;
+        const f32 x = game.state().playerX;
+        if (x > 120.0f) pad.held |= Pad::Left; else if (x < -120.0f) pad.held |= Pad::Right;
+        game.setInput(pad);
+        game.update();
+        game.render();
+        if (game.ufoDisegnato()) {
+            ++n;
+            if (accesi && !salvato && game.ufoX() < 140) {
+                salvaPPM(outDir + "/personaggi_ufo.ppm", game.fb().data(), Framebuffer::WIDTH, Framebuffer::HEIGHT);
+                salvato = true;
+            }
+        }
+    }
+    return n;
+}
+
 static bool verificaPersonaggiFumetti(const std::string& outDir) {
     std::filesystem::create_directories(outDir);
     const CorsaPersonaggi a = corsaPersonaggi(true);
@@ -5568,14 +5710,25 @@ static bool verificaPersonaggiFumetti(const std::string& outDir) {
     // Il primo show "fermo" parte dopo ~3 s da fermo: tra 12 e 19 s di corsa.
     const i32 hz = 60;
     if (a.primoFermo < 12 * hz || a.primoFermo > 19 * hz) viola("primo show 'fermo' fuori tempo");
+    // UFO (19/12): con la chiave accesa passa in alto (se ci sono i fotogrammi),
+    // con la chiave spenta mai.
+    const bool ufoRaw = std::filesystem::exists("motore_nuovo/dati/sprite_raw/personaggi/ufo/frame_00.sglraw");
+    const i32 ufoAcceso = corsaUfo(true, outDir), ufoSpento = corsaUfo(false, outDir);
+    if (b.ufoFrame != 0 || ufoSpento != 0) viola("UFO disegnato con la chiave spenta");
+    if (ufoRaw && ufoAcceso == 0) viola("UFO mai disegnato con la chiave accesa in 60 s");
+    std::printf("personaggi: UFO disegnato in %d frame su 60 s (spenta %d)\n", ufoAcceso, ufoSpento);
     // Fino al primo show disegnato (incidente, uscita di strada, inattivita'
-    // o fermo; i periodici no) i fotogrammi accesi e spenti sono identici.
+    // o fermo; i periodici no) o al primo UFO i fotogrammi accesi e spenti
+    // sono identici.
     i32 primoShow = -1;
     for (size_t f = 0; f < a.origine.size() && primoShow < 0; ++f)
-        if (a.origine[f] != gameplay::OrigineShow::Nessuna && a.origine[f] != gameplay::OrigineShow::Periodico)
+        if ((a.origine[f] != gameplay::OrigineShow::Nessuna && a.origine[f] != gameplay::OrigineShow::Periodico) ||
+            a.ufo[f])
             primoShow = (i32)f;
+    std::printf("personaggi: primo periodico disegnato al frame %d\n", a.primoPeriodico);
     if (primoShow < 0) viola("nessuno show disegnato");
-    else std::printf("personaggi: primo show disegnato al frame %d (%s)\n", primoShow, gameplay::nome(a.origine[(size_t)primoShow]));
+    else std::printf("personaggi: primo show disegnato al frame %d (%s)\n", primoShow,
+                     a.ufo[(size_t)primoShow] ? "ufo o personaggio disegnato" : gameplay::nome(a.origine[(size_t)primoShow]));
     if (primoShow > 0) {
         for (i32 f = 0; f < primoShow && f < (i32)b.hash.size(); ++f)
             if (a.hash[(size_t)f] != b.hash[(size_t)f]) {
@@ -5738,7 +5891,7 @@ int main(int argc, char** argv) {
     // "--help" & co. are not an output folder (an agent created "--help/" by mistake).
     if (argc > 1 && argv[1][0] == '-') {
         std::printf("uso: prova_gate [cartella_out=UFFICIO/out/debugger] [livello=lv_01_neon] [modo=smoke] [hz=60]\n");
-        std::printf("modi: smoke percorso gara curve sterzo crash accelerazione screenshot scene pali sportellata frequenza frequenza_confronto soak motore json replay crt partenza paesaggio personaggi pausa tempi guida cielo scenografia curva_pulita carattere\n");
+        std::printf("modi: smoke percorso gara curve sterzo crash accelerazione screenshot scene pali sportellata frequenza frequenza_confronto soak motore json replay crt partenza paesaggio personaggi pausa tempi guida cielo scenografia curva_pulita carattere carattere_gara\n");
         return 0;
     }
     const std::string outDir = argc > 1 ? argv[1] : "UFFICIO/out/debugger";
@@ -5799,6 +5952,24 @@ int main(int argc, char** argv) {
         const bool ok = verificaCarattereRivali();
         std::printf("%s\n", ok ? "GATE CARATTERE RIVALI OK" : "FALLITO: carattere rivali non conforme");
         return ok ? 0 : 45;
+    }
+
+    if (modo == "carattere_gara") {
+        // V49 V2 (review J2): numeri per profilo in gara. La chiave si accende
+        // solo per la prova (ripristinata all'uscita); le righe "V2 profilo ..."
+        // le stampa il gioco alla classifica, una volta a gara.
+        const ChiaveConfigTemporanea chiave("carattere_rivali", true);
+        const char* casi[3] = {"SS", "DS", "DD"};
+        bool ok = true;
+        for (const char* c : casi) {
+            std::printf("carattere_gara %s: inizio\n", c);
+            const EsitoGara e = corriGara(c);
+            std::printf("carattere_gara %s: arrivo %s, posizione %d, frame %u\n", c,
+                        e.arrivo ? "si" : "NO", e.posizione, e.frame);
+            ok = ok && e.arrivo;
+        }
+        std::printf("%s\n", ok ? "GATE CARATTERE GARA OK" : "FALLITO: gara con carattere_rivali non completa");
+        return ok ? 0 : 46;
     }
 
     if (modo == "percorso") {

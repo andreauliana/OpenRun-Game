@@ -5,7 +5,8 @@
 #include "road/paletti_variabili.h" // V49 pali_variabili: stessi paletti per disegno e urto
 #include "road/uscita_ponte.h"      // V49 uscita_ponte: paletti e barriera sulla discesa del ponte
 #include "render/scena_personaggi.h" // V49 personaggi_fumetti: personaggio e fumetto
-#include "render/font_hud.h"         // V49 personaggi_fumetti: metrica del fumetto
+#include "render/font_hud.h"
+#include "render/font_mini.h"         // V49 personaggi_fumetti: metrica del fumetto
 #include "core/json_mini.h" // lettura livello.json (campo cartelloni_sponsor)
 #include "render/sprite_raw.h" // caricaSpriteRaw: skyline raw del livello, core senza SDL
 #include <algorithm> // std::min/max
@@ -174,7 +175,11 @@ constexpr f32 RIVALE_CURVA_SCALE = 0.3f;     // rallentamento in curva: scala |c
 constexpr f32 RIVALE_CURVA_SLOW_MAX = 0.25f; // max rallentamento in curva estrema (25%; 29/10: prima 50%, restavano a un minuto)
 constexpr f32 RIVALE_DISTANZA_MIN = 1500.0f; // distanza minima di seguito tra due rivali
 constexpr f32 RIVALE_LATERALE_MIN = 250.0f;  // soglia laterale per intervenire sull'altro rivale
-constexpr f32 RIVALE_SPOSTAMENTO = 200.0f;   // spostamento laterale per sorpassare di lato
+constexpr f32 RIVALE_SPOSTAMENTO = 200.0f;
+// Andrea 19/12: rivale davanti fermo per incidente o KO (sotto questa frazione della sua punta);
+// chi lo segue lo scavalca di lato a questa frazione della propria punta.
+constexpr f32 RIVALE_FERMO_FRAZ = 0.25f;
+constexpr f32 RIVALE_SCAVALCA_FRAZ = 0.35f;   // spostamento laterale per sorpassare di lato
 // Rivali e traffico grandi come l'auto del giocatore (Andrea 27/10: "piccolini"):
 // 40 px x SPRITE_WORLD_PX x 1.4 = 280 unita', l'auto del giocatore ne copre ~270.
 constexpr f32 SCALA_AUTO = 1.4f;
@@ -713,6 +718,8 @@ void Game::caricaLivello(const std::string& livelloId) {
     JsonReader livello(leggiFileTesto(percorsoDati("motore_nuovo/dati/livelli/" + livelloId + "/livello.json")));
     const JsonValue* radiceLivello = livello.parse() ? &livello.valore() : nullptr;
     leggiTemaDaFile(radiceLivello); // colori di ambiente e stile dei cartelloni
+    leggiNotte(radiceLivello);      // Andrea 20/12: blocco "notte" (game/notte.cpp)
+    leggiViale(radiceLivello);      // Andrea 20/12: blocco "viale" (game/viale.cpp)
 
     std::vector<Road::SegmentDesc> descs;
     std::vector<std::string> nomiTratti; // per il paesaggio a zone
@@ -875,6 +882,7 @@ void Game::caricaLivello(const std::string& livelloId) {
     // caricaLivello, quindi si rinnova a ogni cambio tappa (init e fineTappa):
     // cielo piatto se il raw manca o e' illeggibile. Zero alloc nel ciclo di gioco.
     Sprite skyline = caricaSpriteRaw(percorsoDati("motore_nuovo/dati/sprite_raw/scenari/" + livelloId + "/skyline.sglraw"));
+    preparaNotte(skyline, livelloId); // Andrea 20/12: notte (skyline in sagoma, lampioni)
     if (skyline.width > 0) ren_.impostaSkyline(std::move(skyline));
     else ren_.impostaSkyline(Sprite{});
 
@@ -975,6 +983,12 @@ void Game::caricaOggettiStrada(const std::string& livelloId) {
         pz.frecciaCrestaSx = idxCrestaSx >= 0 ? ren_.oggettoSprite(idxCrestaSx) : nullptr;
         pz.densitaAlberi = paesaggioDensitaAlberi_;
         disponiPaesaggio(road_, zonaSeg_, pz, zBivioInizio, seed_, oggettiStrada_);
+        if (trafficoColori_) { // Andrea 20/12: carrozzerie coi colori disegnati per questo livello
+            std::vector<const Sprite*> pezzi = pz.edifici;
+            pezzi.insert(pezzi.end(), pz.arredo.begin(), pz.arredo.end());
+            pezzi.insert(pezzi.end(), pz.lampioni.begin(), pz.lampioni.end());
+            coloraTrafficoDaLivello(pezzi);
+        }
         // PERC1 D4: niente oggetti/cartelloni/alberi dentro la galleria.
         oggettiStrada_.erase(std::remove_if(oggettiStrada_.begin(), oggettiStrada_.end(),
                                             [&](const SpriteInstance& o) { return road_.galleriaAt(o.worldZ); }),
@@ -1229,8 +1243,11 @@ void Game::init(const std::string& livelloId) {
                 dove = std::get<bool>(vc.v);
         };
         leggiSiNo("bande_lunghe", bandeLunghe_);
+        leggiSiNo("contagiri_pulito", contagiriPulito_);
         leggiSiNo("pali_variabili", paliVariabili_);
         leggiSiNo("personaggi_fumetti", personaggiFumetti_);
+        leggiSiNo("fumetti_italiano", fumettiItaliano_);
+        leggiSiNo("ufo_rapisce", ufoRapisce_);
         leggiSiNo("menu_decorato", menuDecorato_);
         leggiSiNo("menu_radio", menuRadio_);
         leggiSiNo("jingle_radio", jingleRadio_);
@@ -1254,21 +1271,25 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("curva_pulita", curvaPulita_); // V49 V4
         leggiSiNo("guida_leggibile", guidaLeggibile_); // V49 V5
         leggiSiNo("cielo_musica", cieloMusica_); // V49 V6
+        leggiSiNo("palazzi_profondi", palazziProfondi_); // Andrea 20/12
+        leggiSiNo("traffico_colori", trafficoColori_);   // Andrea 20/12
         if (!scenografiaForzata_) leggiSiNo("scenografia", scenografia_); // V49 V9
         // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
         JsonValue vcord;
         if (jsonGet(jsonAsObject(cfg.valore()), "cordoli", vcord) && jsonIsString(vcord)) {
             const std::string& c = jsonAsString(vcord);
-            cordoli_ = c == "tema" ? 1 : (c == "pieni" ? 2 : (c == "righe" ? 3 : 0));
+            cordoli_ = c == "tema" ? 1 : (c == "pieni" ? 2 : 0);
         }
     }
     ren_.impostaBandeLunghe(bandeLunghe_);
+    ren_.impostaContagiriPulito(contagiriPulito_);
     ren_.impostaPaliVariabili(paliVariabili_);
     ren_.impostaCordoli(cordoli_);
     ren_.impostaFondiVariabili(fondiVariabili_); // V49 fondi_variabili
     ren_.impostaFondiCitta(fondiLastricato_, fondiGuado_);
     ren_.impostaPontiCinema(pontiCinema_);       // V49 ponti_cinema
     ren_.impostaCieloMusica(cieloMusica_);       // V49 V6 cielo_musica
+    ren_.impostaPalazziProfondi(palazziProfondi_); // Andrea 20/12 palazzi_profondi
     showManager_.impostaCoerente(personaggiFumetti_); // V49: show coerenti coi personaggi
     if (menuDecorato_) preparaSfondoMenu();
     road_.impostaCameraMobile(cameraMobile_); // V49 camera_mobile
@@ -1282,6 +1303,7 @@ void Game::init(const std::string& livelloId) {
     km_ = 0.0f;
     leggiHud();
     caricaLivello(livelloId);
+    notteForza_ = notte_.attiva ? 1.0f : 0.0f; // Andrea 20/12: a inizio gara la notte c'e' gia'
 
     // P1 punto 4 + RIV punto 3: sprite vero dell'auto del giocatore in finto 3D
     // alla OutRun. Un fotogramma per posa dal catalogo auto.giocatore.* (stato
@@ -1387,12 +1409,18 @@ void Game::init(const std::string& livelloId) {
     offroadPrec_ = false;
     ciglioMemoriaS_ = 0.0f;
     showManager_.reset(seed_); // stesso seed = stessi show (determinismo)
+    ufoVisivo_.reset();
+    ufoGaraS_ = 0.0f;
+    ufoPeriodoPassato_ = -1;
+    ufoAttesaS_ = 0.0f;
+    serieUrti_ = 0.0f;
+    consiglioDato_ = false;
 
     // Testi fumetti da frasi.json (dati, CC-BY-4.0 Andrea): carica una volta,
     // verifica l'invariante personaggio<->frase, collega a DisegnoShow per il
     // layout del fumetto. Percorso relativo come livello.json (regola: niente
     // path assoluti). Tutte le allocazioni stanno qui (init).
-    testiFrasi_.carica(percorsoDati("motore_nuovo/dati/frasi.json").c_str());
+    testiFrasi_.carica(percorsoDati("motore_nuovo/dati/frasi.json").c_str(), fumettiItaliano_);
     testiFrasi_.verifica(); // log su false: dati incoerenti
     disegnoShow_.setTesti(&testiFrasi_);
     ShowLayout lay = disegnoShow_.layout();
@@ -1906,6 +1934,122 @@ void Game::inizializzaRivali() {
     inizializzaTraffico();
 }
 
+namespace {
+// traffico_colori (Andrea 20/12): come nel cabinato OutRun, piu' varieta' di
+// traffico senza disegni nuovi cambiando i colori della carrozzeria. Sono
+// "carrozzeria" il colore piu' chiaro fra i due piu' usati dello sprite e
+// tutti i colori che ne sono una versione piu' scura o piu' chiara (stesso
+// rapporto sui tre canali, per esempio l'ombra del cofano). Vetri, gomme,
+// fanali e targa hanno altri rapporti e restano come li ha disegnati Andrea.
+constexpr u32 COLORI_CARROZZERIA[6] = {
+    0xFF248C8Cu, // verde acqua
+    0xFFC49628u, // senape
+    0xFF802430u, // bordeaux
+    0xFF306E3Cu, // verde bosco
+    0xFF8C6EAAu, // lilla
+    0xFFE0DED2u, // panna
+};
+Sprite ricoloraCarrozzeria(const Sprite& base, u32 nuovo) {
+    Sprite s = base;
+    if (s.palette.size() < 2) return s;
+    std::vector<i32> conta(s.palette.size(), 0);
+    for (u8 p : s.pixels) if (p < conta.size()) ++conta[p];
+    i32 a = -1, b = -1;
+    for (i32 i = 1; i < (i32)conta.size(); ++i) {
+        if (a < 0 || conta[i] > conta[a]) { b = a; a = i; }
+        else if (b < 0 || conta[i] > conta[b]) b = i;
+    }
+    auto ch = [](u32 c, i32 k) { return (f32)((c >> (16 - 8 * k)) & 0xFF); };
+    auto somma = [&ch](u32 c) { return ch(c, 0) + ch(c, 1) + ch(c, 2); };
+    const i32 rif = (b > 0 && somma(s.palette[b]) > somma(s.palette[a])) ? b : a;
+    const u32 cr = s.palette[rif];
+    for (i32 i = 1; i < (i32)s.palette.size(); ++i) {
+        if (conta[i] < 10) continue; // dettagli piccoli (targa, riflessi)
+        const u32 c = s.palette[i];
+        f32 r[3];
+        bool ok = true;
+        for (i32 k = 0; k < 3; ++k) {
+            const f32 den = ch(cr, k);
+            if (den < 8.0f) { ok = false; break; }
+            r[k] = ch(c, k) / den;
+        }
+        if (!ok) continue;
+        const f32 lo = std::min({r[0], r[1], r[2]}), hi = std::max({r[0], r[1], r[2]});
+        const f32 k = (r[0] + r[1] + r[2]) / 3.0f;
+        if (hi - lo > 0.09f || k < 0.3f || k > 1.25f) continue;
+        u32 out = 0xFF000000u;
+        for (i32 q = 0; q < 3; ++q)
+            out |= (u32)std::clamp((i32)std::lround(ch(nuovo, q) * k), 0, 255) << (16 - 8 * q);
+        s.palette[i] = out;
+    }
+    return s;
+}
+} // namespace
+
+// traffico_colori (Andrea 20/12: "colore basato sul livello o sulle nostre
+// palette, non a caso"): i colori delle carrozzerie si prendono dai disegni
+// del livello (palazzi, arredo, lampioni). Si contano i pixel di ogni colore
+// saturo e di luminosita' media; si tengono i 3 piu' usati con tinte diverse
+// (almeno 40 gradi). Se il livello ne ha meno, restano i colori di riserva.
+void Game::coloraTrafficoDaLivello(const std::vector<const Sprite*>& pezzi) {
+    if (nVariantiTraffico_ <= 0) return;
+    struct Voce { u32 c; i32 n; };
+    std::vector<Voce> voci;
+    for (const Sprite* sp : pezzi) {
+        if (!sp || sp->palette.empty()) continue;
+        std::vector<i32> conta(sp->palette.size(), 0);
+        for (u8 p : sp->pixels) if (p > 0 && p < conta.size()) ++conta[p];
+        for (size_t i = 1; i < conta.size(); ++i) {
+            if (conta[i] == 0) continue;
+            const u32 c = sp->palette[i] | 0xFF000000u;
+            auto it = std::find_if(voci.begin(), voci.end(), [c](const Voce& v) { return v.c == c; });
+            if (it != voci.end()) it->n += conta[i]; else voci.push_back({c, conta[i]});
+        }
+    }
+    auto hsv = [](u32 c, f32& h, f32& sat, f32& val) {
+        const f32 r = (f32)((c >> 16) & 255) / 255.0f, g = (f32)((c >> 8) & 255) / 255.0f, b = (f32)(c & 255) / 255.0f;
+        const f32 mx = std::max({r, g, b}), mn = std::min({r, g, b}), d = mx - mn;
+        val = mx;
+        sat = mx > 0.0f ? d / mx : 0.0f;
+        h = 0.0f;
+        if (d > 0.0f) {
+            if (mx == r) h = 60.0f * std::fmod((g - b) / d + 6.0f, 6.0f);
+            else if (mx == g) h = 60.0f * ((b - r) / d + 2.0f);
+            else h = 60.0f * ((r - g) / d + 4.0f);
+        }
+    };
+    std::sort(voci.begin(), voci.end(), [](const Voce& a, const Voce& b) { return a.n != b.n ? a.n > b.n : a.c < b.c; });
+    u32 scelti[VARIANTI_TRAFFICO];
+    f32 tinte[VARIANTI_TRAFFICO];
+    i32 n = 0;
+    // Primo giro severo (colori vivi, tinte lontane), secondo piu' largo se
+    // il livello ha pochi colori vivi (lv_01: magenta e blu notte).
+    for (i32 giro = 0; giro < 2; ++giro) {
+        const f32 satMin = giro == 0 ? 0.35f : 0.2f, valMin = giro == 0 ? 0.35f : 0.25f;
+        const f32 distTinta = giro == 0 ? 40.0f : 25.0f;
+        for (const Voce& v : voci) {
+            if (n >= VARIANTI_TRAFFICO) break;
+            f32 h, sat, val;
+            hsv(v.c, h, sat, val);
+            if (sat < satMin || val < valMin || val > 0.97f) continue;
+            bool diversa = true;
+            for (i32 k = 0; k < n; ++k) {
+                const f32 dh = std::abs(h - tinte[k]);
+                if (std::min(dh, 360.0f - dh) < distTinta || scelti[k] == v.c) diversa = false;
+            }
+            if (!diversa) continue;
+            tinte[n] = h;
+            scelti[n++] = v.c;
+        }
+    }
+    for (i32 i = 0; i < nSpriteTraffico_; ++i)
+        for (i32 v = 0; v < VARIANTI_TRAFFICO; ++v) {
+            const u32 colore = v < n ? scelti[(v + i) % n] : COLORI_CARROZZERIA[(i + 2 * v) % 6];
+            ren_.sostituisciTrafficoSprite(nSpriteTraffico_ + i * VARIANTI_TRAFFICO + v,
+                                           ricoloraCarrozzeria(*ren_.trafficoSprite(i), colore));
+        }
+}
+
 void Game::setTrafficoSprites(std::vector<Sprite> sprites) {
     ren_.clearTrafficoSprites();
     nSpriteTraffico_ = 0;
@@ -1915,6 +2059,13 @@ void Game::setTrafficoSprites(std::vector<Sprite> sprites) {
             ++nSpriteTraffico_;
         }
     }
+    // traffico_colori: le varianti stanno dopo gli originali, sempre pronte;
+    // la chiave decide solo se i veicoli le usano.
+    nVariantiTraffico_ = 0;
+    for (i32 i = 0; i < nSpriteTraffico_; ++i)
+        for (i32 v = 0; v < VARIANTI_TRAFFICO; ++v)
+            ren_.aggiungiTrafficoSprite(ricoloraCarrozzeria(*ren_.trafficoSprite(i), COLORI_CARROZZERIA[(i + 2 * v) % 6]));
+    if (nSpriteTraffico_ > 0) nVariantiTraffico_ = VARIANTI_TRAFFICO;
 }
 
 void Game::impostaGiocatoreSprite(Sprite sprite) {
@@ -1964,6 +2115,16 @@ void Game::piazzaVeicolo(Veicolo& v, f32 z) {
     v.passo = punta * (TRAFFICO_VEL_MIN + TRAFFICO_VEL_PASSO * (f32)rndTraffico_.next(5));
     v.ramo = rndTraffico_.next(2) == 0 ? -1 : 1;
     v.spriteIdx = nSpriteTraffico_ > 0 ? (i32)rndTraffico_.next((u32)nSpriteTraffico_) : -1;
+    // traffico_colori: variante scelta da un hash della posizione, non da
+    // rndTraffico_, cosi' traffico, gara e replay restano identici.
+    v.variante = 0;
+    if (trafficoColori_ && nVariantiTraffico_ > 0 && v.spriteIdx >= 0) {
+        u32 h = (u32)(i32)z * 2654435761u ^ (u32)v.spriteIdx * 40503u;
+        h ^= h >> 15;
+        h *= 0x2C1B3C6Du;
+        h ^= h >> 12;
+        v.variante = (i32)(h % (u32)(nVariantiTraffico_ + 1));
+    }
 }
 
 void Game::aggiornaTraffico(f32 dt) {
@@ -2052,7 +2213,9 @@ void Game::aggiungiSpriteTraffico() {
         s.worldZ = road_.playerZ + zRel;
         s.worldX = c.centro[indice] + v.x * (c.doppia ? c.fattore : 1.0f);
         s.scale = SCALA_TRAFFICO;
-        s.sprite = ren_.trafficoSprite(v.spriteIdx);
+        s.sprite = ren_.trafficoSprite(v.variante > 0 && v.spriteIdx >= 0
+                                           ? nSpriteTraffico_ + v.spriteIdx * nVariantiTraffico_ + v.variante - 1
+                                           : v.spriteIdx);
         s.paletteBase = 10; // sagoma sintetica se manca lo sprite
         sprites_.push_back(s);
         spritesFonte_.push_back(-1 - k);
@@ -2210,13 +2373,21 @@ void Game::aggiornaRivali() {
         }
         // Chi arriva da dietro non tampona il giocatore: cambia corsia e resta
         // alla sua velocita' solo finche' e' ancora dritto dietro di lui.
+        // Andrea 19/12 ("urti con auto che non vedo, nei tracciati piu'
+        // avanti"): la distanza dal giocatore e' quella sulla strada di questa
+        // tappa (zLocale - player_.z, la stessa del disegno e dell'urto). Prima
+        // si usava `distacco`, che somma le tappe gia' fatte: dopo un bivio
+        // preso su un ramo diverso valeva migliaia di unita' in piu' o in meno,
+        // il rivale non si accorgeva del giocatore e gli passava sotto,
+        // sbucando nella zona d'urto coperto dalla sua auto.
+        const f32 dietroLocale = zLocale - player_.z;
         const f32 dxGiocatore = r.x - (player_.x - player_.centroCorsia);
-        if (distacco < Game::URTO_Z_MIN && distacco > Game::URTO_Z_MIN - 4000.0f && std::abs(dxGiocatore) < 400.0f) {
+        if (dietroLocale < Game::URTO_Z_MIN && dietroLocale > Game::URTO_Z_MIN - 4000.0f && std::abs(dxGiocatore) < 400.0f) {
             const f32 xGioc = player_.x - player_.centroCorsia;
             f32 lato = dxGiocatore > 1.0f ? 1.0f : (dxGiocatore < -1.0f ? -1.0f : (xGioc > 0.0f ? -1.0f : 1.0f));
             if (std::abs(xGioc + lato * RIVALE_SORPASSO_DX) > RIVALE_X_MAX) lato = -lato; // niente spazio: dall'altra parte
             r.xObiettivo = std::clamp(xGioc + lato * RIVALE_SORPASSO_DX, -RIVALE_X_MAX, RIVALE_X_MAX);
-            if (distacco > Game::URTO_Z_MIN - 800.0f && std::abs(dxGiocatore) < URTO_LARGHEZZA)
+            if (dietroLocale > Game::URTO_Z_MIN - 800.0f && std::abs(dxGiocatore) < URTO_LARGHEZZA)
                 r.passo = std::min(r.passo, velocitaGiocatore);
         }
         // Distanza minima tra rivali: chi raggiunge un altro rivale rallenta e,
@@ -2233,11 +2404,21 @@ void Game::aggiornaRivali() {
                 q.percorso[q.passoPercorso] != tappaGiocatore) continue;
             const f32 dz = q.progressoTappa - r.progressoTappa;
             if (dz > 0.0f && dz < RIVALE_DISTANZA_MIN && std::abs(r.x - q.x) < RIVALE_LATERALE_MIN) {
+                // Andrea 19/12 ("all'incrocio, se mi blocco per un incidente,
+                // TUTTI si fermano misteriosamente e mi aspettano"): davanti
+                // c'e' un rivale fermo per un incidente o un KO. Prima chi
+                // seguiva frenava a 0.95 della sua velocita', cioe' a zero, a
+                // piu' di meta' distanza, dove il sorpasso non partiva mai: si
+                // formava una fila ferma. Ora si sposta subito di lato e lo
+                // passa piano (l'auto solida qui sotto tiene comunque il distacco).
+                const bool davantiFermo = !fermi && (q.incidenteS > 0.0f || q.koS > 0.0f) &&
+                                          q.passo < RIVALE_FERMO_FRAZ * q.passoMax;
                 // Alla partenza (Andrea 11/11) la griglia e' piu' stretta della
                 // distanza minima: nessuno alza il piede, conta solo l'auto
                 // solida (meta' distanza, sotto); chi parte male fa da tappo.
-                if (!lancioRivale || dz < RIVALE_DISTANZA_MIN * 0.5f) r.passo = std::min(r.passo, q.passo * 0.95f);
-                if (dz < RIVALE_DISTANZA_MIN * 0.5f) {
+                if (davantiFermo) r.passo = std::min(r.passo, std::max(q.passo, RIVALE_SCAVALCA_FRAZ * r.passoMax));
+                else if (!lancioRivale || dz < RIVALE_DISTANZA_MIN * 0.5f) r.passo = std::min(r.passo, q.passo * 0.95f);
+                if (dz < RIVALE_DISTANZA_MIN * 0.5f || davantiFermo) {
                     // Sorpasso dal lato libero; al bordo si passa dall'altra parte.
                     f32 dir = r.x > q.x ? 1.0f : (r.x < q.x ? -1.0f : (r.x <= 0.0f ? 1.0f : -1.0f));
                     if (std::abs(r.xObiettivo) >= RIVALE_X_MAX - 1.0f && r.xObiettivo * dir > 0.0f) dir = -dir;
@@ -2307,21 +2488,21 @@ void Game::aggiornaRivali() {
         // e lo bloccava a forza di tamponamenti.
         const bool fuoriGioco = r.koS > 0.0f || r.incidenteS > 0.0f || r.sbandataS > 3.0f;
         if (fuoriGioco) {
-        } else if (r.carattere == RIV_CAR_AGGRESSIVO) {
+        } else if (r.carattere == RIV_CAR_AGGRESSIVO) { // Andrea 19/12: distanze sulla tappa (dietroLocale), non sul totale
             // Chiude la traiettoria: se il giocatore arriva da dietro, si mette davanti.
-            if (distacco > 0.0f && distacco < 7000.0f && std::abs(dxGiocRel) < 700.0f)
+            if (dietroLocale > 0.0f && dietroLocale < 7000.0f && std::abs(dxGiocRel) < 700.0f)
                 r.xObiettivo = std::clamp(xGiocRel, -RIVALE_X_MAX, RIVALE_X_MAX);
         } else if (r.carattere == RIV_CAR_PRUDENTE) {
             // Tiene piu' distanza: se troppo vicino al giocatore lateralmente, si scosta.
-            if (std::abs(distacco) < 5000.0f && std::abs(dxGiocRel) < 550.0f) {
+            if (std::abs(dietroLocale) < 5000.0f && std::abs(dxGiocRel) < 550.0f) {
                 const f32 via = dxGiocRel >= 0.0f ? 1.0f : -1.0f;
                 if (std::abs(r.xObiettivo + via * 120.0f) <= RIVALE_X_MAX)
                     r.xObiettivo = std::clamp(r.xObiettivo + via * 120.0f, -RIVALE_X_MAX, RIVALE_X_MAX);
             }
         } else if (r.carattere == RIV_CAR_VENDICATIVO) {
             // Dopo una sportellata del giocatore lo cerca per restituirla.
-            if (r.vendettaS > 0.0f && std::abs(distacco) < 12000.0f &&
-                !(distacco < Game::URTO_Z_MIN && distacco > Game::URTO_Z_MIN - 4000.0f))
+            if (r.vendettaS > 0.0f && std::abs(dietroLocale) < 12000.0f &&
+                !(dietroLocale < Game::URTO_Z_MIN && dietroLocale > Game::URTO_Z_MIN - 4000.0f))
                 r.xObiettivo = std::clamp(xGiocRel, -RIVALE_X_MAX, RIVALE_X_MAX);
         } else if (r.carattere == RIV_CAR_SBAGLIA_CURVA) {
             // Ogni tanto sbaglia in curva (deterministico, da ritmoFase).
@@ -2373,9 +2554,14 @@ void Game::aggiornaRivali() {
         }
         // Le auto sono solide: chi arriva da dietro non attraversa il giocatore.
         const bool nelBivio = bivioAttivoFrame && zLocale >= bivioInizioFrame; // V48 W2: getters hoistati
-        if (!nelBivio && distacco <= Game::URTO_Z_MIN && r.progresso > mio + Game::URTO_Z_MIN &&
+        // Andrea 19/12: stessa distanza sulla tappa (vedi dietroLocale) e il
+        // fermo vale per la quota che si disegna e che urta (progressoTappa);
+        // prima si correggeva solo `progresso` e l'auto disegnata passava oltre.
+        if (!nelBivio && dietroLocale <= Game::URTO_Z_MIN && r.progressoTappa > player_.z + Game::URTO_Z_MIN &&
             std::abs(dxGiocatore) < URTO_LARGHEZZA && !arrivo_) {
-            r.progresso = mio + Game::URTO_Z_MIN;
+            const f32 indietro = r.progressoTappa - (player_.z + Game::URTO_Z_MIN);
+            r.progresso -= indietro;
+            r.progressoTappa -= indietro;
             r.passo = std::min(r.passo, velocitaGiocatore);
         }
         // In griglia (Andrea 10/11) i rivali restano fermi anche di lato:
@@ -3133,6 +3319,8 @@ void Game::aggiornaGuida(f32 dt) {
         // Il tocco del ciglio si dimentica solo guidando in strada.
         if (ciglioMemoriaS_ > 0.0f && !player_.offroad) ciglioMemoriaS_ = std::max(0.0f, ciglioMemoriaS_ - dt);
         colpiMemoria_ = std::max(0.0f, colpiMemoria_ - dt / COLPI_OBLIO_S);
+        serieUrti_ = std::max(0.0f, serieUrti_ - dt / COLPI_OBLIO_S);
+        if (serieUrti_ <= 0.0f) consiglioDato_ = false;
         if (rientroS_ >= 0.0f) rientroS_ = rientroS_ + dt > RIENTRO_S ? -1.0f : rientroS_ + dt;
         // MIG1 D1: il paletto a terra resta finche' non esce dietro l'auto
         // (poi lo slot si libera); il volo dura PALO_VOLO_S, poi e' appoggiato.
@@ -3269,6 +3457,17 @@ void Game::aggiornaGuida(f32 dt) {
                 const bool quarto = gara_ && std::abs(dx) < URTO_LARGHEZZA &&
                     ((dz > Game::URTO_Z_MIN - SPORTELLATA_Z_DIETRO && dz <= Game::URTO_Z_MIN) ||
                      (dz >= URTO_Z_DAVANTI - 50.0f && dz < Game::URTO_Z_MAX + SPORTELLATA_Z_DAVANTI));
+                // Andrea 19/12 ("sbatto contro qualcosa che non vedo"): un'auto
+                // che arriva da dietro (piu' veloce) col muso ancora dietro la
+                // nostra carrozzeria ha la base sotto il bordo dello schermo e
+                // non si vede. Non e' una botta per il giocatore: e' lei che si
+                // scansa e resta dietro. Chi stiamo passando noi l'abbiamo vista
+                // davanti: li' la sportellata resta.
+                if (quarto && dz <= Game::URTO_Z_MIN && !fianco &&
+                    passoFonte(spritesFonte_[k]) * dt > passoGiocatore_) {
+                    scansaDaDietro(spritesFonte_[k], s.worldZ, dx);
+                    continue;
+                }
                 if (fianco || quarto) {
                     const f32 sterzo = player_.sterzo();
                     // Sportellata: si sterza verso l'auto e ci si arriva con
@@ -3344,14 +3543,48 @@ void Game::aggiornaGuida(f32 dt) {
     showManager_.aggiorna(gi); // risultato letto da showDati() / disegnoShow_
     disegnoShow_.aggiorna(tempoGiocoS_, showManager_); // stesso tempo (secondi)!
     // V49 personaggi_fumetti: uno show periodico si disegna solo se e' partito
-    // con l'escalation almeno a 1 ("errori ripetuti: personaggi piu' frequenti").
+    // con l'escalation almeno a 2 (Andrea 19/12; prima 1) ("errori ripetuti: personaggi piu' frequenti").
     if (personaggiFumetti_) {
         const DatiShow& ds = showManager_.datiShow();
         if (ds.attivo && ds.tempoInizio != periodicoInizioS_) {
             periodicoInizioS_ = ds.tempoInizio;
             periodicoDisegnabile_ = ds.origine == gameplay::OrigineShow::Periodico &&
-                                    showManager_.livelloEscalation() >= 1;
+                                    showManager_.livelloEscalation() >= gameplay::ShowManager::LIVELLO_PERIODICO_VISTO;
         }
+        // UFO da vedere (19/12): scappa quando Gianni o Gesu' arrivano davvero.
+        const bool showVisto = ds.attivo &&
+            (ds.origine != gameplay::OrigineShow::Periodico || periodicoDisegnabile_);
+        // Andrea 20/12 ("cattura uno del pubblico, altrimenti non lo si vede
+        // tanto", "a sorpresa"): con ufo_rapisce il passaggio non parte a orario
+        // fisso ma quando, dopo l'orario, c'e' pubblico davanti; l'orologio
+        // dell'UFO si ferma ad aspettarlo. Se in UFO_ATTESA_MAX_S non arriva
+        // nessuno, passa senza rapire (raro).
+        bool trattieni = false;
+        if (ufoRapisce_ && !demo_ && !ufoVisivo_.attivo() && ufoFrame_[0].width > 0) {
+            const gameplay::UfoConfig& uc = ufoVisivo_.config();
+            const f32 t = ufoGaraS_ + dt + uc.sfasamento;
+            const i32 periodo = uc.periodo > 0.0f ? (i32)(t / uc.periodo) : -1;
+            if (periodo >= 0 && periodo != ufoPeriodoPassato_ && std::fmod(t, uc.periodo) < uc.finestra) {
+                if (pubblicoDavantiUfo()) {
+                    ufoPeriodoPassato_ = periodo;
+                    ufoAttesaS_ = 0.0f;
+                } else if (ufoAttesaS_ < UFO_ATTESA_MAX_S) {
+                    ufoAttesaS_ += dt;
+                    trattieni = true;
+                } else {
+                    // Nessun pubblico dopo l'attesa (caso raro, Andrea 20/12:
+                    // "puo' darsi che non trovi nessuno"): passa e basta.
+                    ufoPeriodoPassato_ = periodo;
+                    ufoAttesaS_ = 0.0f;
+                }
+            }
+        }
+        if (!trattieni) ufoGaraS_ += dt;
+        const bool ufoPassava = ufoVisivo_.attivo();
+        ufoVisivo_.aggiorna(ufoGaraS_, showVisto);
+        // Passaggio finito (anche in fuga): il prossimo Gianni ne parla.
+        if (ufoPassava && !ufoVisivo_.attivo() && ufoFrame_[0].width > 0 && !demo_)
+            showManager_.ufoVisto();
     }
 
     // 6) Audio sintetico del motore: i giri seguono la marcia (Andrea 16/11,
@@ -3400,6 +3633,7 @@ void Game::aggiornaGuida(f32 dt) {
     mixer_.mix(audioBuf_.data(), (i32)audioBuf_.size() / 2, rpm);
     visualizzatore_.aggiorna(mixer_.info(), dt);
     if (cieloMusica_) ren_.aggiornaCieloMusica(mixer_.info(), dt); // V49 V6 cielo_musica
+    aggiornaNotte(dt); // Andrea 20/12: la notte arriva col tema della tappa
 
     // Replay: registra gli input se attivo.
     if (replay_.active()) replay_.record(input_.pressed | input_.held);
@@ -3447,6 +3681,7 @@ void Game::render() {
         ren_.impostaPaliAbbattuti(zp, lp, np);
     }
     ren_.drawRoad(road_, player_.x, road_.playerZ, latoBivio_);
+    disegnaFondoViale(); // Andrea 20/12: spartitraffico e carreggiata opposta (viale)
     // Merge traffico + cartelloni in un buffer riutilizzato (zero alloc a regime)
     // e disegna tutto in ordine di distanza (dietro prima).
     // Cartelloni e oggetti sono fissi e ordinati per worldZ: si prendono solo
@@ -3455,6 +3690,7 @@ void Game::render() {
     scenaSprites_ = sprites_;
     aggiungiVisibili(cartelloni_);
     aggiungiVisibili(oggettiStrada_);
+    if (!lampioni_.empty()) aggiungiVisibili(lampioni_); // Andrea 20/12: notte
     aggiungiSpriteIncroci();
     // Pubblico all'arrivo: compare quando il traguardo entra nella vista.
     // Ognuno esulta col suo ritmo, piu' forte dopo che il giocatore e' arrivato.
@@ -3503,6 +3739,7 @@ void Game::render() {
     if (effettiRivali_) aggiungiEffettiRivali();     // V49: scintille, fumo e polvere dei rivali
     if (carattereRivali_) aggiungiCarattereRivali(); // V49 V2: nuvoletta del rilassato
     ren_.drawSprites(scenaSprites_, road_.playerZ, (f32)road_.totalLength());
+    disegnaNotte(); // Andrea 20/12: notte del livello (prima dell'auto e dell'HUD)
     const bool steeringLeft = !arrivo_ && (input_.held & Pad::Left) != 0;
     const bool steeringRight = !arrivo_ && (input_.held & Pad::Right) != 0;
     const f32 steeringLean = steeringLeft == steeringRight
@@ -3672,6 +3909,9 @@ void Game::render() {
     const f32 derivaDerapata = playerFlipping_ ? 0.0f
         : derapata_ * ((f32)latoSgommata_ * DERAPATA_DERIVA_SCHERMO + 30.0f * std::sin(tempoGiocoS_ * 37.0f)) +
           pattinamento_ * 45.0f * std::sin(tempoGiocoS_ * 23.0f); // coda che ondeggia sulle ruote a vuoto
+    // V49 personaggi_fumetti: Gianni e Gesu' seguono l'auto sullo schermo
+    // (stesso calcolo di drawPlayerCar, senza il tremolio della derapata).
+    autoSchermoX_ = 160 + (i32)((player_.x - player_.centroCorsia + forzaCurva * CURVA_DERIVA_SCHERMO) * 0.035f);
     ren_.drawPlayerCar(player_.speed, player_.x - player_.centroCorsia + forzaCurva * CURVA_DERIVA_SCHERMO + derivaDerapata,
                        player_.offroad && !playerFlipping_,
                        rollAngle + scodata, sollevamentoPx, frena, arrivo_ ? arrivoS_ : fumoFlipS, &danni,
@@ -3754,9 +3994,17 @@ void Game::render() {
     drawMusica();
     // V49 personaggi_fumetti: lo show di Gianni o Gesu' col fumetto; quando
     // c'e' prende il posto del segnale. Chiave spenta: showDisegnato = false.
+    ufoDisegnato_ = false;
+    if (personaggiFumetti_ && !pausa_) fotoPrimaDelloShow(); // Andrea 19/12: auto mai coperte (game/auto_visibili.cpp)
+    if (personaggiFumetti_ && !pausa_) disegnaUfo(); // sotto al personaggio e al fumetto
     const bool showDisegnato = personaggiFumetti_ && !pausa_ && disegnaShowPersonaggi();
+    personaggioDisegnato_ = showDisegnato;
+    if (personaggiFumetti_ && !pausa_) autoSopraLoShow(); // le auto coperte dallo show tornano visibili
     // Segnale dei personaggi da fermo (Andrea 11/11): sovrimpressione a parte.
-    if (!pausa_ && segnaleK_ > 0.0f && !showDisegnato) disegnaSegnalePersonaggi(fb_, segnaleT_, segnaleK_);
+    // Con i personaggi veri (Andrea 18/12: "Gianni al posto della animazione
+    // del quadrato") i cubetti non si disegnano piu': da fermo arriva lo show.
+    if (!pausa_ && segnaleK_ > 0.0f && !showDisegnato && !personaggiFumetti_)
+        disegnaSegnalePersonaggi(fb_, segnaleT_, segnaleK_);
     // Conto alla rovescia (Andrea 08/11): sovrimpressione a parte, non HUD.
     if (partenzaT_ >= 0.0f && partenzaT_ < PARTENZA_FINE_S) disegnaPartenza(fb_, ren_, partenzaT_);
     if (fasi_.attuale() == FaseId::FineTempo) fasi_.disegna(ren_, fb_); // blocco R2: "TEMPO SCADUTO"
@@ -3794,6 +4042,7 @@ void Game::aggiornaSegnale(f32 dt) {
         if (segnaleFermoS_ >= SEGNALE_ATTESA_S) {
             if (!fermoAvvisato_) { showManager_.fermo(); fermoAvvisato_ = true; }
         } else if (segnaleFermoS_ <= 0.0f) {
+            if (fermoAvvisato_) showManager_.ripartito();
             fermoAvvisato_ = false;
         }
     }
@@ -3807,21 +4056,77 @@ void Game::impostaPersonaggiFumetti(bool attivi) {
         preparaPersonaggiFumetti();
     } else {
         ShowLayout lay = disegnoShow_.layout();
-        lay.bolla = gameplay::BollaLayout{}; // la metrica di sempre
+        const ShowLayout base{};
+        lay.bolla = base.bolla; // la metrica di sempre
+        lay.gianni = base.gianni;
+        lay.gesu = base.gesu;
         disegnoShow_.setLayout(lay);
     }
 }
 
 void Game::preparaPersonaggiFumetti() {
-    // Fumetto col font dell'HUD (font_hud.h, celle 6x8): righe da 10 px.
+    // Fumetto piccolo (Andrea 19/12): font mini 3x5 (celle 4x6), righe da 7 px,
+    // come la bolla originale (96x24): 16 lettere = 71x20 px.
     ShowLayout lay = disegnoShow_.layout();
-    lay.bolla.carattereLarghezza = FONT_HUD_W;
-    lay.bolla.rigaAltezza = 10;
-    lay.bolla.paddingX = 6;
-    lay.bolla.paddingY = 5;
-    lay.bolla.larghezzaMin = 48;
-    disegnoShow_.setLayout(lay);
+    lay.bolla.carattereLarghezza = FONT_MINI_W;
+    lay.bolla.rigaAltezza = 7;
+    lay.bolla.paddingX = 4;
+    lay.bolla.paddingY = 3;
+    lay.bolla.larghezzaMin = 32;
+    lay.bolla.sopra = 4;
+    // Posto e misura (Andrea 18/12, "troppo grande", "attorno al guidatore in
+    // alto"): l'auto e' sempre al centro in basso (cx 160, tetto a ~186 px).
+    // Gianni (46x44) salta fuori dal basso accanto al guidatore, a destra,
+    // un po' sopra il tetto; Gesu' (32x48) scende dall'alto, al centro e piu'
+    // in alto di Gianni, sopra l'auto.
+    // Andrea 19/12 (giro 3): Gianni "spunta" nell'angolo in basso a destra,
+    // per meta' fuori schermo, e non segue l'auto.
+    lay.gianni.x = 268;
+    lay.gianni.y = 200;
+    lay.gianni.larghezza = 46;
+    lay.gianni.altezza = 44;
+    lay.gianni.entraDa = gameplay::DirezioneShow::Basso;
+    lay.gianni.esceVerso = gameplay::DirezioneShow::Basso;
+    // Andrea 19/12: "Gianni trema troppo quando appare": niente sway, solo
+    // una leggera fluttuazione lenta.
+    lay.gianni.swayAmp = 0;
+    lay.gianni.bobAmp = 1;
+    lay.gianni.bobPassoS = 0.16f;
+    // Animazione (Andrea 19/12, spec v85c): Gianni sta fermo, aspira e poi
+    // butta fuori la nuvola (una boccata per show, 0.32 s a posa); Gesu' cade
+    // dall'alto e risale piano (v85c 64 e 60 frame a 50 Hz, qui in proporzione
+    // allo show di 4.3 s).
+    static const u8 SEQ_GIANNI[16] = {0, 1, 2, 3, 0, 1, 2, 3, 4, 5, 4, 5, 6, 7, 7, 3};
+    lay.gianni.sequenza = SEQ_GIANNI;
+    lay.gianni.sequenzaN = 16;
+    lay.gesu.entraS = 1.0f;
+    lay.gesu.esceS = 1.0f;
+    lay.gesu.x = 160;
+    // Andrea 19/12: Gesu' ancora piu' piccolo (24x36), al centro dello
+    // schermo, scende dall'alto nel cielo sopra l'orizzonte, illuminato.
+    lay.gesu.y = 118;
+    lay.gesu.larghezza = 24;
+    lay.gesu.altezza = 36;
+    // UFO (Andrea 19/12, spec v85c): passa in alto da destra a sinistra e,
+    // se arriva Gianni o Gesu', scappa in alto a sinistra (la fuga si vede).
+    // E' un UFO "da vedere" a parte (ufoVisivo_): quello di ShowManager resta
+    // com'e' (decide quando partono gli show), questo segue solo gli show
+    // disegnati. Primo passaggio a 12 s di gara, poi uno ogni 41 s.
+    {
+        gameplay::UfoConfig u;
+        u.unoPerPeriodo = true;
+        u.sfasamento = u.periodo - UFO_PRIMO_S;
+        ufoVisivo_.setConfig(u);
+    }
     // Pose disegnate da Andrea (una volta): senza file resta il cubetto.
+    if (!posePersonaggiCercate_) {
+        char nomeU[96];
+        for (i32 k = 0; k < 2; ++k) {
+            std::snprintf(nomeU, sizeof nomeU, "motore_nuovo/dati/sprite_raw/personaggi/ufo/frame_%02d.sglraw", (int)k);
+            ufoFrame_[k] = caricaSpriteRaw(percorsoDati(nomeU));
+        }
+    }
+    disegnoShow_.setLayout(lay);
     if (posePersonaggiCercate_) return;
     posePersonaggiCercate_ = true;
     char nome[96];
@@ -3833,6 +4138,213 @@ void Game::preparaPersonaggiFumetti() {
         std::snprintf(nome, sizeof nome, "motore_nuovo/dati/sprite_raw/personaggi/gesu/pose_%02d.sglraw", (int)k);
         poseGesu_[k] = caricaSpriteRaw(percorsoDati(nome));
     }
+}
+
+bool Game::puntoBersaglioUfo(i32& gx, i32& gy) const {
+    // Testa del gruppo bersaglio a schermo (stessa proiezione degli sprite).
+    const f32 giro = (f32)road_.totalLength();
+    f32 z = ufoBersaglio_.z - road_.playerZ;
+    if (giro > 0.0f && (z < 0.0f || z >= giro)) { z = std::fmod(z, giro); if (z < 0.0f) z += giro; }
+    f32 sx, sy, proj;
+    if (!ren_.puntoATerra(ufoBersaglio_.x, z, sx, sy, proj)) return false;
+    gx = (i32)sx;
+    gy = (i32)(sy - ufoBersaglio_.alto * proj);
+    return gx >= 8 && gx < Framebuffer::WIDTH - 8 && gy > UFO_Y + 20 && gy < Framebuffer::HEIGHT;
+}
+
+bool Game::pubblicoDavantiUfo() const {
+    // Un gruppo di pubblico (incroci, arrivo) fra 25000 e 60000 unita' davanti:
+    // durante il passaggio arrivera' a tiro del raggio.
+    const f32 giro = (f32)road_.totalLength();
+    auto davanti = [&](const std::vector<SpriteInstance>& gruppi) {
+        for (const SpriteInstance& g : gruppi) {
+            f32 z = g.worldZ - road_.playerZ;
+            if (giro > 0.0f && (z < 0.0f || z >= giro)) { z = std::fmod(z, giro); if (z < 0.0f) z += giro; }
+            if (z > 25000.0f && z < 60000.0f) return true;
+        }
+        return false;
+    };
+    return (pubblicoIncroci_ && davanti(pubblicoIncrocio_)) || davanti(folla_);
+}
+
+bool Game::cercaBersaglioUfo() {
+    // Andrea 20/12 ("che prenda gente dal pubblico e non a caso"): fra i gruppi
+    // di pubblico davanti (incroci e arrivo) il piu' vicino che resta in vista
+    // abbastanza da vedersi bene (entro ~14000 unita').
+    const f32 giro = (f32)road_.totalLength();
+    const f32 v = std::max(1.0f, passoGiocatore_ * (f32)frequenzaHz_);
+    const f32 zMin = std::max(2500.0f, v * 0.3f), zMax = std::max(zMin + 4000.0f, 14000.0f);
+    f32 migliore = 1e30f;
+    ufoBersaglio_.trovato = false;
+    auto prova = [&](const std::vector<SpriteInstance>& gruppi) {
+        for (const SpriteInstance& g : gruppi) {
+            if (!g.sprite || g.sprite->height <= 0) continue;
+            f32 z = g.worldZ - road_.playerZ;
+            if (giro > 0.0f && (z < 0.0f || z >= giro)) { z = std::fmod(z, giro); if (z < 0.0f) z += giro; }
+            if (z < zMin || z > zMax || z >= migliore) continue;
+            f32 sx, sy, proj;
+            if (!ren_.puntoATerra(g.worldX, z, sx, sy, proj) || sx < 24.0f || sx > (f32)Framebuffer::WIDTH - 24.0f) continue;
+            migliore = z;
+            ufoBersaglio_.trovato = true;
+            ufoBersaglio_.x = g.worldX;
+            ufoBersaglio_.z = g.worldZ;
+            ufoBersaglio_.alto = (f32)g.sprite->height * Renderer::SPRITE_WORLD_PX * g.scale * 0.8f;
+        }
+    };
+    if (pubblicoIncroci_) prova(pubblicoIncrocio_);
+    if (!folla_.empty() && (arrivo_ || road_.playerZ > giro - zMax - FOLLA_PRIMA)) prova(folla_);
+    return ufoBersaglio_.trovato;
+}
+
+void Game::disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 k, i32 gx, i32 gy) {
+    // Chiave ufo_rapisce (Andrea 19/12, facoltativa, spenta di serie): a meta'
+    // passaggio l'UFO accende un raggio traente e si porta su uno spettatore
+    // del bordo strada, stile cartone animato (nessuno si fa male: sale e
+    // sparisce nel disco). Solo disegno: la gara non cambia.
+    // k = avanzamento del rapimento, 0..1.
+    // Andrea 20/12: il raggio scende sulla testa del gruppo di pubblico scelto
+    // (gx, gy), non su un punto fisso.
+    const i32 cx = ux + w / 2, top = uy + h - 2, terra = std::max(top + 6, gy + 6);
+    if (k < 0.08f || k > 0.92f) return; // il raggio si accende in picchiata
+    // Raggio: trapezio a retino che schiarisce verso il verde acqua.
+    for (i32 y = top; y < terra; ++y) {
+        if (y < 0 || y >= Framebuffer::HEIGHT) continue;
+        const i32 mezza = 4 + ((y - top) * 10) / std::max(1, terra - top);
+        const i32 cy = cx + ((gx - cx) * (y - top)) / std::max(1, terra - top);
+        for (i32 x = cy - mezza; x <= cy + mezza; ++x) {
+            if (x < 0 || x >= Framebuffer::WIDTH || ((x + y + (i32)(ufoGaraS_ * 20.0f)) & 1)) continue;
+            if (!ren_.cieloVisibile(x, y)) continue; // in galleria come l'UFO
+            u32* p = fb_.data() + (size_t)y * Framebuffer::WIDTH + (size_t)x;
+            const u32 c = *p;
+            const u32 r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
+            *p = 0xFF000000u | ((r + (160 - std::min(r, 160u)) / 2) << 16) |
+                 ((g + (255 - g) / 2) << 8) | (b + (230 - std::min(b, 230u)) / 2);
+        }
+    }
+    // Spettatore (Andrea 19/12): uno del pubblico col cappellino a strisce
+    // rosso/giallo/verde che si sta fumando una canna; prima sta a terra e
+    // fuma, poi zac: il raggio lo tira su e sparisce dallo sportello.
+    static const char* TIPO[9] = {
+        ".rrr..", ".yyy..", "ggggg.", "dsss..", "dsssjf", ".ttt..", "tttt t", ".b.b..", ".b.b..",
+    };
+    const auto colore = [](char c) -> u32 {
+        switch (c) {
+            case 'r': return 0xFFE02828u; case 'y': return 0xFFFCD800u; case 'g': return 0xFF24B448u;
+            case 'd': return 0xFF2A1A10u; case 's': return 0xFF8A5A3Au; case 'j': return 0xFFF0F0F0u;
+            case 'f': return 0xFFFF6020u; case 't': return 0xFF40A050u; case 'b': return 0xFF4060E0u;
+            default: return 0u;
+        }
+    };
+    const i32 terraY = gy - 3; // esce dal gruppo
+    const f32 sale = k < 0.2f ? 0.0f : (k - 0.2f) / 0.8f;
+    const i32 py = terraY - (i32)((f32)(terraY - top) * sale);
+    const i32 px = gx + (i32)((f32)(cx - gx) * sale) - 2 + (sale > 0.0f ? ((((i32)(ufoGaraS_ / 0.12f)) & 1) ? 1 : -1) : 0);
+    if (sale == 0.0f) {
+        // Fumo che sale dalla canna (3 sbuffi a retino).
+        for (i32 i = 0; i < 3; ++i) {
+            const f32 f = std::fmod(ufoGaraS_ * 1.5f + (f32)i / 3.0f, 1.0f);
+            const i32 sx = px + 6 + (i32)(2.0f * std::sin(f * 6.0f)), sy = py + 3 - (i32)(f * 10.0f);
+            if (sx >= 0 && sx < Framebuffer::WIDTH && sy >= 0 && sy < Framebuffer::HEIGHT && ren_.cieloVisibile(sx, sy))
+                fb_.put(sx, sy, 0xFFB8B8C8u);
+        }
+    }
+    for (i32 r = 0; r < 9; ++r) {
+        const i32 y = py + r;
+        if (y <= top || y < 0 || y >= Framebuffer::HEIGHT) continue; // dentro il disco non si vede
+        for (i32 c = 0; TIPO[r][c]; ++c) {
+            const u32 col = colore(TIPO[r][c]);
+            const i32 x = px + c;
+            if (col && x >= 0 && x < Framebuffer::WIDTH && ren_.cieloVisibile(x, y)) fb_.put(x, y, col);
+        }
+    }
+}
+
+void Game::disegnaUfo() {
+    // UFO dei personaggi (spec v85c): solo in gara vera, mai una frase. Senza
+    // i fotogrammi (sprite_raw/personaggi/ufo/) non si disegna niente.
+    const gameplay::DatiUfo& u = ufoVisivo_.dati();
+    if (!u.attivo || ufoFrame_[0].width <= 0) return;
+    if (demo_ || !scenaStrada() || fasi_.attuale() != FaseId::Gara) return;
+    const i32 w = ufoFrame_[0].width;
+    const i32 xIn = Framebuffer::WIDTH, xOut = -w; // da appena fuori a destra a appena fuori a sinistra
+    i32 ux, uy;
+    if (u.fuga) {
+        // v85c: arriva uno show -> per 24 frame sale e scappa a sinistra accelerando.
+        const f32 t = u.tFugaS;
+        ux = xIn + (i32)((f32)(xOut - xIn) * u.progressoFuga0) - (i32)(UFO_FUGA_ACCEL * t * t);
+        uy = UFO_Y - (i32)(UFO_FUGA_SALITA * t);
+    } else {
+        // Andrea 20/12 ("che prenda gente dal pubblico e non a caso"): durante
+        // il passaggio l'UFO aspetta un gruppo di pubblico vero davanti
+        // (incroci, arrivo); quando lo trova rapisce, con un suo tempo.
+        // Nessun pubblico nel passaggio = passaggio normale.
+        BersaglioUfo& bu = ufoBersaglio_;
+        if (u.progresso < RAPIMENTO_CERCA_DA) bu = BersaglioUfo{}; // nuovo passaggio
+        else if (ufoRapisce_ && !bu.fatto && !bu.attivo && u.progresso < RAPIMENTO_CERCA_A && cercaBersaglioUfo()) {
+            bu.attivo = true;
+            bu.t0 = ufoGaraS_;
+        }
+        ux = xIn + (i32)((f32)(xOut - xIn) * u.progresso);
+        uy = UFO_Y + (i32)u.yOffset;
+        if (bu.attivo) {
+            const f32 k = (ufoGaraS_ - bu.t0) / RAPIMENTO_S;
+            if (k >= 1.0f) {
+                bu.attivo = false;
+                bu.fatto = true;
+            } else {
+                // Segue il gruppo a schermo finche' si vede (si avvicina e si
+                // sposta di lato); quando esce di vista il punto resta fermo.
+                // Se sparisce prima della presa, niente rapimento.
+                i32 gx, gy;
+                if (puntoBersaglioUfo(gx, gy)) { bu.presaX = gx; bu.presaY = gy; bu.preso = true; }
+                else if (!bu.preso) { bu.attivo = false; bu.fatto = true; }
+                if (bu.attivo) {
+                    // Si porta sopra il gruppo, scende in picchiata, poi riprende la rotta.
+                    const f32 sv = std::sin(3.1415926f * k);
+                    const f32 b = std::min(1.0f, 1.6f * sv);
+                    ux += (i32)((f32)(bu.presaX - w / 2 - ux) * b);
+                    uy += (i32)(UFO_PICCHIATA_PX * sv * sv + 0.5f);
+                }
+            }
+        }
+    }
+    const bool rapisce = !u.fuga && ufoBersaglio_.attivo;
+    const f32 kRapisce = rapisce ? (ufoGaraS_ - ufoBersaglio_.t0) / RAPIMENTO_S : 0.0f;
+    if (rapisce) disegnaRaggioUfo(ux, uy, w, ufoFrame_[0].height, kRapisce, ufoBersaglio_.presaX, ufoBersaglio_.presaY);
+    // 2 fotogrammi alternati ogni 8 frame a 50 Hz (0.16 s); in fuga piu' veloci,
+    // e mentre rapisce le luci lampeggiano di corsa.
+    const f32 passo = u.fuga ? 0.08f : (rapisce ? 0.05f : 0.16f);
+    const i32 k = ufoFrame_[1].width > 0 ? ((i32)(ufoGaraS_ / passo) & 1) : 0;
+    const Sprite& s = ufoFrame_[k];
+    if (s.palette.empty()) return;
+    const size_t palN = s.palette.size();
+    for (i32 y = 0; y < s.height; ++y) {
+        const i32 py = uy + y;
+        if (py < 0 || py >= Framebuffer::HEIGHT) continue;
+        const u8* src = s.pixels.data() + (size_t)y * (size_t)s.width;
+        for (i32 x = 0; x < s.width; ++x) {
+            const i32 pxx = ux + x;
+            if (src[x] == 0 || pxx < 0 || pxx >= Framebuffer::WIDTH) continue;
+            // Andrea 19/12: in galleria il cielo (e l'UFO) si vede solo dalla bocca d'uscita.
+            if (!ren_.cieloVisibile(pxx, py)) continue;
+            fb_.put(pxx, py, s.palette[(size_t)src[x] % palN]);
+        }
+    }
+    if (rapisce) {
+        // Sportello sotto il disco (Andrea 19/12): mentre rapisce si apre e
+        // dentro c'e' luce; lo sportello pende di lato.
+        const f32 k = kRapisce;
+        if (k >= 0.08f && k <= 0.92f) {
+            const i32 hx = ux + s.width / 2 - 4, hy = uy + s.height - 2;
+            fb_.fillRect(std::max(0, hx), std::max(0, hy), std::min(Framebuffer::WIDTH - 1, hx + 7),
+                         std::min(Framebuffer::HEIGHT - 1, hy + 1), 0xFFE8FFF0u);
+            for (i32 i = 0; i < 4; ++i)
+                if (hx - 1 - i >= 0 && hx - 1 - i < Framebuffer::WIDTH && hy + 1 + i < Framebuffer::HEIGHT && hy + 1 + i >= 0)
+                    fb_.put(hx - 1 - i, hy + 1 + i, 0xFF004824u);
+        }
+    }
+    ufoX_ = ux;
+    ufoDisegnato_ = true;
 }
 
 bool Game::disegnaShowPersonaggi() {
@@ -3848,7 +4360,16 @@ bool Game::disegnaShowPersonaggi() {
     } else if (sc.pose < 8 && poseGianni_[sc.pose].width > 0) {
         posa = &poseGianni_[sc.pose];
     }
-    disegnaScenaPersonaggi(ren_, fb_, sc, posa);
+    // Accanto all'auto (Andrea 18/12): il layout e' pensato con l'auto al
+    // centro (x 160); se l'auto e' spostata, personaggio e fumetto la seguono.
+    gameplay::ScenaShow vicino = sc;
+    // Gesu' resta al centro (Andrea 19/12).
+    // Giro 3: anche Gianni resta fermo nel suo angolo.
+    const i32 dx = 0;
+    vicino.persX += dx;
+    vicino.codaX += dx;
+    vicino.bollaX = std::clamp(sc.bollaX + dx, 4, std::max(4, Framebuffer::WIDTH - 4 - sc.bollaW));
+    disegnaScenaPersonaggi(ren_, fb_, vicino, posa);
     return true;
 }
 
@@ -4006,6 +4527,25 @@ f32 Game::passoFonte(i32 fonte) const {
     return k < TRAFFICO ? traffico_[k].passo : 0.0f;
 }
 
+void Game::scansaDaDietro(i32 fonte, f32 worldZ, f32 dx) {
+    // Andrea 19/12: chi e' ancora dietro la carrozzeria del giocatore (non a
+    // schermo) si sposta di lato fino a non toccare e non lo supera finche'
+    // non e' libero. Nessun effetto sul giocatore.
+    const f32 lato = dx >= 0.0f ? 1.0f : -1.0f;
+    const f32 manca = URTO_LARGHEZZA - std::abs(dx);
+    if (manca <= 0.0f) return;
+    const f32 f = std::max(0.5f, road_.carreggiate(worldZ, latoBivio_).fattore);
+    if (fonte >= 0 && fonte < RIVALI) {
+        Rivale& r = rivali_[fonte];
+        r.x += lato * manca / f;
+        r.xObiettivo = r.x;
+        r.passo = std::min(r.passo, passoGiocatore_ * (f32)frequenzaHz_);
+    } else if (fonte < 0 && -1 - fonte < TRAFFICO) {
+        Veicolo& v = traffico_[-1 - fonte];
+        v.x += lato * manca / f;
+    }
+}
+
 void Game::urto(i32 fonte, f32 dx, bool tamponamento) {
     // In griglia nessun urto (Andrea 10/11): l'auto resta ferma fino allo START.
     if (inPartenza()) return;
@@ -4061,6 +4601,7 @@ void Game::urto(i32 fonte, f32 dx, bool tamponamento) {
         }
         r.segnalinoS = std::max(r.segnalinoS, SEGNALINO_DURATA_S);
     }
+    if (!tamponamento) urtoDiFianco();
     // Troppe sportellate di fila: l'auto vola via (Andrea 06/11 sera).
     colpiMemoria_ += traffico ? 1.5f : 1.0f;
     if (colpiMemoria_ >= COLPI_INCIDENTE && player_.speed >= COLPI_V_MIN * player_.maxSpeed() && !arrivo_) {
@@ -4128,6 +4669,7 @@ void Game::segnaBotta(i32 lato) {
 
 void Game::toccaCiglio() {
     ++toccateCiglio_;
+    urtoDiFianco();
     const i32 lato = player_.x - player_.centroCorsia > 0.0f ? 1 : -1;
     segnaBotta(lato);
     if (ciglioMemoriaS_ > 0.0f && player_.speed >= ciglioCrashVelocita_ * player_.maxSpeed()) {
@@ -4382,11 +4924,18 @@ u32 Game::frameHash() const {
 // Incroci a 90 gradi (Andrea 08/11): auto che attraversano in citta'.
 // ---------------------------------------------------------------------------
 namespace {
-constexpr f32 INCROCIO_SCALA = 3.6f;        // scala degli sprite di lato (leggibili da lontano)
+constexpr f32 INCROCIO_SCALA = Game::INCROCIO_SCALA_AUTO; // 3.6: scala degli sprite di lato (leggibili da lontano)
 constexpr f32 INCROCIO_CORSIA_Z = 550.0f;   // corsie della strada perpendicolare dal centro
 constexpr f32 INCROCIO_LONTANO = 9000.0f;   // da qui le auto entrano ed escono dalla vista laterale
 constexpr f32 INCROCIO_MARGINE_S = 0.35f;   // secondi di margine sulla precedenza
 constexpr f32 INCROCIO_PRECEDENZA_MARGINE_Z = 300.0f; // 27/11: oltre la zona d'urto, prima di ripartire dalla linea
+// Andrea 19/12: i rivali vedono l'auto di traverso da questa distanza, si
+// fermano al piu' a INCROCIO_RIVALE_FERMO_Z dalla sua corsia (passo massimo =
+// distanza rimasta x INCROCIO_RIVALE_FRENA al secondo).
+constexpr f32 INCROCIO_RIVALE_VEDE_Z = 8000.0f;
+constexpr f32 INCROCIO_RIVALE_FERMO_Z = 700.0f;
+constexpr f32 INCROCIO_RIVALE_FRENA = 2.5f;
+constexpr i32 INCROCIO_RIVALI_INCIDENTE_MAX = 2;
 constexpr f32 INCROCIO_PRECEDENZA_V = 0.5f;     // 27/11: sotto meta' punta (dove l'urto e' solo botta) si aspetta il giocatore
 } // namespace
 
@@ -4524,11 +5073,40 @@ void Game::aggiornaIncroci(f32 dt) {
                 Rivale& rv = rivali_[r];
                 if ((a.rivaliColpiti >> r) & 1u) continue;
                 if (rv.tempoArrivoS >= 0.0f || rv.passoPercorso >= rv.nPercorso || rv.percorso[rv.passoPercorso] != tappaGiocatore) continue;
+                // Andrea 19/12 ("se io mi blocco per un incidente, TUTTI si
+                // fermano [...] magari 1 o 2 possono incidentare, come me, ma
+                // gli altri non ha senso che stiano ad aspettare"): chi arriva
+                // vede l'auto di traverso sulla sua traiettoria, frena e la
+                // gira di lato. Uno su tre, distratto (dado fisso per rivale e
+                // incrocio), non la vede e ci finisce contro come prima.
+                {
+                    const f32 manca = zL - rv.progressoTappa;
+                    const u32 dado = (seed_ * 2654435761u) ^ ((u32)(r + 1) * 40503u) ^ ((u32)(q + 1) * 2246822519u);
+                    const bool distratto = (dado >> 7) % 3u == 0u;
+                    const f32 ingombro = L + 0.5f * URTO_LARGHEZZA + 60.0f; // come il contatto qui sotto, con margine
+                    if (!distratto && rv.incidenteS <= 0.0f && manca > 350.0f && manca < INCROCIO_RIVALE_VEDE_Z &&
+                        std::fabs(a.x - rv.x * larghezzaZ) < ingombro) {
+                        // Gira di lato dove c'e' spazio; se non c'e', frena.
+                        const f32 w = std::max(0.5f, larghezzaZ);
+                        const f32 via = rv.x * larghezzaZ >= a.x ? 1.0f : -1.0f;
+                        f32 lato = (a.x + via * ingombro) / w;
+                        if (std::fabs(lato) > RIVALE_X_MAX) lato = (a.x - via * ingombro) / w;
+                        if (std::fabs(lato) <= RIVALE_X_MAX) rv.xObiettivo = lato;
+                        else rv.passo = std::min(rv.passo, std::max(0.0f, manca - INCROCIO_RIVALE_FERMO_Z) * INCROCIO_RIVALE_FRENA);
+                    }
+                }
                 if (std::fabs(zL - rv.progressoTappa) > 350.0f) continue;
                 if (std::fabs(a.x - rv.x * larghezzaZ) > L + 0.5f * URTO_LARGHEZZA) continue;
                 a.rivaliColpiti |= (u8)(1u << r);
                 // Preso in pieno forte: incidente (Andrea 18/11); piano: botta.
-                if (rv.passo >= RIVALE_INCIDENTE_V * punta && rv.incidenteS <= 0.0f) incidenteRivale(rv);
+                // Andrea 19/12: al massimo due rivali fermi per incidente
+                // all'incrocio nello stesso momento; gli altri prendono solo
+                // la botta e proseguono.
+                i32 giaFermi = 0;
+                for (i32 k = 0; k < RIVALI; ++k)
+                    if (rivali_[k].incidenteS > 0.0f && rivali_[k].tempoArrivoS < 0.0f) ++giaFermi;
+                if (rv.passo >= RIVALE_INCIDENTE_V * punta && rv.incidenteS <= 0.0f && giaFermi < INCROCIO_RIVALI_INCIDENTE_MAX)
+                    incidenteRivale(rv);
                 rv.passo *= 0.35f;
                 rv.segnalinoS = std::max(rv.segnalinoS, SEGNALINO_DURATA_S);
                 a.passo *= 0.5f;
@@ -4567,6 +5145,21 @@ void Game::urtoIncrocio(AutoIncrocio& a) {
     urtoEffettoS_ = urtoEffettoDurataS_;
     mixer_.suonaUrto(true);
     colpiMemoria_ += 1.5f;
+    urtoDiFianco();
+}
+
+void Game::urtoDiFianco() {
+    // V49 personaggi_fumetti (Andrea 19/12): "Gianni esce dopo una serie di
+    // urti laterali, a mo' di aiutante o consigliere". Sportellate, botte di
+    // fianco e tocchi del ciglio contano 1 e si dimenticano come colpiMemoria_;
+    // alla seconda di fila parla Gianni (una volta per serie). Il ribaltamento
+    // resta quello di sempre (COLPI_INCIDENTE, ciglio forte): se arriva,
+    // l'incidente (Gesu') ha la precedenza.
+    serieUrti_ += 1.0f;
+    if (personaggiFumetti_ && !demo_ && serieUrti_ >= URTI_CONSIGLIO && !consiglioDato_) {
+        consiglioDato_ = true;
+        showManager_.urtiLaterali();
+    }
 }
 
 void Game::aggiungiSpriteIncroci() {

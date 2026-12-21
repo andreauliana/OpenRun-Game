@@ -47,13 +47,17 @@ add_library(sglavinated_core
     src/road/camera_mobile.cpp
     src/game/pubblico_incroci.cpp
     src/game/citta_viva.cpp
+    src/game/auto_visibili.cpp
     src/game/effetti_rivali.cpp
     src/game/rivali_sfida.cpp
     src/game/scia_visibile.cpp
     src/game/guado.cpp
+    src/game/notte.cpp
+    src/game/viale.cpp
     src/render/fondi_variabili.cpp
     src/render/ponti_cinema.cpp
     src/render/uscita_ponte.cpp
+    src/render/notte.cpp
     src/render/framebuffer.h
     src/render/framebuffer.cpp
     src/render/palette.h
@@ -337,3 +341,27 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/test/prova_core_pari.cpp")
         )
     endif()
 endif()
+
+# ---------------------------------------------------------------------------
+# Target: prova_curva_pulita / prova_carattere_rivali — V49 J2: prove scritte
+# dal @developer-junior per V4 (curva_pulita) e V2 (carattere_rivali).
+# Registrazione in CMakeLists affidata al @developer (REVIEW_V49 del junior).
+# add_dependencies: i wrapper (run_tests.sh, gate_t1.sh) compilano solo
+# prova_gate, cosi' i binari ci sono anche in una build dir nuova.
+# ---------------------------------------------------------------------------
+foreach(prova_extra curva_pulita carattere_rivali)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/test/prova_${prova_extra}.cpp")
+        add_executable(prova_${prova_extra} test/prova_${prova_extra}.cpp)
+        target_include_directories(prova_${prova_extra} PRIVATE src)
+        target_link_libraries(prova_${prova_extra} PRIVATE sglavinated_core)
+        if(BUILD_TESTING)
+            add_test(NAME ${prova_extra} COMMAND prova_${prova_extra})
+            set_tests_properties(${prova_extra} PROPERTIES
+                WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+            )
+            if(TARGET prova_gate)
+                add_dependencies(prova_gate prova_${prova_extra})
+            endif()
+        endif()
+    endif()
+endforeach()

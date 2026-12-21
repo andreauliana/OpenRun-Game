@@ -73,7 +73,7 @@ if [ -e "$DEST" ] && [ ! -d "$DEST/.git" ]; then
 fi
 SRC="$DEST/OpenRun/4.7 ufficio/sglavinated_src"
 MOTORE="$SRC/motore_nuovo"
-BUILD="$MOTORE/build_pi"
+BUILD="$SRC/UFFICIO/Officina/build_pi"
 
 # 1. Pacchetti
 echo "1/5 Controllo i pacchetti necessari"
@@ -118,6 +118,9 @@ echo "    Versione: $(git -C "$DEST" log -1 --format='%h del %cd' --date=short)"
 echo
 echo "3/5 Compilo il gioco (5-15 minuti la prima volta, poi meno)"
 # Forma "cd build && cmake sorgente" e "-- -j2": vanno anche con cmake vecchi (< 3.13).
+# Dal 19/12 la build del Pi sta in UFFICIO/Officina/build_pi (Andrea): la vecchia
+# motore_nuovo/build_pi e' solo output generato, la togliamo per non lasciare doppioni.
+rm -rf "$MOTORE/build_pi" "$MOTORE/build_misura"
 mkdir -p "$BUILD" || errore "non riesco a creare $BUILD."
 (cd "$BUILD" && cmake "$MOTORE" -DCMAKE_BUILD_TYPE=Release >/dev/null) \
     || errore "cmake non e' riuscito a preparare la compilazione." \

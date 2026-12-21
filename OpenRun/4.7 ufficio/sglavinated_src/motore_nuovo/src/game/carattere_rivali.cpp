@@ -203,7 +203,11 @@ void Game::aggiornaCarattereRivaliV2(f32 dt) {
         in.profilo = carattereCR_.profilo(i);
         in.indice = i;
         in.dt = dt;
-        in.distacco = r.progresso - mio;
+        // Andrea 19/12: sulla tappa del giocatore la distanza e' quella della
+        // strada (come disegno e urti); il totale sbaglia dopo bivi diversi.
+        const bool stessaTappa = r.passoPercorso < r.nPercorso &&
+                                 r.percorso[r.passoPercorso] == indiceTappa(tappaId_);
+        in.distacco = stessaTappa ? r.progressoTappa - player_.z : r.progresso - mio;
         in.dxGiocRel = r.x - xGiocRel;
         in.x = r.x;
         in.passo = r.passo;

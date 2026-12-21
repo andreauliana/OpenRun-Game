@@ -1,36 +1,41 @@
-# STATI PROPOSTI — capo (T2 2/12, 2026-12-18, V49)
-Tappa attiva: **V49 [~]** (RICHIESTA_APERTA). Gate V49: `misura_pi` prima/dopo (p99 +0,10 ms/livello+gara), chiave spenta = `gara` IDENTICO, `ctest -j1` verde, nessuna alloc ciclo. 60 Hz. Capo non ha eseguito gate.
-Legacy 08/11, vocabolario, `drawPlayerCar`/pose/AUTO_GIOCATORE_* bloccati (D20 B). Sponsor solo Andrea.
+# STATI PROPOSTI — V49 (Turno 1 ora 0/12, 2026-12-20, @capo)
 
-## Stati checkpoint
-| CP | Stato proposto | Motivo |
-|---|---|---|
-| CP-002 MIG1 | APERTO | nessuna review indipendente/chiusura registrata |
-| CP-003 Status Officina/test | APERTO | manca review indipendente + prova/motivazione |
-| CP-004 Coerenza doc 4.7 | APERTO | nessuna review indipendente registrata |
-| CP-008 | CHIUSO (01/12) | review jr POSITIVA + gate_t1 exit 0 |
-| Nuovi CP | nessuno | V2 PARZ (numeri mancanti); nessun gate+review completo per nuovo CP |
-**0 CP chiudibili.**
+**Tappa attiva:** V49 [~] (RICHIESTA_APERTA). Base legacy 08/11 e REGOLA BLOCCATA (drawPlayerCar/pose/HUD/paletti) intoccabili. Additivo dietro chiavi config; 60 Hz. V48 [x].
 
-## Handoff verificati (evidenze)
-- Jr `REVIEW_V49.md` 18:22 (HEAD 8bc5923): J2 V1/V3/V4/V5/V6/V7/V8 POSITIVA; V2 PARZIALE (numeri per profilo non in ULTIMO_TURNO). V4 trigger provato 17:26 (`curva_pulita` OK, 0->1 suono, no ripete, si riarma; gara IDENTICA chiave on/off). Gate jr 18:12: `gate_t1.sh` exit 0 (log: 6/6 GATE PERCORSO OK, GATE GARA OK, GATE FREQUENZA 60/50 Hz OK) dopo mod `prova_gate.cpp` 17:26. J1 17:33: `run_tests.sh` exit 0, ctest 34/34 (169.84s). Limite: `prova_curva_pulita.cpp` e `prova_carattere_rivali.cpp` non registrati in CMakeLists (spetta a @developer).
-- Jr `ULTIMO_TURNO.md` 18/12 18:32: turno vuoto, attesa dev V2; git HEAD 8bc5923.
-- Dev `ULTIMO_TURNO.md` 18/12 14:18: V7 misura_pi off/on exit 0; delta p99 <=+0.10 (lv04 jitter +0.04-0.06). Carichi max 18.4ms.
-- Grafico `STATUS_GRAFICO_PER_CAPO.md` 18/12 16:46: G6 ciuffo fatto (prove_2, 6 PNG+confronto, controlla exit 0); albero/cespuglio/ciuffo fatti, resta bidone. G4 fatto 15:30. Proposte, non in GRAFICA/catalogo. Non peer review.
-- CHK auto (SCAMBIO_RECENTE 2026-12-18 17:50): gate_t1 OK (automatico, non peer review).
+## Checkpoint
+- **CP-008**: CHIUSO (01/12). **CP-002/003/004**: APERTI, non chiudibili (manca review indipendente/gate registrati nel dossier).
+- Nessun CP chiudibile ora. CHK7 auto 04:01 gate_t1 exit 0 (SCAMBIO_RECENTE, non peer). Dev gate 08:58 exit 0 + ctest 36/36 (non peer dossier).
 
-## Deleghe (ruoli 4.7 AGENTS.md)
-| Task | Responsabile | Revisore indipendente | Percorsi | Criterio completamento |
+## Stati per passo (da handoff)
+| Passo | Resp. | Stato | Prova / review | Blocco |
 |---|---|---|---|---|
-| Chiudere V2: riportare numeri 3 gare/profilo in `ULTIMO_TURNO.md`; opzionale registrare `prova_carattere_rivali.cpp`/`prova_curva_pulita.cpp` in CMakeLists | @developer | @developer-junior (J2 re-review V2) | `motore_nuovo/src/**`, `motore_nuovo/CMakeLists.txt`, `motore_nuovo/dati/**`, `UFFICIO/out/developer/` | V2 numeri 3 gare/profilo presenti; se registrati test, ctest li include; `ctest -j1` e `gate_t1.sh` exit 0; `gara` IDENTICO chiave spenta |
-| Re-review V2 quando dev consegna numeri; confermare test standalone registrati se dev li aggiunge | @developer-junior | @developer (correzione se NEG) / @capo verifica prove | `REVIEW_V49.md`, `UFFICIO/out/developer-junior/` | riga V2 POS/NEG con comando+exit code e numeri verificati |
-| G6 bidone (proposta prove_2) se utile; G4 solo se Andrea cambia PNG | @grafico | @capo verifica (non peer review) | `UFFICIO/Dipartimento Grafico/proposte_v49/**`, `GRAFICA/**` solo G4 | proposta bidone in prove_2 o conversione G4 con log; niente GRAFICA/catalogo per proposte |
-| Coord/checkpoint | @capo | — | `UFFICIO/Checkpoint Revision/**`, `UFFICIO/out/capo/STATI_PROPOSTI.md` | CP solo con gate+review indipendente+evidenza |
+| V1 pausa_menu | @developer | FATTO | J2 jr POSITIVA. | — |
+| V8 foto scene | @developer | FATTO | J2 jr POSITIVA. | — |
+| V2 carattere_rivali | @developer | FATTO | J2 jr POSITIVA (3 gare, REVIEW_V49). | — |
+| V3 tempi misura | @developer | FATTO | J2 jr POSITIVA. D21 DEFAULT A non confermato. | — |
+| V4 curva_pulita | @developer | FATTO | J2 jr POSITIVA. | — |
+| V5 guida_leggibile | @developer | FATTO | J2 jr POSITIVA. | — |
+| V6 cielo_musica | @developer | FATTO | J2 jr POSITIVA. | — |
+| V9 scenografia | — | **TOLTO** (Andrea 18/12) | — | Non rimettere. |
+| V7 resa V49 | @developer | FATTO | J2 jr POSITIVA. | — |
+| Reg. test CMake | @developer | FATTO | ctest 36/36 exit 0 (dev 20/12). Jr verifica diff POS. | CMake non committato (nota). |
+| Fix build drawRaggioUfo (HEAD 220703c) | @developer | FATTO | Dev 08:58: `cmake --build` exit 0, `gate_t1.sh` exit 0 (6/6, replay IDENTICO), `run_tests.sh` exit 0 (36/36). Jr 09:10: J1 ctest 36/36 exit 0, review fix POSITIVA (solo game.cpp:4023-4031). | game.cpp fix non committato. |
+| J1 ctest/gate | @developer-junior | FATTO (20/12) | 09:10 ctest 36/36 exit 0 (HEAD 220703c+fix). Gate dev 08:58 exit 0. | — |
+| J2 review V1-V8 | @developer-junior | FATTO | V1-V8 POSITIVE (REVIEW_V49). | — |
+| J3 core pari | @developer-junior | FATTO | core_pari PASS. | — |
+| J4 piattaforme Mac | @developer-junior | FATTO | libretro Mac exit 0. Pi: provato da GitHub. | — |
+| G6 prove grafiche 2 | @grafico | IN CORSO | 18/12 16:46 ciuffo fatto; resta bidone. Proposte in `UFFICIO/Dipartimento Grafico/proposte_v49/`. | Andrea sceglie; no sponsor/auto/personaggi. |
+| G4 conversione | @grafico | IN ATTESA | Solo se Andrea cambia PNG in `GRAFICA/`. | — |
 
-## Blocchi / decisioni (DEFAULT, si prosegue)
-- V2 PARZIALE: numeri per profilo non in ULTIMO_TURNO dev (J2 POS su codice/gara/trigger; manca solo consegna numeri).
-- `prova_curva_pulita.cpp` / `prova_carattere_rivali.cpp` non registrati in CMakeLists (nota jr 18:22); registrazione spetta a @developer.
-- V9 tolto da Andrea (18/12): non rimettere.
-- D20 B chiusa. D21 DEFAULT A / Q-WG1 DEFAULT B non confermati. §7 nessuna APERTA.
-- Pi 400 misure assenti: DEFAULT no-regressione Mac+misura_pi.
-- Domande nuove per Andrea: nessuna. | FINITO no.
+## Delega / prossimo passo (ruoli 4.7)
+- **@developer** (`UFFICIO/out/developer/`): nessun passo V49 residuo. Opzionale: committare fix game.cpp/CMakeLists se appropriato (decisione fuori capo). Nessun tocco legacy/pose/HUD.
+- **@developer-junior** (`UFFICIO/out/developer-junior/`): J1 al prossimo turno/giorno utile se ci sono cambi; nessuna correzione codice.
+- **@grafico** (`UFFICIO/out/grafico/`): G6 bidone (prova 2) se prosegue; altrimenti una riga diario e fermo. G4 solo su PNG nuovi di Andrea. Non toccare GRAFICA/sponsor/auto/personaggi.
+- **@capo**: chiudere CP solo con gate+review indipendente positiva registrata nel dossier. Nessuna chiusura ora.
+
+## Decisioni/blocchi
+- D20 B chiusa. D21 (tempo_extra_fattore) DEFAULT A e Q-WG1 DEFAULT B non confermati: proseguire con DEFAULT.
+- V9 tolto (Andrea 18/12): non rimettere scenografia.
+- Pi 400: misure assenti (DEFAULT no-regressione Mac+misura_pi). `../pi/` fuori perimetro.
+- Residuo (segnalato jr): `GRAFICA/sponsor/brinis_udine/cartellone_neon.png` cancellato non committato in git status; solo Andrea decide (GRAFICA è sua). Non toccare.
+- Nessuna domanda nuova per Andrea.

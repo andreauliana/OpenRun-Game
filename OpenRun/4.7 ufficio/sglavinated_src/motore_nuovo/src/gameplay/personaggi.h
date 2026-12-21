@@ -25,6 +25,7 @@ enum class OrigineShow : u8 {
     Periodico,    // a tempo, chi parla dipende dal livello di escalation
     Inattivita,   // 10 s senza tasti -> Gianni, una volta per pausa
     Fermo,        // V49 (Andrea 13/12): auto ferma in gara -> Gianni o Gesu', a turno
+    Urti,         // V49 (Andrea 19/12): serie di urti di fianco -> Gianni consigliere
 };
 
 // Nome in ASCII per log e test (nessuna dipendenza da <string>).
@@ -43,6 +44,7 @@ inline const char* nome(OrigineShow o) {
         case OrigineShow::Periodico:    return "periodico";
         case OrigineShow::Inattivita:   return "inattivita";
         case OrigineShow::Fermo:        return "fermo";
+        case OrigineShow::Urti:         return "urti";
         default:                        return "nessuna";
     }
 }

@@ -21,6 +21,17 @@ extern const u32 ptab[32];
 extern const u32 jtab[32];
 // Gianni — inattivita' 10 s (v87 "itab", id esclusivi).
 extern const u32 itab[4];
+// Gesu' — auto ferma (V49, Andrea 18/12: "da fermo Gianni o Gesu' chiedono
+// se e' tutto a posto", come nel primo gioco). Gianni usa itab.
+extern const u32 ftab[4];
+// V49 (19/12): frasi mai usate prima, per gli show periodici disegnati.
+extern const u32 gextra[48];
+extern const u32 jextra[21];
+// V49 (19/12): Gianni dopo il passaggio dell'UFO.
+extern const u32 utab[2];
+// V49 (19/12): Gesu' breve e saggio; Gianni consigliere dopo gli urti di fianco.
+extern const u32 jsaggio[24];
+extern const u32 atab[4];
 // Escalation Gianni L1/L2/L3 (v87 g1t/g2t/g3t, 6 per livello).
 extern const u32 g1t[6];
 extern const u32 g2t[6];
@@ -45,7 +56,7 @@ bool verificaTabelle();
 // Identita' della tabella: il selettore tiene un contatore di rotazione per ciascuna
 // (come il VAR178 della v87), cosi' ogni tabella avanza con il suo passo.
 enum class TabId : u8 {
-    Otab = 0, Xtab, Ph, J, Itab, G1, G2, G3, J1, J2, J3, Conta
+    Otab = 0, Xtab, Ph, J, Itab, G1, G2, G3, J1, J2, J3, Ftab, Gextra, Jextra, Utab, Conta
 };
 
 // Selezionatore a rotazione con divieto di ripetizione:
