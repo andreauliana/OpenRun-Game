@@ -4,18 +4,18 @@
     {"nome": "DNDR  ", "punti": 921, "data": "0000-00-00"},
     {"nome": "DNDR  ", "punti": 864, "data": "0000-00-00"},
     {"nome": "DNDR  ", "punti": 824, "data": "0000-00-00"},
+    {"nome": "DNDR", "punti": 823, "data": "0000-00-00"},
     {"nome": "ANDR  ", "punti": 818, "data": "0000-00-00"},
     {"nome": "ANDR  ", "punti": 812, "data": "0000-00-00"},
     {"nome": "IJWDP ", "punti": 759, "data": "0000-00-00"},
     {"nome": "PLAYER", "punti": 740, "data": "0000-00-00"},
     {"nome": "PLAYER", "punti": 738, "data": "0000-00-00"},
-    {"nome": "PLAYER", "punti": 729, "data": "0000-00-00"},
-    {"nome": "DNDR  ", "punti": 728, "data": "0000-00-00"}
+    {"nome": "DNDR  ", "punti": 733, "data": "0000-00-00"}
   ],
   "classifica_singola": [
     {"nome": "DNDR  ", "punti": 338, "data": "0000-00-00"},
     {"nome": "DNDR  ", "punti": 250, "data": "0000-00-00"},
-    {"nome": "DNDR", "punti": 76, "data": "0000-00-00"},
+    {"nome": "DNDR  ", "punti": 76, "data": "0000-00-00"},
     {"nome": "DNDR  ", "punti": 64, "data": "0000-00-00"},
     {"nome": "DNDR  ", "punti": 39, "data": "0000-00-00"},
     {"nome": "DNDR  ", "punti": 10, "data": "0000-00-00"}
