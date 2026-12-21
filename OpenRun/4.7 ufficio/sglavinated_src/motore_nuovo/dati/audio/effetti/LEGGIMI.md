@@ -21,3 +21,9 @@ Il gioco legge anche WAV a 16 bit, quindi va bene anche senza convertire.
   volume pareggiato, coda sfumata nell'inizio: gira in continuo senza scatti.
   Mono, 16 bit, 22050 Hz, 5 s. Volume: `STRIDIO_CAMPIONE_VOLUME` in
   `src/audio/mixer.cpp`. Senza il file il gioco usa uno stridio di sintesi.
+- `pattinata.wav`: gomme che bruciano quando le ruote pattinano (partenza e
+  ripartenza da fermi). Registrazione vera: Freesound 628044, "palenie_opon" di
+  monosfera, licenza CC0 (https://freesound.org/s/628044/). Tratto da 3 a 8 s,
+  rallentato a 0.8, acuti tagliati a 2500 Hz, in giro continuo. Mono, 16 bit,
+  22050 Hz, 5.7 s. Andrea ha scelto di usare tutti e due i suoni (21/12).
+  Senza il file, chi pattina usa `stridio.wav`.

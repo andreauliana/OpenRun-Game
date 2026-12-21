@@ -1109,6 +1109,7 @@ void Game::caricaMusica() {
     mixer_.caricaMotore(percorsoDati("motore_nuovo/dati/audio/motore/"));
     // Stridio delle gomme registrato (Andrea 21/12): senza il file resta la sintesi.
     mixer_.caricaStridio(percorsoDati("motore_nuovo/dati/audio/effetti/stridio.wav"));
+    mixer_.caricaPattinata(percorsoDati("motore_nuovo/dati/audio/effetti/pattinata.wav"));
     // Voce dello sterzo (Andrea 18/11): senza il file si gioca senza voce.
     mixer_.caricaVoceSterzo(percorsoDati("motore_nuovo/dati/audio/effetti/voce_sterzo.wav"));
     JsonReader r(leggiFileTesto(percorsoDati("motore_nuovo/dati/audio/playlist.json")));
@@ -2922,6 +2923,7 @@ void Game::update() {
         // Tutto fermo; la musica continua piano e ovattata, motore spento.
         mixer_.setOvattato(0.85f);
         mixer_.setSgommata(0.0f);
+        mixer_.setPattinata(0.0f);
         mixer_.mix(audioBuf_.data(), (i32)audioBuf_.size() / 2, -1.0f); // -1: motore in pausa (niente nuova accensione)
         if (pausaMenu_) {
             const PausaMenuAzione az = aggiornaPausaMenu(pausaMenuStato_, input_);
@@ -3613,13 +3615,20 @@ void Game::aggiornaGuida(f32 dt) {
     rpm = std::max(rpm, 800.0f); // auto ferma: il motore resta al minimo (Andrea 13/11)
     // Musica ovattata fuori strada e durante l'incidente (Andrea 07/11).
     mixer_.setOvattato(playerFlipping_ ? 1.0f : (player_.offroad ? 0.75f : 0.0f));
-    mixer_.setSgommata(playerFlipping_ ? 0.0f : std::max({derapata_, 0.8f * pattinamento_, CURVA_STRIDIO * sgommata_,
+    // Ruote che pattinano: registrazione loro (Andrea 21/12). Senza il file
+    // suonano con lo stridio della curva, come prima.
+    const bool pattinaSua = mixer_.haPattinata();
+    const f32 pattina = 0.8f * pattinamento_;
+    mixer_.setPattinata(playerFlipping_ ? 0.0f : pattina);
+    const f32 pattinaStridio = pattinaSua ? 0.0f : pattina;
+    const f32 curvaStridio = pattinaSua && pattina > 0.0f ? 0.0f : CURVA_STRIDIO * sgommata_;
+    mixer_.setSgommata(playerFlipping_ ? 0.0f : std::max({derapata_, pattinaStridio, curvaStridio,
                                                          PAREGGIO_STRIDIO * avvisoPareggio_})); // gomme che stridono in derapata
     // V49 V5 guida_leggibile (chiave config): stridio della curva solo vicino al
     // limite con sterzo a fondo (l'avviso del pareggio); derapata e pattinamento restano.
     if (guidaLeggibile_)
-        mixer_.setSgommata(stridioGuidaLeggibile(CURVA_STRIDIO * sgommata_, PAREGGIO_STRIDIO * avvisoPareggio_,
-                                                derapata_, 0.8f * pattinamento_, playerFlipping_));
+        mixer_.setSgommata(stridioGuidaLeggibile(curvaStridio, PAREGGIO_STRIDIO * avvisoPareggio_,
+                                                derapata_, pattinaStridio, playerFlipping_));
     // Voce dello sterzo (Andrea 18/11): insieme allo stridio, una volta per curva.
     voceSterzoAttesaS_ = std::max(0.0f, voceSterzoAttesaS_ - dt);
     if (sgommata_ < VOCE_STERZO_RIARMO) voceSterzoArmata_ = true;
@@ -3665,6 +3674,7 @@ void Game::aggiornaMenu(f32 dt) {
     // Menu e risultati: solo la radio (motore spento), piena.
     mixer_.setOvattato(0.0f);
     mixer_.setSgommata(0.0f);
+    mixer_.setPattinata(0.0f);
     mixer_.mix(audioBuf_.data(), (i32)audioBuf_.size() / 2, 0.0f);
 }
 
