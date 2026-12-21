@@ -151,6 +151,14 @@ bool Mixer::caricaStridio(const std::string& path) {
     return true;
 }
 
+bool Mixer::caricaPattinata(const std::string& path) {
+    Campione v;
+    if (!leggiWav(path, v.dati, v.rate) || v.rate == 0) return false;
+    pattinataCampione_ = std::move(v);
+    posPattinata_ = 0.0;
+    return true;
+}
+
 bool Mixer::aggiungiBrano(const std::string& path, const std::string& titolo) {
     FILE* f = std::fopen(path.c_str(), "rb");
     if (!f) return false;
@@ -568,6 +576,13 @@ void Mixer::mix(i16* out, i32 frames, f32 engineRpm) {
         if (urtoN_ >= 0) { const f32 u = sfxUrto(); l += u; r += u; }
         stridio_ += (stridioVoluto_ - stridio_) * aStridio;
         if (stridio_ > 0.002f) { const f32 st = sfxStridio(); l += st; r += st; }
+        pattinata_ += (pattinataVoluta_ - pattinata_) * aStridio;
+        if (pattinata_ > 0.002f && haPattinata()) {
+            const f32 pt = STRIDIO_CAMPIONE_VOLUME * pattinata_ *
+                leggiCampione(pattinataCampione_.dati, posPattinata_,
+                              (f64)pattinataCampione_.rate / (f64)sampleRate_, true);
+            l += pt; r += pt;
+        }
         if (bipN_ >= 0) { const f32 b = sfxBip(); l += b; r += b; }
         if (checkN_ >= 0) { const f32 c = sfxCheckpoint(); l += c; r += c; }
         if (sorpassoN_ >= 0) { const f32 sp = sfxSorpasso(); l += sp; r += sp; }

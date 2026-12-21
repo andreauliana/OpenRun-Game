@@ -57,6 +57,9 @@ public:
     // Stridio delle gomme in derapata (Andrea 08/11), 0..1. Sale e scende
     // in modo graduale; non tocca la musica.
     void setSgommata(f32 q) { stridioVoluto_ = q; }
+    // Ruote che pattinano in partenza (Andrea 21/12: un suono suo), 0..1.
+    void setPattinata(f32 q) { pattinataVoluta_ = q; }
+    bool haPattinata() const { return !pattinataCampione_.dati.empty(); }
     // Partenza (Andrea 08/11): bip del conto alla rovescia 3, 2, 1 (via =
     // false) e del START (via = true, piu' acuto e lungo). Onda quadra retro.
     void suonaBip(bool via) { bipN_ = 0; bipVia_ = via; }
@@ -69,6 +72,7 @@ public:
     // Voce dello sterzo (Andrea 18/11, effetto nuovo): jingle vocale 8 bit
     // (dati/audio/effetti/voce_sterzo.wav) che suona insieme allo stridio.
     // Se sta gia' suonando non riparte da capo. false = file assente: niente voce.
+    bool caricaPattinata(const std::string& path); // WAV in giro continuo
     bool caricaStridio(const std::string& path); // WAV in giro continuo, al posto della sintesi
     bool caricaVoceSterzo(const std::string& path);
     void suonaVoceSterzo() { if (!voceSterzo_.dati.empty() && posVoce_ < 0.0) posVoce_ = 0.0; }
@@ -177,6 +181,9 @@ private:
     f32 stridioVoluto_ = 0.0f, stridio_ = 0.0f;
     Campione stridioCampione_;             // registrazione in giro continuo (vuota: sintesi)
     f64 posStridio_ = 0.0;
+    f32 pattinataVoluta_ = 0.0f, pattinata_ = 0.0f;
+    Campione pattinataCampione_;           // gomme che bruciano a ruote ferme
+    f64 posPattinata_ = 0.0;
     f32 stridioBasso_[2] = {}, stridioBanda_[2] = {}; // le due risonanze della sintesi
     f32 stridioDeriva_ = 0.0f;             // il tono sale e scende a caso
     f32 stridioRumore_ = 0.0f;             // rumore filtrato (fruscio dell'asfalto)
