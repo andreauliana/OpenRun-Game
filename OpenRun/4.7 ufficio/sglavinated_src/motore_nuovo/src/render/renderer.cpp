@@ -3558,16 +3558,30 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
             if ((c0 >> 24) != 0) { ultimo = c0; break; }
         }
         if (ultimo == 0) continue;
+        // V51 U3 (21/12): parete vicina, piu' righe di schermo che texel della
+        // colonna. ty cresce con y (passoV > 0), quindi righe consecutive
+        // ricadono spesso sullo stesso texel: fra due visite dello stesso ty non
+        // viene visitato nessun altro texel, ultimo non cambia e il colore
+        // scritto e' identico. Si tiene il colore dell'ultima riga e si riscrive
+        // senza rifare lettura di palette, test di alpha e i tre prodotti di
+        // luce. Stessi pixel, stesso replay.
+        i32 tyPrec = -1;
+        u32 cPrec = 0;
         for (i32 y = ya; y <= yb; ++y) {
             i32 ty = (i32)(((f32)y + 0.5f - top) * passoV);
             ty = std::clamp(ty, 0, sp->height - 1);
             if (ty < tyTetto) continue; // cielo sopra il tetto
+            if (ty == tyPrec) {
+                fb[(size_t)y * Framebuffer::WIDTH + (size_t)x] = cPrec;
+                continue;
+            }
+            tyPrec = ty;
             const u8 idx = sp->pixels[(size_t)ty * (size_t)sp->width + (size_t)tx];
             u32 c = idx == 0 ? 0u : (palettePropria ? sp->palette[idx % nPal] : palRaw[(s.paletteBase + idx) & 255]);
             if ((c >> 24) == 0) c = ultimo; else ultimo = c;
-            fb[(size_t)y * Framebuffer::WIDTH + (size_t)x] =
-                0xFF000000u | ((((c >> 16) & 255) * luce >> 8) << 16) | ((((c >> 8) & 255) * luce >> 8) << 8) |
-                ((c & 255) * luce >> 8);
+            cPrec = 0xFF000000u | ((((c >> 16) & 255) * luce >> 8) << 16) |
+                    ((((c >> 8) & 255) * luce >> 8) << 8) | ((c & 255) * luce >> 8);
+            fb[(size_t)y * Framebuffer::WIDTH + (size_t)x] = cPrec;
         }
     }
 }
@@ -3693,25 +3707,26 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
     // limitati a riga*larghezza sprite, senza overflow), stessa divisione intera
     // troncata, stessi tx0/tx1 -> stessi texel, resa e replay IDENTICI.
     const i32 sxSwBase = sxIni * sw;
-    i32 txNext = (i32)(sxSwBase / w);
-    // V48 W2 (30/11, Pi 400): il numeratore della colonna c+1,
-    // `sxSwBase + (c+1)*sw`, si ottiene sommando `sw` al numeratore della
-    // colonna c: stessa somma intera (operandi non negativi e limitati a
-    // riga*larghezza sprite, senza overflow), stessa divisione intera
-    // troncata, stessi tx0/tx1 -> stessi texel, resa e replay IDENTICI.
-    // Evita una many i32 per colonna nel loop piu' caldo di drawSprite
-    // (fino a 320 colonne per sprite, decine di sprite/frame).
-    i32 sxSwProssimo = sxSwBase + sw;
-    // V48 W2 (05/12, Pi 400): `specchia` e' costante per tutto lo sprite ma
-    // il ramo di mirror era testato a ogni colonna. Split in due loop: nel caso
-    // comune (non specchiato) nessun branch; nel caso specchiato stesso swap.
-    // Stessi tx0/tx1/largh, stessi texel, resa e replay IDENTICI.
+    // V51 U3 (21/12): tx1 della colonna c e' (sxIni+c+1)*sw/w, divisione intera
+    // di un numeratore che cresce di sw a ogni colonna. Ogni sprite paga una
+    // divisione per colonna (fino a 320) anche se largo pochi pixel; su ARM e'
+    // la voce piu' cara del precalcolo. La divisione con resto di partenza si
+    // scompone una volta (sw = qCol*w + rCol, resto < w) e le colonne avanzano
+    // di qCol con un solo riporto quando il resto raggiunge w: stessi
+    // quozienti della divisione intera troncata (operandi non negativi, stessi
+    // limiti i32 di prima), stessi tx0/tx1 -> colCamp_ identico, texel,
+    // pixel e replay IDENTICI.
+    i32 txNext = sxSwBase / w;
+    i32 restoCol = sxSwBase - txNext * w;
+    const i32 qCol = sw / w;
+    const i32 rCol = sw - qCol * w;
     if (specchia) {
         for (i32 c = 0; c < nCol; ++c) {
             i32 tx0 = txNext;
-            i32 tx1 = (i32)(sxSwProssimo / w);
-            sxSwProssimo += sw;
-            txNext = tx1;
+            txNext += qCol;
+            restoCol += rCol;
+            if (restoCol >= w) { restoCol -= w; ++txNext; }
+            i32 tx1 = txNext;
             if (tx1 <= tx0) tx1 = tx0 + 1;
             const i32 t0 = sw - tx1;
             tx1 = sw - tx0;
@@ -3730,9 +3745,10 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
     } else {
         for (i32 c = 0; c < nCol; ++c) {
             i32 tx0 = txNext;
-            i32 tx1 = (i32)(sxSwProssimo / w);
-            sxSwProssimo += sw;
-            txNext = tx1;
+            txNext += qCol;
+            restoCol += rCol;
+            if (restoCol >= w) { restoCol -= w; ++txNext; }
+            i32 tx1 = txNext;
             if (tx1 <= tx0) tx1 = tx0 + 1;
             colCamp_[c] = { tx0, tx1, (tx0 + tx1) / 2, tx1 - tx0, tx1 - tx0 > 1 };
         }
@@ -3759,15 +3775,24 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
     // stessi ty0/ty1 -> stessi texel, resa e replay IDENTICI. Evita una
     // many i32 per riga di ogni sprite disegnato.
     i32 sySh = syIni * sh;
-    i32 tyNext = (i32)(sySh / h);
+    // V51 U3 (21/12): stessa scomposizione della divisione usata per le colonne,
+    // qui per ty(sy) = (syIni+sy)*sh/h: sh = qRiga*h + rRiga, il quoziente
+    // avanza di qRiga a ogni riga e il resto di rRiga con un solo riporto.
+    // Stessa divisione intera troncata (operandi non negativi, stessi limiti
+    // i32), stessi ty0/ty1 -> stessi texel, pixel e replay IDENTICI.
+    i32 tyNext = sySh / h;
+    i32 restoRiga = sySh - tyNext * h;
+    const i32 qRiga = sh / h;
+    const i32 rRiga = sh - qRiga * h;
     for (i32 sy = syIni; sy < syFin; ++sy, ++screenYRow, riga += Framebuffer::WIDTH,
              tuboRiga = clipTubo ? tuboRiga + Framebuffer::WIDTH : nullptr,
              tuboZRiga = clipTubo ? tuboZRiga + Framebuffer::WIDTH : nullptr) {
         // Righe sorgente coperte da questo pixel schermo: [ty0, ty1).
         const i32 ty0 = tyNext;
-        sySh += sh;
-        i32 ty1 = (i32)(sySh / h);
-        tyNext = ty1;
+        tyNext += qRiga;
+        restoRiga += rRiga;
+        if (restoRiga >= h) { restoRiga -= h; ++tyNext; }
+        i32 ty1 = tyNext;
         if (ty1 <= ty0) ty1 = ty0 + 1;
         const i32 ty = (ty0 + ty1) / 2;
         rigaTex = px + (size_t)ty * sw; // V9 ∞ lv_04_cromo: una riga sorgente per riga schermo

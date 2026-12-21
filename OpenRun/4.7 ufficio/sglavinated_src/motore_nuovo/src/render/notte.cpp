@@ -12,16 +12,11 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdio> // TEMP PROFILA (da togliere)
 #include <cstring> // V51 U3: copia u64 di due pixel adiacenti (memcpy)
 
 namespace sgl {
 
 namespace {
-
-// TEMP PROFILA (da togliere): righe per ramo e pixel dentro i coni.
-long long profRigheFast = 0, profRigheFari = 0, profRigheLamp = 0, profPxCono = 0, profPxTot = 0;
-int profChiamate = 0;
 
 inline i32 canR(u32 c) { return (i32)((c >> 16) & 0xFF); }
 inline i32 canG(u32 c) { return (i32)((c >> 8) & 0xFF); }
@@ -441,8 +436,6 @@ void Renderer::applicaNotte(const NotteFrame& n) {
             continue;
         }
         if (luceZ == 0) {
-            ++profRigheFari; // TEMP PROFILA
-            profPxTot += W; // TEMP PROFILA
             // Solo fari, senza pozze: la luce arriva solo dentro i coni. Fuori
             // dai coni la riga si scurisce a tratte; dentro, la fascia (0..3)
             // si calcola con gli stessi numeri di prima e il colore esce da una
@@ -503,9 +496,6 @@ void Renderer::applicaNotte(const NotteFrame& n) {
             i32 b1 = std::clamp((i32)std::ceil(cono[1] + conoMeta) + 1, 0, W);
             if (a0 > b0) { std::swap(a0, b0); std::swap(a1, b1); }
             if (b0 < a1) { a1 = std::max(a1, b1); b0 = b1 = a1; } // coni che si toccano
-            ++profRigheFari; // TEMP PROFILA
-            profPxCono += (a1 - a0) + (b1 - b0); // TEMP PROFILA
-            profPxTot += W; // TEMP PROFILA
             trattaNotte(0, a0);
             trattaFari(a0, a1);
             trattaNotte(a1, b0);
@@ -636,14 +626,6 @@ void Renderer::applicaNotte(const NotteFrame& n) {
                 }
             }
         }
-    }
-    // TEMP PROFILA (da togliere)
-    if (++profChiamate == 600) {
-        std::fprintf(stderr,
-                     "PROF notte (600 chiamate): righe fast %lld fari %lld lamp %lld; px cono %lld px tot %lld\n",
-                     profRigheFast, profRigheFari, profRigheLamp, profPxCono, profPxTot);
-        profRigheFast = profRigheFari = profRigheLamp = profPxCono = profPxTot = 0;
-        profChiamate = 0;
     }
 }
 

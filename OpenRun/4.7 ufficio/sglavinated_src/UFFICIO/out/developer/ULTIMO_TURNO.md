@@ -1,11 +1,11 @@
-# Ultimo turno developer - 21/12/2026 (Turno 1)
+# Ultimo turno developer - 21/12/2026 (Turno 2, 11:25)
 
-- Blocco: V51 [~], passo U3 ripetuto (una funzione per turno).
-- Profilo del turno su lv_03 (timer temporaneo, poi tolto): disegnaFondoViale 0.027 ms/frame, applicaNotte 0.192 ms/frame, resto ~0.55 ms.
-- File cambiato: motore_nuovo/src/render/notte.cpp (commit 0fb3985e): luce dei fari solo dentro i coni (intervalli fusi), cache per colore delle 4 varianti, tabella lFari per frame; stessi numeri per la fascia di luce.
-- Comando: ./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u3/finale_hash" lv_03_foglie soak - exit 0, GATE OK, replay 2x IDENTICO.
-- Pixel: prova_gate.log finale byte-identico al baseline (git diff --no-index senza output): 500/500 frameHash.
-- Comando: ./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u3/viale_gara_dopo" lv_01_neon gara - exit 0, GATE GARA OK, 4 percorsi replay IDENTICO pos 2/5/3/1.
-- Resa: misura_pi 5 s lv_03 render 0.78 ms (p99 1.30/1.31) vs 0.76/0.78 prima (p99 1.23/1.47): rumore host, nessun p99 dimostrabilmente piu' basso.
-- Prossimo: drawSprites/scenario (0.55 ms del render lv_03).
-- gate_t1.sh non eseguito; nessuna modifica a dati o GRAFICA.
+- Blocco: V51 [~], passo U3 ripetuto (una funzione per turno): drawSprite.
+- File cambiati: motore_nuovo/src/render/renderer.cpp (colCamp_ e righe senza divisioni per colonna/riga: q/resto di sw/w e sh/h avanzano con un riporto; profilazione temporanea aggiunta e rimossa).
+- Comando: ./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u3_drawsprite2" lv_03_foglie smoke - exit 0, GATE OK, replay 2x IDENTICO.
+- Pixel: prova_gate.log 500/500 righe identiche al baseline v51_u3_palazzi (grep -vxF senza differenze); avvolgimento wrapCount=2 zFinale=480548.6, inattivita maxBollaDopoIdle=1440 identici.
+- Comando: sh UFFICIO/Officina/TOOL/gate_t1.sh - exit 0, GATE T1: TUTTO OK (6/6 GATE PERCORSO OK); gara 4 percorsi replay IDENTICO pos 2/5/3/1 tempi 137.3/149.7/152.1/135.5 s.
+- Comando: sh UFFICIO/Officina/TOOL/run_tests.sh - exit 0, ctest 36/36 passati.
+- Resa: misura_pi 5 s lv_03 x2 -> render 0.77, p99 1.25/1.26 (media 1.11/1.12) vs render 0.78-0.80, p99 1.27-1.49 prima.
+- Log: UFFICIO/Officina/Test area/v51_u3_drawsprite2/ (prova_gate.log, misura_a, misura_b).
+- Prossimo: disegnaFondoViale o road (lv_03 render 0.77, obiettivo U3 <= 0.45 ms).
