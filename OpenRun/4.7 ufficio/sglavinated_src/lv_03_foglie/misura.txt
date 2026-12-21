@@ -1,0 +1,17 @@
+misura_pi — tempi per frame del nucleo (ms), primi 60 frame esclusi
+macchina: sconosciuto
+frequenza: 60 Hz, budget 16.67 ms per frame; 5 s per pista
+
+pista            update render    crt |  media    p95    p99     max | >budget | vel.  | temperatura / clock
+---------------- ------ ------ ------ | ------ ------ ------ ------- | ------- | ----- | ----------------
+lv_01_neon         0.09   0.58   0.29 |   0.97   1.25   1.49    1.62 |   0.0% |   208 |      -     
+lv_02_atomico      0.09   0.55   0.29 |   0.93   1.19   1.36    1.41 |   0.0% |   208 |      -     
+lv_03_foglie       0.09   0.86   0.29 |   1.25   1.64   1.97    2.11 |   0.0% |   208 |      -     
+lv_04_cromo        0.08   0.67   0.28 |   1.03   1.26   1.54    2.11 |   0.0% |   208 |      -     
+lv_05_spray        0.10   0.58   0.29 |   0.97   1.24   1.52    2.06 |   0.0% |   195 |      -     
+lv_06_desktop      0.08   0.54   0.28 |   0.91   1.10   1.35    1.70 |   0.0% |   208 |      -     
+gara_a_tappe       0.07   0.58   0.28 |   0.93   1.19   1.36    2.84 |   0.0% |     0 |      -     
+
+pista piu' pesante (p99): lv_03_foglie, 1.97 ms = 12% del budget
+Lettura: media e p99 sotto ~10 ms lasciano margine al runner (copia texture, CRT, vsync).
+p99 oltre il budget = scatti visibili su quella pista.

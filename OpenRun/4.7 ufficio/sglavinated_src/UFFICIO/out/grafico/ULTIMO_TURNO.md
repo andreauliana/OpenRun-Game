@@ -1,13 +1,7 @@
-# ULTIMO TURNO — @grafico (21/12/2026 09:41)
-- Blocco/passo: V51 UG2 (coerenza 6 livelli, sola lettura dati). UG1 gia' fatto 09:12; UG3 nessun PNG nuovo.
-- File cambiati:
-  - `UFFICIO/Dipartimento Grafico/TOOLS/controllo_coerenza_v51_ug2.py` (nuovo, script lettura PNG/palette)
-  - `UFFICIO/out/grafico/REVIEW_V51.md` (riscritto: aggiunto UG2 con elenco 1 riga/punto)
-  - `UFFICIO/bacheche/grafico/diario.md` (append 1 riga)
-  - `UFFICIO/bacheche/grafico/RIASSUNTO.md` (riscritto)
-  - `UFFICIO/out/grafico/ULTIMO_TURNO.md` (riscritto)
-- Comando: `python3 "UFFICIO/Dipartimento Grafico/TOOLS/controllo_coerenza_v51_ug2.py"` — exit code 0 (21/12/2026 09:41).
-- Esito: inventario/coerenza dati completato; nessun file in GRAFICA toccato. Limite: no screenshot (U6 assente, prova_gate permission denied), no verifica visiva (modello senza input immagine).
-- Finding chiave: lv01 saturi puri; lv03 deriva notte/viale vs DA; lv04 no palette.json+note/id stale; lv05 palette placeholder+file bk/og in GRAFICA+cassonetto 18 colori; lv06 palette placeholder+bk.
-- Gate: gate non eseguito (21/12/2026 09:41).
-- Licenze: nessuna risorsa esterna, zero Sega.
+# ULTIMO TURNO — @grafico (21/12/2026 15:52)
+- **Blocco e passo:** V51 [~], UG3 Conversione (PNG di Andrea).
+- **Comando:** `python3 "UFFICIO/Dipartimento Grafico/TOOLS/controlla_png_nuovi_g4.py"` -> exit 0 (205 PNG, 186 sglraw, 0 PNG dopo il raw piu' recente).
+- **Esito:** nessun PNG nuovo o modificato da convertire; nessuna conversione eseguita.
+- **File cambiati:** nessun PNG di `GRAFICA/`, nessun raw.
+- **Gate:** gate non eseguito (21/12/2026 15:52).
+- **Licenze:** materiale originale, zero risorse esterne, zero Sega.

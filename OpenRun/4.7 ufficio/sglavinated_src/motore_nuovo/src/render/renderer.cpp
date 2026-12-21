@@ -160,6 +160,7 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
     if (segs.empty()) return;
 
     projs_.clear();
+    righeStradaOk_ = false;
     roadCorr_ = &road;
     road.project(playerX, playerZ, projs_, latoBivio);
     if (projs_.empty()) return;
@@ -927,9 +928,12 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
             // calcolati a ogni riga. Calcolati qui: stessi valori quando usati,
             // stessi pixel, resa e replay IDENTICI. drawPlayerCar/pose/REGOLA
             // BLOCCATA/D20 intoccate.
-            const u32 grassNuovoTema = (misto > 0.0f) ? grassNuovoBand : 0u;
-            u32 grass = grassQui;
-            if (misto >= 1.0f) grass = grassNuovoTema;
+            // V51 U3 (21/12): grass/grassNuovoTema calcolati solo nei rami che li
+            // usano. Prima si calcolavano a ogni riga terraLaterale anche per
+            // incStrada/incMarc e per la fascia di transizione (che usa
+            // grassNuovoBand/grassQui). Dentro la transizione misto>0, quindi
+            // grassNuovoTema == grassNuovoBand (stesso valore). Stessi pixel,
+            // resa e replay IDENTICI.
             // Dentro la galleria il terreno oltre l'uscita si vede solo nella
             // bocca (Andrea 11/11: faceva una riga chiara sulle pareti).
             const i32 tx0 = terraClipX0;
@@ -992,10 +996,10 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                 // pixel, resa e replay IDENTICI. Nessuna costante di gameplay;
                 // drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
                 const u32 bayerPx[4] = {
-                    bayerCelle[0] ? grassNuovoTema : grassQui,
-                    bayerCelle[1] ? grassNuovoTema : grassQui,
-                    bayerCelle[2] ? grassNuovoTema : grassQui,
-                    bayerCelle[3] ? grassNuovoTema : grassQui};
+                    bayerCelle[0] ? grassNuovoBand : grassQui,
+                    bayerCelle[1] ? grassNuovoBand : grassQui,
+                    bayerCelle[2] ? grassNuovoBand : grassQui,
+                    bayerCelle[3] ? grassNuovoBand : grassQui};
                 // V48 W2 (02/12, Pi 400): nella fascia di cambio tema, a ramo
                 // singolo e senza clip galleria, la carreggiata [carrLx,carrRx]
                 // viene riscritta subito dopo da hline road (riga 891): il blend
@@ -1013,12 +1017,17 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
                     for (i32 x = tx0; x <= tx1; ++x)
                         riga[x] = bayerPx[x & 3];
                 }
-            } else if (carrRx >= carrLx && !clipTerraGalleria) {
-                // Prato solo ai lati della carreggiata (vedi sopra): la fascia
-                // [lx,rx] viene riscritta dalla strada nella stessa riga.
-                fb_.hline(tx0, std::min(tx1, carrLx - 1), y, grass);
-                fb_.hline(std::max(tx0, carrRx + 1), tx1, y, grass);
-            } else fb_.hline(tx0, tx1, y, grass);
+            } else {
+                // V51 U3 (21/12): prato pieno calcolato qui (misto>=1 => tema oltre,
+                // altrimenti tema corrente). Stesso valore di prima.
+                const u32 grass = (misto >= 1.0f) ? grassNuovoBand : grassQui;
+                if (carrRx >= carrLx && !clipTerraGalleria) {
+                    // Prato solo ai lati della carreggiata (vedi sopra): la fascia
+                    // [lx,rx] viene riscritta dalla strada nella stessa riga.
+                    fb_.hline(tx0, std::min(tx1, carrLx - 1), y, grass);
+                    fb_.hline(std::max(tx0, carrRx + 1), tx1, y, grass);
+                } else fb_.hline(tx0, tx1, y, grass);
+            }
         }
         // Strada allargata (fattore > 1, una sola carreggiata): rumble e strisce
         // restano della misura della strada normale.
@@ -3497,6 +3506,13 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
             }
         coloreTetto = conta[0] >= conta[1] ? cand[0] : cand[1];
     }
+    // V51 U3 (21/12): tx cresce in modo monotono lungo la parete; quando piu'
+    // colonne di schermo cadono sullo stesso texel, tyTetto e il primo colore
+    // pieno sono identici (dipendono solo da tx, non da y/top/luce). Si
+    // riusano senza riscandire la colonna della texture. Stessi pixel.
+    i32 txPrecCol = -1;
+    i32 tyTettoPrecCol = 0;
+    u32 ultimoStartPrec = 0;
     for (i32 x = xa; x <= xb; ++x) {
         const f32 t = std::clamp(((f32)x + 0.5f - xN) / dx, 0.0f, 1.0f);
         const f32 z = 1.0f / (invN + (invF - invN) * t);
@@ -3545,18 +3561,29 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
         // trasparenza conta solo sopra il tetto: dal primo texel pieno della
         // colonna in giu' un texel vuoto prende il colore pieno appena sopra.
         // Il tetto si cerca dalla cima della colonna, anche se e' fuori schermo.
-        i32 tyTetto = 0;
-        while (tyTetto < sp->height && sp->pixels[(size_t)tyTetto * (size_t)sp->width + (size_t)tx] == 0) ++tyTetto;
-        if (tyTetto >= sp->height) continue; // colonna tutta vuota
-        if (s.fiancoPiatto) tyTetto = std::max(tyTetto, tettoGronda);
-        if (tyTetto >= sp->height) continue;
-        u32 ultimo = 0;
-        for (i32 r = tyTetto; r < sp->height; ++r) { // colore di partenza: primo texel pieno
-            const u8 i0 = sp->pixels[(size_t)r * (size_t)sp->width + (size_t)tx];
-            if (i0 == 0) continue;
-            const u32 c0 = palettePropria ? sp->palette[i0 % nPal] : palRaw[(s.paletteBase + i0) & 255];
-            if ((c0 >> 24) != 0) { ultimo = c0; break; }
+        i32 tyTetto;
+        u32 ultimo;
+        if (tx == txPrecCol) {
+            tyTetto = tyTettoPrecCol;
+            ultimo = ultimoStartPrec;
+        } else {
+            tyTetto = 0;
+            while (tyTetto < sp->height && sp->pixels[(size_t)tyTetto * (size_t)sp->width + (size_t)tx] == 0) ++tyTetto;
+            if (tyTetto >= sp->height) { txPrecCol = tx; tyTettoPrecCol = tyTetto; ultimoStartPrec = 0; continue; } // colonna tutta vuota
+            if (s.fiancoPiatto) tyTetto = std::max(tyTetto, tettoGronda);
+            if (tyTetto >= sp->height) { txPrecCol = tx; tyTettoPrecCol = tyTetto; ultimoStartPrec = 0; continue; }
+            ultimo = 0;
+            for (i32 r = tyTetto; r < sp->height; ++r) { // colore di partenza: primo texel pieno
+                const u8 i0 = sp->pixels[(size_t)r * (size_t)sp->width + (size_t)tx];
+                if (i0 == 0) continue;
+                const u32 c0 = palettePropria ? sp->palette[i0 % nPal] : palRaw[(s.paletteBase + i0) & 255];
+                if ((c0 >> 24) != 0) { ultimo = c0; break; }
+            }
+            txPrecCol = tx;
+            tyTettoPrecCol = tyTetto;
+            ultimoStartPrec = ultimo;
         }
+        if (tyTetto >= sp->height) continue;
         if (ultimo == 0) continue;
         // V51 U3 (21/12): parete vicina, piu' righe di schermo che texel della
         // colonna. ty cresce con y (passoV > 0), quindi righe consecutive

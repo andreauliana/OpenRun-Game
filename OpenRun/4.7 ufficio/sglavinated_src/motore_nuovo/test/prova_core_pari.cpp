@@ -25,6 +25,7 @@
 //   livello (opzionale, V51 UJ3): es. lv_03_foglie; prova solo quel livello
 //   (SINGLE RACE) invece dei 3 scenari (gara, lv_01_neon, lv_02_atomico).
 //   Senza argomenti il comportamento e' identico a prima (ctest invariato).
+//   Esempi UJ3: ./prova_core_pari "UFFICIO/Officina/Test area/v51_uj3_core_lv03" lv_03_foglie
 // Eseguire dalla radice sglavinated_src (dati a percorsi relativi).
 // Exit code: 0 OK (tutti identici) | 1 setup/caricamento fallito |
 //            2 immagine diversa | 3 audio diverso | 4 cwd errata.
