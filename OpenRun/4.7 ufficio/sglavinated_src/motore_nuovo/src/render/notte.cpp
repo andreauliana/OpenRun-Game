@@ -124,11 +124,17 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
     constexpr f32 RACCORDO = 1300.0f;                   // raggio degli angoli della traversa
     for (i32 y = orizzonte_; y < H; ++y) {
         if (rs.z[y] < 0.0f || rs.salta[y]) continue;
-        f32 zAss = std::fmod(v.playerZ + rs.z[y], giro);
+        // V51 U3 (21/12): playerZ + z relativa e' gia' in [0, giro) quasi sempre
+        // (giro chiuso): fmod restituisce l'argomento esattamente, quindi il ramo
+        // rapido da' lo stesso zAss senza la chiamata a fmod. Fuori range si usa
+        // fmod come prima. Stesso float, stessi pixel, frameHash invariato.
+        const f32 zAssRaw = v.playerZ + rs.z[y];
+        f32 zAss = (zAssRaw >= 0.0f && zAssRaw < giro) ? zAssRaw : std::fmod(zAssRaw, giro);
         if (zAss < 0.0f) zAss += giro;
         if (zAss >= v.zFine) continue;
         if (roadCorr_ && std::fabs(roadCorr_->incrocioD(zAss)) < Road::INCROCIO_ZONA) continue;
         const f32 pu = rs.scala[y] * (W / 2.0f);
+        const f32 puMax = std::max(pu, 1e-4f); // V51 U3 (21/12): una volta per riga (stessa espressione)
         const f32 c = rs.centro[y];
         const f32 extra = roadCorr_ ? (roadCorr_->larghezzaAt(zAss) - 1.0f) * meta : 0.0f;
         const f32 bordo = -(meta + extra);
@@ -142,7 +148,7 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
             const i32 b = std::min(W - 1, (i32)std::floor(c + xb * pu));
             for (i32 x = a; x <= b; ++x) riga[x] = col;
         };
-        const f32 kerb = std::max(70.0f, 1.2f / std::max(pu, 1e-4f)); // almeno ~1 px
+        const f32 kerb = std::max(70.0f, 1.2f / puMax); // almeno ~1 px
         const f32 xSpart = bordo - v.spartitraffico * pres;
         const f32 opposta = v.opposta * pres;
         // Cordoli bassi dello spartitraffico (verso di noi e verso l'opposta).
@@ -154,7 +160,7 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
         if (v.opposta > 0.0f && pres > 0.02f) {
             const f32 xa = xSpart - opposta;
             fascia(xa, xSpart - 1.0f, asfalto);
-            const f32 linea = std::max(45.0f, 0.9f / std::max(pu, 1e-4f));
+            const f32 linea = std::max(45.0f, 0.9f / puMax);
             fascia(xSpart - 160.0f - linea, xSpart - 160.0f, RIGA);  // linea continua lato spartitraffico
             fascia(xa + 160.0f, xa + 160.0f + linea, RIGA);          // linea continua esterna
             if (std::fmod(zAss, 2400.0f) < 1100.0f && pres > 0.6f)    // tratteggio tra le corsie
@@ -192,10 +198,10 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
                 // traversa, e fra l'anello e la traversa a sinistra, un quarto
                 // di cerchio di raggio RACCORDO invece dello spigolo vivo.
                 const f32 adz = std::fabs(dz);
-                const f32 lontano = 4.0f * (meta + (f32)W / std::max(pu, 1e-4f));
+                const f32 lontano = 4.0f * (meta + (f32)W / puMax);
                 const f32 dzRiga = y > orizzonte_ && rs.z[y - 1] >= 0.0f ? std::fabs(rs.z[y] - rs.z[y - 1]) : 80.0f;
                 const f32 spess = std::max(45.0f, dzRiga * 0.6f);
-                const f32 linea = std::max(45.0f, 0.9f / std::max(pu, 1e-4f));
+                const f32 linea = std::max(45.0f, 0.9f / puMax);
                 const f32 xr = adz < ro ? xi - std::sqrt(ro * ro - dz * dz) : xi; // anello, lato sinistro
                 if (adz < TRAVERSA) {
                     fascia(-bordo - 1.0f, lontano, asfalto);
@@ -225,7 +231,7 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
                 const f32 hEst = std::sqrt(ro * ro - dz * dz);
                 // Anello: asfalto sopra spartitraffico e cordoli, fin dentro al nostro bordo.
                 fascia(xi - hEst, std::min(xi + hEst, bordo + 140.0f), asfalto);
-                const f32 linea = std::max(45.0f, 0.9f / std::max(pu, 1e-4f));
+                const f32 linea = std::max(45.0f, 0.9f / puMax);
                 // Bordo esterno dell'anello (solo fuori dalla nostra carreggiata).
                 if (xi + hEst - linea < bordo) fascia(xi + hEst - linea, std::min(xi + hEst, bordo), RIGA);
                 if (std::fabs(dz) >= TRAVERSA) fascia(xi - hEst, xi - hEst + linea, RIGA); // aperto sulla traversa
@@ -256,8 +262,8 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
         // niente cordolo giallo del tema, asfalto fino al bordo e linea bianca
         // continua; a sinistra tratteggiata dove si entra nella rotatoria.
         {
-            const f32 cordoloW = meta * 0.14f + 2.0f / std::max(pu, 1e-4f) * 0.5f; // come il rumble del motore
-            const f32 lineaB = std::max(55.0f, 0.9f / std::max(pu, 1e-4f));
+            const f32 cordoloW = meta * 0.14f + 2.0f / puMax * 0.5f; // come il rumble del motore
+            const f32 lineaB = std::max(55.0f, 0.9f / puMax);
             fascia(bordo - 1.0f, bordo + cordoloW, asfalto);
             fascia(-bordo - cordoloW, -bordo + 1.0f, asfalto);
             if (std::fabs(dz) >= TRAVERSA + RACCORDO) fascia(-bordo - 70.0f - lineaB, -bordo - 70.0f, BORDO);
@@ -320,6 +326,14 @@ void Renderer::applicaNotte(const NotteFrame& n) {
     const u32 sodio = n.coloreLampioni;
     const f32 raggioZ = 900.0f;      // lunghezza della pozza lungo la strada (unita' mondo)
     const f32 meta = Road::ROAD_HALF_WORLD;
+    // V51 U3 (21/12): colore corrente della passata per pixel (righe con la
+    // pozza del lampione): l'asfalto e' un colore solo per centinaia di pixel
+    // di fila, quindi `notte(c)` (hash + cache) si rifa' solo quando il colore
+    // cambia rispetto al pixel precedente. notte() e' pura: stesso colore ->
+    // stesso valore, stessi pixel, frameHash invariato.
+    u32 cUltimoNotte = 0;
+    u32 vUltimoNotte = 0;
+    bool notteNota = false;
     // Fari: due coni morbidi che partono dai due fanali e si aprono davanti.
     const f32 fariAlto = (f32)(n.fariBaseY - n.fariCimaY);
     // Luce dei fari per fascia piena (0..3): solo numeri del frame, non della riga.
@@ -506,7 +520,15 @@ void Renderer::applicaNotte(const NotteFrame& n) {
         const f32 invCono = 1.0f / conoMeta;
         for (i32 x = 0; x < W; ++x) {
             const u32 c = riga[x];
-            u32 v = notte(c);
+            // V51 U3 (21/12): stesso colore del pixel precedente -> stessa luce
+            // di notte (notte() e' pura), niente hash/cache per pixel. Stesso
+            // valore, stessi pixel, frameHash invariato.
+            if (!notteNota || c != cUltimoNotte) {
+                cUltimoNotte = c;
+                vUltimoNotte = notte(c);
+                notteNota = true;
+            }
+            u32 v = vUltimoNotte;
             if (luceZ > 0) {
                 const f32 a = std::fabs((f32)x - xL[0]) * invLargo, b = std::fabs((f32)x - xL[1]) * invLargo;
                 const f32 m = std::min(a, b);
