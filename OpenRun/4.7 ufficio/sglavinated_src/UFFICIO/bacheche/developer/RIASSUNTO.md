@@ -1,10 +1,11 @@
 # RIASSUNTO developer (max 12 righe)
 - Data/ora: 21/12/2026 (Turno 1).
-- Blocco V51 [~]: U1 e U2 completati; U3 in corso (primo giro su applicaNotte).
-- U3: in motore_nuovo/src/render/notte.cpp una passata sola per riga, cache letta solo al cambio di colore.
-- La variante run-length (doppia scansione della riga) misurava peggio ed e' stata scartata: non resta nel codice.
-- Pixel: soak lv_03_foglie 30000 frame x2 exit 0 GATE OK, replay 2x IDENTICO, 500/500 frameHash uguali a prima (primi 1000 frame 17/17).
-- Gara: prova_gate gara exit 0 GATE GARA OK, 4 percorsi replay IDENTICO, pos 2/5/3/1, sovrapposizioni 0/1/0/0.
-- Resa lv_03 con misura_pi 5 s: prima render 0.78-0.83 ms (p99 1.55-1.80), dopo 0.77-0.83 (p99 1.32-3.22): nessun p99 dimostrabilmente piu' basso, rumore host +/-0.1 ms.
-- U3 si ripete sul prossimo passo: disegnaFondoViale.
+- Blocco V51 [~]: U1 e U2 completati; U3 in corso.
+- U3: profilato il render di lv_03 per funzione: disegnaFondoViale 0.027 ms, applicaNotte 0.192 ms, resto ~0.55 ms.
+- applicaNotte alleggerito (commit 0fb3985e): luce dei fari solo dentro i coni, cache per colore delle 4 varianti.
+- Pixel: soak lv_03_foglie 30000 frame x2 exit 0 GATE OK replay 2x IDENTICO, log byte-identico al baseline (500/500 frameHash).
+- Gara: exit 0 GATE GARA OK, 4 percorsi replay IDENTICO, pos 2/5/3/1, tempi 137.3/149.7/152.1/135.5 s identici.
+- Resa lv_03 misura_pi 5 s: render 0.78 (p99 1.30/1.31) vs 0.76/0.78 prima (p99 1.23/1.47): rumore host, nessun p99 dimostrabilmente piu' basso.
+- Variante run-length scartata (piu' lenta): non resta nel codice.
+- U3 si ripete sul prossimo passo: drawSprites/scenario (0.55 ms del render lv_03).
 - Nessuna modifica a dati o GRAFICA; REGOLA BLOCCATA/D20 intoccati. gate_t1.sh non eseguito.

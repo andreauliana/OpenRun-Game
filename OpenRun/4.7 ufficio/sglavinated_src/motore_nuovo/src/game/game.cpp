@@ -3912,10 +3912,13 @@ void Game::render() {
     // V49 personaggi_fumetti: Gianni e Gesu' seguono l'auto sullo schermo
     // (stesso calcolo di drawPlayerCar, senza il tremolio della derapata).
     autoSchermoX_ = 160 + (i32)((player_.x - player_.centroCorsia + forzaCurva * CURVA_DERIVA_SCHERMO) * 0.035f);
+    tr1 = OrologioR::now(); // TEMP PROFILA
     ren_.drawPlayerCar(player_.speed, player_.x - player_.centroCorsia + forzaCurva * CURVA_DERIVA_SCHERMO + derivaDerapata,
                        player_.offroad && !playerFlipping_,
                        rollAngle + scodata, sollevamentoPx, frena, arrivo_ ? arrivoS_ : fumoFlipS, &danni,
                        posaGiocatore, km_ * 1000.0f, &fx);
+    pCar += trascorso(tr1); // TEMP PROFILA
+    tr1 = OrologioR::now(); // TEMP PROFILA
     if (fondiVariabili_ && fondiGuado_) // V49: spruzzi dalle ruote nel tratto allagato (game/guado.cpp)
         disegnaSpruzziGuado(player_.x - player_.centroCorsia + forzaCurva * CURVA_DERIVA_SCHERMO + derivaDerapata);
     // Paletti abbattuti (MIG1 D1, Andrea 08/11): coordinate mondo, proiettati
@@ -3959,6 +3962,7 @@ void Game::render() {
         return;
     }
     // Pannello di info (tappa 1): velocita, marcia, fuoristrada.
+    tr1 = OrologioR::now(); // TEMP PROFILA
     if (ren_.haHud()) {
         HudDati h;
         h.kmh = (i32)(player_.speed / player_.maxSpeed() * VELOCITA_MAX_KMH + 0.5f);
@@ -3991,6 +3995,7 @@ void Game::render() {
         ren_.drawHud(player_.speed / player_.maxSpeed(), player_.gear, player_.offroad);
         if (gara_) ren_.drawGara(state_.posizione, state_.concorrenti, numeroTappa_, arrivo_, clock_.frame);
     }
+    pHud += trascorso(tr1); // TEMP PROFILA
     drawMusica();
     // V49 personaggi_fumetti: lo show di Gianni o Gesu' col fumetto; quando
     // c'e' prende il posto del segnale. Chiave spenta: showDisegnato = false.
@@ -4021,6 +4026,17 @@ void Game::render() {
     // Si disegnera' solo con gli sprite veri; i gate leggono scenaShow().
     if (demo_) disegnaDemo(); // Demo dal menu (Andrea 04/12): PRESS START, non HUD
     fasi_.dissolvenza(fb_); // V47 V4: schiarita dal menu alla partenza
+    // TEMP PROFILA (da togliere)
+    pTot += trascorso(tr0);
+    if (++nProfR == 600) {
+        std::fprintf(stderr,
+                     "PROF render (600 frame): tot %.3f road %.3f viale %.3f sprites %.3f notte %.3f auto %.3f hud %.3f altro %.3f ms/frame\n",
+                     pTot / 600.0, pRoad / 600.0, pViale / 600.0, pSprites / 600.0, pNotte / 600.0,
+                     pCar / 600.0, pHud / 600.0,
+                     (pTot - pRoad - pViale - pSprites - pNotte - pCar - pHud) / 600.0);
+        pRoad = pViale = pSprites = pNotte = pCar = pHud = pTot = 0;
+        nProfR = 0;
+    }
 }
 
 void Game::aggiornaSegnale(f32 dt) {
