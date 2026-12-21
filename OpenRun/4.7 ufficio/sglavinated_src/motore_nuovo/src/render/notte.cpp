@@ -359,7 +359,19 @@ void Renderer::applicaNotte(const NotteFrame& n) {
             }
         }
         if (luceZ == 0 && fariT == 0) {
-            for (i32 x = 0; x < W; ++x) riga[x] = notte(riga[x]);
+            // Stesso colore ripetuto (asfalto, cielo, prato): la cache si legge
+            // solo quando il colore cambia, una passata sola sulla riga.
+            u32 cPrima = riga[0];
+            u32 vPrima = notte(cPrima);
+            riga[0] = vPrima;
+            for (i32 x = 1; x < W; ++x) {
+                const u32 c = riga[x];
+                if (c != cPrima) {
+                    cPrima = c;
+                    vPrima = notte(c);
+                }
+                riga[x] = vPrima;
+            }
             continue;
         }
         const f32 invCono = 1.0f / conoMeta;
