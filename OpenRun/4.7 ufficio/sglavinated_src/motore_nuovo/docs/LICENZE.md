@@ -36,6 +36,7 @@ Il file `motore_nuovo/LICENSE` (testo completo MIT) copre tutto il codice.
 | livelli/*.json | motore_nuovo/dati/livelli/ | CC-BY-4.0 (manifest) | blocco K |
 | ui/*.json + assets | GRAFICA/ui/ | CC-BY-4.0 / MIT (manifest) | blocco M |
 | asset varianti | GRAFICA/sprite, skyline, palette/ | CC0-1.0 (manifest) | blocco F |
+| stridio.wav | motore_nuovo/dati/audio/effetti/ | CC0-1.0 | registrazione vera, Freesound 71739 "Chrysler LHS tire squeal 04" di audible-edge (https://freesound.org/s/71739/), modificata il 21/12 |
 | Brani radio .bin | shots/pcmr_M.bin, pcmr_A.bin | CC-BY-4.0 (Andrea) | riferimento, sostituibili |
 
 ---

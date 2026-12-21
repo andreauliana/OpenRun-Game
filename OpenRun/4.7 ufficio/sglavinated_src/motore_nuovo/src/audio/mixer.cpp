@@ -26,7 +26,7 @@ constexpr f32 OVATTATO_FC_PIENA = 18000.0f; // Hz: filtro aperto
 constexpr f32 OVATTATO_FC_CHIUSA = 650.0f;  // Hz: tutto ovattato
 constexpr f32 OVATTATO_TEMPO_S = 0.12f;     // quanto ci mette ad aprirsi/chiudersi
 constexpr f32 STRIDIO_VOLUME = 3600.0f;     // stridio pieno: si sente sopra il motore, sotto la musica
-constexpr f32 STRIDIO_CAMPIONE_VOLUME = 0.30f; // registrazione dello stridio, stesso peso
+constexpr f32 STRIDIO_CAMPIONE_VOLUME = 0.20f; // registrazione dello stridio: sotto il motore
 constexpr f32 VOCE_STERZO_VOLUME = 0.35f;   // voce dello sterzo: picco ~10000, sopra lo stridio
 } // namespace
 

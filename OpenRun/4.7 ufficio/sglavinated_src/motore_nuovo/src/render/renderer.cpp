@@ -4425,34 +4425,7 @@ void Renderer::drawEffettiAuto(const EffettiAuto& fx, i32 cx, i32 cy, i32 w, i32
         return;
     }
 
-    // Scie di velocita' nel razzo: righe che corrono dal punto di fuga verso
-    // gli angoli bassi, ai lati dell'auto.
-    if (fx.razzo > 0.5f) {
-        const f32 a = (fx.razzo - 0.5f) * 2.0f;
-        for (u32 n = 0; n < 12; ++n) {
-            const f32 lato = (n & 1) ? 1.0f : -1.0f;
-            const f32 ang = 0.18f + 0.55f * casoFx(n * 7u + 1u);            // pendenza della riga
-            const f32 p = std::fmod(t * (1.6f + casoFx(n * 3u + 2u)) + casoFx(n), 1.0f);
-            if (casoFx(n * 11u + 5u) > a) continue;
-            const f32 l0 = 60.0f + p * 160.0f, l1 = l0 + 10.0f + p * 18.0f;
-            // V48 W2 (28/11, Turno 1): `ang` e' costante per tutta la scia (dipende
-            // solo da n), ma cos(ang)/sin(ang) venivano ricalcolati a ogni passo
-            // del ciclo `l` (fino a ~160 passi x 12 scie = ~2000 coppie di trig
-            // per frame quando il sollevamento e' attivo). Calcolati una volta per
-            // scia con gli STESSI operandi e lo STESSO ordine: stessi float, stessi
-            // x/y, stessi pixel, resa e replay IDENTICI. drawPlayerCar/pose/REGOLA
-            // BLOCCATA/D20 intoccate (nessuna costante di gameplay toccata).
-            const f32 cosAng = std::cos(ang), sinAng = std::sin(ang);
-            for (f32 l = l0; l < l1; l += 1.0f) {
-                const i32 x = 160 + (i32)(lato * l * cosAng);
-                const i32 y = 118 + (i32)(l * sinAng * 0.75f);
-                if (y < 120 || y >= Framebuffer::HEIGHT) continue;
-                if (x > cx - w / 2 - 4 && x < cx + w / 2 + 4 && y > cy - h - 4) continue;
-                if (p > 0.6f && ((x + y) & 1)) continue;
-                if ((u32)x < (u32)Framebuffer::WIDTH) fb_.data()[y * Framebuffer::WIDTH + x] = 0xFFE8F8FFu;
-            }
-        }
-    }
+    // Andrea 21/12: niente righe bianche ai lati alla punta (tolte le scie del razzo).
     // Sgommata in curva: sbuffi dalla ruota esterna (piu' grandi) e da quella
     // interna, che vengono verso lo schermo e si allargano; segni scuri a terra.
     if (fx.sgommata > 0.05f && fx.latoSgommata != 0) {
