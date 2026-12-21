@@ -64,3 +64,10 @@ OpenRun/4.7 ufficio/misure_pi400/**/misura.txt
 
 # Misure di misura_pi lanciate dalla radice di sglavinated_src (rigenerabili, Claude 13/12)
 OpenRun/4.7 ufficio/sglavinated_src/out/
+
+# Tutti i frame della misura Pi (rigenerabile, ~0,9 MB): in git solo misura.txt (Claude 21/12)
+OpenRun/4.7 ufficio/pi/misura_pi/*.csv
+
+# Archivio dei diari agenti (ciclo.sh lo riempie a ogni compattazione, ~1,6 MB): resta solo in locale.
+# Copia del 21/12 nei file di progetto: pulizia_repo_21dic/diari_archivio_e_misura_pi.zip (Claude 21/12)
+OpenRun/4.7 ufficio/sglavinated_src/UFFICIO/bacheche/*/diario_archivio.md
