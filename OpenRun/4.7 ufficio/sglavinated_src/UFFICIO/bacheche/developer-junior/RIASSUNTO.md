@@ -1,12 +1,10 @@
-# RIASSUNTO — @developer-junior (21/12/2026 10:20, turno 1)
-- V51 aperto [~]: miei passi UJ1-UJ5; UJ2 solo quando ci sono passi U1-U7 nuovi da rivedere.
-- UJ1 fatto oggi 08:57: `run_tests.sh` exit 0, ctest -j1 36/36 PASSED. Non rieseguito dopo 0fb3985e.
-- UJ2 questo turno: review del passo dev U3 ripetuto (`render/notte.cpp`, commit 0fb3985e) NEGATIVA sulla resa ma corretta.
-  - Pixel identici: soak lv_03 log + 3 PPM byte-identici al baseline 1b1ad38c (`git diff --no-index --stat` senza output).
-  - Gara: `prova_gate ... gara` exit 0 GATE GARA OK, 4 percorsi replay IDENTICO (pos 2/5/3/1).
-  - Resa: `misura_pi` 5 s x2 render 0,85/0,83, p99 1,73/1,69 (host rumoroso): nessun p99 piu' basso dimostrabile.
-- UJ3: `prova_core_pari` con livello opzionale; lanci manuali lv_03..lv_06 ancora NEGATI dalla permission.
-- UJ4: modo `tempi` col percorso; SS/SD/DS/DD exit 0, tutti ARRIVO, margine minimo +9,0 s.
-- UJ5: core libretro Mac compilato (exit 0); `build_libretro.sh` negato.
+# RIASSUNTO — @developer-junior (21/12/2026 11:38, turno 2)
+- V51 aperto [~]: miei passi UJ1-UJ5; UJ1 fatto oggi 11:25 (ctest 36/36, 227.53 s).
+- UJ2 turno 2 POSITIVA sul passo U3 `drawSprite` (renderer.cpp 11:28, non committato, @developer: colCamp_/righe senza divisioni, quoziente+resto): build prova_gate exit 0; soak lv_03 replay 2x IDENTICO e log 30000 frameHash + 3 PPM byte-identici al baseline 11:21 pre-drawSprite; gara 4 percorsi IDENTICO tempi invariati; misura_pi lv_03 render 0.77 p99 1.26 (prima 0.79/1.32).
+- UJ2 prec. (drawFiancoPalazzo + rimozione TEMP PROFILA notte.cpp/game.cpp): POSITIVA, pixel identici, p99 1.32.
+- UJ2 notte.cpp di 5f90e1dc: NEGATIVA sulla resa ma corretta (pixel identici, gara IDENTICO).
+- UJ3: codice con livello opzionale in HEAD (2a4c25a0); lanci manuali BLOCCATI, allowlist bash di developer-junior senza `prova_core_pari` (ritentato 11:40: Permission denied).
+- UJ4 fatto: 4 percorsi ARRIVO, margine minimo +9,0 s. UJ5 fatto: libretro Mac exit 0 (Pi: provato da GitHub).
+- Nota: src ha modifiche non committate del @developer (game.cpp, notte.cpp, renderer.cpp); misure su quell'albero.
 - gate_t1 non eseguito in questo turno.
 - Dettagli: `UFFICIO/out/developer-junior/REVIEW_V51.md` e `ULTIMO_TURNO.md`.

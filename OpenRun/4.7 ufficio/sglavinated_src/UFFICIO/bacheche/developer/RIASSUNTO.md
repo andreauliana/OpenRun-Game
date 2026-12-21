@@ -1,11 +1,12 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 21/12/2026 (Turno 1).
-- Blocco V51 [~]: U1 e U2 completati; U3 in corso.
-- U3: profilato il render di lv_03 per funzione: disegnaFondoViale 0.027 ms, applicaNotte 0.192 ms, resto ~0.55 ms.
-- applicaNotte alleggerito (commit 0fb3985e): luce dei fari solo dentro i coni, cache per colore delle 4 varianti.
-- Pixel: soak lv_03_foglie 30000 frame x2 exit 0 GATE OK replay 2x IDENTICO, log byte-identico al baseline (500/500 frameHash).
-- Gara: exit 0 GATE GARA OK, 4 percorsi replay IDENTICO, pos 2/5/3/1, tempi 137.3/149.7/152.1/135.5 s identici.
-- Resa lv_03 misura_pi 5 s: render 0.78 (p99 1.30/1.31) vs 0.76/0.78 prima (p99 1.23/1.47): rumore host, nessun p99 dimostrabilmente piu' basso.
-- Variante run-length scartata (piu' lenta): non resta nel codice.
-- U3 si ripete sul prossimo passo: drawSprites/scenario (0.55 ms del render lv_03).
-- Nessuna modifica a dati o GRAFICA; REGOLA BLOCCATA/D20 intoccati. gate_t1.sh non eseguito.
+- Data/ora: 21/12/2026, Turno 2 (11:25).
+- Blocco V51 [~]: U1 e U2 completati; U3 in corso (una funzione per turno).
+- Questo turno: U3 su drawSprite (render/renderer.cpp): via le divisioni per colonna/riga (q/resto avanzano con un riporto).
+- Stato git: renderer.cpp ha drawFiancoPalazzo + drawSprite non committati; HEAD 5f90e1dc.
+- Pixel: prova_gate lv_03_foglie smoke exit 0 GATE OK replay 2x IDENTICO, prova_gate.log 500/500 righe identiche al baseline v51_u3_palazzi.
+- gate_t1.sh exit 0 GATE T1 TUTTO OK (6/6 GATE PERCORSO OK); run_tests.sh exit 0 ctest 36/36.
+- gara exit 0 GATE GARA OK: 4 percorsi replay IDENTICO pos 2/5/3/1 tempi 137.3/149.7/152.1/135.5 s.
+- Resa: misura_pi 5 s lv_03 render 0.77 p99 1.25/1.26 (2 run) vs 0.78-0.80 p99 1.27-1.49 prima.
+- Log: UFFICIO/Officina/Test area/v51_u3_drawsprite2/.
+- Prossimo: disegnaFondoViale o road (lv_03 render 0.77, obiettivo U3 <= 0.45).
+- Nessuna modifica a dati o GRAFICA; REGOLA BLOCCATA/D20 intoccati.
