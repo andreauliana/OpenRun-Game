@@ -128,7 +128,7 @@
   },
   "colori": {"cielo": "#2A0E3A", "erba": "#2E8B2E", "erba_alt": "#1F6F1F", "rumble": "#FFD100"},
   "notte": {"nota": "Andrea 20/12: viale di notte come a Udine (viale Monsignor Nogara): lampioni al sodio, fari delle auto. Togliere questo blocco = il livello torna di giorno.", "lampioni_ogni": 8000, "colore_lampioni": "#FFA040", "fari": true},
-  "viale": {"nota": "Andrea 20/12 (foto di via Monsignor Nogara): doppia carreggiata, spartitraffico con alberi misti e lampioni a Y, siepi, case, rotatorie. Togliere questo blocco = paesaggio di prima.", "spartitraffico_largo": 1400, "carreggiata_opposta": 2400, "alberi_ogni": 2400, "lampioni_ogni": 8000, "rotatorie": [0.29, 0.32, 0.78]},
+  "viale": {"nota": "Andrea 20/12 (foto di via Monsignor Nogara): doppia carreggiata, spartitraffico con alberi misti e lampioni a Y, siepi, case, rotatorie. Togliere questo blocco = paesaggio di prima.", "spartitraffico_largo": 1400, "carreggiata_opposta": 2400, "alberi_ogni": 2400, "lampioni_ogni": 8000, "rotatorie": [0.29, 0.32, 0.64]},
   "tema_grafico": {
     "skyline": "scenario.lv_03_foglie.skyline",
     "oggetti_bordo_strada": [

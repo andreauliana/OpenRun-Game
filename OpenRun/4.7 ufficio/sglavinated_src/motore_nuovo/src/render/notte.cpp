@@ -139,16 +139,17 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
             const i32 b = std::min(W - 1, (i32)std::floor(c + xb * pu));
             for (i32 x = a; x <= b; ++x) riga[x] = col;
         };
-        // V51 U3 (21/12): asfalto/kerb/xSpart solo quando la fascia viale e' attiva
+        // Asfalto: lo stesso della nostra corsia su questa riga (stesse bande).
+        // Serve su ogni riga: anche fuori dal viale i bordi della strada qui
+        // sotto si ripassano con l'asfalto (Claude 21/12: calcolato solo nel
+        // viale, i bordi diventavano neri a inizio e fine tappa).
+        const i32 xc = std::clamp((i32)(c + 320.0f * pu), 0, W - 1);
+        const u32 asfalto = riga[xc];
+        // V51 U3 (21/12): kerb/xSpart solo quando la fascia viale e' attiva
         // (pres>0.02). La rotatoria richiede pres>=0.999f, quindi li trova gia' pronti.
-        // Fuori dalla fascia si saltano lettura e conti: stessi pixel.
-        u32 asfalto = 0;
         f32 kerb = 0.0f;
         f32 xSpart = bordo;
         if (pres > 0.02f) {
-            // Asfalto: lo stesso della nostra corsia su questa riga (stesse bande).
-            const i32 xc = std::clamp((i32)(c + 320.0f * pu), 0, W - 1);
-            asfalto = riga[xc];
             kerb = std::max(70.0f, 1.2f / puMax); // almeno ~1 px
             xSpart = bordo - v.spartitraffico * pres;
             // Cordoli bassi dello spartitraffico (verso di noi e verso l'opposta).
