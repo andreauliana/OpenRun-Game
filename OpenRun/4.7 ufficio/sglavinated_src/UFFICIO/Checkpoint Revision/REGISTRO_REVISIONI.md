@@ -188,3 +188,4 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-22 | — | T1@capo V51: dev U6 parz+U7 ok,jr U4b NEG (curva>14px) core_pari 6lv ID; CHK1 auto 09:04 no peer. 0CP chiudibili. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-22 | — | T1@capo V51: jr10:35 U4b POSITIVA(ON contatto0 err1px;OFF 16/29) dev10:22 conferma;U6 bloccato sandbox. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md;REVIEW_V51.md |
 | 2026-12-22 | — | T1@capo(ora1) V51: dev11:15 gate_t1 exit0 (TUTTO OK 6/6+gara ID); jr11:00 UJ2 U7 POSITIVA (p99 ok,spike host). UJ5 bloccato. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md;REVIEW_V51.md |
+| 2026-12-22 | — | T1@capo(2) V51: dev11:41 U6 parz(2/8 cielo_musica+pausa_menu exit0;manca menu_radio/fondi*/misura_pi). jr11:38 UJ5 FATTO cmake exit0. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |

@@ -291,6 +291,22 @@ target_include_directories(misura_urti PRIVATE src)
 target_link_libraries(misura_urti PRIVATE sglavinated_core)
 
 # ---------------------------------------------------------------------------
+# Target: foto_chiavi (V51 U6) — foto accesa/spenta delle chiavi che non hanno
+# un modo in prova_gate: due partite identiche (stesso seme e input), una con
+# la chiave spenta e una accesa, e salva la coppia di frame con la differenza
+# massima in UFFICIO/Officina/Test area/v51_chiavi/<chiave>/. Sorgente in
+# UFFICIO/Officina/TOOL/ (area dell'Officina). Solo foto: nessun test ctest.
+# ---------------------------------------------------------------------------
+add_executable(foto_chiavi "${CMAKE_CURRENT_SOURCE_DIR}/../UFFICIO/Officina/TOOL/foto_chiavi.cpp")
+target_include_directories(foto_chiavi PRIVATE src)
+target_link_libraries(foto_chiavi PRIVATE sglavinated_core)
+add_custom_target(foto_chiavi_esegui
+    COMMAND $<TARGET_FILE:foto_chiavi> "${CMAKE_SOURCE_DIR}/../UFFICIO/Officina/Test area/v51_chiavi"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/.."
+    COMMENT "V51 U6: foto accesa/spenta delle chiavi (6000 frame per gara + menu)"
+)
+
+# ---------------------------------------------------------------------------
 # Target: prova_gate — test automatico del gate Tappa 1 (blocco P1e/H).
 # Guida da solo 10 s e salva 3 screenshot (partenza/curva/fuori-strada) in
 # UFFICIO/Officina/Test area/ con velocita' e posizione nel log.

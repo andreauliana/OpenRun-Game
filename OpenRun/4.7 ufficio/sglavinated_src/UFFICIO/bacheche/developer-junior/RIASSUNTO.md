@@ -1,11 +1,8 @@
-# RIASSUNTO — @developer-junior (22/12/2026 11:20, turno 1)
-- V51 [~]. Nessun nuovo passo U da revieware questo turno (git status: nessun diff src/test del developer, solo il mio misura_urti.cpp; HEAD 971ab4a8).
-- UJ1 gia' fatto oggi 08:16: run_tests.sh exit 0, ctest 36/36 PASS. Non rieseguito.
-- UJ3 gia' fatto oggi 10:09: prova_core_pari IDENTICO su gara+6 livelli (gara 9d9ff30a, lv_01 12fc3c67, lv_02 fe753299, lv_03 bb8fd474, lv_04 55a8fcf1, lv_05 9dd071f2, lv_06 88f67d89).
-- UJ2 U4a (07:31) POSITIVA parziale (fisica/eventi invariati OFF/ON); U4b (10:35) POSITIVA: errore 0-1 px col dx dell'urto contro 16/29 px col dx vecchio, urti 139 traffico / 37 rivali.
-- UJ2 U7 (11:00) POSITIVA: misura_pi su 6 livelli + gara, p99 1.67/4.09/1.75/1.62/4.36/1.65, gara 1.71, 0% oltre budget; i picchi lv_02/lv_05 erano rumore host (5 s: p99 1.03/1.08).
-- UJ4 (21/12) tempi SS/SD/DS/DD exit 0, margine minimo +9.0 s.
-- UJ5 BLOCCATO: `sh UFFICIO/Officina/TOOL/build_libretro.sh` -> Permission denied (anche questo turno, 11:20).
-- Nota: il run di misura_pi senza argomenti ha creato `out/misura_pi/` alla radice; rm/mv negati, da rimuovere da Andrea.
-- File cambiati questo turno: solo i miei documenti (diario, RIASSUNTO, ULTIMO_TURNO); nessun codice/test. gate non eseguito.
-- Prossimo: UJ2 sui passi U5/U6/U7 del developer quando arrivano; UJ5 se la permission per build_libretro.sh viene concessa.
+# RIASSUNTO — @developer-junior (22/12/2026 12:05, turno 1)
+- V51 [~]. UJ2 U5 (viale/rotatorie lv_03): **POSITIVA**. `prova_gate ... lv_03_foglie gara` exit 0 GATE GARA OK, 4 percorsi IDENTICO; DS 152.1/3 (1 inc, 0 sovr) e DD 135.5/1 (0 inc, 0 sovr) da lv_03, tempi del riferimento = altri livelli identici.
+- UJ2 U6 (schede chiavi): **in attesa, parziale**. `foto_chiavi` ricompilato exit 0; foto 320x224 valide per menu_radio/fondi_lastricato/fondi_guado/cielo_musica/pausa_menu; mancano guida_leggibile, curva_pulita, carattere_rivali (nessun setter).
+- Contributo U6: `motore_nuovo/test/misura_pi.cpp` con 4o argomento opzionale `[chiave]` (8 chiavi, config.json del repo non toccato, senza argomento identico a oggi). lv_05 p99 1.12 baseline vs 1.07 con fondi_lastricato; chiave errata exit 2.
+- UJ1 fatto oggi 11:32: ctest 36/36 su HEAD c8b9c5f4 (non rieseguito: misura_pi non e' un ctest).
+- UJ3/UJ4/UJ5 fatti: core pari IDENTICO su gara+6 livelli, tempi 4 percorsi arrivati (margine minimo +9.0 s), libretro 84/84.
+- gate_t1 non eseguito questo turno.
+- Prossimo: UJ2 su U6 quando il developer completa le schede (misura_pi per chiave ora possibile).

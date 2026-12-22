@@ -3,8 +3,12 @@
 // Solo lettura: non cambia nulla del gioco, guida da sola e cronometra.
 //
 // Build : cmake --build build --target misura_pi
-// Uso   : ./motore_nuovo/build/misura_pi [cartella_out=out/misura_pi] [secondi_per_pista=60] [solo_livello]
+// Uso   : ./motore_nuovo/build/misura_pi [cartella_out=out/misura_pi] [secondi_per_pista=60] [solo_livello] [chiave]
 //         Lanciare dalla cartella sglavinated_src (dati con percorsi relativi).
+//         [chiave] (V51 U6): accende a mano una chiave di config spenta, come i modi
+//         di prova_gate: pausa_menu, curva_pulita, guida_leggibile, cielo_musica,
+//         fondi_lastricato, fondi_guado, menu_radio, jingle_radio. Senza chiave il
+//         comportamento e' identico a prima (config.json del repo mai toccato).
 //
 // Per ogni pista (6 livelli in tondo) e per la gara a tappe guida da sola
 // (gas sempre, sterzo verso il centro quando l'auto si allarga) e misura,
@@ -143,7 +147,34 @@ Pad pilota(const Game& game) {
     return pad;
 }
 
-Risultato misura(const std::string& nome, const std::string& livello, int frames, std::FILE* csv) {
+// V51 U6: chiavi di config accendibili a mano, come i modi di prova_gate.
+// Elenco unico usato sia per validare l'argomento sia per applicarlo.
+const char* const kChiaviMisurabili[] = {
+    "pausa_menu", "curva_pulita", "guida_leggibile", "cielo_musica",
+    "fondi_lastricato", "fondi_guado", "menu_radio", "jingle_radio",
+};
+
+bool chiaveValida(const std::string& chiave) {
+    for (const char* n : kChiaviMisurabili)
+        if (chiave == n) return true;
+    return false;
+}
+
+// Da chiamare DOPO init()/avviaGara(), come i gate: i setter di Game valgono
+// come le chiavi di config senza toccare il config.json del repo.
+void applicaChiave(Game& game, const std::string& chiave) {
+    if (chiave == "pausa_menu") game.impostaPausaMenu(true);
+    else if (chiave == "curva_pulita") game.impostaCurvaPulita(true);
+    else if (chiave == "guida_leggibile") game.impostaGuidaLeggibile(true);
+    else if (chiave == "cielo_musica") game.impostaCieloMusica(true);
+    else if (chiave == "fondi_lastricato") game.impostaFondiCitta(true, false);
+    else if (chiave == "fondi_guado") game.impostaFondiCitta(false, true);
+    else if (chiave == "menu_radio") game.impostaMenuV49(false, true, false);
+    else if (chiave == "jingle_radio") game.impostaMenuV49(false, false, true);
+}
+
+Risultato misura(const std::string& nome, const std::string& livello, int frames, std::FILE* csv,
+                 const std::string& chiave) {
     Risultato r;
     r.nome = nome;
     auto game = std::make_unique<Game>(20261015u); // stesso seme del runner
@@ -151,6 +182,7 @@ Risultato misura(const std::string& nome, const std::string& livello, int frames
     game->abilitaPartenza(true); // come il runner: griglia e 3-2-1 fanno parte della gara
     if (!livello.empty()) game->init(livello);
     else if (!game->avviaGara()) game->init();
+    if (!chiave.empty()) applicaChiave(*game, chiave); // V51 U6: dopo init, come i gate
 
     std::vector<u32> sbavato((size_t)Framebuffer::WIDTH * Framebuffer::HEIGHT);
     r.tempC0 = leggiTemperaturaC();
@@ -211,13 +243,22 @@ void riga(std::ostringstream& o, const Risultato& r, double budget) {
 
 int main(int argc, char** argv) {
     if (argc > 1 && argv[1][0] == '-') {
-        std::printf("uso: misura_pi [cartella_out=out/misura_pi] [secondi_per_pista=60] [solo_livello]\n"
+        std::printf("uso: misura_pi [cartella_out=out/misura_pi] [secondi_per_pista=60] [solo_livello] [chiave]\n"
+                    "  chiave (V51 U6): pausa_menu, curva_pulita, guida_leggibile, cielo_musica,\n"
+                    "                   fondi_lastricato, fondi_guado, menu_radio, jingle_radio\n"
                     "Lanciare dalla cartella sglavinated_src.\n");
         return 0;
     }
     const std::string outDir = argc > 1 ? argv[1] : "out/misura_pi";
     const int secondi = argc > 2 ? std::max(2, std::atoi(argv[2])) : 60;
     const std::string solo = argc > 3 ? argv[3] : "";
+    const std::string chiave = argc > 4 ? argv[4] : "";
+    if (!chiave.empty() && !chiaveValida(chiave)) {
+        std::printf("chiave '%s' non supportata da misura_pi.\n", chiave.c_str());
+        if (chiave == "carattere_rivali")
+            std::printf("carattere_rivali: Game non ha un setter (serve un modo in prova_gate).\n");
+        return 2;
+    }
     if (!std::filesystem::exists("motore_nuovo/dati/livelli/lv_01_neon/livello.json")) {
         std::printf("FALLITO: dati non trovati. Lanciare dalla cartella sglavinated_src.\n");
         return 4;
@@ -238,13 +279,14 @@ int main(int argc, char** argv) {
         if (solo.empty() || solo == lv) prove.push_back({lv, lv});
     if (solo.empty() || solo == "gara") prove.push_back({"gara_a_tappe", ""});
 
-    std::printf("misura_pi: %s, %d Hz (budget %.2f ms), %d s per pista\n",
-                modelloMacchina().c_str(), hz, budget, secondi);
+    std::printf("misura_pi: %s, %d Hz (budget %.2f ms), %d s per pista%s%s\n",
+                modelloMacchina().c_str(), hz, budget, secondi,
+                chiave.empty() ? "" : ", chiave accesa: ", chiave.c_str());
     std::vector<Risultato> ris;
     for (const auto& p : prove) {
         std::printf("  %s ...\n", p.first.c_str());
         std::fflush(stdout);
-        ris.push_back(misura(p.first, p.second, frames, csv));
+        ris.push_back(misura(p.first, p.second, frames, csv, chiave));
     }
     if (csv) std::fclose(csv);
 
@@ -252,8 +294,11 @@ int main(int argc, char** argv) {
     o << "misura_pi — tempi per frame del nucleo (ms), primi " << FRAME_RISCALDAMENTO << " frame esclusi\n";
     o << "macchina: " << modelloMacchina() << "\n";
     char buf[200];
-    std::snprintf(buf, sizeof buf, "frequenza: %d Hz, budget %.2f ms per frame; %d s per pista\n\n", hz, budget, secondi);
+    std::snprintf(buf, sizeof buf, "frequenza: %d Hz, budget %.2f ms per frame; %d s per pista\n", hz, budget, secondi);
     o << buf;
+    if (!chiave.empty())
+        o << "chiave accesa a mano: " << chiave << " (config.json del repo non toccato)\n";
+    o << "\n";
     o << "pista            update render    crt |  media    p95    p99     max | >budget | vel.  | temperatura / clock\n";
     o << "---------------- ------ ------ ------ | ------ ------ ------ ------- | ------- | ----- | ----------------\n";
     Risultato peggiore;

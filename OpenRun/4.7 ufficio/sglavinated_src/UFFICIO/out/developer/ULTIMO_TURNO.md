@@ -1,10 +1,14 @@
 # ULTIMO TURNO developer
-- 22/12/2026 11:23, Turno 1.
-- Blocco: V51 U6 (schede chiavi spente) / U7 (misura disponibile).
-- U6 BLOCCATO: mkdir "UFFICIO/Officina/Test area/v51_chiavi" -> permission.rejected (sandbox).
-- U6 BLOCCATO: prova_gate senza modi menu_radio/fondi_lastricato/fondi_guado; misura_pi (argc: outDir, secondi, livello) non accende una chiave; config.json del repo non si cambia (regola 6).
-- U7: HEAD 971ab4a8 invariato, nessun commit su src/ o dati/ dopo le misure di stamattina -> niente da rimisurare.
-- Comandi eseguiti: git log --oneline -8 (exit 0), mkdir -p "UFFICIO/Officina/Test area/v51_chiavi" (exit 1, permission denied).
-- File cambiati: nessun sorgente/dato; diario e questo file.
-- Gate: non eseguito questo turno.
-- D20/REGOLA BLOCCATA intoccati.
+- 22/12/2026, Turno 2 (12:13).
+- Blocco: V51 U6 (schede delle chiavi spente) - misura_pi accesa/spenta fatta per 7 chiavi su lv_05_spray.
+- pausa_menu: menu in pausa; p99 1.05 vs base 1.05/1.07; foto in Test area/v51_chiavi/pausa_menu/.
+- curva_pulita: trigger sonoro delle curve; p99 1.05 (1.34 alla prima run = rumore host); nessuna foto (0 px in 6000 frame).
+- guida_leggibile: rende leggibile testacoda/incidente; p99 1.03; nessuna foto (0 px; effetto solo nel modo guida di prova_gate).
+- cielo_musica: cielo che reagisce alla musica; p99 1.07; foto cielo_accesa/spenta.ppm.
+- fondi_lastricato / fondi_guado: fondo citta' a lastricato / a guado; p99 1.05 e 1.07; foto *_accesa/spenta.ppm (frame 361/366).
+- menu_radio: voce OPENRUN RADIO nel menu; p99 1.16; foto menu_radio_accesa/spenta.ppm.
+- carattere_rivali: senza scheda, Game non ha un setter (serve un modo in prova_gate); jingle_radio escluso (Andrea 18/12).
+- Comandi: ./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_chiavi/_base" 5 lv_05_spray exit 0, ripetuto exit 0, e le 7 chiavi (es. .../pausa_menu/misura_accesa" 5 lv_05_spray pausa_menu) exit 0.
+- Gate: gate non eseguito questo turno (l'ultimo, 22/12 11:52, era TUTTO OK con gara IDENTICO sui 4 percorsi).
+- U7: HEAD c8b9c5f4 invariato, nessun commit src/ o dati/ -> niente da rimisurare.
+- File cambiati: output misura in Test area/v51_chiavi/, diario, RIASSUNTO, questo file. D20/REGOLA BLOCCATA intoccati.
