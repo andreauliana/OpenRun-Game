@@ -1,11 +1,11 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 22/12/2026, Turno 1 (07:25).
-- Blocco V51 [~]: U1-U3 chiusi; U4 in corso (urti invisibili in curva).
-- Questo turno: U4a `urti_leggibili` (chiave config, default off). In `game.cpp` testacoda, toccaCiglio (primo e secondo tocco) e schianto di centrifuga: con chiave on niente `suonaUrto` e niente scossa `urtoEffettoS_` (ribalta usa `silenziaRibalta_` consumato). Rallentamento, rimbalzo, memoria ciglio, incidente restano uguali; urti reali (traffico/rivali/cartelloni/incroci/paletti) invariati.
-- File: `motore_nuovo/src/game/game.cpp`, `motore_nuovo/src/game/game.h`, `motore_nuovo/dati/config.json` (chiave `urti_leggibili: false`).
-- Build: `cmake --build UFFICIO/Officina/build --target prova_gate -j4` exit 0.
-- Prove (chiave off, repo): `prova_gate .../v51_u4a lv_03_foglie smoke` exit 0 GATE OK replay IDENTICO; `prova_gate .../v51_u4a_gara lv_03_foglie gara` exit 0 GATE GARA OK (SS 137.3/2 SD 149.7/5 DS 152.1/3 DD 135.5/1, replay IDENTICO 4 percorsi).
+- Data/ora: 22/12/2026, Turno 1 (08:43).
+- Blocco V51 [~]: U1-U3 chiusi; U4a/U4b fatti (chiavi off); U5 fatto (prova rotatorie/viale lv_03).
+- U5: 5 gare passanti per lv_03 (gara DS/DD + tempi DS pulito/medio/disordinato) tutte arrivo, replay IDENTICO, nessun crash. Gara: DS 152.1s pos 3 inc 1 sovr 0; DD 135.5s pos 1 inc 0 sovr 0. Tempi DS tappa2 lv_03: pulito margine +16.6s 1 inc, medio +17.0s 1 inc, disordinato +14.1s 3 inc.
+- Smoke lv_03: GATE OK replay IDENTICO, ms/frame medio 0.977 max 3.572 (fr0), offroad frame 156.
+- Nessun errore chiaro trovato in viale.cpp da correggere (no crash/salto/ripetizione incidente osservata dai gate; isola collisione player gia' gestita in aggiornaViale). Limite: prova headless, no ispezione visiva screenshot in questo turno.
+- File codice: nessuna modifica. Prove in `UFFICIO/Officina/Test area/v51_u5/`.
+- Comandi: `cmake --build UFFICIO/Officina/build --target prova_gate -j4` exit 0; `prova_gate .../v51_u5 lv_03_foglie gara` exit 0; `prova_gate .../v51_u5 lv_01_neon tempi DS` exit 0; `prova_gate .../v51_u5 lv_03_foglie smoke` exit 0.
 - gate_t1.sh non eseguito. CTest non eseguito questo turno.
-- Fine U4a: cambio solo audio/scossa visiva (nessuna fisica) => tempi/posizioni gara invariati a chiave off (verificato); chiave on da provare con copia dati (non fatta qui per vincolo config repo).
-- Prossimo: U4b `urti_a_schermo` (contatto a schermo in curva, file nuovo `game/urti_schermo.cpp`), poi U5.
-- Nessuna modifica a GRAFICA; D20/REGOLA BLOCCATA intoccati.
+- Prossimo: U6 (schede chiavi spente per Andrea), poi U7 sempre. Chiavi urti restano spente nel repo.
+- D20/REGOLA BLOCCATA intoccati; nessuna modifica a GRAFICA/config dati.

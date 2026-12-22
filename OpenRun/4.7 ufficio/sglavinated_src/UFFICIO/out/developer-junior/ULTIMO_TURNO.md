@@ -1,12 +1,14 @@
-# ULTIMO_TURNO @developer-junior (max 15 righe)
-- Data/ora: 22/12/2026 07:31 — Blocco V51, passi UJ1 + UJ2(U4a).
-- UJ1: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 — ctest 36/36 PASS (219.78s), 0 rossi (albero dirty con U4a dev).
-- UJ2 U4a `urti_leggibili` (dev: game.cpp/game.h/config.json): review POSITIVA. Codice conforme (no suonaUrto/no shake su ciglio/centrifuga/testacoda quando on; silenziaRibalta_; fisica invariata; default off).
-- Prova dedicata: `cmake --build UFFICIO/Officina/build --target misura_urti -j4` exit 0.
-- `./UFFICIO/Officina/build/misura_urti 10 0 0` (OFF) exit 0 — baseline: ciglio dritto 2, ciglio curva 38, ciglio+inc curva 45, testacoda curva 36, incrocio 5/57+inc, rivale 25/5, traffico 16/37.
-- `./UFFICIO/Officina/build/misura_urti 10 0 1` (ON) exit 0 — conteggi identici (spazi/errori identici) => nessun cambio fisica/eventi.
-- gara IDENTICO chiave off: confermato da ctest gate_gara PASS e da report dev (smoke+gara lv_03 replay IDENTICO).
-- prova_core_pari 6 livelli: non eseguito (U4b non pronto; da fare dopo U4a+U4b). misura_pi: non eseguita (cambio solo audio/shake).
-- File cambiati da me: `motore_nuovo/test/misura_urti.cpp` (arg4 opzionale urti_leggibili on/off, default OFF = comportamento invariato).
-- File review: `UFFICIO/out/developer-junior/REVIEW_V51.md` (riscritto).
-- gate non eseguito.
+# ULTIMO TURNO — @developer-junior (22/12/2026 08:48)
+- Blocco: V51 UJ2 re-review U4a/U4b (focus U4b dopo fix dev) + verifica core_pari 6 livelli.
+- Passo: ricompilato misura_urti; eseguito baseline OFF/OFF e ON/ON; eseguito prova_core_pari gara+6 livelli a chiave off.
+- File cambiati da me: nessuno nel codice/test (solo report bacheca/out).
+- Comando: `cmake --build UFFICIO/Officina/build --target misura_urti` -> exit 0.
+- Comando: `./UFFICIO/Officina/build/misura_urti 10` (OFF/OFF) -> exit 0, baseline invariata (rivale curva 25px err, traffico curva 31px err, senza contatto 2/2).
+- Comando: `./UFFICIO/Officina/build/misura_urti 10 0 1 1` (ON/ON) -> exit 0, senza contatto 0 ma errore curva rivale 17px / traffico 31px (>14) => U4b NEGATIVA.
+- Comando: `cmake --build UFFICIO/Officina/build --target prova_core_pari` -> exit 0.
+- Comando: `UFFICIO/Officina/build/prova_core_pari "UFFICIO/Officina/Test area/v51_uj2_core_gara"` -> exit 0, gara+lv_01+lv_02 IDENTICI.
+- Comando: `UFFICIO/Officina/build/prova_core_pari "UFFICIO/Officina/Test area/v51_uj2_core_lv03" lv_03_foglie` -> exit 0 IDENTICO.
+- Comando: `UFFICIO/Officina/build/prova_core_pari "UFFICIO/Officina/Test area/v51_uj2_core_lv04" lv_04_cromo` -> exit 0 IDENTICO.
+- Comando: `UFFICIO/Officina/build/prova_core_pari "UFFICIO/Officina/Test area/v51_uj2_core_lv05" lv_05_spray` -> exit 0 IDENTICO.
+- Comando: `UFFICIO/Officina/build/prova_core_pari "UFFICIO/Officina/Test area/v51_uj2_core_lv06" lv_06_desktop` -> exit 0 IDENTICO.
+- Esito: U4b ancora NEGATIVA (errore curva >14px). Chiave off nessuna regressione (core_pari 6 livelli IDENTICI). gate non eseguito.

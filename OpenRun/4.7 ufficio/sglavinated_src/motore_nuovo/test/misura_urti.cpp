@@ -13,9 +13,10 @@
 //   errore     pixel fra dove l'altra auto e' disegnata e dove l'urto la crede
 // Solo misura: nessun test ctest collegato, il gioco non cambia.
 //
-// Uso (dalla radice sglavinated_src): misura_urti [gare] [dettaglio]
+// Uso (dalla radice sglavinated_src): misura_urti [gare] [dettaglio] [urti_leggibili] [urti_a_schermo]
 //   gare       numero di semi, ognuno sui 4 percorsi (default 10 = 40 gare)
 //   dettaglio  1 = una riga per urto, oltre al riepilogo
+//   urti_leggibili / urti_a_schermo  1 = chiave V51 U4a/U4b accesa (default 0)
 // Exit code: 0 misura fatta | 1 gara non avviata (cwd errata o dati mancanti).
 #include <algorithm>
 #include <array>
@@ -120,11 +121,14 @@ std::map<i32, Posizione> fotografa(const Game& g) {
     return m;
 }
 
-bool correGara(u32 seme, const char* scelte, bool dettaglio, bool urtiLeggibili, std::map<std::string, Conto>& conti) {
+bool correGara(u32 seme, const char* scelte, bool dettaglio, bool urtiLeggibili, bool urtiASchermo,
+               std::map<std::string, Conto>& conti) {
     Game g(seme);
     caricaAuto(g);
-    g.impostaUrtiLeggibili(urtiLeggibili); // V51 U4a: prova chiave on/off
     if (!g.avviaGara()) return false;
+    // Dopo avviaGara(): init() rilegge config.json e azzererebbe le chiavi.
+    g.impostaUrtiLeggibili(urtiLeggibili); // V51 U4a: prova chiave on/off
+    g.impostaUrtiASchermo(urtiASchermo);   // V51 U4b: prova chiave on/off
     i32 urti = 0, cigli = 0, nScelta = 0, tappa = 1;
     bool ribaltata = false, cartellone = false;
     f32 testacoda = 0.0f;
@@ -198,14 +202,16 @@ int main(int argc, char** argv) {
     const i32 semi = argc > 1 ? std::max(1, std::atoi(argv[1])) : 10;
     const bool dettaglio = argc > 2 && std::atoi(argv[2]) != 0;
     const bool urtiLeggibili = argc > 3 && std::atoi(argv[3]) != 0; // V51 U4a: 1=chiave on
+    const bool urtiASchermo = argc > 4 && std::atoi(argv[4]) != 0;  // V51 U4b: 1=chiave on
     std::map<std::string, Conto> conti;
     for (i32 s = 1; s <= semi; ++s)
         for (const char* scelte : {"SS", "SD", "DS", "DD"})
-            if (!correGara((u32)s, scelte, dettaglio, urtiLeggibili, conti)) {
+            if (!correGara((u32)s, scelte, dettaglio, urtiLeggibili, urtiASchermo, conti)) {
                 std::printf("misura_urti: FALLITO, gara non avviata (lanciare dalla radice sglavinated_src)\n");
                 return 1;
             }
-    std::printf("\nmisura_urti: %d gare (urti_leggibili=%s)\n", semi * 4, urtiLeggibili ? "ON" : "OFF");
+    std::printf("\nmisura_urti: %d gare (urti_leggibili=%s, urti_a_schermo=%s)\n", semi * 4,
+                urtiLeggibili ? "ON" : "OFF", urtiASchermo ? "ON" : "OFF");
     std::printf("%-34s %6s %14s %14s %14s\n", "tipo", "urti", "senza contatto", "spazio med px", "errore med px");
     for (const auto& [nome, c] : conti) {
         if (c.spazi.empty()) std::printf("%-34s %6d %14s %14s %14s\n", nome.c_str(), c.n, "-", "-", "-");

@@ -1,11 +1,13 @@
-# ULTIMO_TURNO developer (max 15 righe)
-- Data/ora: 22/12/2026 07:25 — Blocco V51, passo U4a (urti_leggibili).
-- Scopo: ciglio/centrifuga/testacoda non sembrano urto con auto (niente suonaUrto, niente scossa urtoEffettoS_) dietro chiave nuova `urti_leggibili` (default off).
-- File cambiati: `motore_nuovo/src/game/game.cpp`, `motore_nuovo/src/game/game.h`, `motore_nuovo/dati/config.json`.
-- Comando: `cmake --build UFFICIO/Officina/build --target prova_gate -j4` — exit 0.
-- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u4a" lv_03_foglie smoke` — exit 0, GATE OK, replay IDENTICO.
-- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u4a_gara" lv_03_foglie gara` — exit 0, GATE GARA OK (SS 137.3/2 SD 149.7/5 DS 152.1/3 DD 135.5/1, replay IDENTICO).
-- gate_t1.sh: non eseguito.
-- CTest: non eseguito.
-- misura_pi: non eseguita.
-- Note: chiave off nel repo; cambio solo audio/visual shake (fisica invariata). Chiave on non provata in questo turno (richiede copia dati). Prossimo: U4b.
+# ULTIMO TURNO — developer
+- Data/ora: 22/12/2026 08:43
+- Blocco/passo: V51 U5 — rotatorie/viale lv_03 con rivali e traffico (prova, nessuna correzione codice).
+- File cambiati: nessun file codice/dati. Aggiornati solo file di turno: `UFFICIO/bacheche/developer/diario.md`, `UFFICIO/bacheche/developer/RIASSUNTO.md`, `UFFICIO/out/developer/ULTIMO_TURNO.md`, `UFFICIO/Officina/STATUS_OFFICINA.md`.
+- Comandi (exit code):
+  - `cmake --build UFFICIO/Officina/build --target prova_gate -j4` -> exit 0
+  - `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u5" lv_03_foglie gara` -> exit 0 (GATE GARA OK, 4 percorsi IDENTICO)
+  - `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u5" lv_01_neon tempi DS` -> exit 0 (MISURA TEMPI OK)
+  - `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u5" lv_03_foglie smoke` -> exit 0 (GATE OK)
+- Numeri U5 (gare passanti per lv_03): DS 152.1s pos 3/8 inc 1 sovr 0 replay IDENTICO; DD 135.5s pos 1/8 inc 0 sovr 0 replay IDENTICO. Tempi DS (3 gare): pulito lv_03 tappa2 margine +16.6s durata 42.8s 1 inc ARRIVO; medio +17.0s 42.5s 1 inc ARRIVO; disordinato +14.1s 41.9s 3 inc ARRIVO.
+- Frame lv_03 smoke: ms/frame medio 0.977 max 3.572 (frame 0) replay 2x IDENTICO; avvolgimento IDENTICO; inattivita IDENTICO.
+- Esito: nessun crash/blocco/replay non identico. Nessun errore chiaro in `game/viale.cpp` da correggere dai gate (isola player gestita da `aggiornaViale()`; prove headless, no ispezione visiva).
+- gate_t1.sh non eseguito. CTest non eseguito questo turno.

@@ -438,6 +438,7 @@ public:
     void impostaCurvaPulita(bool c) { curvaPulita_ = c; } // V49 V4: chiave accesa senza toccare config.json
     void impostaGuidaLeggibile(bool c) { guidaLeggibile_ = c; } // V49 V5: come la chiave
     void impostaUrtiLeggibili(bool c) { urtiLeggibili_ = c; } // V51 U4a: come la chiave
+    void impostaUrtiASchermo(bool c) { urtiASchermo_ = c; }   // V51 U4b: come la chiave
     void impostaCieloMusica(bool c) { cieloMusica_ = c; ren_.impostaCieloMusica(c); } // V49 V6: come la chiave
     // Andrea 20/12 (video OutRun "finto 3D"): come le chiavi di config.
     void impostaPalazziProfondi(bool c) { palazziProfondi_ = c; ren_.impostaPalazziProfondi(c); }
@@ -575,6 +576,7 @@ private:
     void spawnTraffic();
     bool collisioneOggettiVicini() const;
     bool collisioneRivaleVicino() const;   // RIV: contatto con un avversario (bump, non ribaltamento)
+    f32 dxUrtoSchermo(const SpriteInstance& s) const; // V51 U4b: dx corretto a schermo/proj
     bool collisioneCartelloneVicino() const; // RIV: contatto con un cartellone bordo strada (nessun ribaltamento)
 
     // Blocco R2: logica separata per fase di guida e fase di menu.
@@ -727,6 +729,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // V51 U4a urti_leggibili (chiave config, spenta di serie): ciglio,
     // centrifuga e testacoda non suonano come urto con un'auto e non scuotono.
     bool urtiLeggibili_ = false;
+    bool urtiASchermo_ = false;
     bool silenziaRibalta_ = false;
     // V49 V6 cielo_musica (chiave config, spenta di serie): finestre e fascia
     // di cielo che seguono la musica. Solo disegno: la guida non cambia.
