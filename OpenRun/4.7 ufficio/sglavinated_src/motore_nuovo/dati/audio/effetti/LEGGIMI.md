@@ -13,3 +13,17 @@ Per sostituirlo con un'altra voce, stesso nome, convertita cosi':
     ffmpeg -i originale.wav -af "areverse,silenceremove=start_periods=1:start_threshold=-60dB,areverse,silenceremove=start_periods=1:start_threshold=-60dB,lowpass=f=5000" -ar 11025 -ac 1 -c:a pcm_u8 voce_sterzo.wav
 
 Il gioco legge anche WAV a 16 bit, quindi va bene anche senza convertire.
+
+- `stridio.wav`: stridio delle gomme (Andrea 21/12: quello di prima era troppo
+  alto e finto). Registrazione vera di un'auto: Freesound 71739, "Chrysler LHS
+  tire squeal 04" di audible-edge, licenza CC0 (https://freesound.org/s/71739/).
+  Tratto da 10.6 a 13.9 s, rallentato a 0.6 (tono da circa 940 a 565 Hz), acuti tagliati a 2200 Hz,
+  volume pareggiato, coda sfumata nell'inizio: gira in continuo senza scatti.
+  Mono, 16 bit, 22050 Hz, 5 s. Volume: `STRIDIO_CAMPIONE_VOLUME` in
+  `src/audio/mixer.cpp`. Senza il file il gioco usa uno stridio di sintesi.
+- `pattinata.wav`: gomme che bruciano quando le ruote pattinano (partenza e
+  ripartenza da fermi). Registrazione vera: Freesound 628044, "palenie_opon" di
+  monosfera, licenza CC0 (https://freesound.org/s/628044/). Tratto da 3 a 8 s,
+  rallentato a 0.8, acuti tagliati a 2500 Hz, in giro continuo. Mono, 16 bit,
+  22050 Hz, 5.7 s. Andrea ha scelto di usare tutti e due i suoni (21/12).
+  Senza il file, chi pattina usa `stridio.wav`.
