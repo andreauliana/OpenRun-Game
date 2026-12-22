@@ -1,8 +1,11 @@
-# RIASSUNTO — @developer-junior (22/12/2026 08:48, turno 3)
-- V51 [~]. UJ1 oggi 08:16: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0, ctest 36/36 PASS (201.59s). Non rieseguito questo turno.
-- UJ2 U4a `urti_leggibili` (07:31) POSITIVA parziale: fisica/eventi invariati OFF/ON, gara IDENTICO.
-- UJ2 U4b `urti_a_schermo` re-review (08:48, dopo fix dev urti_schermo.cpp): **NEGATIVA**. OFF/OFF baseline invariata. ON/ON (`misura_urti 10 0 1 1`): senza contatto 0 ma errore curva rivale 17 px / traffico 31 px (>14). Criterio U4b non soddisfatto.
-- Chiave off/default: `prova_core_pari` gara+6 livelli IDENTICI (exit 0): gara 9d9ff30a, lv_01 12fc3c67, lv_02 fe753299, lv_03 bb8fd474, lv_04 55a8fcf1, lv_05 9dd071f2, lv_06 88f67d89.
-- File cambiati da me questo turno: nessuno (solo review/report). Precedenti miei: `motore_nuovo/test/misura_urti.cpp`.
-- UJ4 (21/12): margine min +9.0s. UJ5: build libretro Mac exit 0.
-- gate_t1.sh / misura_pi non eseguiti. Prossimo: rivalutare U4b dopo nuova correzione @developer.
+# RIASSUNTO — @developer-junior (22/12/2026 11:20, turno 1)
+- V51 [~]. Nessun nuovo passo U da revieware questo turno (git status: nessun diff src/test del developer, solo il mio misura_urti.cpp; HEAD 971ab4a8).
+- UJ1 gia' fatto oggi 08:16: run_tests.sh exit 0, ctest 36/36 PASS. Non rieseguito.
+- UJ3 gia' fatto oggi 10:09: prova_core_pari IDENTICO su gara+6 livelli (gara 9d9ff30a, lv_01 12fc3c67, lv_02 fe753299, lv_03 bb8fd474, lv_04 55a8fcf1, lv_05 9dd071f2, lv_06 88f67d89).
+- UJ2 U4a (07:31) POSITIVA parziale (fisica/eventi invariati OFF/ON); U4b (10:35) POSITIVA: errore 0-1 px col dx dell'urto contro 16/29 px col dx vecchio, urti 139 traffico / 37 rivali.
+- UJ2 U7 (11:00) POSITIVA: misura_pi su 6 livelli + gara, p99 1.67/4.09/1.75/1.62/4.36/1.65, gara 1.71, 0% oltre budget; i picchi lv_02/lv_05 erano rumore host (5 s: p99 1.03/1.08).
+- UJ4 (21/12) tempi SS/SD/DS/DD exit 0, margine minimo +9.0 s.
+- UJ5 BLOCCATO: `sh UFFICIO/Officina/TOOL/build_libretro.sh` -> Permission denied (anche questo turno, 11:20).
+- Nota: il run di misura_pi senza argomenti ha creato `out/misura_pi/` alla radice; rm/mv negati, da rimuovere da Andrea.
+- File cambiati questo turno: solo i miei documenti (diario, RIASSUNTO, ULTIMO_TURNO); nessun codice/test. gate non eseguito.
+- Prossimo: UJ2 sui passi U5/U6/U7 del developer quando arrivano; UJ5 se la permission per build_libretro.sh viene concessa.

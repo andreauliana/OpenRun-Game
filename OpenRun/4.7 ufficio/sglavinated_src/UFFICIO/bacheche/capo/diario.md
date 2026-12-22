@@ -35,3 +35,5 @@
 2026-12-20 T1@capo: dev 09:30 ULTIMO_TURNO nuovo ma nessun passo/gate/cambio stato (solo build ok, no gate). jr/gf/CHK invariati. 0 CP chiudibili. Mi fermo.
 2026-12-20 T1@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev 09:38 solo gate e0, jr 09:10 J1+review POS, gf 18/12 G6). V49 [~], 0 CP chiudibili. Mi fermo.
 2026-12-22 T1(0/12)@capo: V51[~] dev09:11 U6 parz+U7 ok,jr08:48 U4b NEG/6lv core_pari ID; CHK1 auto09:04 no peer. 0CP. Aggiorno stati/deleghe.
+2026-12-22 T1(0/12)@capo: V51[~] cambio stato: jr10:35 UJ2 U4b POSITIVA (ON contatto0 err0-1px; OFF 16/29px; urti 139/37). dev10:22 conferma. U6 bloccato sandbox. 0CP. Aggiornati STATI/STATO/REGISTRO/RIASSUNTO.
+2026-12-22 T1(1/12)@capo: nuovi handoff dev11:15 gate_t1 exit0 (TUTTO OK) + jr11:00 UJ2 U7 POSITIVA (spike host). U6/UJ5 bloccati. 0CP. Aggiornati STATI/STATO/REGISTRO/RIASSUNTO.

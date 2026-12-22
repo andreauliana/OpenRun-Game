@@ -1,11 +1,8 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 22/12/2026, Turno 2 (09:11).
-- Blocco V51 [~]: U1-U5 chiusi (turni precedenti); U6 parziale, U7 fatto questo turno.
-- U6 fatto: cielo_musica (coppia foto stesso frame, 320 px sopra orizzonte 0 sotto, simulazione IDENTICA), pausa_menu (2 foto, gate OK), curva_pulita (gate OK), guida_leggibile (numeri 6 livelli), carattere_rivali (gate OK); gara chiave spenta IDENTICO (SS 137.3/2 SD 149.7/5 DS 152.1/3 DD 135.5/1).
-- U6 BLOCCATO per: misura_pi accesa/spenta per chiave e foto menu_radio/fondi_lastricato/fondi_guado. Sandbox nega mkdir/cp/ln/edit sulla copia dati; misura_pi non accende chiavi senza config.json del repo (regola 6 del blocco).
-- U7: misura_pi 5 s tutti i livelli + gara, 0% frame oltre budget; p99 1.31/0.99/1.35/1.27/1.48/0.99, gara 1.23. Riferimento Linux piu' basso (macchina diversa); vs macOS 21/12 lv_03 1.35 < 1.51 = nessun regresso.
-- File codice: nessuna modifica. Prove in `UFFICIO/Officina/Test area/v51_chiavi/` e `v51_u7_turno2/`.
-- Comandi: `prova_gate` modi cielo/pausa/curva_pulita/guida/carattere/gara exit 0; `misura_pi <out> 5` exit 0.
-- gate_t1.sh non eseguito. CTest non eseguito questo turno.
-- Prossimo: completare U6 quando permessi o macchina permettono la copia dati, poi U7 a ogni commit.
-- D20/REGOLA BLOCCATA intoccati; nessuna modifica a GRAFICA/config dati.
+- Data/ora: 22/12/2026, Turno 1 (11:23).
+- Blocco V51 [~]: U1-U5 e U7 fatti; U6 BLOCCATO (foto e misura per chiave).
+- U6 BLOCCATO: mkdir in "Test area" negato dal sandbox (permission.rejected); prova_gate non ha modi per menu_radio/fondi_lastricato/fondi_guado; misura_pi accetta solo outDir/secondi/livello, non una chiave; config.json del repo non si tocca (regola 6).
+- U7: HEAD 971ab4a8 invariato, nessun commit su src/ o dati/ -> niente da rimisurare.
+- U4b chiuso (review junior POSITIVA: senza contatto 0, errore 0-1 px, urti traffico 139 / rivali 37).
+- Gate: non eseguito questo turno.
+- File codice/dati: nessuna modifica. D20/REGOLA BLOCCATA intoccati; GRAFICA e config non toccati.

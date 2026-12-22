@@ -186,3 +186,5 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-20 | — | T1@capo V49: dev gate_t1 03:58 e0; jr 03:49 nessun passo nuovo; CHK7 auto 04:01 gate_t1 OK non peer. Nessun cambio stato. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-20 | — | T1@capo V49: dev08:58 fix build drawRaggioUfo HEAD220703c gate_t1 e0 ctest36/36 e0; jr09:10 J1 ctest36/36 e0 review fix POS. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-22 | — | T1@capo V51: dev U6 parz+U7 ok,jr U4b NEG (curva>14px) core_pari 6lv ID; CHK1 auto 09:04 no peer. 0CP chiudibili. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-22 | — | T1@capo V51: jr10:35 U4b POSITIVA(ON contatto0 err1px;OFF 16/29) dev10:22 conferma;U6 bloccato sandbox. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md;REVIEW_V51.md |
+| 2026-12-22 | — | T1@capo(ora1) V51: dev11:15 gate_t1 exit0 (TUTTO OK 6/6+gara ID); jr11:00 UJ2 U7 POSITIVA (p99 ok,spike host). UJ5 bloccato. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md;REVIEW_V51.md |

@@ -11,6 +11,11 @@
 //   spazio     pixel vuoti fra le due carrozzerie (positivo = si sbatte senza
 //              che le auto si tocchino a schermo; negativo = si toccano)
 //   errore     pixel fra dove l'altra auto e' disegnata e dove l'urto la crede
+//              (con urti_a_schermo acceso si usa il dx che l'urto usa davvero,
+//              Game::dxUrtoSchermo; spento = worldX - player.x, come oggi)
+//   errore vecchio  la stessa distanza misurata col dx di prima (worldX - player.x),
+//              stampata sempre accanto: mostra in un solo giro quanto pesava il
+//              modello vecchio e quanto pesa quello nuovo
 // Solo misura: nessun test ctest collegato, il gioco non cambia.
 //
 // Uso (dalla radice sglavinated_src): misura_urti [gare] [dettaglio] [urti_leggibili] [urti_a_schermo]
@@ -52,12 +57,12 @@ constexpr f32 CURVA_MIN = 0.2f;      // da qui un urto conta come "in curva"
 constexpr f32 AUTO_LARGA_PX = 46.0f; // carrozzeria del giocatore a schermo
 
 struct Posizione { // un'auto nel fotogramma prima dell'urto
-    f32 schermoX = 0.0f, larghezza = 0.0f, dx = 0.0f, dz = 0.0f, pxPerUnita = 0.0f;
+    f32 schermoX = 0.0f, larghezza = 0.0f, dx = 0.0f, dxVecchio = 0.0f, dz = 0.0f, pxPerUnita = 0.0f;
 };
 
 struct Conto {
     i32 n = 0, vuoti = 0;
-    std::vector<f32> spazi, errori;
+    std::vector<f32> spazi, errori, erroriVecchio;
 };
 
 void caricaAuto(Game& g) {
@@ -99,7 +104,8 @@ void guida(Game& g, i32 frame, u32 seme, const char* scelte, i32 nScelta) {
 }
 
 // Dove si vedono le auto vicine: stessa proiezione di Renderer::drawSprites.
-std::map<i32, Posizione> fotografa(const Game& g) {
+// dx = quello che l'urto usa: a chiave accesa il dx corretto a schermo, spenta il worldX-player.x.
+std::map<i32, Posizione> fotografa(const Game& g, bool urtiASchermo) {
     std::map<i32, Posizione> m;
     const auto& projs = g.ren_.projs_;
     for (size_t k = 0; k < g.sprites_.size() && k < g.spritesFonte_.size(); ++k) {
@@ -112,7 +118,8 @@ std::map<i32, Posizione> fotografa(const Game& g) {
             q.pxPerUnita = Road::DEPTH / dz * (f32)Framebuffer::WIDTH * 0.5f;
             q.schermoX = p.screenX + q.pxPerUnita * s.worldX;
             q.larghezza = (f32)s.sprite->width * q.pxPerUnita * Renderer::SPRITE_WORLD_PX * s.scale;
-            q.dx = s.worldX - g.player_.x;
+            q.dx = urtiASchermo ? g.dxUrtoSchermo(s) : (s.worldX - g.player_.x);
+            q.dxVecchio = s.worldX - g.player_.x;
             q.dz = dz;
             m[g.spritesFonte_[k]] = q;
             break;
@@ -135,7 +142,7 @@ bool correGara(u32 seme, const char* scelte, bool dettaglio, bool urtiLeggibili,
     for (i32 f = 0; f < 60 * 400 && !g.state().arrivo && !g.state().tempoScaduto; ++f) {
         if (g.state().tappa != tappa) { tappa = g.state().tappa; ++nScelta; }
         g.render();
-        const std::map<i32, Posizione> prima = fotografa(g);
+        const std::map<i32, Posizione> prima = fotografa(g, urtiASchermo);
         const f32 autoX = (f32)g.autoSchermoX_;
         guida(g, f, seme, scelte, nScelta);
         g.update();
@@ -171,19 +178,23 @@ bool correGara(u32 seme, const char* scelte, bool dettaglio, bool urtiLeggibili,
         const f32 curva = g.road_.curvaAt(g.player_.z);
         Conto& c = conti[tipo + (std::abs(curva) >= CURVA_MIN ? " in curva" : " dritto")];
         ++c.n;
-        f32 spazio = 0.0f, errore = 0.0f;
+        f32 spazio = 0.0f, errore = 0.0f, erroreVecchio = 0.0f;
         if (altra) {
             const f32 distanza = altra->schermoX - autoX;
             spazio = std::abs(distanza) - 0.5f * (AUTO_LARGA_PX + altra->larghezza);
             errore = std::abs(distanza - altra->dx * altra->pxPerUnita);
+            erroreVecchio = std::abs(distanza - altra->dxVecchio * altra->pxPerUnita);
             c.spazi.push_back(spazio);
             c.errori.push_back(errore);
+            c.erroriVecchio.push_back(erroreVecchio);
             if (spazio > 0.0f) ++c.vuoti;
         }
         if (dettaglio) {
             std::printf("URTO seme %u %s f%d %s %s curva %.2f x %.0f", seme, scelte, f, g.tappaId_.c_str(), tipo.c_str(),
                         curva, g.player_.x - g.player_.centroCorsia);
-            if (altra) std::printf(" dz %.0f dx %.0f spazio %.0f px errore %.0f px", altra->dz, altra->dx, spazio, errore);
+            if (altra)
+                std::printf(" dz %.0f dx %.0f spazio %.0f px errore %.0f px errore vecchio %.0f px", altra->dz,
+                            altra->dx, spazio, errore, erroreVecchio);
             std::printf("\n");
         }
     }
@@ -212,10 +223,14 @@ int main(int argc, char** argv) {
             }
     std::printf("\nmisura_urti: %d gare (urti_leggibili=%s, urti_a_schermo=%s)\n", semi * 4,
                 urtiLeggibili ? "ON" : "OFF", urtiASchermo ? "ON" : "OFF");
-    std::printf("%-34s %6s %14s %14s %14s\n", "tipo", "urti", "senza contatto", "spazio med px", "errore med px");
+    std::printf("%-34s %6s %14s %14s %14s %14s\n", "tipo", "urti", "senza contatto", "spazio med px", "errore med px",
+                "err vecchio px");
     for (const auto& [nome, c] : conti) {
-        if (c.spazi.empty()) std::printf("%-34s %6d %14s %14s %14s\n", nome.c_str(), c.n, "-", "-", "-");
-        else std::printf("%-34s %6d %14d %14.0f %14.0f\n", nome.c_str(), c.n, c.vuoti, mediana(c.spazi), mediana(c.errori));
+        if (c.spazi.empty())
+            std::printf("%-34s %6d %14s %14s %14s %14s\n", nome.c_str(), c.n, "-", "-", "-", "-");
+        else
+            std::printf("%-34s %6d %14d %14.0f %14.0f %14.0f\n", nome.c_str(), c.n, c.vuoti, mediana(c.spazi),
+                        mediana(c.errori), mediana(c.erroriVecchio));
     }
     return 0;
 }

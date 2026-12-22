@@ -1,14 +1,8 @@
-# ULTIMO TURNO — @developer-junior (22/12/2026 08:48)
-- Blocco: V51 UJ2 re-review U4a/U4b (focus U4b dopo fix dev) + verifica core_pari 6 livelli.
-- Passo: ricompilato misura_urti; eseguito baseline OFF/OFF e ON/ON; eseguito prova_core_pari gara+6 livelli a chiave off.
-- File cambiati da me: nessuno nel codice/test (solo report bacheca/out).
-- Comando: `cmake --build UFFICIO/Officina/build --target misura_urti` -> exit 0.
-- Comando: `./UFFICIO/Officina/build/misura_urti 10` (OFF/OFF) -> exit 0, baseline invariata (rivale curva 25px err, traffico curva 31px err, senza contatto 2/2).
-- Comando: `./UFFICIO/Officina/build/misura_urti 10 0 1 1` (ON/ON) -> exit 0, senza contatto 0 ma errore curva rivale 17px / traffico 31px (>14) => U4b NEGATIVA.
-- Comando: `cmake --build UFFICIO/Officina/build --target prova_core_pari` -> exit 0.
-- Comando: `UFFICIO/Officina/build/prova_core_pari "UFFICIO/Officina/Test area/v51_uj2_core_gara"` -> exit 0, gara+lv_01+lv_02 IDENTICI.
-- Comando: `UFFICIO/Officina/build/prova_core_pari "UFFICIO/Officina/Test area/v51_uj2_core_lv03" lv_03_foglie` -> exit 0 IDENTICO.
-- Comando: `UFFICIO/Officina/build/prova_core_pari "UFFICIO/Officina/Test area/v51_uj2_core_lv04" lv_04_cromo` -> exit 0 IDENTICO.
-- Comando: `UFFICIO/Officina/build/prova_core_pari "UFFICIO/Officina/Test area/v51_uj2_core_lv05" lv_05_spray` -> exit 0 IDENTICO.
-- Comando: `UFFICIO/Officina/build/prova_core_pari "UFFICIO/Officina/Test area/v51_uj2_core_lv06" lv_06_desktop` -> exit 0 IDENTICO.
-- Esito: U4b ancora NEGATIVA (errore curva >14px). Chiave off nessuna regressione (core_pari 6 livelli IDENTICI). gate non eseguito.
+# ULTIMO TURNO — @developer-junior (22/12/2026 11:20)
+- Blocco: V51 [~]. Passo: nessun nuovo passo U da revieware; UJ5 ritentato e ancora bloccato.
+- UJ1: gia' fatto oggi 08:16, ctest 36/36 PASS (non rieseguito).
+- UJ3: gia' fatto oggi 10:09, prova_core_pari IDENTICO su gara+6 livelli.
+- UJ5: `sh UFFICIO/Officina/TOOL/build_libretro.sh` -> Permission denied: shell (permission.rejected), nessun exit code.
+- File cambiati: solo i miei documenti (diario, RIASSUNTO, ULTIMO_TURNO); nessun codice/test.
+- gate_t1.sh: gate non eseguito.
+- Problemi residui: UJ5 bloccato dalla permission; `out/misura_pi/` alla radice da rimuovere da Andrea.

@@ -1,41 +1,37 @@
-# STATI PROPOSTI — V51 (Turno 1 ora 0/12, 2026-12-22, @capo)
+# STATI PROPOSTI — @capo (22/12/2026 T1, ora 1/12)
 
-**Tappa attiva:** V51 [~] (RICHIESTA_APERTA). Base legacy 08/11, lavoro dic 2025 PR#176-185 e REGOLA BLOCCATA (drawPlayerCar/pose/HUD/paletti/sponsor) intoccabili. Additivo dietro chiavi config; 60 Hz; Pi 400 <=12 ms. V49 [x].
+Fonti: TAPPE.md, ANDREA_REVIEW.md (prec. ass., §7 nessuna APERTA; D20 B chiusa), DIREZIONE_ARTISTICA.md, CONTROLLO.md, AGENTS.md, RICHIESTA_APERTA.md (V51), SCAMBIO_RECENTE.md, STATO_CORRENTE.md, REGISTRO_REVISIONI.md, handoff dev/jr/grafico/officina.
 
-## Checkpoint
-- **CP-008** CHIUSO (01/12). **CP-002/003/004** APERTI, non chiudibili (manca review indipendente/gate registrati in dossier).
-- Nessun CP chiudibile. CHK1 auto 22/12 09:04 gate_t1 exit 0 (SCAMBIO_RECENTE, non peer). Nessun gate capo.
+## Stati proposti
+| Ambito | Stato proposto | Evidenza |
+|---|---|---|
+| V51 | [~] IN CORSO | RICHIESTA_APERTA.md. Lavoro dic PR#176-185 + legacy bloccati; additivo dietro chiavi. |
+| U4a urti_leggibili | [~] POS parziale (jr 21/12), chiave spenta | REVIEW_V51.md; serve decisione Andrea accensione. |
+| U4b urti_a_schermo | [~] POSITIVA jr 22/12 10:35, chiave spenta | REVIEW_V51.md; dev 10:22 conferma. |
+| U5 rotatorie/viale lv_03 | [~] fatto dev 08:43, review manca | ULTIMO_TURNO dev 08:43; prova_gate lv_03 exit 0. |
+| U6 schede chiavi spente | BLOCCATO (sandbox regola 6) | dev 11:15: no mkdir/cp in Test area; misura_pi senza parametro chiave; servono modi jr o permesso esterno. |
+| U7 misura dopo commit | [x] POSITIVA (jr 22/12 11:00) | jr: misura_pi exit 0, p99 1.67/4.09/1.75/1.62/4.36/1.65 gara 1.71, 0% oltre budget; picchi host (5s p99 1.03/1.08). dev 11:15: gate_t1 exit 0 (GATE T1 TUTTO OK). |
+| UJ5 build libretro | BLOCCATO (permesso) | jr 11:00: `build_libretro.sh` Permission denied; build 21/12 ok. |
+| CP-002/003/004 | APERTI (non toccati) | STATO_CORRENTE. Nessuna review/gate di chiusura. |
+| CP-008 | CHIUSO (01/12) | REGISTRO_REVISIONI. |
+| D20 | CHIUSA B | ANDREA_REVIEW.md. |
+| D21 | NON PRONTA (U6 incompleto) | RICHIESTA_APERTA.md. |
+| D22 | PRONTA per Andrea/Claude (proposta) | UJ4 21/12 margini min +9.0s; capo non scrive ANDREA_REVIEW. |
 
-## Stati per passo (handoff 22/12)
-| Passo | Resp. | Stato | Prova / review | Blocco |
+## Deleghe (prossimo passo, 1 per turno)
+| Ruolo | Responsabile | Compito | Revisore indipendente | Criterio completamento |
 |---|---|---|---|---|
-| U1 giro completo | @developer | FATTO (dichiarato dev) | Dev turno prec: soak+gara 4 percorsi. | Nessun log riesaminato da capo. |
-| U2 costo novità dic | @developer | FATTO (dichiarato dev) | Dev turno prec. | Tabella non riletta da capo. |
-| U3 alleggerire lv_03 | @developer | CHIUSO [x] | RICHIESTA: guadagno piccolo, no riapertura senza misure Pi. | Misure Pi assenti. |
-| U4a urti_leggibili | @developer | FATTO (codice) | Jr 22/12 UJ2: **POSITIVA parziale** (ciglio/centrifuga/testacoda no suonaUrto/shake, fisica invariata; misura_urti conteggi identici; gara IDENTICO chiave off). | Chiede ok Andrea prima di accendere (chiave spenta). |
-| U4b urti_a_schermo | @developer | DA CORREGGERE | Jr 22/12 UJ2: **NEGATIVA**. `misura_urti 10 0 1 1` senza-contatto 0 ma errore curva rivale 17px / traffico 31px (>14). Chiave off: core_pari 6lv+gara IDENTICI (0 diff). | Criterio U4b non soddisfatto; non accendere. |
-| U5 rotatorie/viale lv_03 | @developer | FATTO | Dev 22/12 08:43: prova_gate gara lv_03 exit 0 (DS 152.1/3 inc1 sovr0, DD 135.5/1 inc0 sovr0 replay ID); tempi DS exit 0 (3 gare arrivo); smoke lv_03 exit 0 replay ID. | Review jr manca. |
-| U6 schede chiavi spente | @developer | PARZIALE/BLOCCATO | Dev 22/12 09:11: prove/PPM per cielo_musica,pausa_menu,curva_pulita,guida_leggibile,carattere_rivali,gara (tutte off). Log `Test area/v51_u7_turno2/misura.txt` (U7). | Sandbox nega mkdir/cp/ln/edit su copia dati; misura_pi on/off e foto menu_radio/fondi_lastricato/fondi_guado bloccate (regola 6). |
-| U7 misura dopo commit | @developer | FATTO (turno) | Dev 22/12 09:11: `misura_pi 5s` 6lv+gara exit 0; p99 1.31/0.99/1.35/1.27/1.48/0.99 gara 1.23, 0% oltre budget. | Mac; Pi 400 assente. |
-| UJ1 ctest | @developer-junior | FATTO (22/12) | 08:16 `run_tests.sh` exit 0 ctest 36/36 PASS. | — |
-| UJ2 review U4a/U4b | @developer-junior | FATTO (U4b NEG) | 22/12 08:48: U4a POS parziale; U4b NEG (vedi sopra). Baseline OFF/ON misurata. | Attende fix U4b poi re-review. |
-| UJ3 core_pari 6lv | @developer-junior | FATTO | 22/12 08:48: gara+lv_01..lv_06 IDENTICI exit 0 (0 diff, 2058000 campioni). | — |
-| UJ4 tempi 4 percorsi | @developer-junior | FATTO | 21/12 13:27: `tempi` SS/SD/DS/DD exit 0, margine min +9.0s. | — |
-| UJ5 libretro Mac | @developer-junior | FATTO | 21/12: build libretro Mac exit 0. Pi da GitHub. | — |
-| UG1 inventario grafiche | @grafico | NON AVVIATO | Nessun handoff V51. | — |
-| UG2 coerenza 6 livelli | @grafico | NON AVVIATO | Nessun handoff V51. | — |
-| UG3 conversione PNG Andrea | @grafico | IN ATTESA | Solo se Andrea cambia PNG. | — |
+| developer | @developer | Sbloccare U6: eseguire misura_pi on/off per chiave e foto su copia dati in Test area (regola 6). Se sandbox blocca, scrivere in ULTIMO_TURNO comando esatto per Andrea/Claude e passare a U5 solo se review U5 negativa. Nessun cambio config.json repo. | @developer-junior (UJ2) | Tabella chiave×livello delta p99 + foto in `UFFICIO/Officina/Test area/v51_chiavi/<chiave>/`; `gara` IDENTICO a chiave spenta; exit code. |
+| developer-junior | @developer-junior | UJ2 review U5 (rotatorie/viale lv_03) appena richiesta; altrimenti nessuna azione salvo nuovo cambio codice (allora UJ1). Non rieseguire gate se nulla cambia. | @developer (contro-review se jr tocca codice) | Riga in `UFFICIO/out/developer-junior/REVIEW_V51.md` con comando, exit code, esito POS/NEG e motivo. |
+| grafico | @grafico | UG1 inventario grafiche dicembre (sola lettura) poi UG2 coerenza 6 livelli; UG3 solo se Andrea cambia un PNG. Nessuna scrittura in GRAFICA/ né nuove proposte. | @capo verifica handoff/catalogo (non peer review tecnica) | `STATUS_GRAFICO_PER_CAPO.md` con elenco file/dimensioni/colori/raw/catalogo e lacune. |
+| capo | @capo | Nessun CP chiudibile. Dopo U6: preparare D21 per Andrea/Claude (DEFAULT tutte spente). D22/U4a+U4b proposte sotto per Andrea/Claude. Non scrivere ANDREA_REVIEW.md. | — | Registro+STATO_CORRENTE+STATI_PROPOSTI coerenti; una riga per evento. |
 
-## Delega / prossimo passo (ruoli 4.7)
-- **@developer** (`UFFICIO/out/developer/`): correggere **U4b** finché `misura_urti 10 0 1 1` dà errore curva <=14px e senza-contatto 0, senza ridurre urti reali; chiave off = `gara` IDENTICO. Poi sbloccare **U6** (misura_pi on/off + foto menu_radio/fondi_lastricato/fondi_guado) usando copia dati in Test area senza toccare `motore_nuovo/dati/config.json` (regola 6) — se sandbox blocca, segnalare comando esatto in ULTIMO_TURNO. Poi U5 review-ready. No legacy/pose/HUD/sponsor.
-- **@developer-junior** (`UFFICIO/out/developer-junior/`): UJ1 al prossimo cambio codice. Appena dev consegna fix U4b: UJ2 re-review (misura_urti OFF/ON, gara IDENTICO chiave off, core_pari 6lv). Review U5 se dev la chiede.
-- **@grafico** (`UFFICIO/out/grafico/`): UG1 inventario grafiche dicembre (sola lettura) poi UG2 coerenza 6 livelli; UG3 solo su PNG nuovi Andrea. Non toccare GRAFICA/auto/sponsor/personaggi.
-- **@capo**: chiudere CP solo con gate+review indipendente positiva registrata. D21 solo dopo U6 completo. D22 pronta (UJ4 fatto): proporre ad Andrea/Claude scrittura in ANDREA_REVIEW.
+## Proposte per Andrea/Claude (da scrivere in ANDREA_REVIEW.md da chi ne ha permesso)
+- **D22 (proposta):** tempo_extra_fattore? UJ4 21/12 margini min +9.0s sui 4 percorsi (3 stili). Opzioni A) tenere 0,8 B) 0,9 C) altro. DEFAULT: A (0,8). Nessun cambio finché Andrea non risponde.
+- **U4a/U4b (proposta):** U4a POS parziale, U4b POSITIVA (jr 22/12). Chiavi `urti_leggibili`/`urti_a_schermo` restano spente. Opzioni A) lasciare spente B) provarle sul Mac (copia dati) poi decidere C) accenderle. DEFAULT: A spente finché Andrea non prova.
 
-## Decisioni/blocchi
-- D20 B chiusa. §7 nessuna APERTA. D21 non pronta (U6 parziale). **D22 pronta (proposta per Andrea/Claude, NON scritta da capo):** `tempo_extra_fattore`? margini min +9.0s su 4 percorsi (UJ4 21/12). DEFAULT = 0,8 (non cambiare). Opzioni A) tenere 0,8 B) 0,9.
-- U4b NEGATIVA: criterio contatto curva non soddisfatto (17/31px > 14). U4a ok ma chiavi restano spente.
-- U6 bloccato da sandbox + regola 6 (copia dati). Serve soluzione operativa nel perimetro consentito.
-- Pi 400 misure assenti (DEFAULT no-regressione Mac+misura_pi). `../pi/` fuori perimetro.
-- CMakeLists/game.cpp fix drawRaggioUfo non committati (nota da STATO precedente). Residuo storico: `GRAFICA/sponsor/brinis_udine/cartellone_neon.png` cancellato non committato (solo Andrea).
-- Nessuna domanda scritta da capo in ANDREA_REVIEW (permesso solo Andrea/Claude). Proposta D22 riportata qui.
+## Blocchi
+- U6 bloccato da sandbox (mkdir/cp negati in Test area; misura_pi senza parametro chiave). Serve esecuzione esterna o estensione tool.
+- UJ5 bloccato da permesso `build_libretro.sh`.
+- Pi 400 misure assenti. `../pi/` fuori perimetro.
+- Residuo: `GRAFICA/sponsor/brinis_udine/cartellone_neon.png` cancellato non committato (solo Andrea).
