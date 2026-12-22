@@ -1282,6 +1282,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("carattere_rivali", carattereRivali_); // V49 V2
         leggiSiNo("curva_pulita", curvaPulita_); // V49 V4
         leggiSiNo("guida_leggibile", guidaLeggibile_); // V49 V5
+        leggiSiNo("urti_leggibili", urtiLeggibili_); // V51 U4a
         leggiSiNo("cielo_musica", cieloMusica_); // V49 V6
         leggiSiNo("palazzi_profondi", palazziProfondi_); // Andrea 20/12
         leggiSiNo("traffico_colori", trafficoColori_);   // Andrea 20/12
@@ -3202,10 +3203,13 @@ void Game::aggiornaGuida(f32 dt) {
                 player_.smorzaLaterale(0.3f);
                 angolo = 0.0f;
                 segnaBotta(latoSovra_ > 0 ? -1 : 1);
-                urtoTraffico_ = false;
-                urtoEffettoDurataS_ = URTO_EFFETTO_RIVALE_S;
-                urtoEffettoS_ = urtoEffettoDurataS_;
-                mixer_.suonaUrto(false);
+                // V51 U4a urti_leggibili: il testacoda non e' una botta con un'auto.
+                if (!urtiLeggibili_) {
+                    urtoTraffico_ = false;
+                    urtoEffettoDurataS_ = URTO_EFFETTO_RIVALE_S;
+                    urtoEffettoS_ = urtoEffettoDurataS_;
+                    mixer_.suonaUrto(false);
+                }
             }
             // Centrifuga (Andrea 18/11): sterzo mollato (o verso fuori) in una
             // curva veloce, l'auto scivola verso l'esterno.
@@ -3514,7 +3518,8 @@ void Game::aggiornaGuida(f32 dt) {
                 // Fuori di curva scivolando (Andrea 18/11): schianto.
                 ++toccateCiglio_;
                 segnaBotta(player_.x - player_.centroCorsia > 0.0f ? 1 : -1);
-                mixer_.suonaUrto(true);
+                if (urtiLeggibili_) silenziaRibalta_ = true; // V51 U4a: niente botto "urto"
+                else mixer_.suonaUrto(true);
                 centrifuga_ = 0.0f;
                 ribalta();
             } else {
@@ -4696,6 +4701,7 @@ void Game::toccaCiglio() {
     if (ciglioMemoriaS_ > 0.0f && player_.speed >= ciglioCrashVelocita_ * player_.maxSpeed()) {
         // Secondo tocco mentre si ricorda il primo, e si va ancora forte: incidente.
         ciglioMemoriaS_ = 0.0f;
+        if (urtiLeggibili_) silenziaRibalta_ = true; // V51 U4a
         ribalta();
         return;
     }
@@ -4710,9 +4716,12 @@ void Game::toccaCiglio() {
     rientroS_ = 0.0f;
     centrifuga_ = 0.0f;
     urtoTraffico_ = false;
-    urtoEffettoDurataS_ = URTO_EFFETTO_RIVALE_S;
-    urtoEffettoS_ = urtoEffettoDurataS_;
-    mixer_.suonaUrto(false);
+    // V51 U4a urti_leggibili: il ciglio non e' una botta con un'auto.
+    if (!urtiLeggibili_) {
+        urtoEffettoDurataS_ = URTO_EFFETTO_RIVALE_S;
+        urtoEffettoS_ = urtoEffettoDurataS_;
+        mixer_.suonaUrto(false);
+    }
     ciglioMemoriaS_ = ciglioMemoriaDurataS_;
 }
 
@@ -4749,7 +4758,9 @@ void Game::ribalta() {
     // V49 botto_incidente: ogni incidente ha la sua botta. Prima il cartellone
     // preso forte, il fuori strada lungo e il secondo tocco del ciglio erano
     // muti (solo radio che si ferma), mentre il cartellone preso piano suonava.
-    if (bottoIncidente_ && !mixer_.urtoInCorso()) mixer_.suonaUrto(false);
+    const bool silenzia = silenziaRibalta_; // V51 U4a: ciglio/centrifuga = no botto "urto"
+    silenziaRibalta_ = false;
+    if (bottoIncidente_ && !silenzia && !mixer_.urtoInCorso()) mixer_.suonaUrto(false);
     mixer_.scuotiMusica(Mixer::URTO_FORZA_INCIDENTE); // la radio quasi si ferma (Andrea 07/11)
 }
 

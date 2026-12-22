@@ -437,6 +437,7 @@ public:
     void impostaSciaVisibile(bool v) { sciaVisibile_ = v; }
     void impostaCurvaPulita(bool c) { curvaPulita_ = c; } // V49 V4: chiave accesa senza toccare config.json
     void impostaGuidaLeggibile(bool c) { guidaLeggibile_ = c; } // V49 V5: come la chiave
+    void impostaUrtiLeggibili(bool c) { urtiLeggibili_ = c; } // V51 U4a: come la chiave
     void impostaCieloMusica(bool c) { cieloMusica_ = c; ren_.impostaCieloMusica(c); } // V49 V6: come la chiave
     // Andrea 20/12 (video OutRun "finto 3D"): come le chiavi di config.
     void impostaPalazziProfondi(bool c) { palazziProfondi_ = c; ren_.impostaPalazziProfondi(c); }
@@ -723,6 +724,10 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // il testacoda arriva solo insistendo con sterzo e gas.
     bool guidaLeggibile_ = false;
     GuidaLeggibileStato guidaLeggibileStato_;
+    // V51 U4a urti_leggibili (chiave config, spenta di serie): ciglio,
+    // centrifuga e testacoda non suonano come urto con un'auto e non scuotono.
+    bool urtiLeggibili_ = false;
+    bool silenziaRibalta_ = false;
     // V49 V6 cielo_musica (chiave config, spenta di serie): finestre e fascia
     // di cielo che seguono la musica. Solo disegno: la guida non cambia.
     bool cieloMusica_ = false;

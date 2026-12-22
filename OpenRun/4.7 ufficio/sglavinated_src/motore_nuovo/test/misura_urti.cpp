@@ -120,9 +120,10 @@ std::map<i32, Posizione> fotografa(const Game& g) {
     return m;
 }
 
-bool correGara(u32 seme, const char* scelte, bool dettaglio, std::map<std::string, Conto>& conti) {
+bool correGara(u32 seme, const char* scelte, bool dettaglio, bool urtiLeggibili, std::map<std::string, Conto>& conti) {
     Game g(seme);
     caricaAuto(g);
+    g.impostaUrtiLeggibili(urtiLeggibili); // V51 U4a: prova chiave on/off
     if (!g.avviaGara()) return false;
     i32 urti = 0, cigli = 0, nScelta = 0, tappa = 1;
     bool ribaltata = false, cartellone = false;
@@ -196,14 +197,15 @@ f32 mediana(std::vector<f32> v) {
 int main(int argc, char** argv) {
     const i32 semi = argc > 1 ? std::max(1, std::atoi(argv[1])) : 10;
     const bool dettaglio = argc > 2 && std::atoi(argv[2]) != 0;
+    const bool urtiLeggibili = argc > 3 && std::atoi(argv[3]) != 0; // V51 U4a: 1=chiave on
     std::map<std::string, Conto> conti;
     for (i32 s = 1; s <= semi; ++s)
         for (const char* scelte : {"SS", "SD", "DS", "DD"})
-            if (!correGara((u32)s, scelte, dettaglio, conti)) {
+            if (!correGara((u32)s, scelte, dettaglio, urtiLeggibili, conti)) {
                 std::printf("misura_urti: FALLITO, gara non avviata (lanciare dalla radice sglavinated_src)\n");
                 return 1;
             }
-    std::printf("\nmisura_urti: %d gare\n", semi * 4);
+    std::printf("\nmisura_urti: %d gare (urti_leggibili=%s)\n", semi * 4, urtiLeggibili ? "ON" : "OFF");
     std::printf("%-34s %6s %14s %14s %14s\n", "tipo", "urti", "senza contatto", "spazio med px", "errore med px");
     for (const auto& [nome, c] : conti) {
         if (c.spazi.empty()) std::printf("%-34s %6d %14s %14s %14s\n", nome.c_str(), c.n, "-", "-", "-");

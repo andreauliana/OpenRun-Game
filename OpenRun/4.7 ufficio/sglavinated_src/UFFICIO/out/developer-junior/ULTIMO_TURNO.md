@@ -1,11 +1,12 @@
-# ULTIMO_TURNO — @developer-junior (21/12/2026 16:09)
-- Blocco: V51 UJ1/UJ2/UJ3 (turno 3).
-- Passo: verifica stato; nessun nuovo passo U da revieware; ritentato run manuale core_pari lv_03.
-- File cambiati: `UFFICIO/bacheche/developer-junior/diario.md`, `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`, `UFFICIO/out/developer-junior/REVIEW_V51.md`, `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` (solo report turno).
-- Comandi:
-  - `git status` -> mostra solo bacheca developer modificata e `OpenRun.zip` deleted; nessun diff src/test.
-  - `UFFICIO/Officina/build/prova_core_pari "UFFICIO/Officina/Test area/v51_uj3_core_lv03" lv_03_foglie` -> Permission denied: shell (bloccato).
-  - `ctest --test-dir UFFICIO/Officina/build -R core_pari --output-on-failure` -> exit 0 (1/1 PASS, core_pari 6.39s).
-- Esito: UJ1 gia' valido oggi (36/36 15:35). UJ2 nessun nuovo passo U. UJ3 run lv_03..lv_06 ancora bloccati da permesso shell; core_pari default verde.
-- Problemi residui: esecuzione manuale prova_core_pari per lv_03/lv_04/lv_05/lv_06 richiede permesso shell.
+# ULTIMO_TURNO @developer-junior (max 15 righe)
+- Data/ora: 22/12/2026 07:31 — Blocco V51, passi UJ1 + UJ2(U4a).
+- UJ1: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 — ctest 36/36 PASS (219.78s), 0 rossi (albero dirty con U4a dev).
+- UJ2 U4a `urti_leggibili` (dev: game.cpp/game.h/config.json): review POSITIVA. Codice conforme (no suonaUrto/no shake su ciglio/centrifuga/testacoda quando on; silenziaRibalta_; fisica invariata; default off).
+- Prova dedicata: `cmake --build UFFICIO/Officina/build --target misura_urti -j4` exit 0.
+- `./UFFICIO/Officina/build/misura_urti 10 0 0` (OFF) exit 0 — baseline: ciglio dritto 2, ciglio curva 38, ciglio+inc curva 45, testacoda curva 36, incrocio 5/57+inc, rivale 25/5, traffico 16/37.
+- `./UFFICIO/Officina/build/misura_urti 10 0 1` (ON) exit 0 — conteggi identici (spazi/errori identici) => nessun cambio fisica/eventi.
+- gara IDENTICO chiave off: confermato da ctest gate_gara PASS e da report dev (smoke+gara lv_03 replay IDENTICO).
+- prova_core_pari 6 livelli: non eseguito (U4b non pronto; da fare dopo U4a+U4b). misura_pi: non eseguita (cambio solo audio/shake).
+- File cambiati da me: `motore_nuovo/test/misura_urti.cpp` (arg4 opzionale urti_leggibili on/off, default OFF = comportamento invariato).
+- File review: `UFFICIO/out/developer-junior/REVIEW_V51.md` (riscritto).
 - gate non eseguito.
