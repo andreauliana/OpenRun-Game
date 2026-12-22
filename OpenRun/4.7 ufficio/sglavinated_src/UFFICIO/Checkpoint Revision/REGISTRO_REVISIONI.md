@@ -185,3 +185,4 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-20 | — | T6@capo V49: dev registra curva_pulita/carattere_rivali in CMake ctest36/36 e0; jr J1 verifica diff e0. CHK6 auto gate e0. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-20 | — | T1@capo V49: dev gate_t1 03:58 e0; jr 03:49 nessun passo nuovo; CHK7 auto 04:01 gate_t1 OK non peer. Nessun cambio stato. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-20 | — | T1@capo V49: dev08:58 fix build drawRaggioUfo HEAD220703c gate_t1 e0 ctest36/36 e0; jr09:10 J1 ctest36/36 e0 review fix POS. 0CP. | APERTO (V49 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-22 | — | T1@capo V51: dev U6 parz+U7 ok,jr U4b NEG (curva>14px) core_pari 6lv ID; CHK1 auto 09:04 no peer. 0CP chiudibili. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
