@@ -1,74 +1,58 @@
 [
   {
-    "nome": "cielo_pastello",
+    "nome": "rosa_tramonto",
     "rgb": [
-      220,
-      230,
-      240
+      160,
+      96,
+      96
     ]
   },
   {
-    "nome": "rosa_pastello",
+    "nome": "arancio_tramonto",
     "rgb": [
-      255,
-      182,
-      193
+      160,
+      96,
+      32
+    ]
+  },
+  {
+    "nome": "verde_bosco",
+    "rgb": [
+      32,
+      64,
+      32
+    ]
+  },
+  {
+    "nome": "crema_palazzo",
+    "rgb": [
+      224,
+      224,
+      192
+    ]
+  },
+  {
+    "nome": "malva",
+    "rgb": [
+      128,
+      96,
+      128
+    ]
+  },
+  {
+    "nome": "marrone_scuro",
+    "rgb": [
+      74,
+      52,
+      24
     ]
   },
   {
     "nome": "menta",
     "rgb": [
-      189,
-      252,
-      201
-    ]
-  },
-  {
-    "nome": "giallo_burro",
-    "rgb": [
-      255,
-      235,
-      150
-    ]
-  },
-  {
-    "nome": "cromo",
-    "rgb": [
-      200,
-      200,
-      205
-    ]
-  },
-  {
-    "nome": "argento",
-    "rgb": [
-      190,
-      190,
+      143,
+      227,
       200
-    ]
-  },
-  {
-    "nome": "blu_acciaio",
-    "rgb": [
-      120,
-      140,
-      160
-    ]
-  },
-  {
-    "nome": "bianco",
-    "rgb": [
-      255,
-      255,
-      255
-    ]
-  },
-  {
-    "nome": "rosso_atomico",
-    "rgb": [
-      220,
-      80,
-      80
     ]
   },
   {
@@ -80,43 +64,59 @@
     ]
   },
   {
-    "nome": "viola_atomico",
+    "nome": "giallo_burro",
+    "rgb": [
+      255,
+      242,
+      176
+    ]
+  },
+  {
+    "nome": "corallo",
+    "rgb": [
+      255,
+      106,
+      138
+    ]
+  },
+  {
+    "nome": "cromo",
     "rgb": [
       200,
-      160,
-      220
+      200,
+      205
     ]
   },
   {
-    "nome": "grigio_cemento",
+    "nome": "blu_acciaio",
     "rgb": [
+      120,
       140,
-      140,
-      145
-    ]
-  },
-  {
-    "nome": "verde_pallido",
-    "rgb": [
-      160,
-      210,
       160
     ]
   },
   {
-    "nome": "ocra_pastello",
+    "nome": "sabbia",
     "rgb": [
-      210,
-      180,
-      130
+      217,
+      195,
+      138
     ]
   },
   {
-    "nome": "blu_notte_atomico",
+    "nome": "ocra",
     "rgb": [
-      40,
-      50,
-      70
+      184,
+      154,
+      84
+    ]
+  },
+  {
+    "nome": "verde_cactus",
+    "rgb": [
+      78,
+      154,
+      90
     ]
   },
   {

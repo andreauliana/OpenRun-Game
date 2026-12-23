@@ -15,6 +15,7 @@
     "pilone_cromo"
   ],
   "file": {
+    "palette_dati": "palette.json",
     "oggetti": [
       "oggetti/obj_guard_rail_cromo.png",
       "oggetti/obj_lampione_lama.png",

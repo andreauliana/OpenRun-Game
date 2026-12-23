@@ -10,6 +10,14 @@ Tutti i percorsi qui sotto partono da `GRAFICA/`.
 Stile: palette piccola (max 16 colori per sprite) + dithering (Bayer, Atkinson, halftone), pixel art.
 Gli agenti non sovrascrivono mai un tuo PNG.
 
+## Palette dei livelli
+
+Ogni livello ha la sua palette in `scenari/<livello>/palette.json`: 15 colori con un nome e il valore `rgb`, piu' `trasparente`.
+E' il riferimento per disegnare o ritoccare la grafica di quel livello, per Andrea e per gli agenti: si parte da questi colori e per le sfumature si usa il dithering.
+
+- **Si puo' cambiare:** per aggiustare un colore si modifica il suo `rgb`, per variare si sostituisce una voce. Restano 16 voci, nomi diversi, `trasparente` per ultima.
+- **Non ricolora il gioco:** il gioco non legge questo file. Un colore cambiato qui si vede in gara solo dopo aver ritoccato e convertito i PNG. Erba, cielo e cordoli stanno in `motore_nuovo/dati/livelli/<livello>/livello.json`, voce `colori`.
+
 ## 1. Auto del giocatore (pose disegnate da Andrea, decisione 06/11)
 
 Cartella: `sprite/giocatore_pose/`. Auto vista **da dietro e un po' dall'alto** (tre quarti), come le referenze.
