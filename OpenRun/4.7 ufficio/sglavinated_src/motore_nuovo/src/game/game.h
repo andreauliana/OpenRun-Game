@@ -770,7 +770,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     std::vector<f32> lampioniZ_;            // z dei lampioni (pozze e aloni)
     Sprite spriteLampione_[2];              // 0 = a destra (braccio verso sinistra), 1 = a sinistra
     void leggiNotte(const JsonValue* radice);
-    void preparaNotte(Sprite& skyline, const std::string& livelloId); // in caricaLivello: skyline in sagoma, lampioni
+    void preparaNotte(const std::string& livelloId); // in caricaLivello: lampioni (lo skyline notturno e' gia' nel PNG)
     void aggiornaNotte(f32 dt);
     void disegnaNotte();
     // Viale (Andrea 20/12, via Monsignor Nogara, livello.json "viale",
@@ -790,7 +790,6 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     void leggiViale(const JsonValue* radice);
     void preparaViale(const std::string& livelloId); // dopo il paesaggio, prima di ordinaSpriteFissi
     bool toccaIsola() const;
-    void skylineUdine(Sprite& skyline); // Andrea 20/12: alberi a meta' misura e castello
     f32 isolaBordoDestro() const; // bordo destro dell'isola toccata, -1e9 se nessuna
     void aggiornaViale();
     void disegnaFondoViale();                // dopo la strada, prima degli sprite

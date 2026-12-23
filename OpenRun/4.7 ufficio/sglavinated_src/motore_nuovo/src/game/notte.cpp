@@ -112,14 +112,10 @@ void Game::leggiNotte(const JsonValue* radice) {
     if (jsonGet(o, "fari", f) && std::holds_alternative<bool>(f.v)) notte_.fari = std::get<bool>(f.v);
 }
 
-void Game::preparaNotte(Sprite& skyline, const std::string& livelloId) {
+void Game::preparaNotte(const std::string& livelloId) {
     lampioni_.clear();
     lampioniZ_.clear();
     if (!notte_.attiva) return;
-    // Skyline: alberi e colline in sagoma contro il cielo, luci accese.
-    for (size_t i = 1; i < skyline.palette.size(); ++i)
-        if ((skyline.palette[i] >> 24) != 0) skyline.palette[i] = Renderer::coloreSagoma(skyline.palette[i]);
-    if (viale_.attivo) skylineUdine(skyline);
 
     const f32 giro = (f32)road_.totalLength();
     const f32 fine = giro - (f32)((Road::BIVIO_SEG + Road::BIVIO_RETTILINEO_PRIMA) * Road::SEG_LEN);
@@ -196,94 +192,6 @@ void Game::disegnaNotte() {
     n.fariSterzo = std::clamp(posaLivello_ / 4.0f + sovrasterzo_ * 0.5f, -1.0f, 1.0f);
     n.tempo = tempoGiocoS_;
     ren_.applicaNotte(n);
-}
-
-} // namespace sgl
-
-namespace sgl {
-
-void Game::skylineUdine(Sprite& s) {
-    // Andrea 20/12: gli alberi dello sfondo erano troppo grandi e troppo alti
-    // rispetto alle altre grafiche: a meta' misura, appoggiati all'orizzonte
-    // (ripetuti due volte, cosi' il giro dello skyline resta senza giunte).
-    // A destra il colle con il castello di Udine, scuro, con poche finestre
-    // accese. Solo in memoria: il PNG di Andrea non si tocca.
-    const i32 W = s.width, H = s.height;
-    if (W < 64 || H < 32 || (W & 1) || (H & 1) || s.pixels.size() != (size_t)W * H || s.palette.empty()) return;
-    // Colori del cielo = quelli delle prime righe (stelle e fondo).
-    std::vector<bool> cielo(256, false);
-    const i32 righeCielo = H / 4;
-    for (i32 y = 0; y < righeCielo; ++y)
-        for (i32 x = 0; x < W; ++x) cielo[s.pixels[(size_t)y * W + x]] = true;
-    cielo[0] = true;
-    std::vector<u8> nuovo(s.pixels.size());
-    for (i32 y = 0; y < H; ++y)
-        for (i32 x = 0; x < W; ++x) {
-            u8 idx = 0;
-            if (y >= H / 2) idx = s.pixels[(size_t)((y - H / 2) * 2) * W + (size_t)((x * 2) % W)];
-            if (cielo[idx]) {
-                // Fondo: il cielo originale qui, o (dove c'erano gli alberi grandi) quello piu' in alto.
-                const u8 qui = s.pixels[(size_t)y * W + x];
-                idx = cielo[qui] ? qui : s.pixels[(size_t)(y % righeCielo) * W + x];
-            }
-            nuovo[(size_t)y * W + x] = idx;
-        }
-    s.pixels.swap(nuovo);
-    // Colori nuovi in coda alla palette (se c'e' posto).
-    if (s.palette.size() + 4 > 256) return;
-    const u8 COLLE = (u8)s.palette.size(), CASTELLO = (u8)(COLLE + 1), LUCE = (u8)(COLLE + 2), ORO_S = (u8)(COLLE + 3);
-    s.palette.push_back(0xFF262A3Cu);
-    s.palette.push_back(0xFF14162Au);
-    s.palette.push_back(0xFFFFC850u);
-    s.palette.push_back(0xFFB0802Cu);
-    auto metti = [&](i32 x, i32 y, u8 c) {
-        if (x >= 0 && x < W && y >= 0 && y < H) s.pixels[(size_t)y * W + x] = c;
-    };
-    // Base: la riga piu' alta del terreno sotto gli alberi (fascia in fondo).
-    const i32 base = H - 6;
-    const i32 cx = W * 70 / 100, mezzo = W * 15 / 100, alto = H * 16 / 100;
-    for (i32 x = cx - mezzo; x <= cx + mezzo; ++x) {
-        const f32 t = (f32)(x - cx) / (f32)mezzo;
-        const i32 cima = base - (i32)((f32)alto * (1.0f - t * t * (0.6f + 0.4f * t * t)));
-        for (i32 y = cima; y < base; ++y) // dietro agli alberi: solo dove c'e' cielo
-            if (y >= 0 && cielo[s.pixels[(size_t)y * W + x]]) metti(x, y, COLLE);
-    }
-    // Castello: corpo lungo e basso sulla cima, tetto spiovente, campanile a sinistra.
-    const i32 cima = base - alto;
-    const i32 c0 = cx - mezzo * 45 / 100, c1 = cx + mezzo * 40 / 100;
-    for (i32 y = cima - 7; y <= cima + 1; ++y)
-        for (i32 x = c0; x <= c1; ++x) metti(x, y, CASTELLO);
-    for (i32 k = 0; k < 3; ++k)
-        for (i32 x = c0 + k; x <= c1 - k; ++x) metti(x, cima - 8 - k, CASTELLO);
-    const i32 tx = c0 - 4;
-    for (i32 y = cima - 16; y <= cima + 1; ++y)
-        for (i32 x = tx; x < tx + 3; ++x) metti(x, y, CASTELLO);
-    metti(tx + 1, cima - 17, CASTELLO);
-    metti(tx + 1, cima - 18, CASTELLO);
-    // L'angelo del castello (Andrea 20/12 sera: "put an angel on top of a
-    // tower pointing"): figura dorata sulla guglia, ali aperte, braccio teso
-    // che indica verso il viale. Oro illuminato, ali in ombra.
-    {
-        const i32 ax = tx + 1, ay = cima - 19; // piedi sulla guglia
-        static constexpr const char* ANGELO[] = {
-            "..G....",   // testa
-            "WWG....",   // ala sinistra alzata
-            ".WGGGGG",   // ala, corpo, braccio teso che indica
-            "..G....",   // veste
-            ".GGG...",   // orlo della veste
-        };
-        for (i32 r = 0; r < 5; ++r)
-            for (i32 c = 0; c < 7; ++c) {
-                const char k = ANGELO[r][c];
-                if (k == '.') continue;
-                metti(ax - 2 + c, ay - 4 + r, k == 'G' ? LUCE : ORO_S);
-            }
-    }
-    // Finestre accese, poche e a caso ma fisse.
-    for (i32 x = c0 + 3; x < c1 - 2; x += 5)
-        if (((x * 7) % 3) != 0) metti(x, cima - 4, LUCE);
-    // Mura e rampa del colle.
-    for (i32 x = c1 + 1; x < c1 + mezzo * 30 / 100; ++x) metti(x, cima + 2 + (x - c1) / 3, CASTELLO);
 }
 
 } // namespace sgl

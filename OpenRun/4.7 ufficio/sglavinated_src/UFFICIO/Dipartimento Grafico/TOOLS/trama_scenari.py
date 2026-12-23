@@ -157,10 +157,8 @@ def main(argv):
             print(f"  [OK] {lv}: raw dall'originale {SKYLINE[lv]}")
             continue
         opz = {**PREDEFINITO, **config.get("predefinito", {}), **config.get("livelli", {}).get(lv, {})}
-        if opz["tecnica"] == "nessuna":
-            print(f"  [--] {lv}: nessuna trama (trama.json)")
-            continue
-        fatto = trama(img, opz["tecnica"], float(opz["forza"]), int(opz["zone"]))
+        # "nessuna": il disegno va nel gioco cosi' com'e' (lv_03, sfondo notturno).
+        fatto = img if opz["tecnica"] == "nessuna" else trama(img, opz["tecnica"], float(opz["forza"]), int(opz["zone"]))
         uscita = png[:-4] + "_trama.png"
         fatto.save(uscita)
         if not anteprima:

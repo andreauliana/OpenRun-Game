@@ -2,8 +2,8 @@
   {
     "nome": "fondo_scuro",
     "rgb": [
-      10,
-      10,
+      5,
+      16,
       26
     ]
   },
@@ -72,11 +72,11 @@
     ]
   },
   {
-    "nome": "arancio_neon",
+    "nome": "giallo_insegna",
     "rgb": [
       255,
-      128,
-      0
+      225,
+      77
     ]
   },
   {
@@ -112,11 +112,11 @@
     ]
   },
   {
-    "nome": "turchese",
+    "nome": "verde_cespuglio",
     "rgb": [
-      64,
-      224,
-      208
+      10,
+      90,
+      42
     ]
   },
   {
