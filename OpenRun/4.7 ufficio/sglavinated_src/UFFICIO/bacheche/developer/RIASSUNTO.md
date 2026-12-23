@@ -1,10 +1,10 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 23/12/2026, Turno 1 (08:56).
-- V51 U4a/U4b: gia' in codice (chiavi `urti_leggibili`/`urti_a_schermo` spente) e review junior POSITIVA (23/12); nessuna modifica.
-- V51 U5: gara 4 percorsi lv_03 OK e replay IDENTICO (07:56). Residuo screenshot lv_03 risolto (08:48): `centroStrada()` in `motore_nuovo/test/prova_gate.cpp` riconosce grigi asfalto tinta notte; screenshot lv_03 exit 0.
-- V51 U6: foto accesa/spenta chiavi visibili fatte (08:30, Test area/v51_chiavi). Resta al junior: aggiungere `carattere_rivali` alla lista di `misura_pi` e misura accesa/spenta.
-- U7 (questo turno): misura_pi 5 s 7 piste exit 0 (`UFFICIO/Officina/Test area/v51_u7_misura/`). p99 ms: lv_01 1.59, lv_02 7.97, lv_03 5.13, lv_04 1.46, lv_05 1.93, lv_06 1.24, gara 1.57 (0%>budget). Picchi host su lv_02/lv_03 (media 1.35/1.73) rispetto a 08:30; nessun regresso funzionale osservato.
-- Stato repo: modifiche uncommitted presenti in src/test/dati/sprite_raw e bacheche (non mie); nessuna modifica codice/dati fatta questo turno.
-- Gate: ultimo `gate_t1.sh` exit 0 (23/12/2026 08:27, log `UFFICIO/Officina/Test area/gate_t1.log`). Questo turno gate non eseguito.
-- Nessuna chiave accesa in `config.json`; D20/REGOLA BLOCCATA e GRAFICA intoccati.
-- Prossimo passo: attendere decisione Andrea/Claude su chiavi U4a/U4b (D21) o U6; U7 al prossimo commit src/dati. Se il junior chiede fix, intervenire solo su codice consentito.
+- Data/ora: 23/12/2026, Turno 2 (10:23).
+- U6 carattere_rivali: ultimo pezzo chiuso (misura accesa/spenta). ON lv_05 5 s exit 0: p99 1.07 media 0.88 vs OFF 1.05/0.88 -> costo nullo; foto gia' in Test area/v51_chiavi/carattere_rivali.
+- U7 dopo il commit 472dbde8 (23/12 09:46, src game.cpp/h + test + sprite lv_05): misura_pi 5 s 7 piste exit 0 due volte (v51_u7_misura).
+- U7 p99 ms run2: lv_01 1.02 lv_02 0.99 lv_03 1.25 lv_04 1.22 lv_05 1.05 lv_06 0.96 gara 1.23; 0% frame oltre budget.
+- U7 lettura: vs tabella Linux +0.11..+0.65 su 6 piste, ma stesso host 08:56 era piu' alto ovunque (lv_02 7.97) = offset macchina, nessun regresso -> nessuna riga PER_CLAUDE.
+- Gate: `gate_t1.sh` eseguito questo turno (23/12/2026) exit 0 GATE T1: TUTTO OK; gara 4 percorsi IDENTICO SS 137.3/2 SD 149.7/5 DS 152.1/3 DD 135.5/1; log UFFICIO/Officina/Test area/gate_t1.log.
+- U4a/U4b in codice con review junior POSITIVA; U5 chiuso.
+- Nessuna chiave accesa in config.json; D20/REGOLA BLOCCATA e GRAFICA intoccati.
+- Prossimo passo: nessun passo developer aperto in V51; U7 si ripete al prossimo commit src/dati. Attendo D21/D22.

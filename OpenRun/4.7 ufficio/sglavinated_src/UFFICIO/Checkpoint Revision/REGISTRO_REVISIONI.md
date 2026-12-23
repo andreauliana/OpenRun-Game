@@ -192,3 +192,4 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-22 | — | T1@capo(3) V51: dev12:13 U6 7chiavi p99 su lv_05(no carattere_rivali/jingle). jr12:05 UJ2 U5 POS(gara lv_03 exit0 4/4 ID);UJ2 U6 parz;misura_pi +[chiave]. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-23 | — | T1@capo: dev U6 foto guida/carattere+gate_t1 e0+misura_pi e0; jr UJ2 U4a/U4b POS core_pari6 ID. U6 residuo misura_pi carattere. D22 proposta. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-23 | — | T1@capo(1): dev08:56 U7 misura_pi e0(spike host). jr08:58 UJ4 tempi 4perc e0 noTIMEUP min+9.0s DS/DD. D22 pronta. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-23 | — | T2@capo(0): gf09:36 UG3 no PNG nuovi(UG1/2 aperti). CHK auto10:08 gate_t1 e0 SCAMBIO no peer. Dev/jr invariati. D22 pronta(proposta). 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |

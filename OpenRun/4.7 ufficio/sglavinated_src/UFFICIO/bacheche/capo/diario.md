@@ -21,3 +21,4 @@
 2026-12-23 T1(1/12)@capo: dev08:56 U7 misura_pi e0 (spike lv02/03 host). jr08:58 UJ4 tempi 4perc e0 noTIMEUP min+9.0s. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO. 0CP.
 2026-12-23 T1(2/12)@capo: jr09:15 conferma U4a/U4b baseline OFF (nessun cambio stato); dev/gf/gate invariati. 0CP chiudibili. Mi fermo.
 2026-12-23 T1(3/12)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev 08:56 U7, jr 09:15 conferma OFF, gf 18/12). V51[~] 0CP. Mi fermo.
+2026-12-23 T2(0/12)@capo: gf 09:36 UG3 no PNG nuovi; CHK auto 10:08 gate_t1 OK (SCAMBIO no peer). Dev/jr invariati. V51[~] 0CP. Aggiorno stati.
