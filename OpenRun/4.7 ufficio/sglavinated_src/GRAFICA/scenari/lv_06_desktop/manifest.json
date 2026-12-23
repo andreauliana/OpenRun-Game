@@ -8,10 +8,7 @@
   "originale": true,
   "riferimenti_sega": false,
   "palette_max_colori": 16,
-  "risoluzione_skyline": [
-    256,
-    128
-  ],
+  "risoluzione_skyline": [256, 128],
   "oggetti_bordo_strada": [
     "pali_cavi",
     "case_computer",
@@ -20,17 +17,38 @@
   ],
   "file": {
     "skyline": "skyline.png",
-    "palette": "palette.png",
+    "skyline_trama": "skyline_trama.png",
     "palette_dati": "palette.json",
     "oggetti": [
       "oggetti/obj_pali_cavi.png",
       "oggetti/obj_case_computer.png",
       "oggetti/obj_delfino_cartone.png",
-      "oggetti/obj_icona_cartella.png"
+      "oggetti/obj_icona_cartella.png",
+      "oggetti/obj_albero.png",
+      "oggetti/obj_albero_fiori.png",
+      "oggetti/obj_albero_pino.png",
+      "oggetti/obj_cespuglio.png",
+      "oggetti/obj_cespuglio_fiori.png",
+      "oggetti/obj_ciuffo.png",
+      "oggetti/obj_edificio_alto.png",
+      "oggetti/obj_edificio_basso.png",
+      "oggetti/obj_edificio_medio.png"
     ],
     "misure_oggetti": {
-      "oggetti/obj_pali_cavi.png": [56, 128]
+      "oggetti/obj_pali_cavi.png": [56, 128],
+      "oggetti/obj_case_computer.png": [48, 32],
+      "oggetti/obj_delfino_cartone.png": [48, 32],
+      "oggetti/obj_icona_cartella.png": [48, 32],
+      "oggetti/obj_albero.png": [48, 96],
+      "oggetti/obj_albero_fiori.png": [48, 96],
+      "oggetti/obj_albero_pino.png": [48, 96],
+      "oggetti/obj_cespuglio.png": [40, 24],
+      "oggetti/obj_cespuglio_fiori.png": [40, 24],
+      "oggetti/obj_ciuffo.png": [24, 12],
+      "oggetti/obj_edificio_alto.png": [64, 128],
+      "oggetti/obj_edificio_basso.png": [96, 64],
+      "oggetti/obj_edificio_medio.png": [64, 96]
     }
   },
-  "note": "Variante A (D6). Disegnato da zero con Pillow, seme fisso, deterministico. Misure oggetti alti aggiornate (passo DECO1 2f)."
+  "note": "Elenco dei PNG convertiti per il gioco (.sglraw), con le misure (23/12/2026). Colori di riferimento in palette.json. Nessun elemento Sega."
 }
