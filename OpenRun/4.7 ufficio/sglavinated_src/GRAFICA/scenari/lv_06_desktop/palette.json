@@ -1,6 +1,6 @@
 [
   {
-    "nome": "c0",
+    "nome": "azzurro",
     "rgb": [
       58,
       142,
@@ -8,7 +8,7 @@
     ]
   },
   {
-    "nome": "c1",
+    "nome": "verde_prato",
     "rgb": [
       52,
       168,
@@ -16,7 +16,7 @@
     ]
   },
   {
-    "nome": "c2",
+    "nome": "grigio_bevel",
     "rgb": [
       192,
       192,
@@ -24,7 +24,7 @@
     ]
   },
   {
-    "nome": "c3",
+    "nome": "bianco",
     "rgb": [
       255,
       255,
@@ -32,7 +32,7 @@
     ]
   },
   {
-    "nome": "c4",
+    "nome": "grigio_ombra",
     "rgb": [
       130,
       130,
@@ -40,7 +40,7 @@
     ]
   },
   {
-    "nome": "c5",
+    "nome": "nero",
     "rgb": [
       0,
       0,
@@ -48,79 +48,79 @@
     ]
   },
   {
-    "nome": "c6",
+    "nome": "blu_cielo",
+    "rgb": [
+      64,
+      96,
+      160
+    ]
+  },
+  {
+    "nome": "verde_albero",
     "rgb": [
       0,
-      0,
+      168,
       0
     ]
   },
   {
-    "nome": "c7",
+    "nome": "verde_scuro",
     "rgb": [
       0,
-      0,
+      128,
       0
     ]
   },
   {
-    "nome": "c8",
+    "nome": "verde_lime",
     "rgb": [
       0,
-      0,
+      255,
       0
     ]
   },
   {
-    "nome": "c9",
+    "nome": "verde_testo",
     "rgb": [
+      16,
+      64,
+      26
+    ]
+  },
+  {
+    "nome": "rosso",
+    "rgb": [
+      224,
+      16,
+      32
+    ]
+  },
+  {
+    "nome": "magenta",
+    "rgb": [
+      192,
       0,
-      0,
+      192
+    ]
+  },
+  {
+    "nome": "rosa",
+    "rgb": [
+      255,
+      128,
+      192
+    ]
+  },
+  {
+    "nome": "marrone",
+    "rgb": [
+      128,
+      64,
       0
     ]
   },
   {
-    "nome": "c10",
-    "rgb": [
-      0,
-      0,
-      0
-    ]
-  },
-  {
-    "nome": "c11",
-    "rgb": [
-      0,
-      0,
-      0
-    ]
-  },
-  {
-    "nome": "c12",
-    "rgb": [
-      0,
-      0,
-      0
-    ]
-  },
-  {
-    "nome": "c13",
-    "rgb": [
-      0,
-      0,
-      0
-    ]
-  },
-  {
-    "nome": "c14",
-    "rgb": [
-      0,
-      0,
-      0
-    ]
-  },
-  {
-    "nome": "c15",
+    "nome": "trasparente",
     "rgb": [
       0,
       0,
