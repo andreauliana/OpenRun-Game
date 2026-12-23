@@ -890,7 +890,7 @@ void Game::caricaLivello(const std::string& livelloId) {
     // caricaLivello, quindi si rinnova a ogni cambio tappa (init e fineTappa):
     // cielo piatto se il raw manca o e' illeggibile. Zero alloc nel ciclo di gioco.
     Sprite skyline = caricaSpriteRaw(percorsoDati("motore_nuovo/dati/sprite_raw/scenari/" + livelloId + "/skyline.sglraw"));
-    preparaNotte(skyline, livelloId); // Andrea 20/12: notte (skyline in sagoma, lampioni)
+    preparaNotte(livelloId); // Andrea 20/12: notte (lampioni; lo skyline notturno e' gia' nel PNG)
     if (skyline.width > 0) ren_.impostaSkyline(std::move(skyline));
     else ren_.impostaSkyline(Sprite{});
 

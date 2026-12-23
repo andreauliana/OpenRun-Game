@@ -479,7 +479,6 @@ public:
     void applicaNotte(const NotteFrame& n);
     static bool coloreAcceso(u32 c);
     static u32 coloreNotte(u32 c);
-    static u32 coloreSagoma(u32 c);
     // Viale (Andrea 20/12, via Monsignor Nogara, render/notte.cpp): cordoli
     // dello spartitraffico, carreggiata opposta e triangoli di precedenza
     // davanti alle rotatorie. Dopo drawRoad, prima degli sprite.

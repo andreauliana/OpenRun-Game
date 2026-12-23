@@ -411,7 +411,7 @@
          "livelli": [
             "lv_03_foglie"
          ],
-         "nota": "D6: variante A. Altezza >=32x96",
+         "nota": "Sfondo notturno (viale di Udine, castello): lo stesso in gara e nel menu. Quello di giorno e' nella storia git",
          "raw": "motore_nuovo/dati/sprite_raw/scenari/lv_03_foglie/skyline.sglraw"
       },
       {

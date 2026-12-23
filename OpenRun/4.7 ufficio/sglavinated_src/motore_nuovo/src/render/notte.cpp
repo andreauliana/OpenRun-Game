@@ -56,17 +56,6 @@ u32 Renderer::coloreNotte(u32 c) {
     return rgb(14 + rd * 42 / 100, 16 + gd * 45 / 100, 32 + bd * 56 / 100);
 }
 
-u32 Renderer::coloreSagoma(u32 c) {
-    // Skyline di notte: alberi e colline diventano sagome blu notte contro il
-    // cielo, con appena un ricordo del disegno (resta sotto 40: la passata di
-    // ogni frame non le tocca piu'). Luci, stelle e viola del cielo restano.
-    const i32 r = canR(c), g = canG(c), b = canB(c);
-    const i32 mx = std::max(r, std::max(g, b));
-    if (mx < 40 || coloreAcceso(c) || b >= std::max(r, g)) return c | 0xFF000000u;
-    const i32 l = (r * 77 + g * 150 + b * 29) >> 8;
-    return rgb(std::min(36, 12 + l / 9), std::min(38, 14 + l / 8), 39);
-}
-
 // Mappa riga schermo -> segmento di strada piu' vicino che la copre.
 // Calcolata una volta per frame (drawRoad) e riusata da viale e notte: stessi
 // projs_ e orizzonte_ -> stesso risultato, niente scansione ripetuta.
