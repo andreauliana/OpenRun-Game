@@ -1191,6 +1191,13 @@ void Game::impostaMenuV49(bool decorato, bool radio, bool jingle) {
     if (menuDecorato_) preparaSfondoMenu();
 }
 
+// V51 U6: accende carattere_rivali come la chiave di config.json, senza scrivere
+// nei dati del repo. Nessun effetto a chiave spenta (valore iniziale false).
+void Game::impostaCarattereRivali(bool c) {
+    carattereRivali_ = c;
+    if (c) preparaCarattereRivali(NOMI_RIVALI, RIVALI);
+}
+
 void Game::preparaSfondoMenu() {
     if (sfondoMenu_.pronto()) return;
     std::vector<std::string> percorsi;

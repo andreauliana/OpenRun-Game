@@ -152,6 +152,7 @@ Pad pilota(const Game& game) {
 const char* const kChiaviMisurabili[] = {
     "pausa_menu", "curva_pulita", "guida_leggibile", "cielo_musica",
     "fondi_lastricato", "fondi_guado", "menu_radio", "jingle_radio",
+    "carattere_rivali",
 };
 
 bool chiaveValida(const std::string& chiave) {
@@ -171,6 +172,7 @@ void applicaChiave(Game& game, const std::string& chiave) {
     else if (chiave == "fondi_guado") game.impostaFondiCitta(false, true);
     else if (chiave == "menu_radio") game.impostaMenuV49(false, true, false);
     else if (chiave == "jingle_radio") game.impostaMenuV49(false, false, true);
+    else if (chiave == "carattere_rivali") game.impostaCarattereRivali(true);
 }
 
 Risultato misura(const std::string& nome, const std::string& livello, int frames, std::FILE* csv,
@@ -245,7 +247,7 @@ int main(int argc, char** argv) {
     if (argc > 1 && argv[1][0] == '-') {
         std::printf("uso: misura_pi [cartella_out=out/misura_pi] [secondi_per_pista=60] [solo_livello] [chiave]\n"
                     "  chiave (V51 U6): pausa_menu, curva_pulita, guida_leggibile, cielo_musica,\n"
-                    "                   fondi_lastricato, fondi_guado, menu_radio, jingle_radio\n"
+                    "                   fondi_lastricato, fondi_guado, menu_radio, jingle_radio, carattere_rivali\n"
                     "Lanciare dalla cartella sglavinated_src.\n");
         return 0;
     }
@@ -255,8 +257,6 @@ int main(int argc, char** argv) {
     const std::string chiave = argc > 4 ? argv[4] : "";
     if (!chiave.empty() && !chiaveValida(chiave)) {
         std::printf("chiave '%s' non supportata da misura_pi.\n", chiave.c_str());
-        if (chiave == "carattere_rivali")
-            std::printf("carattere_rivali: Game non ha un setter (serve un modo in prova_gate).\n");
         return 2;
     }
     if (!std::filesystem::exists("motore_nuovo/dati/livelli/lv_01_neon/livello.json")) {

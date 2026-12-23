@@ -437,6 +437,7 @@ public:
     void impostaSciaVisibile(bool v) { sciaVisibile_ = v; }
     void impostaCurvaPulita(bool c) { curvaPulita_ = c; } // V49 V4: chiave accesa senza toccare config.json
     void impostaGuidaLeggibile(bool c) { guidaLeggibile_ = c; } // V49 V5: come la chiave
+    void impostaCarattereRivali(bool c); // V51 U6: come la chiave, senza toccare config.json
     void impostaUrtiLeggibili(bool c) { urtiLeggibili_ = c; } // V51 U4a: come la chiave
     void impostaUrtiASchermo(bool c) { urtiASchermo_ = c; }   // V51 U4b: come la chiave
     void impostaCieloMusica(bool c) { cieloMusica_ = c; ren_.impostaCieloMusica(c); } // V49 V6: come la chiave

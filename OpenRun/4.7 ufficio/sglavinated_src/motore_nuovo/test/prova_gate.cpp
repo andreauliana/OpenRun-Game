@@ -1418,11 +1418,13 @@ bool coloreMotore(u32 c) {
 }
 
 // Centro della carreggiata (pixel grigio asfalto) sulla riga y, -1 se assente.
+// Riconosce anche i grigi asfalto dopo la tinta notte (lv_03): stessi valori
+// di Renderer::coloreNotte() per 0xFF7A7A7A e 0xFF5A5A5A.
 f32 centroStrada(const u32* d, i32 y) {
     i32 somma = 0, n = 0;
     for (i32 x = 0; x < Framebuffer::WIDTH; ++x) {
         const u32 c = d[y * Framebuffer::WIDTH + x];
-        if (c == 0xFF7A7A7Au || c == 0xFF5A5A5Au) { somma += x; ++n; }
+        if (c == 0xFF7A7A7Au || c == 0xFF5A5A5Au || c == 0xFF414664u || c == 0xFF333852u) { somma += x; ++n; }
     }
     return n > 20 ? (f32)somma / (f32)n : -1.0f;
 }

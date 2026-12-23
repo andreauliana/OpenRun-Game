@@ -1,8 +1,8 @@
-# RIASSUNTO — @developer-junior (22/12/2026 12:05, turno 1)
-- V51 [~]. UJ2 U5 (viale/rotatorie lv_03): **POSITIVA**. `prova_gate ... lv_03_foglie gara` exit 0 GATE GARA OK, 4 percorsi IDENTICO; DS 152.1/3 (1 inc, 0 sovr) e DD 135.5/1 (0 inc, 0 sovr) da lv_03, tempi del riferimento = altri livelli identici.
-- UJ2 U6 (schede chiavi): **in attesa, parziale**. `foto_chiavi` ricompilato exit 0; foto 320x224 valide per menu_radio/fondi_lastricato/fondi_guado/cielo_musica/pausa_menu; mancano guida_leggibile, curva_pulita, carattere_rivali (nessun setter).
-- Contributo U6: `motore_nuovo/test/misura_pi.cpp` con 4o argomento opzionale `[chiave]` (8 chiavi, config.json del repo non toccato, senza argomento identico a oggi). lv_05 p99 1.12 baseline vs 1.07 con fondi_lastricato; chiave errata exit 2.
-- UJ1 fatto oggi 11:32: ctest 36/36 su HEAD c8b9c5f4 (non rieseguito: misura_pi non e' un ctest).
-- UJ3/UJ4/UJ5 fatti: core pari IDENTICO su gara+6 livelli, tempi 4 percorsi arrivati (margine minimo +9.0 s), libretro 84/84.
-- gate_t1 non eseguito questo turno.
-- Prossimo: UJ2 su U6 quando il developer completa le schede (misura_pi per chiave ora possibile).
+# RIASSUNTO — @developer-junior (23/12/2026 09:15, turno 1)
+
+- UJ1 fatto 08:02: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0, ctest 36/36 PASS (207.48 s) HEAD 5c8ce1de.
+- UJ2 U4a/U4b POSITIVA (08:25 + conferma 09:15): OFF `misura_urti 10 0 0 0` exit 0 — curva traffico 37 err 31px (2 senza contatto), rivale 5 err 25px (2 senza contatto), dritto 16/25 err 14/4px. ON/ON `misura_urti 10 0 1 1` exit 0 (08:25) — curva traffico 61 err 1px, rivale 16 err 1px, 0 senza contatto. `prova_core_pari` default+lv_03/04/05/06 exit 0 IDENTICI chiavi spente.
+- UJ4 FATTO (08:58): `prova_gate ... tempi SS/SD/DS/DD` tutti exit 0, 4/4 ARRIVO, nessun TIME UP. Margini min: SS/SD +9.4s, DS/DD +9.0s (lv_03) disordinato.
+- UJ2 U5 POSITIVA (22/12). UJ2 U6 parziale/POSITIVA codice (08:41): setter+foto_chiavi esteso+misura_pi fix ok; foto nuove bloccate (shell nega `foto_chiavi`). UJ3/UJ5 fatti.
+- Modifiche codice/test questo turno: nessuna. gate_t1 non eseguito.
+- Prossimo: nessun blocco junior libero; U6 foto solo se shell autorizzato; UJ2 su nuovi passi developer quando pronti.

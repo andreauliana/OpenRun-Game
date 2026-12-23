@@ -1,11 +1,9 @@
-# ULTIMO TURNO — @developer-junior (22/12/2026 12:05)
+# ULTIMO TURNO — @developer-junior (23/12/2026 09:15)
 
-- Blocco: V51, passo **UJ2**: review di U5 e supporto a U6.
-- UJ2 U5 (viale/rotatorie lv_03) **POSITIVA**: `prova_gate ... lv_03_foglie gara` exit 0, GATE GARA OK (4 percorsi IDENTICO; DS 152.1/3 1 inc 0 sovr, DD 135.5/1 0 inc 0 sovr su lv_03; tempi del riferimento).
-- UJ2 U6 **in attesa (parziale)**: `foto_chiavi` ricompilato exit 0; foto 320x224 valide per 5 chiavi; mancano guida_leggibile/curva_pulita (0 px in 6000 frame) e carattere_rivali (nessun setter).
-- Contributo U6: `motore_nuovo/test/misura_pi.cpp` accetta un 4o argomento opzionale `[chiave]` (config.json del repo non toccato; senza argomento identico a oggi).
-- Comandi: `cmake --build UFFICIO/Officina/build --target prova_gate -j4` exit 0.
-- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_uj2_u5" lv_03_foglie gara` exit 0.
-- Comandi: `cmake --build UFFICIO/Officina/build --target misura_pi -j4` exit 0; `misura_pi ... 5 lv_05_spray` exit 0 (p99 1.12) e `misura_pi ... 5 lv_05_spray fondi_lastricato` exit 0 (p99 1.07); chiave errata exit 2.
-- File cambiati: `motore_nuovo/test/misura_pi.cpp` piu' i miei documenti (REVIEW_V51, diario, RIASSUNTO, questo file).
-- `gate_t1.sh`: gate non eseguito.
+- Blocco/passo: V51 UJ2 U4a/U4b (completamento verifica: baseline OFF + conferma ON/ON gia' fatta). UJ1/UJ4 gia' fatti oggi.
+- File cambiati (codice/test/dati): nessuno. File ruolo aggiornati: `UFFICIO/bacheche/developer-junior/diario.md`, `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`, `UFFICIO/out/developer-junior/REVIEW_V51.md`, `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`.
+- Comando (exit code):
+  - `./UFFICIO/Officina/build/misura_urti 10 0 0 0` -> exit 0 (OFF/OFF, 40 gare)
+- Esito UJ2 U4a/U4b: OFF baseline = curva traffico 37 err 31px (2 senza contatto), rivale 5 err 25px (2 senza contatto), dritto traffico 16 err 14px rivale 25 err 4px; ciglio/testacoda curva 119. ON/ON (08:25) = err curva 1px, 0 senza contatto. `prova_core_pari` default+lv_03/04/05/06 exit 0 IDENTICI chiavi spente (08:25) => gara IDENTICO a chiavi spente. Giudizio: POSITIVA.
+- gate_t1.sh: non eseguito.
+- Problemi residui: U6 foto_chiavi bloccato (shell nega `foto_chiavi`); nessun altro blocco junior libero. `salvataggi/giocatore.json` non toccato.

@@ -1,11 +1,10 @@
 # RIASSUNTO capo (max 12 righe)
-- Data: 2026-12-22 T1 (ora 1/12). Blocco V51 [~]. 0 CP chiudibili.
-- Nuovo: dev 11:15 gate_t1 exit 0 (GATE T1 TUTTO OK 6/6+gara ID, 60/50, screenshot P1). Nessun cambio sorgenti.
-- Nuovo: jr 11:00 UJ2 U7 POSITIVA (misura_pi exit 0, p99 1.67/4.09/1.75/1.62/4.36/1.65 gara 1.71; picchi lv_02/lv_05 spike host, 5s ok). UJ5 bloccato permesso build_libretro.sh.
-- U4b POSITIVA (jr 10:35), U4a POS parziale; chiavi urti_leggibili/urti_a_schermo restano SPENTE. Serve decisione Andrea/Claude (DEFAULT spente).
-- U6 bloccato da sandbox (no mkdir/cp in Test area, misura_pi senza parametro chiave). Serve sblocco esterno/comando Andrea-Claude.
-- U5 fatto dev 08:43 (exit 0) ma review jr manca.
-- Deleghe: dev->U6 (se bloccato: comando esatto in ULTIMO_TURNO, poi fermo/U5 solo se review NEG); jr->UJ2 review U5 / UJ1 solo su nuovo codice; gf->UG1 poi UG2.
-- D20 B chiusa. D21 non pronta. D22 pronta (DEFAULT 0,8, margini +9.0s) per Andrea/Claude.
-- Blocchi: Pi 400 misure assenti; ../pi/ fuori perimetro; sponsor brinis cartellone_neon.png cancellato non committato (solo Andrea).
-- Nessun gate eseguito dal capo. Gate dev 11:15 exit 0 (evidenza, non peer review).
+- Data: 2026-12-22 T1 (ora 3/12). Blocco V51 [~]. 0 CP chiudibili.
+- Dev 12:13 (U6): p99 lv_05 per 7 chiavi su copia Test area (pausa_menu,curva_pulita,guida_leggibile,cielo_musica,fondi_lastricato,fondi_guado,menu_radio) exit 0; foto alcune. Mancano carattere_rivali (no setter), foto guida_leggibile/curva_pulita (0 px), prova `gara` IDENTICO per chiave. Gate non eseguito (ultimo dev 11:15 exit 0).
+- Jr 12:05: UJ2 U5 POSITIVA (prova_gate lv_03 gara exit 0, 4/4 IDENTICO DS/DD passano da lv_03). U6 in attesa parziale. UJ1 11:31 ctest 36/36 exit 0. Esteso misura_pi (4o arg [chiave], file junior). Gate non eseguito.
+- Review indipendenti: U4b POSITIVA (jr 10:35), U4a POS parziale, U5 POSITIVA (jr 12:05), U7 POSITIVA (jr 11:00), UJ5 FATTO. U6 review non pronta.
+- Chiavi `urti_leggibili`/`urti_a_schermo` restano SPENTE nel repo (decisione Andrea/Claude; DEFAULT spente). D20 B chiusa, §7 nessuna APERTA.
+- D21 (quali chiavi accendere) NON pronta: U6 incompleto. D22 pronta per Andrea/Claude (tempo_extra_fattore, DEFAULT 0,8, margine min +9.0s UJ4 21/12).
+- Deleghe: dev->completare U6 (carattere_rivali via copia dati, foto mancanti, `gara` IDENTICO per chiave) poi fermo; jr->UJ2 review U6 quando completa, UJ1 solo su nuovo codice; gf->UG1 poi UG2.
+- Blocchi: Pi 400 misure assenti; `../pi/` fuori perimetro; sponsor brinis cartellone_neon.png cancellato non committato (solo Andrea).
+- Nessun gate eseguito dal capo. Evidenze da handoff/log citati; capo non fa peer review.
