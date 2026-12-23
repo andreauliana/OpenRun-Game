@@ -56,11 +56,11 @@
     ]
   },
   {
-    "nome": "grigio_medio",
+    "nome": "giallo_finestra",
     "rgb": [
-      120,
-      120,
-      120
+      225,
+      220,
+      0
     ]
   },
   {
@@ -96,11 +96,11 @@
     ]
   },
   {
-    "nome": "verde_oliva",
+    "nome": "verde_salvia",
     "rgb": [
-      110,
-      122,
-      58
+      168,
+      176,
+      96
     ]
   },
   {
