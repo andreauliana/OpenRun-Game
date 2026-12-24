@@ -1,19 +1,8 @@
-# ULTIMO_TURNO — @developer-junior
-
-- Data/ora: 24/12/2026 15:50 (turno 4)
-- Blocco/passo: V51 UJ2 review U4a/U4b (urti_leggibili + urti_a_schermo, dev 14:12/13:18, HEAD a9888716)
-- File cambiati: `UFFICIO/out/developer-junior/REVIEW_V51.md`, `UFFICIO/bacheche/developer-junior/diario.md`, `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`, `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` (nessun src/test/config)
-- Comandi (exit code):
-  - `cmake --build UFFICIO/Officina/build --target misura_urti` -> exit 0
-  - `./UFFICIO/Officina/build/misura_urti 10` (OFF 0 0) -> exit 0
-  - `./UFFICIO/Officina/build/misura_urti 10 0 1 1` (ON 0 1 1) -> exit 0
-  - `cmake --build UFFICIO/Officina/build --target prova_gate` -> exit 0
-  - `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_uj2_u4ab_off" lv_01_neon gara` -> exit 0
-  - `cmake --build UFFICIO/Officina/build --target prova_core_pari` -> exit 0
-  - `./UFFICIO/Officina/build/prova_core_pari` (default) -> exit 0
-  - `./UFFICIO/Officina/build/prova_core_pari "UFFICIO/Officina/Test area/v51_uj2_corepari" lv_03_foglie` -> exit 0
-  - `./UFFICIO/Officina/build/prova_core_pari "UFFICIO/Officina/Test area/v51_uj2_corepari" lv_04_cromo` -> exit 0
-  - `./UFFICIO/Officina/build/prova_core_pari "UFFICIO/Officina/Test area/v51_uj2_corepari" lv_05_spray` -> exit 0
-  - `./UFFICIO/Officina/build/prova_core_pari "UFFICIO/Officina/Test area/v51_uj2_corepari" lv_06_desktop` -> exit 0
-- Esito: OFF curva traffico 37 err 31px (2 senza contatto), rivale 5 err 25px (2). ON curva traffico 61 err 1px (0 senza contatto), rivale 16 err 1px (0 senza contatto); dritto err 0/1px. gara OFF 4/4 IDENTICO. core_pari gara+lv_01..lv_06 IDENTICI (0 frame diversi, audio IDENTICO).
-- Gate_t1: non eseguito.
+# ULTIMO TURNO developer-junior (max 15 righe)
+- Data/ora: 24/12/2026 19:38 (Turno 1).
+- Blocco/passo: V51 UJ2 review U7 del developer (19:37) su HEAD b909442c vs 0b84d154 e working tree `sprite_raw/scenari/lv_06_desktop/edificio_alto.sglraw`: diff commit/working-tree su src/test/config vuoto, nessun motore_nuovo/src/test/dati; nel commit solo GRAFICA lv_06 + agent-md/docs.
+- File cambiati: `UFFICIO/out/developer-junior/REVIEW_V51.md` (riga U7 POSITIVA 19:38), `UFFICIO/bacheche/developer-junior/diario.md` (1 riga), `RIASSUNTO.md` (riscritto). Nessun file codice/test/dati di prodotto modificato da me; output misura_pi in area Officina.
+- Comandi (exit code): `git diff --stat 0b84d154 HEAD -- motore_nuovo/src motore_nuovo/test motore_nuovo/dati` exit 0, nessun output. `./UFFICIO/Officina/build/misura_pi` exit 0 (60 s/pista): p99 lv_01 1.66 lv_02 3.94 lv_03 1.69 lv_04 1.62 lv_05 4.22 lv_06 1.64 gara 1.73 ms, 0.0%>budget.
+- Esito: U7 POSITIVA. Vs dev 19:37 (1.67/3.98/1.70/1.64/4.24/1.64/1.68) delta -0.04..+0.05 ms, lv_06 1.64 identico; nessun regresso >+0.10 ms, nessuna riga PER_CLAUDE necessaria. UJ1 già fatto oggi 19:16 (ctest 36/36 su 0b84d154), nessun src/test nuovo nel commit b909442c.
+- gate_t1.sh: non eseguito.
+- Residuo: nessuno su U7; UJ2 resta disponibile per nuovi passi U1-U7 del developer.
