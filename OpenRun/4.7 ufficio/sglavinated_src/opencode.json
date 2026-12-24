@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "opencode/iceman-free",
+  "model": "opencode/big-pickle",
   "default_agent": "capo",
   "provider": {
     "ollama": {
