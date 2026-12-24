@@ -18,7 +18,6 @@
   ],
   "file": {
     "skyline": "skyline.png",
-    "skyline_trama": "skyline_trama.png",
     "palette_dati": "palette.json",
     "oggetti": [
       "oggetti/obj_foglia_gigante.png",
