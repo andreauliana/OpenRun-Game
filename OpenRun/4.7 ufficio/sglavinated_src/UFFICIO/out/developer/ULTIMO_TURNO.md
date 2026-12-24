@@ -1,9 +1,12 @@
-# ULTIMO_TURNO developer
-- Data/ora: 24/12/2026 Turno 1 (19:41)
-- Blocco: V51 U7 (sempre) - trigger working tree motore_nuovo/dati/sprite_raw/scenari/lv_06_desktop/edificio_alto.sglraw ancora modificato come 19:37; HEAD b909442c invariato, nessun commit nuovo su motore_nuovo/src o dati
-- File cambiati: solo bacheche/diario/RIASSUNTO/ULTIMO_TURNO; nessuna modifica src/dati, D20/REGOLA BLOCCATA intatti
-- Comando: ./UFFICIO/Officina/build/misura_pi
-- Exit code: 0
-- Misure p99 ms (60s): lv_01 1.66 lv_02 3.95 lv_03 1.68 lv_04 1.62 lv_05 4.30 lv_06 1.64 gara 1.68; 0.0%>budget, max gara 13.57
-- Confronto 19:37 (1.67/3.98/1.70/1.64/4.24/1.64/1.68): -0.03..+0.06ms, lv_06 invariato = rumore host; nessun regresso; nessuna riga PER_CLAUDE
-- gate_t1.sh: non eseguito questo turno
+# Ultimo turno developer
+- Data/ora: 24/12/2026, Turno 1 (19:43).
+- Blocco/passo: V51 U7 misura_pi dopo commit dati.
+- Trigger: commit 755a564d tocca motore_nuovo/dati/sprite_raw/scenari/lv_06_desktop/edificio_alto.sglraw (HEAD 755a564d).
+- File cambiati (solo bacheca/out): UFFICIO/bacheche/developer/diario.md, UFFICIO/bacheche/developer/RIASSUNTO.md, UFFICIO/out/developer/ULTIMO_TURNO.md.
+- Nessuna modifica src/dati/config/GRAFICA; D20/REGOLA BLOCCATA intoccati.
+- Comando: `./UFFICIO/Officina/build/misura_pi` (default 60s, no args) exit 0.
+- p99 ms: lv_01 2.62 lv_02 4.62 lv_03 2.19 lv_04 1.86 lv_05 4.47 lv_06 1.84 gara 2.01; 0.0% >budget (budget 16.67ms), max 20.97 lv_02.
+- Vs 19:41 (1.66/3.95/1.68/1.62/4.30/1.64/1.68): +0.17..+0.96ms su tutti i livelli anche non toccati; lv_06 +0.20, lv_02 +0.67 = rumore host.
+- Esito: nessun regresso imputabile a lv_06; nessuna riga PER_CLAUDE.
+- gate_t1.sh non eseguito in questo turno.
+- Prossimo: UJ2 junior su U4a/U4b; D21 capo su chiavi spente; U7 sempre.
