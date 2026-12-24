@@ -157,8 +157,13 @@ def main(argv):
             print(f"  [OK] {lv}: raw dall'originale {SKYLINE[lv]}")
             continue
         opz = {**PREDEFINITO, **config.get("predefinito", {}), **config.get("livelli", {}).get(lv, {})}
-        # "nessuna": il disegno va nel gioco cosi' com'e' (lv_03, sfondo notturno).
-        fatto = img if opz["tecnica"] == "nessuna" else trama(img, opz["tecnica"], float(opz["forza"]), int(opz["zone"]))
+        if opz["tecnica"] == "nessuna":
+            # Il disegno va nel gioco cosi' com'e' (lv_03): un solo file, skyline.png.
+            if not anteprima:
+                scrivi_raw(img, raw)
+            print(f"  [OK] {lv}: nessuna trama, {SKYLINE[lv]}" + ("" if anteprima else " -> skyline.sglraw"))
+            continue
+        fatto = trama(img, opz["tecnica"], float(opz["forza"]), int(opz["zone"]))
         uscita = png[:-4] + "_trama.png"
         fatto.save(uscita)
         if not anteprima:
