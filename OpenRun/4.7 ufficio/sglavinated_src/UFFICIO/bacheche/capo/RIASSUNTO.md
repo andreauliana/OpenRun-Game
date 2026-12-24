@@ -1,10 +1,10 @@
 # RIASSUNTO capo (max 12 righe)
-- Data: 2026-12-22 T1 (ora 3/12). Blocco V51 [~]. 0 CP chiudibili.
-- Dev 12:13 (U6): p99 lv_05 per 7 chiavi su copia Test area (pausa_menu,curva_pulita,guida_leggibile,cielo_musica,fondi_lastricato,fondi_guado,menu_radio) exit 0; foto alcune. Mancano carattere_rivali (no setter), foto guida_leggibile/curva_pulita (0 px), prova `gara` IDENTICO per chiave. Gate non eseguito (ultimo dev 11:15 exit 0).
-- Jr 12:05: UJ2 U5 POSITIVA (prova_gate lv_03 gara exit 0, 4/4 IDENTICO DS/DD passano da lv_03). U6 in attesa parziale. UJ1 11:31 ctest 36/36 exit 0. Esteso misura_pi (4o arg [chiave], file junior). Gate non eseguito.
-- Review indipendenti: U4b POSITIVA (jr 10:35), U4a POS parziale, U5 POSITIVA (jr 12:05), U7 POSITIVA (jr 11:00), UJ5 FATTO. U6 review non pronta.
-- Chiavi `urti_leggibili`/`urti_a_schermo` restano SPENTE nel repo (decisione Andrea/Claude; DEFAULT spente). D20 B chiusa, §7 nessuna APERTA.
-- D21 (quali chiavi accendere) NON pronta: U6 incompleto. D22 pronta per Andrea/Claude (tempo_extra_fattore, DEFAULT 0,8, margine min +9.0s UJ4 21/12).
-- Deleghe: dev->completare U6 (carattere_rivali via copia dati, foto mancanti, `gara` IDENTICO per chiave) poi fermo; jr->UJ2 review U6 quando completa, UJ1 solo su nuovo codice; gf->UG1 poi UG2.
-- Blocchi: Pi 400 misure assenti; `../pi/` fuori perimetro; sponsor brinis cartellone_neon.png cancellato non committato (solo Andrea).
-- Nessun gate eseguito dal capo. Evidenze da handoff/log citati; capo non fa peer review.
+- Data: 2026-12-24 T1 (ore >08:30). Blocco V51 [~]. 0 CP chiudibili (CP-002/003/004 APERTI).
+- Dev 24/12 ~08:05: U7 post 99412a10, `misura_pi` e0 x4 (run puliti p99 1.07-1.34, gara 1.34, 0% oltre budget, lv_03 render 0.80 vs 0.82-0.83); `gate_t1.sh` e0 GATE T1 TUTTO OK (gara 4/4 IDENTICO, log gate_t1.log). Nessun cambio src/dati.
+- Jr 24/12 08:30: UJ1 `run_tests.sh` exit 8, ctest 35/36 (257.55 s, HEAD 7ff58d03), rosso `gate_decorazioni`: `GRAFICA/scenari/lv_04_cromo/skyline.png` assente; UJ1 NEGATIVA per causa esterna. UJ2 U6 completa ancora in attesa.
+- Gf 24/12 08:24: UG3 CHECK e0 (201 PNG, 186 sglraw, 0 PNG nuovi); segnala skyline lv_04 mancante, solo Andrea puo' ripristinarlo. UG1/UG2 da avviare.
+- Handoff: STATUS_GRAFICO_PER_CAPO 18/12 e STATUS_OFFICINA 24/12 = fonti, non peer review; auto gate CHK2 23/12 12:24 OK (SCAMBIO, non peer).
+- Review indipendenti positive: U4a/U4b, U5, U7, UJ4/UJ5; UJ1 NEGATIVA esterna; U6 attende UJ2 completa. Chiavi V51 SPENTE nel repo.
+- D21 (quali chiavi accendere): attesa review UJ2 U6; DEFAULT tutte spente. D22: `tempo_extra_fattore` 0,8 o 0,9? DEFAULT 0,8 (margini min +9.0s DS/DD).
+- Deleghe: dev fermo (U7 su nuovi commit); jr UJ2 U6 + UJ1 dopo ripristino Andrea; gf UG1 poi UG2.
+- Blocchi: decisione/ripristino Andrea su skyline lv_04; Pi 400 misure assenti; `../pi/` fuori perimetro; D20/REGOLA BLOCCATA intoccati.

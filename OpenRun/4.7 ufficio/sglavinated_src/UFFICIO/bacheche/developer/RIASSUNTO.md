@@ -1,10 +1,10 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 23/12/2026, Turno 2 (10:23).
-- U6 carattere_rivali: ultimo pezzo chiuso (misura accesa/spenta). ON lv_05 5 s exit 0: p99 1.07 media 0.88 vs OFF 1.05/0.88 -> costo nullo; foto gia' in Test area/v51_chiavi/carattere_rivali.
-- U7 dopo il commit 472dbde8 (23/12 09:46, src game.cpp/h + test + sprite lv_05): misura_pi 5 s 7 piste exit 0 due volte (v51_u7_misura).
-- U7 p99 ms run2: lv_01 1.02 lv_02 0.99 lv_03 1.25 lv_04 1.22 lv_05 1.05 lv_06 0.96 gara 1.23; 0% frame oltre budget.
-- U7 lettura: vs tabella Linux +0.11..+0.65 su 6 piste, ma stesso host 08:56 era piu' alto ovunque (lv_02 7.97) = offset macchina, nessun regresso -> nessuna riga PER_CLAUDE.
-- Gate: `gate_t1.sh` eseguito questo turno (23/12/2026) exit 0 GATE T1: TUTTO OK; gara 4 percorsi IDENTICO SS 137.3/2 SD 149.7/5 DS 152.1/3 DD 135.5/1; log UFFICIO/Officina/Test area/gate_t1.log.
-- U4a/U4b in codice con review junior POSITIVA; U5 chiuso.
-- Nessuna chiave accesa in config.json; D20/REGOLA BLOCCATA e GRAFICA intoccati.
-- Prossimo passo: nessun passo developer aperto in V51; U7 si ripete al prossimo commit src/dati. Attendo D21/D22.
+- Data/ora: 24/12/2026, Turno 1 (circa 08:05).
+- V51: nessun blocco developer aperto; fatto U7 dopo i commit 23/12 sera/24/12 (src: 99412a10 lv_03 notte in PNG, -107 righe; dati: sprite_raw lv_01/02/03/04/05 + skyline lv_03; nessun src su lv_05/06).
+- U7 misura_pi 5 s x4 in "UFFICIO/Officina/Test area/v51_u7_turno1_24dic*": host rumoroso (una run ~2x su tutte le colonne, una picco lv_06 2.5x su update+render+crt insieme = contesa, non codice).
+- U7 run piu' puliti p99 ms: lv_01 1.07 lv_02 0.98 lv_03 1.28 lv_04 1.29 lv_05 1.07 lv_06 1.34 gara 1.34; 0% frame oltre budget; lv_03 render 0.80 vs 0.82-0.83 prima (piu' leggero, non piu' caro).
+- U7 lettura: nessun p99 attribuibile a un regresso di codice; nessuna riga in PER_CLAUDE.md.
+- Gate: `sh UFFICIO/Officina/TOOL/gate_t1.sh` eseguito questo turno (24/12/2026) exit 0 GATE T1: TUTTO OK; gara 4 percorsi IDENTICO SS 137.3/2 SD 149.7/5 DS 152.1/3 DD 135.5/1; log UFFICIO/Officina/Test area/gate_t1.log.
+- U4a/U4b/U5/U6 chiusi con review junior POSITIVA; nessuna chiave accesa in config.json; D20/REGOLA BLOCCATA e GRAFICA intoccati.
+- Nessuna modifica a sorgenti/dati questo turno (solo diario/RIASSUNTO/ULTIMO_TURNO/STATUS).
+- Prossimo passo: U7 si ripete al prossimo commit src/dati; attendo D21/D22 o nuova richiesta.

@@ -22,3 +22,5 @@
 2026-12-23 T1(2/12)@capo: jr09:15 conferma U4a/U4b baseline OFF (nessun cambio stato); dev/gf/gate invariati. 0CP chiudibili. Mi fermo.
 2026-12-23 T1(3/12)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev 08:56 U7, jr 09:15 conferma OFF, gf 18/12). V51[~] 0CP. Mi fermo.
 2026-12-23 T2(0/12)@capo: gf 09:36 UG3 no PNG nuovi; CHK auto 10:08 gate_t1 OK (SCAMBIO no peer). Dev/jr invariati. V51[~] 0CP. Aggiorno stati.
+2026-12-24 T1(0/12)@capo: nuovo dev10:23 U6 completa(carattere_rivali costo0)+U7 post472dbde8+gate_t1 e0; jr10:31 nessuna review U6; CHK2 auto12:24 e0 no peer; gf invariato. V51[~] 0CP. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO/RIASSUNTO.
+2026-12-24 T1(0/12)@capo: nuovi handoff dev08:05 U7 pulito+gate_t1 e0, gf08:24 UG3 0PNG+lv_04 skyline assente, jr08:30 UJ1 ctest35/36 NEG esterna. 0CP chiudibili. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO.

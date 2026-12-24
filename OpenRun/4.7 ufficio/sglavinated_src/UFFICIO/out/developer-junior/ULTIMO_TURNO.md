@@ -1,9 +1,10 @@
-# ULTIMO TURNO — @developer-junior (23/12/2026 09:15)
+# ULTIMO TURNO — @developer-junior (24/12/2026 08:30)
 
-- Blocco/passo: V51 UJ2 U4a/U4b (completamento verifica: baseline OFF + conferma ON/ON gia' fatta). UJ1/UJ4 gia' fatti oggi.
-- File cambiati (codice/test/dati): nessuno. File ruolo aggiornati: `UFFICIO/bacheche/developer-junior/diario.md`, `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`, `UFFICIO/out/developer-junior/REVIEW_V51.md`, `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`.
-- Comando (exit code):
-  - `./UFFICIO/Officina/build/misura_urti 10 0 0 0` -> exit 0 (OFF/OFF, 40 gare)
-- Esito UJ2 U4a/U4b: OFF baseline = curva traffico 37 err 31px (2 senza contatto), rivale 5 err 25px (2 senza contatto), dritto traffico 16 err 14px rivale 25 err 4px; ciglio/testacoda curva 119. ON/ON (08:25) = err curva 1px, 0 senza contatto. `prova_core_pari` default+lv_03/04/05/06 exit 0 IDENTICI chiavi spente (08:25) => gara IDENTICO a chiavi spente. Giudizio: POSITIVA.
-- gate_t1.sh: non eseguito.
-- Problemi residui: U6 foto_chiavi bloccato (shell nega `foto_chiavi`); nessun altro blocco junior libero. `salvataggi/giocatore.json` non toccato.
+- Blocco e passo: V51 UJ1 (ctest completo del primo turno della giornata); UJ2 nessun passo U nuovo da review.
+- File cambiati: `UFFICIO/out/developer-junior/REVIEW_V51.md` (1 riga UJ1), `UFFICIO/bacheche/developer-junior/diario.md` (1 riga), `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`, `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`, `UFFICIO/Officina/STATUS_OFFICINA.md` (solo riga developer-junior).
+- Comando: `sh UFFICIO/Officina/TOOL/run_tests.sh` -> exit 8, ctest 35/36 PASS in 257.55 s, HEAD 7ff58d03 (`git log -1 --oneline`).
+- Misura/esito: 35 verdi; unico rosso `gate_decorazioni` — `lv_04_cromo: id 'skyline.futurista' non risolto (file inesistente GRAFICA/scenari/lv_04_cromo/skyline.png)`, catalogo 4/5 id, `FALLITO: decorazioni non risolte o oltre soglia`.
+- Causa: `git status --short` mostra `D GRAFICA/scenari/lv_04_cromo/skyline.png`, rimosso da altri il 24/12 07:55 e gia' referito da @grafico (`UFFICIO/out/grafico/ULTIMO_TURNO.md`); fuori dal mio perimetro, non ripristinato.
+- Comando diagnostico: `git status --short` exit 0; `git rev-parse --short HEAD` negato (Permission denied: shell), HEAD letto con `git log -1 --oneline` exit 0.
+- Nessun file codice/test modificato. gate_t1 non eseguito in questo turno (quello verde delle 08:05 e' del @developer).
+- Prossimo: ctest 36/36 dopo decisione Andrea sul PNG lv_04; UJ2 su eventuali nuovi passi U.

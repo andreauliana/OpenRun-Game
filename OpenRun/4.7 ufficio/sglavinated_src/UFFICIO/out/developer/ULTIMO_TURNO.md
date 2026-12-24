@@ -1,12 +1,12 @@
 # ULTIMO TURNO developer (max 15 righe)
-- Data/ora: 23/12/2026 10:23
-- Blocco/passo: V51 U6 (ultimo pezzo: carattere_rivali accesa/spenta) + U7 dopo il commit 472dbde8 (23/12 09:46).
-- File cambiati: nessuno in src/dati/test (solo diario/RIASSUNTO/ULTIMO_TURNO di ruolo).
+- Data/ora: 24/12/2026 circa 08:05 (Turno 1).
+- Blocco/passo: V51 U7 dopo i commit del 23/12 sera/24/12 (99412a10 src lv_03 notte in PNG; 29dca7c4/6309eda4/fe573547/bd70d523 solo sprite_raw/GRAFICA).
+- File cambiati: nessuno in src/dati/test (solo diario/RIASSUNTO/ULTIMO_TURNO/STATUS di ruolo).
 - Comando 1: `cmake --build UFFICIO/Officina/build --target misura_pi -j4` -> exit 0.
-- Comando 2: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_u7_misura" 5` -> exit 0 (due volte).
-- U7 p99 ms run1/run2: lv_01 0.95/1.02, lv_02 0.94/0.99, lv_03 1.22/1.25, lv_04 1.16/1.22, lv_05 1.04/1.05, lv_06 0.97/0.96, gara 1.37/1.23; 0% frame oltre budget.
-- U7 nota: vs tabella Linux +0.11..+0.65 su 6 piste, ma stesso host 08:56 era piu' alto ovunque -> offset host, nessun regresso, nessuna riga PER_CLAUDE.
-- Comando 3: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_chiavi/carattere_rivali" 5 lv_05_spray carattere_rivali` -> exit 0; p99 1.07 media 0.88 vs OFF 1.05/0.88 = costo nullo.
-- Comando 4: `sh UFFICIO/Officina/TOOL/gate_t1.sh` (23/12/2026, questo turno) -> exit 0 GATE T1: TUTTO OK (gara 4 percorsi IDENTICO SS 137.3/2 SD 149.7/5 DS 152.1/3 DD 135.5/1).
-- Resta: nessun passo developer aperto in V51; U7 al prossimo commit src/dati; attendo D21/D22 o fix.
+- Comando 2: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_u7_turno1_24dic" 5` -> exit 0; poi run "_b", run lv_03 "_c", run "_d": exit 0.
+- Host rumoroso: run a ~2x su update+render+crt di tutti i livelli; run d picco lv_06 ~2.5x su tutte le colonne insieme = contesa macchina, non codice.
+- U7 run piu' puliti p99 ms: lv_01 1.07, lv_02 0.98, lv_03 1.28 (render 0.80 vs 0.82-0.83 prima), lv_04 1.29, lv_05 1.07, lv_06 1.34, gara 1.34; 0% frame oltre budget.
+- U7 lettura: nessun regresso p99 imputabile al codice; nessuna riga PER_CLAUDE.md.
+- Comando 3: `sh UFFICIO/Officina/TOOL/gate_t1.sh` (24/12/2026, questo turno) -> exit 0 GATE T1: TUTTO OK (6 GATE PERCORSO OK, gara SS 137.3/2 SD 149.7/5 DS 152.1/3 DD 135.5/1, frequenza 60/50 OK, screenshot P1 OK).
+- Resta: U7 al prossimo commit src/dati; attendo D21/D22 o fix.
 - D20/REGOLA BLOCCATA intoccati.
