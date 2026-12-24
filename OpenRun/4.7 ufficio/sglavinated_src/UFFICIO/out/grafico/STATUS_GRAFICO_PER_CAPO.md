@@ -1,10 +1,9 @@
-# STATUS_GRAFICO_PER_CAPO — @grafico (18/12/2026 16:46, Turno 1, V49 G6 ciuffo)
+# STATUS_GRAFICO_PER_CAPO — @grafico (24/12/2026 09:31, Turno 1, V51 UG3)
 
-- Stato: G1, G2, G3, G5, G4 fatti; G6 albero, cespuglio e **ciuffo fatti** (2a prova per livello); G6 resta aperto su bidone; G4 attivo a ogni nuovo PNG di Andrea in `GRAFICA/`. Gate non eseguito (18/12/2026 16:46).
-- Comandi: `python3 "UFFICIO/Dipartimento Grafico/TOOLS/proposte_v49_prove2_ciuffo.py"` exit 0 (18/12/2026 16:43: 6 PNG 24x12 + confronto); `python3 "UFFICIO/Dipartimento Grafico/TOOLS/controlla_prove2.py"` exit 0 (18/12/2026 16:44: 18/18 OK).
-- Materiali: strumenti nuovi `TOOLS/proposte_v49_prove2_ciuffo.py` e `TOOLS/anteprima_prove2_ciuffo.py`; uscite in `UFFICIO/Dipartimento Grafico/proposte_v49/prove_2/`; anteprima in `UFFICIO/Officina/Test area/grafico/prove2_ciuffo_x8.png`; dettaglio in `UFFICIO/out/grafico/ULTIMO_TURNO.md`.
-- Proposte, non approvate: prove_2 (albero, cespuglio, ciuffo) e G2/G3/G5 in `UFFICIO/out/grafico/REVIEW_V49.md`; nessuna modifica a `GRAFICA/` o al catalogo.
-- Lacuna: esecuzione di script in `motore_nuovo/strumenti_py/` negata al grafico (permission denied) → conversioni e controlli con strumenti propri in TOOLS.
-- Auto giocatore: area bloccata, solo segnalazioni.
-- Licenze/Sega: zero risorse esterne; zero materiale Sega.
-- Review richiesta: scelta di Andrea sulle proposte G2/G6.
+- Stato: UG1 e UG2 completi (in REVIEW_V51.md); UG3 [~] attivo a ogni nuovo PNG di Andrea in `GRAFICA/`. Gate non eseguito (24/12/2026 09:31).
+- Comandi: `python3 "UFFICIO/Dipartimento Grafico/TOOLS/controlla_png_nuovi_g4.py"` exit 1 (09:30: 1 sospetto, obj_albero.png lv_04_cromo 09:10); `python3 "UFFICIO/Dipartimento Grafico/TOOLS/converti_oggetti_raw.py"` exit 0 (09:31: albero.sglraw 48x96 riscritto, 0 errori); ricontrollo exit 0 (09:31: 202 PNG, 186 sglraw, 0 PNG dopo il raw piu' recente).
+- Materiali: nessun file nuovo; convertitori in `UFFICIO/Dipartimento Grafico/TOOLS/`. Dettaglio in `UFFICIO/out/grafico/ULTIMO_TURNO.md`.
+- Catalogo/licenze: voce `oggetto.lv_04_cromo.albero` gia' presente e coerente; `CATALOGO_GRAFICO.json` invariato; zero risorse esterne; zero materiale Sega.
+- Lacune: nessuna (skyline lv_04 risolto alle 09:00).
+- Auto giocatore/pose: area bloccata (REGOLA BLOCCATA), solo conversione dei PNG di Andrea, nessuna ridisegnatura.
+- Review richiesta: nessuna (UG3 e' conversione automatica); review indipendente del blocco V51 assegnata dal Capo.

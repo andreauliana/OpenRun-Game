@@ -1,12 +1,9 @@
-# ULTIMO TURNO developer (max 15 righe)
-- Data/ora: 24/12/2026 circa 08:05 (Turno 1).
-- Blocco/passo: V51 U7 dopo i commit del 23/12 sera/24/12 (99412a10 src lv_03 notte in PNG; 29dca7c4/6309eda4/fe573547/bd70d523 solo sprite_raw/GRAFICA).
-- File cambiati: nessuno in src/dati/test (solo diario/RIASSUNTO/ULTIMO_TURNO/STATUS di ruolo).
-- Comando 1: `cmake --build UFFICIO/Officina/build --target misura_pi -j4` -> exit 0.
-- Comando 2: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_u7_turno1_24dic" 5` -> exit 0; poi run "_b", run lv_03 "_c", run "_d": exit 0.
-- Host rumoroso: run a ~2x su update+render+crt di tutti i livelli; run d picco lv_06 ~2.5x su tutte le colonne insieme = contesa macchina, non codice.
-- U7 run piu' puliti p99 ms: lv_01 1.07, lv_02 0.98, lv_03 1.28 (render 0.80 vs 0.82-0.83 prima), lv_04 1.29, lv_05 1.07, lv_06 1.34, gara 1.34; 0% frame oltre budget.
-- U7 lettura: nessun regresso p99 imputabile al codice; nessuna riga PER_CLAUDE.md.
-- Comando 3: `sh UFFICIO/Officina/TOOL/gate_t1.sh` (24/12/2026, questo turno) -> exit 0 GATE T1: TUTTO OK (6 GATE PERCORSO OK, gara SS 137.3/2 SD 149.7/5 DS 152.1/3 DD 135.5/1, frequenza 60/50 OK, screenshot P1 OK).
-- Resta: U7 al prossimo commit src/dati; attendo D21/D22 o fix.
-- D20/REGOLA BLOCCATA intoccati.
+# ULTIMO TURNO developer — 24/12/2026 09:33
+- V51 U7 dopo raw modificato in working tree `motore_nuovo/dati/sprite_raw/scenari/lv_04_cromo/albero.sglraw` (09:31, da GRAFICA obj_albero.png 09:10); nessun nuovo commit su motore_nuovo/src o dati oltre 17724f67.
+- File cambiati: solo bacheca/output di ruolo (diario.md, RIASSUNTO.md, ULTIMO_TURNO.md, STATUS_OFFICINA.md); nessuna modifica a sorgenti/dati.
+- Comando: `cmake --build UFFICIO/Officina/build --target misura_pi -j4` exit 0.
+- Comando: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_u7_turno1_24dic_0933" 5` exit 0 -> p99 ms lv_01 1.47 lv_02 1.02 lv_03 1.32 lv_04 1.19 lv_05 1.07 lv_06 1.01 gara 1.04; 0% frame oltre budget; render lv_04 0.65 uguale al 09:23.
+- Comando: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_u7_turno1_24dic_0933b" 5` exit 0 -> lv_01 1.05 lv_02 1.12 lv_03 1.30 lv_04 1.35 lv_05 2.60 (vel. 195, host rumoroso) lv_06 1.48 gara 1.08.
+- Lettura: render tutti i livelli ~+0.15 ms vs 09:23 ma lv_04 invariato = rumore host/offset; nessun regresso p99 >0.10 ms imputabile al raw; nessuna riga PER_CLAUDE.
+- Gate: non eseguito questo turno.
+- Log: `UFFICIO/Officina/Test area/v51_u7_turno1_24dic_0933/misura.txt`, `.../0933b/misura.txt`.
