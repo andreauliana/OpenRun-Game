@@ -40,6 +40,23 @@ I nomi interni `V3` (`comandi/v3.sh`, `V3_BASE`) restano per compatibilita': i c
 Il motore va ricompilato al primo avvio (le cartelle `build*` non sono nel repo): `cd sglavinated_src && sh UFFICIO/Officina/TOOL/gate_t1.sh`.
 Sul Pi 400 con RetroPie, una riga dal terminale del Pi: `curl -sL https://raw.githubusercontent.com/andreauliana/OpenRun-Game/main/OpenRun/4.7%20ufficio/pi/install_retropie.sh | bash` (dettagli e comandi in `pi/LEGGIMI.md`).
 
+## Aggiornare le grafiche
+Dopo aver ridisegnato i PNG in `sglavinated_src/GRAFICA/` (stesso nome, stessa misura), dal Terminale del Mac si copia tutto il blocco:
+```
+cd ~/Documents/GitHub/OpenRun-Game/"OpenRun/4.7 ufficio/sglavinated_src"
+python3 "UFFICIO/Dipartimento Grafico/TOOLS/converti_oggetti_raw.py"
+python3 "UFFICIO/Dipartimento Grafico/TOOLS/trama_scenari.py"
+python3 motore_nuovo/strumenti_py/png_a_raw.py
+python3 "UFFICIO/Dipartimento Grafico/TOOLS/converti_pose_auto.py"
+```
+Nell'ordine converte: oggetti e palazzi dei livelli, sfondi, rivali con traffico, pubblico e sponsor, auto del giocatore. Si puo' lanciare tutte le volte che serve: quello che non e' cambiato resta uguale.
+
+Poi si chiude e si riapre il gioco (non serve ricompilare) e si carica tutto con GitHub Desktop: i PNG e anche i file `.sglraw`, che sono quelli letti dal gioco.
+
+- Per lo sfondo si ritocca `skyline.png`. `skyline_trama.png` lo riscrive il comando.
+- Se manca Pillow (`No module named 'PIL'`), una volta sola: `python3 -m pip install Pillow`.
+- I colori di ogni livello sono in `GRAFICA/scenari/<livello>/palette.json`, le misure dei disegni in `UFFICIO/Dipartimento Grafico/GUIDA_GRAFICA_ANDREA.md`.
+
 ### Le 3 regole d'oro
 1. Un foglio, uno scrittore.
 2. Solo Andrea e Claude promuovono a [x]; H e P1 vogliono l'ok di Andrea.

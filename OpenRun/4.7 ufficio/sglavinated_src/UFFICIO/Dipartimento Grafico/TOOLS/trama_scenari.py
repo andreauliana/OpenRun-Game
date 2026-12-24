@@ -165,7 +165,9 @@ def main(argv):
             continue
         fatto = trama(img, opz["tecnica"], float(opz["forza"]), int(opz["zone"]))
         uscita = png[:-4] + "_trama.png"
-        fatto.save(uscita)
+        # Stessi pixel: il PNG non si riscrive, cosi' git non mostra modifiche finte.
+        if not (os.path.exists(uscita) and Image.open(uscita).convert("RGBA").tobytes() == fatto.convert("RGBA").tobytes()):
+            fatto.save(uscita)
         if not anteprima:
             scrivi_raw(fatto, raw)
         print(f"  [OK] {lv}: {opz['tecnica']} forza {opz['forza']} zone {opz['zone']} -> {os.path.relpath(uscita, ASSETS)}"
