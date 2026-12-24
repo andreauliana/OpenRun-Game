@@ -1,9 +1,12 @@
-# ULTIMO TURNO developer — 24/12/2026 09:33
-- V51 U7 dopo raw modificato in working tree `motore_nuovo/dati/sprite_raw/scenari/lv_04_cromo/albero.sglraw` (09:31, da GRAFICA obj_albero.png 09:10); nessun nuovo commit su motore_nuovo/src o dati oltre 17724f67.
-- File cambiati: solo bacheca/output di ruolo (diario.md, RIASSUNTO.md, ULTIMO_TURNO.md, STATUS_OFFICINA.md); nessuna modifica a sorgenti/dati.
-- Comando: `cmake --build UFFICIO/Officina/build --target misura_pi -j4` exit 0.
-- Comando: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_u7_turno1_24dic_0933" 5` exit 0 -> p99 ms lv_01 1.47 lv_02 1.02 lv_03 1.32 lv_04 1.19 lv_05 1.07 lv_06 1.01 gara 1.04; 0% frame oltre budget; render lv_04 0.65 uguale al 09:23.
-- Comando: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_u7_turno1_24dic_0933b" 5` exit 0 -> lv_01 1.05 lv_02 1.12 lv_03 1.30 lv_04 1.35 lv_05 2.60 (vel. 195, host rumoroso) lv_06 1.48 gara 1.08.
-- Lettura: render tutti i livelli ~+0.15 ms vs 09:23 ma lv_04 invariato = rumore host/offset; nessun regresso p99 >0.10 ms imputabile al raw; nessuna riga PER_CLAUDE.
-- Gate: non eseguito questo turno.
-- Log: `UFFICIO/Officina/Test area/v51_u7_turno1_24dic_0933/misura.txt`, `.../0933b/misura.txt`.
+# ULTIMO_TURNO developer (max 15 righe)
+- Data/ora: 24/12/2026 11:23 (Turno 2).
+- Blocco/passo: V51 U4a/U4b (verifica baseline chiavi OFF su gara 4 percorsi) + nota U5 parziale da output gara.
+- File cambiati (codice/test/dati): nessuno.
+- File ruolo aggiornati: UFFICIO/bacheche/developer/diario.md (1 riga), UFFICIO/bacheche/developer/RIASSUNTO.md, UFFICIO/out/developer/ULTIMO_TURNO.md.
+- Comando 1: `UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u4ab_gara_24dic" lv_01_neon gara` (cwd sglavinated_src) -> exit 0.
+- Esito 1: GATE GARA OK (chiavi OFF default). SS lv_01->lv_02->lv_04 137.3s pos2/8 inc1 sovr0 IDENTICO; SD lv_01->lv_02->lv_05 149.7s pos5/8 inc1 sovr1 IDENTICO; DS lv_01->lv_03->lv_05 152.1s pos3/8 inc1 sovr0 IDENTICO; DD lv_01->lv_03->lv_06 135.5s pos1/8 inc0 sovr0 IDENTICO.
+- U4a accettazione "gara identica chiave accesa vs spenta": lato OFF confermato; confronto ON vs OFF non eseguito (prova_gate legge dati repo, regola 6). U4b misura_urti gia' riportata turno 11:01.
+- U5 parziale: DS/DD attraversano lv_03 (viale 1187 oggetti, 77 lampioni, 3 rotatorie, pieno 90000..728000) senza crash/replay diverso; nessuna ispezione visiva anomalie.
+- gate_t1.sh non eseguito.
+- D20/REGOLA BLOCCATA rispettati; config/livelli/tracciati/tempi non toccati.
+- Prossimo: UJ2 review U4a/U4b; poi U5 (3 gare lv_03, anomalie rivali/traffico/rotatorie), U6, U7 sempre.
