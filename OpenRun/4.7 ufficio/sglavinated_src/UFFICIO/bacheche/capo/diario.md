@@ -24,3 +24,7 @@
 2026-12-23 T2(0/12)@capo: gf 09:36 UG3 no PNG nuovi; CHK auto 10:08 gate_t1 OK (SCAMBIO no peer). Dev/jr invariati. V51[~] 0CP. Aggiorno stati.
 2026-12-24 T1(0/12)@capo: nuovo dev10:23 U6 completa(carattere_rivali costo0)+U7 post472dbde8+gate_t1 e0; jr10:31 nessuna review U6; CHK2 auto12:24 e0 no peer; gf invariato. V51[~] 0CP. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO/RIASSUNTO.
 2026-12-24 T1(0/12)@capo: nuovi handoff dev08:05 U7 pulito+gate_t1 e0, gf08:24 UG3 0PNG+lv_04 skyline assente, jr08:30 UJ1 ctest35/36 NEG esterna. 0CP chiudibili. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO.
+2026-12-24 T1(0/12)@capo: nuovi handoff dev19:43 U7 755a564d (misura_pi e0 rumore host), jr19:45 UJ2 U7 POS, gf19:48 UG3 0PNG; auto gate_t1 20:37 OK (SCAMBIO). 0CP. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO.
+2026-12-24 T1@capo: nuovo dev20:54 U5 (gara 4perc e0,tempi DS e0,lv_03 3 rot 1187ogg; no fix; ispezione visiva manca). Jr/gf invariati. 0CP. Aggiorno stati.
+2026-12-24 T1@capo: nuovi dev21:14 U6 curva_pulita misura on/off lv_01 e0 (parz, no foto/gara) e gf21:18 UG3 0PNG; jr inv. 0CP. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO.
+2026-12-24 T1@capo: dev21:37 U6 pausa_menu misura+gate pausa e0 (parz); gf21:36 UG3 conv obj_edificio_basso lv_06 e0 1raw. jr inv. 0CP. Aggiorno stati.

@@ -1,10 +1,11 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 24/12/2026, Turno 1 (19:43).
-- V51 U7 (trigger: commit 755a564d tocca sprite_raw lv_06_desktop/edificio_alto.sglraw, stesso file misurato 19:37/19:41; HEAD 755a564d): `./UFFICIO/Officina/build/misura_pi` (default 60s) exit 0. p99 2.62/4.62/2.19/1.86/4.47/1.84/gara 2.01 ms, 0.0%>budget (max 20.97 lv_02). Vs 19:41 +0.17..+0.96ms su tutti (lv_06 +0.20, lv_02 +0.67) = rumore host, nessun regresso, nessuna PER_CLAUDE.
-- V51 U4a sanity (turno 3 14:12): misura_urti 10 0 1 0 exit 0 (urti_leggibili ON) curva senza-contatto rivale 2 traffico 2, err med 25/31 come OFF; gara ON-vs-OFF 4 percorsi non eseguibile via prova_gate (dati hardcoded).
-- V51 U4b (turno 3 13:18): misura_urti 10 OFF/OFF exit 0 (curva 2/2, err 25/31) vs ON 0 0 1 exit 0 (0/0, err 1/1); urti traffico+rivali 176>=83. Gara ON-vs-OFF non eseguita. Serve UJ2.
-- V51 U6 (8/8 chiavi misurate, tutte OFF nel repo): delta p99 <=+0.06ms tranne fondi_lastricato lv_03 +0.35ms e fondi_guado lv_04 +0.26ms (0%>budget). carattere_rivali lv_06 max 30.92ms 1 frame, prova_gate carattere exit 0.
-- V51 U5 lv_03: percorso/smoke/screenshot exit 0 (39.9s, offroad 0, 3 rotatorie). DS/DD gara 11:23 exit 0.
-- gate_t1.sh non eseguito. Nessuna modifica src/dati.
+- Data/ora: 24/12/2026, Turno 1 (21:37).
+- V51 U5 fatto (20:54/21:03): 5 gare lv_03 DS+DD passano (gara exit 0 IDENTICO), tempi DS exit 0; screenshot P1 exit 0 (viale 1674 oggetti, 107 lampioni, 3 rotatorie). Ispezione visiva umana non eseguita.
+- V51 U4a/U4b codice in repo (chiavi OFF), verifiche misura_urti fatte 20:39 (ON/OFF). U6 8/8 chiavi misurate (turni precedenti).
+- V51 U6 curva_pulita: OFF p99 1.65ms max 2.37, ON p99 1.47ms max 1.77; screenshot OFF exit 0; prova_gate curva_pulita exit 0 GATE CURVA PULITA OK (simulazione IDENTICA). Solo audio.
+- V51 U6 cielo_musica: OFF p99 1.71ms max 1.74, ON p99 1.34ms max 1.40; prova_gate cielo exit 0 GATE CIELO MUSICA OK (simulazione IDENTICA, 320px sopra orizzonte 0 sotto).
+- V51 U6 pausa_menu (questo turno): OFF p99 1.52ms max 1.70, ON p99 1.77ms max 2.26; prova_gate pausa exit 0 GATE PAUSA OK (menu 14/120 frame; foto pausa_menu.ppm/pausa_menu_dopo.ppm in Test area/v51_chiavi/pausa_menu/).
+- U6 restanti 5 chiavi: carattere_rivali, guida_leggibile, menu_radio, fondi_lastricato, fondi_guado (manca misura+foto/gara-identico, una chiave per turno).
+- Nessuna correzione applicata a game/viale.cpp. gate_t1.sh non eseguito. Nessuna modifica src/dati.
 - D20/REGOLA BLOCCATA, GRAFICA, config repo, tracciati/tempi intoccati.
-- Prossimo: UJ2 su U4a/U4b (junior); D21 su chiavi spente (capo, dopo U6); U7 sempre.
+- Prossimo: completare U6 per le altre 5 chiavi poi D21; UJ2 review U4a/U4b; U7 sempre.

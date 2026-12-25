@@ -1,12 +1,14 @@
-# Ultimo turno developer
-- Data/ora: 24/12/2026, Turno 1 (19:43).
-- Blocco/passo: V51 U7 misura_pi dopo commit dati.
-- Trigger: commit 755a564d tocca motore_nuovo/dati/sprite_raw/scenari/lv_06_desktop/edificio_alto.sglraw (HEAD 755a564d).
-- File cambiati (solo bacheca/out): UFFICIO/bacheche/developer/diario.md, UFFICIO/bacheche/developer/RIASSUNTO.md, UFFICIO/out/developer/ULTIMO_TURNO.md.
-- Nessuna modifica src/dati/config/GRAFICA; D20/REGOLA BLOCCATA intoccati.
-- Comando: `./UFFICIO/Officina/build/misura_pi` (default 60s, no args) exit 0.
-- p99 ms: lv_01 2.62 lv_02 4.62 lv_03 2.19 lv_04 1.86 lv_05 4.47 lv_06 1.84 gara 2.01; 0.0% >budget (budget 16.67ms), max 20.97 lv_02.
-- Vs 19:41 (1.66/3.95/1.68/1.62/4.30/1.64/1.68): +0.17..+0.96ms su tutti i livelli anche non toccati; lv_06 +0.20, lv_02 +0.67 = rumore host.
-- Esito: nessun regresso imputabile a lv_06; nessuna riga PER_CLAUDE.
-- gate_t1.sh non eseguito in questo turno.
-- Prossimo: UJ2 junior su U4a/U4b; D21 capo su chiavi spente; U7 sempre.
+# ULTIMO_TURNO developer (max 15 righe)
+- Data/ora: 24/12/2026 21:37. Blocco: V51 U6 (schede chiavi spente, una per turno).
+- Passo: `pausa_menu` (misura OFF/ON + prova dedicata). Nessuna modifica a codice/sorgenti/dati/config.
+- File cambiati (testo ruolo): `UFFICIO/bacheche/developer/diario.md`, `UFFICIO/bacheche/developer/RIASSUNTO.md`, `UFFICIO/out/developer/ULTIMO_TURNO.md`.
+- Artefatti generati: `UFFICIO/Officina/Test area/v51_chiavi/pausa_menu/` (misura OFF, pausa_menu.ppm, pausa_menu_dopo.ppm), `UFFICIO/Officina/Test area/v51_chiavi/pausa_menu_on/` (misura ON).
+- Comandi (ciascuno da solo) + exit:
+  - `cmake --build UFFICIO/Officina/build --target misura_pi` -> exit 0
+  - `cmake --build UFFICIO/Officina/build --target prova_gate` -> exit 0
+  - `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_chiavi/pausa_menu" 5 lv_01_neon` -> exit 0 (OFF p99 1.52ms max 1.70)
+  - `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_chiavi/pausa_menu_on" 5 lv_01_neon pausa_menu` -> exit 0 (ON p99 1.77ms max 2.26)
+  - `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_chiavi/pausa_menu" lv_01_neon pausa` -> exit 0 (GATE PAUSA OK, menu 14/120 frame)
+- gate_t1.sh: non eseguito.
+- Nota: prova `pausa` forza chiave accesa internamente (no modifica config repo); foto accesa = menu pausa. Gara/identico: chiave non tocca simulazione gara (solo menu Start). Config repo invariato.
+- Restano U6: carattere_rivali, guida_leggibile, menu_radio, fondi_lastricato, fondi_guado.

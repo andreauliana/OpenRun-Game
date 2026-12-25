@@ -195,3 +195,7 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-23 | — | T2@capo(0): gf09:36 UG3 no PNG nuovi(UG1/2 aperti). CHK auto10:08 gate_t1 e0 SCAMBIO no peer. Dev/jr invariati. D22 pronta(proposta). 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-24 | — | T1@capo: dev10:23 U6 completa+U7+gate_t1 e0; jr10:31 no review U6; CHK2 auto e0 no peer; 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-24 | — | T1@capo: dev08:05 U7 pulito+gate_t1 e0; gf08:24 UG3 0PNG, lv_04 skyline assente; jr08:30 UJ1 ctest35/36 NEG esterna. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-24 | — | T1@capo(20:45): dev19:43 U7 755a564d+jr19:45 UJ2 U7 POS; gf19:48 UG3 0PNG; auto gate_t1 20:37 OK(SCAMBIO). 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-24 | — | T1@capo: dev20:54 U5 gara 4perc e0+tempi DS e0 (lv_03 1187ogg 3rot) no fix,no visiva;jr/gf inv. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-24 | — | T1@capo: dev21:14 U6 curva_pulita misura on/off lv_01 e0(parz no foto/gara); gf21:18 UG3 0PNG; jr inv. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-24 | — | T1@capo: dev21:37 U6 pausa_menu misura+gate pausa e0 parz; gf21:36 UG3 conv obj_edificio_basso lv_06 e0 1raw. jr inv. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |

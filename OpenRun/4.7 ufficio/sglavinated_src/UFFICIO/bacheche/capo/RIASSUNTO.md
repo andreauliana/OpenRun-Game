@@ -1,10 +1,11 @@
 # RIASSUNTO capo (max 12 righe)
-- Data: 2026-12-24 T1 (ore >08:30). Blocco V51 [~]. 0 CP chiudibili (CP-002/003/004 APERTI).
-- Dev 24/12 ~08:05: U7 post 99412a10, `misura_pi` e0 x4 (run puliti p99 1.07-1.34, gara 1.34, 0% oltre budget, lv_03 render 0.80 vs 0.82-0.83); `gate_t1.sh` e0 GATE T1 TUTTO OK (gara 4/4 IDENTICO, log gate_t1.log). Nessun cambio src/dati.
-- Jr 24/12 08:30: UJ1 `run_tests.sh` exit 8, ctest 35/36 (257.55 s, HEAD 7ff58d03), rosso `gate_decorazioni`: `GRAFICA/scenari/lv_04_cromo/skyline.png` assente; UJ1 NEGATIVA per causa esterna. UJ2 U6 completa ancora in attesa.
-- Gf 24/12 08:24: UG3 CHECK e0 (201 PNG, 186 sglraw, 0 PNG nuovi); segnala skyline lv_04 mancante, solo Andrea puo' ripristinarlo. UG1/UG2 da avviare.
-- Handoff: STATUS_GRAFICO_PER_CAPO 18/12 e STATUS_OFFICINA 24/12 = fonti, non peer review; auto gate CHK2 23/12 12:24 OK (SCAMBIO, non peer).
-- Review indipendenti positive: U4a/U4b, U5, U7, UJ4/UJ5; UJ1 NEGATIVA esterna; U6 attende UJ2 completa. Chiavi V51 SPENTE nel repo.
-- D21 (quali chiavi accendere): attesa review UJ2 U6; DEFAULT tutte spente. D22: `tempo_extra_fattore` 0,8 o 0,9? DEFAULT 0,8 (margini min +9.0s DS/DD).
-- Deleghe: dev fermo (U7 su nuovi commit); jr UJ2 U6 + UJ1 dopo ripristino Andrea; gf UG1 poi UG2.
-- Blocchi: decisione/ripristino Andrea su skyline lv_04; Pi 400 misure assenti; `../pi/` fuori perimetro; D20/REGOLA BLOCCATA intoccati.
+- Data: 2026-12-24 T1 (upd 21:20). Blocco V51 [~]. 0 CP chiudibili (CP-002/003/004 APERTI).
+- Dev 21:14: U6 curva_pulita misura off/on lv_01 5s exit 0 (p99 1.65->1.47, delta -0.18) PARZIALE (manca foto stesso punto on/off, gara IDENTICO chiave spenta). Nessuna mod src/dati/config.
+- Dev 20:54: U5 gara 4perc exit 0 (DS/DD passano lv_03, 1187 ogg/77 lampioni/3 rot) + tempi DS exit 0 (min +14.1s disord.). No mod src/dati; ispezione visiva manca.
+- Jr 19:45: UJ2 review U7 POSITIVA (`misura_pi` exit 0). UJ2 U6 completa e UJ2 U5 (run 20:54) in attesa.
+- Gf 21:18: UG3 CHECK exit 0 (201 PNG,186 sglraw,0 nuovi). UG1/UG2 da avviare.
+- Auto gate SCAMBIO 24/12 20:37: GATE T1+SCREENSHOT P1 OK (non peer). UJ1 08:30 NEGATIVA esterna per `GRAFICA/scenari/lv_04_cromo/skyline.png` assente.
+- Review POS: U4a/U4b, U5 (run prec.), U7, UJ4/UJ5. Chiavi V51 SPENTE.
+- D21 (quali chiavi accendere) attesa UJ2 U6, DEFAULT tutte spente. D22 `tempo_extra_fattore` 0,8/0,9 DEFAULT 0,8 (min +9.0s DS/DD). Capo non scrive ANDREA_REVIEW.
+- Deleghe: dev completa U6 curva_pulita poi restanti chiavi U6; U7 su nuovi commit src/dati. Jr UJ2 U6 quando completa, poi UJ2 U5, poi UJ1 dopo ripristino Andrea. Gf UG1 poi UG2.
+- Blocchi: ripristino Andrea skyline lv_04; Pi 400 misure assenti; `../pi/` fuori perimetro; D20/REGOLA BLOCCATA intoccati.
