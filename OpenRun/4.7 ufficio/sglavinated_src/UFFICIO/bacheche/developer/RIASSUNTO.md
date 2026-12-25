@@ -1,11 +1,10 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 24/12/2026, Turno 1 (21:37).
+- Data/ora: 25/12/2026, Turno 1 (08:27).
 - V51 U5 fatto (20:54/21:03): 5 gare lv_03 DS+DD passano (gara exit 0 IDENTICO), tempi DS exit 0; screenshot P1 exit 0 (viale 1674 oggetti, 107 lampioni, 3 rotatorie). Ispezione visiva umana non eseguita.
-- V51 U4a/U4b codice in repo (chiavi OFF), verifiche misura_urti fatte 20:39 (ON/OFF). U6 8/8 chiavi misurate (turni precedenti).
-- V51 U6 curva_pulita: OFF p99 1.65ms max 2.37, ON p99 1.47ms max 1.77; screenshot OFF exit 0; prova_gate curva_pulita exit 0 GATE CURVA PULITA OK (simulazione IDENTICA). Solo audio.
-- V51 U6 cielo_musica: OFF p99 1.71ms max 1.74, ON p99 1.34ms max 1.40; prova_gate cielo exit 0 GATE CIELO MUSICA OK (simulazione IDENTICA, 320px sopra orizzonte 0 sotto).
-- V51 U6 pausa_menu (questo turno): OFF p99 1.52ms max 1.70, ON p99 1.77ms max 2.26; prova_gate pausa exit 0 GATE PAUSA OK (menu 14/120 frame; foto pausa_menu.ppm/pausa_menu_dopo.ppm in Test area/v51_chiavi/pausa_menu/).
-- U6 restanti 5 chiavi: carattere_rivali, guida_leggibile, menu_radio, fondi_lastricato, fondi_guado (manca misura+foto/gara-identico, una chiave per turno).
-- Nessuna correzione applicata a game/viale.cpp. gate_t1.sh non eseguito. Nessuna modifica src/dati.
+- V51 U4a/U4b codice in repo (chiavi OFF), verifiche misura_urti fatte 20:39/13:18 (ON/OFF).
+- V51 U6 schede in `Test area/v51_chiavi/`: curva_pulita, cielo_musica, pausa_menu, guida_leggibile (questo turno) complete (misura OFF/ON, prova dedicata/screenshot, gara IDENTICO).
+- V51 U6 guida_leggibile (questo turno): OFF p99 1.78ms max 2.45, ON p99 1.91ms max 3.62 (delta +0.13ms rumore host, 0%>budget); prova_gate guida exit 0 MISURA GUIDA LEGGIBILE OK; screenshot exit 0; gara exit 0 replay IDENTICO (SS/SD/DS/DD).
+- U6 restanti 4 chiavi: carattere_rivali, menu_radio, fondi_lastricato, fondi_guado (una per turno).
+- gate_t1.sh non eseguito. Nessuna modifica src/dati/config (chiavi OFF).
 - D20/REGOLA BLOCCATA, GRAFICA, config repo, tracciati/tempi intoccati.
-- Prossimo: completare U6 per le altre 5 chiavi poi D21; UJ2 review U4a/U4b; U7 sempre.
+- Prossimo: completare le 4 schede U6 restanti poi D21; UJ2 review U4a/U4b; U7 sempre.

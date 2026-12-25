@@ -1,11 +1,11 @@
 # RIASSUNTO capo (max 12 righe)
-- Data: 2026-12-24 T1 (upd 21:20). Blocco V51 [~]. 0 CP chiudibili (CP-002/003/004 APERTI).
-- Dev 21:14: U6 curva_pulita misura off/on lv_01 5s exit 0 (p99 1.65->1.47, delta -0.18) PARZIALE (manca foto stesso punto on/off, gara IDENTICO chiave spenta). Nessuna mod src/dati/config.
-- Dev 20:54: U5 gara 4perc exit 0 (DS/DD passano lv_03, 1187 ogg/77 lampioni/3 rot) + tempi DS exit 0 (min +14.1s disord.). No mod src/dati; ispezione visiva manca.
-- Jr 19:45: UJ2 review U7 POSITIVA (`misura_pi` exit 0). UJ2 U6 completa e UJ2 U5 (run 20:54) in attesa.
-- Gf 21:18: UG3 CHECK exit 0 (201 PNG,186 sglraw,0 nuovi). UG1/UG2 da avviare.
+- Data: 2026-12-24 T1 (upd 21:40). Blocco V51 [~]. 0 CP chiudibili (CP-002/003/004 APERTI).
+- Dev 21:37: U6 pausa_menu misura OFF/ON lv_01 e0 (p99 1.52->1.77) + prova_gate pausa e0 (GATE PAUSA OK). Parz (no gara IDENTICO esplicita). No mod src/dati/config.
+- Dev 21:14: U6 curva_pulita misura off/on e0 (p99 1.65->1.47) parz. Dev 20:54: U5 gara 4perc+tempi DS e0, ispezione visiva manca.
+- Jr 19:45: UJ2 review U7 POSITIVA (misura_pi e0). UJ2 U6 completa e UJ2 U5 (run 20:54) in attesa.
+- Gf 21:36: UG3 conv obj_edificio_basso lv_06 (check e1->convert e0->richeck e0, raw aggiornato). STATUS_GRAFICO_PER_CAPO.md stale (18/12).
 - Auto gate SCAMBIO 24/12 20:37: GATE T1+SCREENSHOT P1 OK (non peer). UJ1 08:30 NEGATIVA esterna per `GRAFICA/scenari/lv_04_cromo/skyline.png` assente.
 - Review POS: U4a/U4b, U5 (run prec.), U7, UJ4/UJ5. Chiavi V51 SPENTE.
-- D21 (quali chiavi accendere) attesa UJ2 U6, DEFAULT tutte spente. D22 `tempo_extra_fattore` 0,8/0,9 DEFAULT 0,8 (min +9.0s DS/DD). Capo non scrive ANDREA_REVIEW.
-- Deleghe: dev completa U6 curva_pulita poi restanti chiavi U6; U7 su nuovi commit src/dati. Jr UJ2 U6 quando completa, poi UJ2 U5, poi UJ1 dopo ripristino Andrea. Gf UG1 poi UG2.
+- D21 (quali chiavi accendere) attesa UJ2 U6, DEFAULT tutte spente. D22 `tempo_extra_fattore` 0,8/0,9 DEFAULT 0,8. Capo non scrive ANDREA_REVIEW.
+- Deleghe: dev completa U6 (foto/gara IDENTICO su copia dati, regola 6) poi U7 su nuovi commit; jr UJ2 U6 poi UJ2 U5 poi UJ1 dopo ripristino Andrea; gf aggiorna STATUS poi UG1/UG2.
 - Blocchi: ripristino Andrea skyline lv_04; Pi 400 misure assenti; `../pi/` fuori perimetro; D20/REGOLA BLOCCATA intoccati.

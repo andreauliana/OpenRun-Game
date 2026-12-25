@@ -1,11 +1,12 @@
 # ULTIMO_TURNO — @developer-junior
-- Data/ora: 24/12/2026 19:45, Turno 1
-- Blocco/passo: V51 UJ2 review U7 (dev 19:43, HEAD 755a564d)
-- File cambiati: UFFICIO/out/developer-junior/REVIEW_V51.md, UFFICIO/bacheche/developer-junior/diario.md, UFFICIO/bacheche/developer-junior/RIASSUNTO.md, UFFICIO/out/developer-junior/ULTIMO_TURNO.md
-- Nessun file codice/test/dati modificato; diff src/test/config/livelli vuoto verificato con git diff --stat
-- Comando: ./UFFICIO/Officina/build/misura_pi
+- Data/ora: 25/12/2026 08:35, Turno 1
+- Blocco/passo: V51 UJ1 (ctest completo del giorno), HEAD cecc0113 "oc"
+- File cambiati: UFFICIO/out/developer-junior/REVIEW_V51.md, UFFICIO/bacheche/developer-junior/diario.md, UFFICIO/bacheche/developer-junior/RIASSUNTO.md, UFFICIO/out/developer-junior/ULTIMO_TURNO.md, UFFICIO/Officina/STATUS_OFFICINA.md
+- Nessun file codice/test/dati modificato; `git diff --stat -- motore_nuovo/src motore_nuovo/test motore_nuovo/dati/config.json motore_nuovo/dati/livelli` vuoto
+- Comando: sh UFFICIO/Officina/TOOL/run_tests.sh
 - Exit code: 0
-- Misure p99 ms (60 s/pista): lv_01 1.82 lv_02 4.19 lv_03 2.41 lv_04 2.71 lv_05 4.56 lv_06 3.13 gara 2.15; 0.0%>budget
-- Confronto dev 19:43 (2.62/4.62/2.19/1.86/4.47/1.84/2.01): delta -0.80..+1.29 bidirezionale, anche lv_04 non toccato +0.85 = rumore host; codice invariato da review 19:38
-- Esito: U7 POSITIVA in REVIEW_V51.md; nessuna riga PER_CLAUDE
+- Risultato: ctest 36/36 PASS (213.56 s), nessun test rosso
+- Commit cecc0113 (Andrea 08:26): 3 PNG lv_06 + 2 raw lv_06 edificio_alto/basso/medio, nessun src/test/config/livelli
+- UJ2: nessun nuovo passo U1-U7 del dev da review (ULTIMO_TURNO dev 08:32 = U6 guida_leggibile); U7 su cecc0113 non ancora riportato dal dev
+- Esito: UJ1 POSITIVA in REVIEW_V51.md
 - gate_t1 non eseguito

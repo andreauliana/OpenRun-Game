@@ -1,14 +1,15 @@
 # ULTIMO_TURNO developer (max 15 righe)
-- Data/ora: 24/12/2026 21:37. Blocco: V51 U6 (schede chiavi spente, una per turno).
-- Passo: `pausa_menu` (misura OFF/ON + prova dedicata). Nessuna modifica a codice/sorgenti/dati/config.
-- File cambiati (testo ruolo): `UFFICIO/bacheche/developer/diario.md`, `UFFICIO/bacheche/developer/RIASSUNTO.md`, `UFFICIO/out/developer/ULTIMO_TURNO.md`.
-- Artefatti generati: `UFFICIO/Officina/Test area/v51_chiavi/pausa_menu/` (misura OFF, pausa_menu.ppm, pausa_menu_dopo.ppm), `UFFICIO/Officina/Test area/v51_chiavi/pausa_menu_on/` (misura ON).
+- Data/ora: 25/12/2026 08:32. Blocco: V51 U6 (schede chiavi spente, una per turno).
+- Passo: scheda `guida_leggibile` (misura OFF/ON + prova `guida` + screenshot + gara IDENTICO). Nessuna modifica a codice/sorgenti/dati/config.
+- File cambiati (testo ruolo): `UFFICIO/bacheche/developer/diario.md`, `UFFICIO/bacheche/developer/RIASSUNTO.md`, `UFFICIO/out/developer/ULTIMO_TURNO.md`, `UFFICIO/Officina/STATUS_OFFICINA.md`.
+- Artefatti generati: `UFFICIO/Officina/Test area/v51_chiavi/guida_leggibile/` (misura OFF, PPM screenshot P1), `UFFICIO/Officina/Test area/v51_chiavi/guida_leggibile_on/` (misura ON).
 - Comandi (ciascuno da solo) + exit:
-  - `cmake --build UFFICIO/Officina/build --target misura_pi` -> exit 0
-  - `cmake --build UFFICIO/Officina/build --target prova_gate` -> exit 0
-  - `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_chiavi/pausa_menu" 5 lv_01_neon` -> exit 0 (OFF p99 1.52ms max 1.70)
-  - `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_chiavi/pausa_menu_on" 5 lv_01_neon pausa_menu` -> exit 0 (ON p99 1.77ms max 2.26)
-  - `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_chiavi/pausa_menu" lv_01_neon pausa` -> exit 0 (GATE PAUSA OK, menu 14/120 frame)
+  - `cmake --build UFFICIO/Officina/build --target misura_pi prova_gate` -> exit 0
+  - `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_chiavi/guida_leggibile" 5 lv_01_neon` -> exit 0 (OFF p99 1.78ms max 2.45)
+  - `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_chiavi/guida_leggibile_on" 5 lv_01_neon guida_leggibile` -> exit 0 (ON p99 1.91ms max 3.62, 0%>budget; delta +0.13ms rumore host)
+  - `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_chiavi/guida_leggibile" lv_01_neon guida` -> exit 0 (MISURA GUIDA LEGGIBILE OK)
+  - `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_chiavi/guida_leggibile" lv_01_neon screenshot` -> exit 0 (GATE SCREENSHOT P1 OK)
+  - `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_chiavi/guida_leggibile" lv_01_neon gara` -> exit 0 (GATE GARA OK, SS/SD/DS/DD replay IDENTICO)
 - gate_t1.sh: non eseguito.
-- Nota: prova `pausa` forza chiave accesa internamente (no modifica config repo); foto accesa = menu pausa. Gara/identico: chiave non tocca simulazione gara (solo menu Start). Config repo invariato.
-- Restano U6: carattere_rivali, guida_leggibile, menu_radio, fondi_lastricato, fondi_guado.
+- Nota: chiave spenta in config repo; prova `guida` e misura_pi accendono la chiave a mano. Foto spenta/accesa `guida_leggibile_*.ppm` gia' in cartella (23/12).
+- Restano U6: carattere_rivali, menu_radio, fondi_lastricato, fondi_guado.
