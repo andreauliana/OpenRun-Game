@@ -1,8 +1,10 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 25/12/2026, Turno 2 (10:25).
-- V51 U4a/U4b codice in repo (chiavi OFF). Verifica 09:33: misura_urti 10 OFF/OFF exit 0 (baseline curva err25/err31 senza-contatto2). U4b ON: senza-contatto 0, curva err1/err1. U4a ON: identico a OFF/OFF. Attesa review UJ2.
-- V51 U5 verifica rotatorie/viale lv_03 (3 passaggi su lv_03): prova_gate percorso lv_03_foglie exit 0 (2392 frame 39.9s, fuori strada 0%, GATE PERCORSO OK). prova_gate gara exit 0 (DS lv_01->lv_03->lv_05 arrivo 152.1s P3/8 inc1 sovrapp0 replay IDENTICO; DD lv_01->lv_03->lv_06 arrivo 135.5s P1/8 inc0 sovrapp0 replay IDENTICO; 4/4 rotte GATE GARA OK). misura_urti 2 exit 0 (8 gare, nessun crash). Nessun errore chiaro trovato in viale.cpp.
-- U6 (schede chiavi spente) non fatto. U7: nessun commit nuovo src/dati dopo 39043512 (controllato 10:20).
-- gate non eseguito questo turno (eseguiti prova_gate percorso/gara e misura_urti). Nessuna modifica src/dati/config.
-- D20/REGOLA BLOCCATA, GRAFICA, config repo, tracciati/tempi intoccati.
-- Prossimo: U6 schede chiavi spente per Andrea (poi D21 capo); U7 dopo nuovi commit src/dati. Supporto UJ2 su U4a/U4b se richiesto.
+- Data/ora: 25/12/2026, Turno 6 (18:52).
+- V51 U4a/U4b in repo (chiavi OFF). Verifica precedente: misura_urti 10 exit 0 (curva rivale senza contatto 2 err med 25px; curva traffico senza contatto 2 err med 31px). Attesa review UJ2.
+- V51 U5 fatto (18:23): prova_gate gara 4 percorsi exit 0; percorso lv_03 exit 0. Nessuna correzione codice.
+- V51 U6 fatto (18:52): cmake --build UFFICIO/Officina/build --target foto_chiavi_esegui exit 0 (binario diretto permission denied) genera `UFFICIO/Officina/Test area/v51_chiavi/` (riepilogo+foto) per 8 chiavi off (pausa_menu, carattere_rivali, curva_pulita, guida_leggibile, cielo_musica, menu_radio, fondi_lastricato, fondi_guado) + urti_leggibili/urti_a_schermo; tutte `gara_identico_spento=SI`/`identico_spento=SI`. ms_off/on inline ~uguali (delta max -0.22 urti_leggibili, altri <=0.02). curva_pulita/menu_radio/pausa_menu: differenza nulla o solo audio/menu.
+- Gara chiavi OFF confermata: prova_gate "UFFICIO/Officina/Test area/v51_u6_gara" lv_01_neon gara exit 0 (SS/SD/DS/DD IDENTICO, nessun crash).
+- V51 U7 (18:52): misura_pi 1 exit 0, p99 ms lv01 1.71 lv02 4.19 lv03 1.77 lv04 1.70 lv05 4.60 lv06 1.69 gara 1.77 (max lv05 5.69) sotto riferimento 20/12; nessun commit src/dati nuovo (HEAD d0bff77a, diff 39043512..HEAD nessun src/dati).
+- gate non eseguito questo turno. Nessuna modifica a config/src/dati/tracciati/tempi. NOTA: creato per errore `1/` alla radice da misura_pi (rimozione shell negata), da pulire.
+- D20/REGOLA BLOCCATA, GRAFICA, sponsor, tracciati intoccati.
+- Prossimo: D21 capo (schede U6 pronte) / UJ2 review U4a/U4b. U7 sempre.

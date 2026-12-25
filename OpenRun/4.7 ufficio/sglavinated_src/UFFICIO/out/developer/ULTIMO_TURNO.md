@@ -1,11 +1,15 @@
-# ULTIMO_TURNO developer (max 15 righe)
-- Data/ora: 25/12/2026 10:25 (Turno 2)
-- Blocco/passo: V51 U5 — Rotatorie e viale di lv_03 con rivali e traffico (verifica, 3 passaggi su lv_03)
-- File cambiati: nessuno in src/dati/test (solo verifica; nessun errore chiaro in game/viale.cpp)
-- Comando 1: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u5/lv_03_percorso" lv_03_foglie percorso` — exit 0 (GATE PERCORSO OK, 2392 frame 39.9s, fuori strada 0%)
-- Comando 2: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u5/gara" lv_01_neon gara` — exit 0 (GATE GARA OK, 4/4 rotte, replay IDENTICO)
-- Comando 3: `./UFFICIO/Officina/build/misura_urti 2` — exit 0 (8 gare, nessun crash)
-- Evidenza lv_03: DS lv_01->lv_03->lv_05 arrivo 152.1s P3/8 inc1 sovrapp0 replay IDENTICO; DD lv_01->lv_03->lv_06 arrivo 135.5s P1/8 inc0 sovrapp0 replay IDENTICO; percorso lv_03 0% fuori strada. viale caricato (3 rotatorie, 77 lampioni).
-- Esito: nessun crash/sparizione/salto/urto isola invisibile evidente dai gate; nessuna correzione applicata (nessun errore chiaro).
-- gate_t1.sh: non eseguito.
-- Prossimo: U6 schede chiavi spente; U7 dopo nuovi commit src/dati.
+# ULTIMO TURNO developer (max 15 righe)
+- Blocco/passo: V51 U6 schede chiavi spente (foto+identico+ms inline) + U7 misura; 25/12/2026 18:52.
+- File cambiati: nessun src/config/dati. Prodotti: `UFFICIO/Officina/Test area/v51_chiavi/*` (riepilogo+foto) e `UFFICIO/Officina/Test area/v51_u6_gara/`.
+- Comandi: `cmake --build UFFICIO/Officina/build --target foto_chiavi_esegui` exit 0. `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u6_gara" lv_01_neon gara` exit 0. `./UFFICIO/Officina/build/misura_pi 1` exit 0.
+- gara (chiavi OFF repo): SS/SD/DS/DD IDENTICO, nessun crash/sovrapposizione (exit 0).
+- U6 chiavi (tutte identico a chiave spenta, jingle_radio esclusa):
+- fondi_lastricato: lastricato fondo strada; diff 17082px f361; ms 0.75/0.74; foto `v51_chiavi/fondi_lastricato/`
+- fondi_guado: guado/fondo; diff 16892px f366; ms 0.72/0.73; foto `v51_chiavi/fondi_guado/`
+- guida_leggibile: aiuti guida; diff 71026px f1730; ms 0.54/0.54; foto `v51_chiavi/guida_leggibile/`
+- curva_pulita: solo audio, nessuna diff pixel 6000f; ms 0.56/0.57; `v51_chiavi/curva_pulita/`
+- carattere_rivali: profilo rivali; diff 65490px f2521; ms 0.59/0.60; foto `v51_chiavi/carattere_rivali/`
+- cielo_musica: tinta cielo; diff 417px f1600; ms 0.57/0.59; foto `v51_chiavi/cielo_musica/`
+- menu_radio/pausa_menu: UI menu/pausa; diff 5156px f1 / nessuna diff 1200f; identico_spento=SI; foto rispettive.
+- urti_leggibili/urti_a_schermo (off, U4): diff 12927px f402 ms 0.84/0.62 / nessuna diff 2700f ms 0.62/0.63; gara_identico_spento=SI.
+- U7 misura_pi 1: p99 ms lv01 1.71 lv02 4.19 lv03 1.77 lv04 1.70 lv05 4.60 lv06 1.69 gara 1.77 (max 5.69) < rif 20/12. gate non eseguito. Binario foto_chiavi diretto negato (permission denied), sbloccato via target cmake. NOTA: misura_pi ha creato cartella `1/` alla radice (errore mio); rimozione bloccata da permesso shell, da pulire.

@@ -203,3 +203,8 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-25 | — | T2@capo: dev08:56 U6 fondi_lastricato scheda+garaID e0; jr09:00 UJ2 POS; gf08:57 0PNG. Resta U6 fondi_guado. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-25 | — | T3@capo V51: dev09:03 U6 fondi_guado ok+jr09:08 UJ2 POS; U6/UJ2 U6 8/8 completi. D21/D22 pronte(proposta). 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-25 | — | T5@capo V51: dev09:57 U7 misura_pi post39043512 e0 no reg;jr09:27 inv;gf10:04 UG3 0PNG. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-25 | — | T4@capo V51: dev10:25 U5 lv_03 3pass e0 no crash/fix; UJ2 U5 POS09:19 copre run09:15, run10:25 da rivedere. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-25 | — | T5@capo V51: dev17:03 U6 foto_chiavi blocc perm esec;jr16:47 UJ2 foto_chiavi IN ATTESA;gf16:26 UG3 0PNG;auto gate16:30 no peer. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-25 | — | T6@capo V51: dev17:31 foto_chiavi nota jingle_radio build e0 exec neg;jr17:19 UJ4 tempi rerun 4perc 12/12 noTU min+9.0;gf17:35 UG3 0PNG. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-25 | — | T7@capo: dev17:49 foto_chiavi output compatto build e0 exec neg;jr/gf inv(0PNG). U6 blocc perm. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-25 | — | T6@capo V51: dev18:28 foto_chiavi label+build e0 misura_urti OFF e0; CHK4 auto18:43 gate OK no peer. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
