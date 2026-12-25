@@ -1,15 +1,11 @@
 # ULTIMO_TURNO developer (max 15 righe)
-- Data/ora: 25/12/2026 08:32. Blocco: V51 U6 (schede chiavi spente, una per turno).
-- Passo: scheda `guida_leggibile` (misura OFF/ON + prova `guida` + screenshot + gara IDENTICO). Nessuna modifica a codice/sorgenti/dati/config.
-- File cambiati (testo ruolo): `UFFICIO/bacheche/developer/diario.md`, `UFFICIO/bacheche/developer/RIASSUNTO.md`, `UFFICIO/out/developer/ULTIMO_TURNO.md`, `UFFICIO/Officina/STATUS_OFFICINA.md`.
-- Artefatti generati: `UFFICIO/Officina/Test area/v51_chiavi/guida_leggibile/` (misura OFF, PPM screenshot P1), `UFFICIO/Officina/Test area/v51_chiavi/guida_leggibile_on/` (misura ON).
-- Comandi (ciascuno da solo) + exit:
-  - `cmake --build UFFICIO/Officina/build --target misura_pi prova_gate` -> exit 0
-  - `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_chiavi/guida_leggibile" 5 lv_01_neon` -> exit 0 (OFF p99 1.78ms max 2.45)
-  - `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_chiavi/guida_leggibile_on" 5 lv_01_neon guida_leggibile` -> exit 0 (ON p99 1.91ms max 3.62, 0%>budget; delta +0.13ms rumore host)
-  - `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_chiavi/guida_leggibile" lv_01_neon guida` -> exit 0 (MISURA GUIDA LEGGIBILE OK)
-  - `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_chiavi/guida_leggibile" lv_01_neon screenshot` -> exit 0 (GATE SCREENSHOT P1 OK)
-  - `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_chiavi/guida_leggibile" lv_01_neon gara` -> exit 0 (GATE GARA OK, SS/SD/DS/DD replay IDENTICO)
+- Data/ora: 25/12/2026 10:25 (Turno 2)
+- Blocco/passo: V51 U5 — Rotatorie e viale di lv_03 con rivali e traffico (verifica, 3 passaggi su lv_03)
+- File cambiati: nessuno in src/dati/test (solo verifica; nessun errore chiaro in game/viale.cpp)
+- Comando 1: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u5/lv_03_percorso" lv_03_foglie percorso` — exit 0 (GATE PERCORSO OK, 2392 frame 39.9s, fuori strada 0%)
+- Comando 2: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u5/gara" lv_01_neon gara` — exit 0 (GATE GARA OK, 4/4 rotte, replay IDENTICO)
+- Comando 3: `./UFFICIO/Officina/build/misura_urti 2` — exit 0 (8 gare, nessun crash)
+- Evidenza lv_03: DS lv_01->lv_03->lv_05 arrivo 152.1s P3/8 inc1 sovrapp0 replay IDENTICO; DD lv_01->lv_03->lv_06 arrivo 135.5s P1/8 inc0 sovrapp0 replay IDENTICO; percorso lv_03 0% fuori strada. viale caricato (3 rotatorie, 77 lampioni).
+- Esito: nessun crash/sparizione/salto/urto isola invisibile evidente dai gate; nessuna correzione applicata (nessun errore chiaro).
 - gate_t1.sh: non eseguito.
-- Nota: chiave spenta in config repo; prova `guida` e misura_pi accendono la chiave a mano. Foto spenta/accesa `guida_leggibile_*.ppm` gia' in cartella (23/12).
-- Restano U6: carattere_rivali, menu_radio, fondi_lastricato, fondi_guado.
+- Prossimo: U6 schede chiavi spente; U7 dopo nuovi commit src/dati.

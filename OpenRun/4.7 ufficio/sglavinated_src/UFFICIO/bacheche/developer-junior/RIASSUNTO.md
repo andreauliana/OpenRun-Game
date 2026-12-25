@@ -1,8 +1,12 @@
-# RIASSUNTO — @developer-junior (25/12/2026 08:35, turno 1)
+# RIASSUNTO — @developer-junior (25/12/2026 09:27, turno 1)
 
-- V51 UJ1 POSITIVA 08:35: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0, ctest 36/36 PASS (213.56 s), nessun test rosso, HEAD cecc0113 (commit Andrea 08:26: 3 PNG + 2 raw lv_06 edificio_alto/basso/medio, nessun src/test/config/livelli). Riga in REVIEW_V51.md.
-- UJ2: ultimo passo dev rivisto U7 24/12 19:45 (755a564d); dev turno 25/12 08:32 = U6 scheda guida_leggibile senza modifiche src/dati/config, nessun nuovo passo U1-U7 da review; U7 su cecc0113 (sprite_raw lv_06) non ancora riportato dal dev.
-- UJ4/UJ3/UJ5 fatti; UJ2 U4a/U4b POSITIVA 24/12 15:50.
-- Nessun file codice/test/dati modificato; diff src/test/config/livelli vuoto.
-- gate_t1 non eseguito.
-- Prossimo: UJ1 ogni giorno; UJ2 su U4a/U4b/U5/U6/U7 quando il dev riporta nuovi passi.
+- UJ1 fatto oggi 08:35: `run_tests.sh` exit 0, ctest 36/36 PASS (213.56 s), HEAD cecc0113.
+- UJ2 25/12 09:19: U5 (rotatorie/viale lv_03) POSITIVA, gara IDENTICO, misura_pi lv_03 exit 0 p99 1.21 max 1.30.
+- UJ2 25/12 09:08: U6 `fondi_guado` POSITIVA (misura OFF/ON + gara IDENTICA, foto presenti).
+- UJ2 25/12 09:00: U6 `fondi_lastricato` POSITIVA. 08:50 `menu_radio` POSITIVA. 08:43 5 schede POSITIVE.
+- UJ5 25/12 09:27: build core RetroPie Mac exit 0 (`cmake -S motore_nuovo -B UFFICIO/Officina/build_libretro -DBUILD_LIBRETRO=ON` + `cmake --build ...`) target `sglavinated_libretro.dylib` OK.
+- U6 schede chiavi spente: 8/8 riviste POSITIVE. D21 tocca a @capo.
+- U4a/U4b non pronti (nessun passo dev U4a/U4b da revieware). UJ3/UJ4 fatti; U4a/U4b review POSITIVA 24/12 15:50; U7 POSITIVA 24/12 19:45.
+- Residui noti: pausa_menu senza foto spenta; curva_pulita audio-only senza coppia foto; misure 5 s su livelli singoli.
+- Nessun file codice/test/dati modificato in questo turno.
+- gate non eseguito.

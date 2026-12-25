@@ -28,3 +28,8 @@
 2026-12-24 T1@capo: nuovo dev20:54 U5 (gara 4perc e0,tempi DS e0,lv_03 3 rot 1187ogg; no fix; ispezione visiva manca). Jr/gf invariati. 0CP. Aggiorno stati.
 2026-12-24 T1@capo: nuovi dev21:14 U6 curva_pulita misura on/off lv_01 e0 (parz, no foto/gara) e gf21:18 UG3 0PNG; jr inv. 0CP. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO.
 2026-12-24 T1@capo: dev21:37 U6 pausa_menu misura+gate pausa e0 (parz); gf21:36 UG3 conv obj_edificio_basso lv_06 e0 1raw. jr inv. 0CP. Aggiorno stati.
+2026-12-25 T1@capo: dev08:41 U6 carattere_rivali completa(gara ID e0)+foto/misura; jr08:43 UJ2 U6 5schede POS (residui foto/5s lv_01); gf08:43 UG3 0PNG. 0CP. Aggiorno stati.
+2026-12-25 T2@capo: nuovi dev08:56 U6 fondi_lastricato scheda+gara ID e0 (resta solo fondi_guado); jr09:00 UJ2 fondi_lastricato POS; gf08:57 UG3 0PNG. 0CP. Aggiorno stati.
+2026-12-25 T3@capo: nuovi dev09:03 U6 fondi_guado 8/8 completa + jr09:08 UJ2 U6 fondi_guado POS (U6/UJ2 completi). D21/D22 pronte ma non posso editare ANDREA_REVIEW; proposta in STATI_PROPOSTI. 0CP.
+2026-12-25 T4@capo: nuovi handoff dev09:33 verifica U4a/U4b misura_urti (no mod, contatto0 ON) e jr09:27 UJ5 libretro Mac e0/e0 (dylib). gf09:31 UG3 0PNG. Nessun cambio stato/gate. 0CP. Aggiornato STATI_PROPOSTI; no REGISTRO/STATO_CORRENTE (no stato/gate).
+2026-12-25 T5@capo: dev09:57 U7 post39043512 misura_pi e0(no reg); gf10:04 UG3 0PNG. Jr09:27 inv. No gate/CP. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO.

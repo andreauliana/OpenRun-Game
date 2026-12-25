@@ -199,3 +199,7 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-24 | — | T1@capo: dev20:54 U5 gara 4perc e0+tempi DS e0 (lv_03 1187ogg 3rot) no fix,no visiva;jr/gf inv. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-24 | — | T1@capo: dev21:14 U6 curva_pulita misura on/off lv_01 e0(parz no foto/gara); gf21:18 UG3 0PNG; jr inv. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-24 | — | T1@capo: dev21:37 U6 pausa_menu misura+gate pausa e0 parz; gf21:36 UG3 conv obj_edificio_basso lv_06 e0 1raw. jr inv. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-25 | — | T1@capo: dev08:41 U6 carattere_rivali scheda+garaID e0; jr08:43 UJ2 U6 5schede POS (residui foto/5s lv_01); gf08:43 UG3 0PNG. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-25 | — | T2@capo: dev08:56 U6 fondi_lastricato scheda+garaID e0; jr09:00 UJ2 POS; gf08:57 0PNG. Resta U6 fondi_guado. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-25 | — | T3@capo V51: dev09:03 U6 fondi_guado ok+jr09:08 UJ2 POS; U6/UJ2 U6 8/8 completi. D21/D22 pronte(proposta). 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-25 | — | T5@capo V51: dev09:57 U7 misura_pi post39043512 e0 no reg;jr09:27 inv;gf10:04 UG3 0PNG. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
