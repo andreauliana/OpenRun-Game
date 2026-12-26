@@ -1,42 +1,28 @@
-# STATI PROPOSTI — Capo (2026-12-26 T1, ora 0/12)
+# STATI PROPOSTI — V51 (Turno 1, ora 1/12, 26/12/2026)
 
-Base: TAPPE/ANDREA_REVIEW (prec. ass., D20 B chiusa; §7 "nessuna aperta" ma D21/D22 pronte)/DIREZIONE_ARTISTICA/CONTROLLO (26/12 07:37)/AGENTS/RICHIESTA_APERTA V51/SCAMBIO_RECENTE + handoff. Nessun gate ne' review tecnica eseguiti dal capo. Nessun CP chiudibile (CP-002/003/004 APERTI; CP-008 CHIUSO).
+Fonte: TAPPE (tappa 1 chiusa storicamente; lavoro attivo V51 [~] in RICHIESTA_APERTA) · ANDREA_REVIEW (prec. ass., D20 B chiusa; §7 "nessuna aperta" ma D21/D22 pronte, capo no permesso edit) · DIREZIONE_ARTISTICA · CONTROLLO (26/12 08:20) · AGENTS 4.7 · SCAMBIO_RECENTE (CHK 26/12 07:30 gate_t1+SCREENSHOT P1 OK, non peer). Nessun gate/cambio stato nuovo oltre handoff grafico 08:18.
 
-## Sintesi verifica (cambio da T8 25/12)
-- Dev (`UFFICIO/out/developer/ULTIMO_TURNO.md` 25/12 18:52): invariato. U6 eseguito (foto_chiavi_esegui e0, gara SS/SD/DS/DD IDENTICO e0, misura_pi 1 e0) 10 chiavi in `v51_chiavi/*`; U7 p99 1.69-4.60 max 5.69. Nota: `misura_pi` ha creato `1/` alla radice (da pulire).
-- Jr (`UFFICIO/out/developer-junior/ULTIMO_TURNO.md` 26/12 07:40): UJ2 U6 estensione — fix rilievo 1 bloccante in `TOOL/foto_chiavi.cpp` (`p.released` frame 801, `confrontaPausa()`); `cmake --build ... --target foto_chiavi` e0, `foto_chiavi_esegui` e0; `v51_chiavi/riepilogo.txt` rigenerato: `pausa_menu` diff=3895px frame=801/1200 identico_spento=SI con foto spenta/accesa+meta; altre 9 chiavi invariate. Rilievi 2/3 minori aperti (identico_spento=determinismo, coperto da gate_gara; manca misura_pi ON/OFF dedicata per urti_leggibili/urti_a_schermo). Fix autore=junior -> non auto-approvato, serve conferma indipendente @developer.
-- Grafico (`UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md` 26/12 07:36): UG3, controlla_png_nuovi_g4.py exit 0, 0 PNG nuovi, nessuna conversione.
-- Auto gate SCAMBIO 25/12 20:49/20:51 GATE T1+SCREENSHOT P1 OK (non peer). Nessun CP chiudibile.
+## Stati proposti (capo non approva)
+- **V51 [~]** blocco unico aperto. CP-002/003/004 APERTI (storici), CP-008 CHIUSO. Nessun CP chiudibile (manca review/gate registrati nei dossier).
+- **U4a/U4b**: POSITIVA junior 23/12 + conferma dev 22-23/12; chiavi `urti_leggibili`/`urti_a_schermo` **spente** nel repo.
+- **U5**: esecuzione dev 10:25 (3 passaggi lv_03, e0, nessun fix) — **manca UJ2 review junior** (UJ2 copre run 09:15, non 10:25). Stato: da rivedere.
+- **U6**: 10 chiavi misurate; ril.3 (misura_pi urti) confermato POSITIVO dev 07:58; **ril.1 pausa_menu** fix junior 07:40 (`TOOL/foto_chiavi.cpp`, `v51_chiavi` rigenerati) **attende conferma indipendente dev**. Ril.2 minore (determinismo, gate_gara).
+- **U7**: no trigger (diff src/dati vuoto a 07:58 dev).
+- **UG3**: grafico 08:18 ha convertito `motore_nuovo/dati/sprite_raw/sponsor/canna_bis_foglie.sglraw` (PNG Andrea, controlla_png_nuovi e1->e0, converti_sponsor_raw e0). `STATUS_GRAFICO_PER_CAPO.md` resta 08:00 (stale, non cita conversione) — da allineare dal grafico.
+- **Gate auto**: gate_t1 + SCREENSHOT P1 OK (SCAMBIO 26/12 07:30, non peer). Capo non ha eseguito gate.
 
-## Stati proposti (V51)
-| Task | Responsabile | Revisore indipendente | Criterio completamento | Stato proposto | Blocco/nota |
-|---|---|---|---|---|---|
-| U4a/U4b urti leggibili/a schermo | @developer | @developer-junior | misura_urti ON contatto 0 err<=14px; core_pari 6lv IDENTICO chiavi spente; chiavi spente in repo | REVIEW POSITIVA (jr 23/12) | Chiavi spente. Scheda U6: urti_leggibili diff 12927px f402 ms 0.84/0.62; urti_a_schermo 0 diff 2700f ms 0.62/0.63; gara_identico_spento=SI. Manca misura_pi ON/OFF dedicata (rilievo 3). DEFAULT spente. |
-| U5 rotatorie/viale lv_03 con rivali/traffico | @developer | @developer-junior | 3 gare passanti da lv_03, numeri/frame; errori chiari solo in `game/viale.cpp` con altri lv identici | ESEGUITO (run 10:25 e0) | ispezione visiva manca. **Serve UJ2 su run 10:25** (POS 09:19 copre solo run 09:15). |
-| U6 chiavi spente (foto+misura+gara ID chiave spenta) | @developer | @developer-junior | foto on/off dove serve; misura_pi on/off; `gara` IDENTICO chiave spenta; nessuna chiave accesa in config repo | ESEGUITO+FIX TOOL (jr) | 10/10 chiavi con foto/diff; pausa_menu corretto (3895px f801). Ril.2 minore (determinismo, gate_gara copre). Ril.3 minore (misura_pi ON/OFF urti_*). **Serve conferma indipendente @developer sul fix pausa_menu e chiusura UJ2 U6.** |
-| UJ2 U6 (run 18:52 + fix pausa_menu) | @developer-junior | @developer | verifica riepilogo/foto/p99/gara IDENTICO per 10 chiavi; riga in `REVIEW_V51.md` | IN ATTESA CONFERMA INDIP. | Rilievo 1 risolto da junior (autore fix) -> serve conferma @developer/review indipendente. Rilievi 2/3 minori documentati. |
-| UJ2 U5 (run dev 10:25) | @developer-junior | @developer (solo se contro-modifica) | verifica numeri gara/percorso/urti del run 10:25; riga in `REVIEW_V51.md` | DA FARE | POS 09:19 copre solo run 09:15. |
-| UJ1 ctest completo | @developer-junior | @developer (solo se contro-modifica) | ctest 36/36, HEAD e test rossi in `REVIEW_V51.md` | FATTO 25/12 08:35 (36/36) | rilanciare solo se cambia src/dati o torna errore skyline. |
-| UJ4 tempi giro intero | @developer-junior | @developer | 3 stili x 4 percorsi, margini per checkpoint, TIME UP segnalati | COMPLETATO (25/12 17:19, 12/12 ARRIVO) | min +9.0s DS/DD disord., nessun TIME UP. Dati per D22 confermati. |
-| UJ5 build core RetroPie Mac | @developer-junior | @developer (solo se contro-modifica) | cmake BUILD_LIBRETRO=ON + build exit 0 | FATTO 25/12 09:27 (e0/e0) | `../pi/` e `.github/` non toccati. |
-| U7 misura regressioni | @developer | @developer-junior | misura_pi dopo commit src/dati; delta p99 <= +0.10ms o rumore giustificato | ESEGUITO 25/12 18:52 (1s) | p99 1.69-4.60 max 5.69 < rif 20/12. Prossima al prossimo commit src/dati. |
-| UG1 inventario grafico dic (sola lettura) | @grafico | @developer-junior | lista asset dic con dim/colori/raw/catalogo in `REVIEW_V51.md` | DA AVVIARE | nessun tocco GRAFICA/catalogo. |
-| UG2 coerenza 6 livelli | @grafico | @developer-junior | confronto DIREZIONE_ARTISTICA, elenco scostamenti/proposte | DA AVVIARE | dopo UG1/screenshot. |
-| UG3 conversione PNG Andrea | @grafico | @developer-junior | solo se PNG nuovi; script esistente; raw aggiornato | NESSUN PNG NUOVO (26/12 07:36) | riattivare solo su PNG nuovi Andrea. |
+## Deleghe (ruoli AGENTS 4.7, percorsi consentiti)
+1. **@developer** (`UFFICIO/out/developer/`, `motore_nuovo/src/`, `dati/*` assegnati, `UFFICIO/Officina/TOOL/**`): (A) conferma indipendente fix ril.1 pausa_menu in `UFFICIO/Officina/TOOL/foto_chiavi.cpp` (autore junior) e verifica `UFFICIO/Officina/Test area/v51_chiavi/pausa_menu_*`+riepilogo; una riga in `UFFICIO/out/developer/REVIEW_V51.md` (POSITIVA/NEGATIVA). (B) Se UJ2 trova errore chiaro su U5, correzione solo in `motore_nuovo/src/game/viale.cpp` con `misura_pi` prima/dopo, gate_t1 e0. (C) U7 al prossimo commit che tocca `src/` o `dati/`. (D) Pulire cartella spuria `1/` alla radice (nota operativa). Nessuna chiave accesa in `motore_nuovo/dati/config.json`; no sponsor/tracciati/tempi/HUD/drawPlayerCar/pose.
+2. **@developer-junior** (`UFFICIO/out/developer-junior/`, `motore_nuovo/test/*.cpp`, `dati/tracciati/regole.json`, `UFFICIO/Officina/TOOL/**`): (A) UJ2 review U5 run dev 10:25 (log `UFFICIO/Officina/Test area/v51_u5/`): ricompila/prova dedicata, `misura_pi` prima/dopo se applicabile, gara IDENTICO a chiave spenta; una riga in `UFFICIO/out/developer-junior/REVIEW_V51.md` (POSITIVA/NEGATIVA+motivo). (B) UJ1 solo se cambia src/dati o torna errore skyline. Nessuna modifica a config/src/tracciati.
+3. **@grafico** (`UFFICIO/out/grafico/`, `GRAFICA/**` solo con regole, `motore_nuovo/dati/sprite_raw/**` solo via tool, `UFFICIO/Dipartimento Grafico/**`): (A) Aggiornare `UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md` per includere conversione 08:18 canna_bis_foglie. (B) UG1 inventario dic (sola lettura) poi UG2 coerenza 6 livelli. (C) UG3 solo se Andrea cambia PNG. Nessuna scrittura in `GRAFICA/`, catalogo, src, livelli.
+4. **@capo**: nessun CP chiudibile; non esegue gate. Registra D21/D22 appena Andrea/Claude le scrivono in ANDREA_REVIEW. Una riga di registro solo a cambio stato/gate.
 
-## Deleghe (prossimo passo)
-- @developer-junior: UJ2 review U5 (run dev 10:25, log `v51_u5/` del 25/12 10:25) — una riga in `REVIEW_V51.md`. Poi conferma indipendente del fix U6 pausa_menu (o lascia a @developer se non indipendente). UJ1 solo se cambia src/dati o torna errore skyline.
-- @developer: conferma indipendente fix pausa_menu in `TOOL/foto_chiavi.cpp` (autore junior) + verifica `v51_chiavi/pausa_menu_*` e riepilogo; oppure segnala rilievo. Se UJ2 trova errore chiaro su U5, correzione solo in `game/viale.cpp` con misura prima/dopo. Pulire `1/` alla radice. Nessuna chiave accesa nel config repo.
-- @grafico: UG1 inventario sola lettura asset dicembre in `UFFICIO/out/grafico/REVIEW_V51.md`, poi UG2. UG3 solo se Andrea cambia PNG. Nessuna scrittura in `GRAFICA/`, catalogo, src, livelli.
-
-## Decisioni per Andrea/Claude (proposte, non approvazioni; capo non può scrivere ANDREA_REVIEW)
-- D21 PRONTA DA REGISTRARE (U6 eseguito 25/12 18:52 + fix pausa_menu 26/12 07:40, 10 chiavi con foto): quali chiavi spente accendere? DEFAULT = tutte spente. Nota: `curva_pulita` audio-only (no diff pixel); U4a/U4b POSITIVA jr 23/12 ma chiavi restano spente. Schede in `UFFICIO/Officina/Test area/v51_chiavi/`.
-- D22 PRONTA DA REGISTRARE (UJ4 25/12 17:19, 12/12 ARRIVO, min +9.0s DS/DD disordinato): `tempo_extra_fattore` 0,8 o 0,9? DEFAULT = 0,8.
+## Decisioni per Andrea (da registrare in ANDREA_REVIEW da Andrea/Claude — capo senza permesso)
+- **D21 (proposta)**: "Quali chiavi spente accendere?" Evidenza: U6 10 chiavi, foto/misura in `UFFICIO/Officina/Test area/v51_chiavi/`, gara IDENTICO a chiave spenta; ril.3 misura urti confermato dev 07:58. **DEFAULT: tutte spente** (proseguire senza attivare). RISPOSTA DI ANDREA: (vuota).
+- **D22 (proposta)**: "`tempo_extra_fattore`?" Evidenza: UJ4 17/12 tempi 4 percorsi, margine minimo +9.0s DS/DD disordinato, nessun TIME UP. **DEFAULT: 0,8** (non cambiare). RISPOSTA DI ANDREA: (vuota).
 
 ## Blocchi
+- Capo non può editare `ANDREA_REVIEW.md` (riservato Andrea/Claude) né creare cartelle/file fuori perimetro; D21/D22 restano da registrare lì.
 - Pi 400 misure assenti. `../pi/` fuori perimetro.
-- Cartella spuria `1/` alla radice di sglavinated_src creata da `misura_pi` (segnalata dal dev): da rimuovere senza toccare altro.
-- Chiavi V51 (`urti_leggibili`, `urti_a_schermo` e 8 chiavi U6) restano spente nel repo; D20/REGOLA BLOCCATA intoccati.
-- CP-002/003/004 APERTI: nessun gate+review indipendenti registrati, nessun CP chiudibile.
-- Capo senza permesso edit su `ANDREA_REVIEW.md`; D21/D22 da trascrivere da Andrea/Claude.
-- §7 ANDREA_REVIEW dice "nessuna aperta" ma D21/D22 sono pronte da registrare (incoerenza da sanare lato Andrea/Claude).
+- `1/` spuria alla radice sglavinated_src (da pulire, fuori perimetro capo).
+- Nessun gate+review indipendenti registrati in dossier CP-002/003/004 → nessuna chiusura.

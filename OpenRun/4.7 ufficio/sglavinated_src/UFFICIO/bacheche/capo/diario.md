@@ -20,3 +20,7 @@
 2026-12-25 T6(10/12)@capo: dev18:28 foto_chiavi etichette+build e0, misura_urti OFF baseline e0 (no mod src/dati); CHK4 auto 18:43 gate OK no peer. 0CP. Aggiorno stati.
 2026-12-25 T8@capo: dev18:52 U6 eseguito (foto_chiavi_esegui e0, gara 4perc IDENTICO e0, misura_pi 1 e0) 10chiavi v51_chiavi; D21/D22 pronte (PER_CLAUDE). Stray `1/` root da pulire. 0CP. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO.
 2026-12-26 T1@capo: nuovo jr07:40 UJ2 U6 fix rilievo1 pausa_menu (foto_chiavi.cpp+v51_chiavi rigenerati, pausa_menu 3895px f801 foto ok) rilievi2/3 minori; serve conferma indipendente dev. Gf07:36 UG3 0PNG. Dev inv. 0CP.
+2026-12-26 T2@capo: dev07:58 conferma ind. POS misura_pi.cpp+ril3 urti ON/OFF p99 ok 0%>budget; jr07:50 UJ2 U6 ril3 chiuso. Ril1 pausa_menu fix jr resta da conferma ind. dev. Gf07:51 UG3 0PNG. 0CP.
+2026-12-26 T3@capo: handoff nuovi ma no-op (jr07:56/gf08:00 nessun blocco/PNG), dev inv., nessun gate/review/stato nuovo. V51[~] 0CP chiudibili. Mi fermo.
+2026-12-26 T1(0/12)@capo: nessun cambio da T3 (dev07:58 jr07:56 gf08:04 no-op, no gate/review/stato nuovi). V51[~] 0CP chiudibili. Mi fermo.
+2026-12-26 T1(1/12)@capo: nuovo gf08:18 UG3 conv sponsor canna_bis_foglie.sglraw (e0,0PNG residui) STATUS_GRAFICO_PER_CAPO non aggiornato. Dev/jr inv. 0CP. D21/D22 da registrare in ANDREA_REVIEW (capo no perm). Aggiorno stati.

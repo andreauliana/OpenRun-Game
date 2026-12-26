@@ -63,9 +63,9 @@ Aggiornato: 2026-11-16 19:20 — 193 file in GRAFICA/.
 - `GRAFICA/sprite/traffico_incrocio/lato_berlina_verde.png`: da_rigenerare
 - `GRAFICA/sprite/traffico_incrocio/lato_bus_rosso.png`: da_rigenerare
 - `GRAFICA/sprite/traffico_incrocio/lato_furgone_bianco.png`: da_rigenerare
-- `GRAFICA/ui/font/varianteB/font.png`: da_rigenerare
+- `GRAFICA/ui/font/varianteB/font.png`: sembra ok
 
 ## Scelte di Andrea in uso
 
 - D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati
-- D7: UI variante B (Lofi Jungle, bianco e nero)
+- D7: UI variante B (bianco e nero)

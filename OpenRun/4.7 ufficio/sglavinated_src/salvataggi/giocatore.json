@@ -1,6 +1,8 @@
 {
   "nome": "PLAYER",
   "classifica": [
+    {"nome": "PLAYER", "punti": 870, "data": "0000-00-00"},
+    {"nome": "PLAYER", "punti": 730, "data": "0000-00-00"},
     {"nome": "PLAYER", "punti": 25, "data": "0000-00-00"},
     {"nome": "PLAYER", "punti": 25, "data": "0000-00-00"},
     {"nome": "PLAYER", "punti": 25, "data": "0000-00-00"},
