@@ -18,3 +18,5 @@
 2026-12-25 T7@capo: dev17:49 foto_chiavi output compatto build e0 ma esec neg (U6 bloccato); jr17:19/gf17:48 inv. Nessun gate/CP. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO.
 2026-12-25 T8(9/12)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev17:49,jr17:19,gf17:48,CHK auto16:30). V51[~] 0CP. Mi fermo.
 2026-12-25 T6(10/12)@capo: dev18:28 foto_chiavi etichette+build e0, misura_urti OFF baseline e0 (no mod src/dati); CHK4 auto 18:43 gate OK no peer. 0CP. Aggiorno stati.
+2026-12-25 T8@capo: dev18:52 U6 eseguito (foto_chiavi_esegui e0, gara 4perc IDENTICO e0, misura_pi 1 e0) 10chiavi v51_chiavi; D21/D22 pronte (PER_CLAUDE). Stray `1/` root da pulire. 0CP. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO.
+2026-12-26 T1@capo: nuovo jr07:40 UJ2 U6 fix rilievo1 pausa_menu (foto_chiavi.cpp+v51_chiavi rigenerati, pausa_menu 3895px f801 foto ok) rilievi2/3 minori; serve conferma indipendente dev. Gf07:36 UG3 0PNG. Dev inv. 0CP.

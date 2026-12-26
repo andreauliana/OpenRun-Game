@@ -3,6 +3,11 @@
   "classifica": [
     {"nome": "PLAYER", "punti": 25, "data": "0000-00-00"},
     {"nome": "PLAYER", "punti": 25, "data": "0000-00-00"},
+    {"nome": "PLAYER", "punti": 25, "data": "0000-00-00"},
+    {"nome": "PLAYER", "punti": 25, "data": "0000-00-00"},
+    {"nome": "PLAYER", "punti": 25, "data": "0000-00-00"},
+    {"nome": "PLAYER", "punti": 25, "data": "0000-00-00"},
+    {"nome": "PLAYER", "punti": 17, "data": "0000-00-00"},
     {"nome": "PLAYER", "punti": 17, "data": "0000-00-00"}
   ],
   "classifica_singola": [

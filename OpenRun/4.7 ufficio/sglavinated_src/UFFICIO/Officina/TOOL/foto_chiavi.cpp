@@ -214,8 +214,9 @@ static Foto confrontaGara(const std::string& out, const std::string& chiave,
     return r;
 }
 
-// Pausa: stessa partita, Start premuto al frame 800; con la chiave accesa il gioco
-// si ferma e mostra PAUSE, con la chiave spenta Start non fa nulla.
+// Pausa: stessa partita, Start premuto al frame 800 e rilasciato all'801 (Game::update
+// commuta la pausa sul rilascio); con la chiave accesa si apre il menu pausa_menu,
+// con la chiave spenta resta la sola scritta PAUSE.
 static Foto confrontaPausa(const std::string& out, int frameTot) {
     Foto r;
     Game a(12345u), b(12345u);
@@ -230,6 +231,9 @@ static Foto confrontaPausa(const std::string& out, int frameTot) {
         if (a.state().playerX > 150.0f) p.held |= (u64)Pad::Left;
         else if (a.state().playerX < -150.0f) p.held |= (u64)Pad::Right;
         p.pressed = (frame == 800) ? (u64)Pad::Start : 0ull;
+        // U6: senza released la pausa non si apre mai (game.cpp 2914-2924) e la
+        // scheda pausa_menu restava a 0 diff in 1200 frame.
+        p.released = (frame == 801) ? (u64)Pad::Start : 0ull;
         a.setInput(p);
         b.setInput(p);
         a.update();

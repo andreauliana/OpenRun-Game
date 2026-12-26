@@ -208,3 +208,5 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-25 | — | T6@capo V51: dev17:31 foto_chiavi nota jingle_radio build e0 exec neg;jr17:19 UJ4 tempi rerun 4perc 12/12 noTU min+9.0;gf17:35 UG3 0PNG. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-25 | — | T7@capo: dev17:49 foto_chiavi output compatto build e0 exec neg;jr/gf inv(0PNG). U6 blocc perm. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-25 | — | T6@capo V51: dev18:28 foto_chiavi label+build e0 misura_urti OFF e0; CHK4 auto18:43 gate OK no peer. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-25 | — | T8@capo V51: dev18:52 U6 eseguito 10chiavi foto+gara IDENTICO+misura_pi e0 (v51_chiavi). D21/D22 pronte; UJ2 U6/U5 da fare. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-26 | — | T1@capo V51: jr07:40 UJ2 U6 fix rilievo1 pausa_menu+v51_chiavi rigenerati(pausa_menu 3895px f801); rilievi2/3 minori, serve conferma ind. dev. Gf07:36 UG3 0PNG. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
