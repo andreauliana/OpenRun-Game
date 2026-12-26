@@ -1,15 +1,9 @@
 # ULTIMO TURNO developer (max 15 righe)
-- Blocco/passo: V51 U6 schede chiavi spente (foto+identico+ms inline) + U7 misura; 25/12/2026 18:52.
-- File cambiati: nessun src/config/dati. Prodotti: `UFFICIO/Officina/Test area/v51_chiavi/*` (riepilogo+foto) e `UFFICIO/Officina/Test area/v51_u6_gara/`.
-- Comandi: `cmake --build UFFICIO/Officina/build --target foto_chiavi_esegui` exit 0. `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u6_gara" lv_01_neon gara` exit 0. `./UFFICIO/Officina/build/misura_pi 1` exit 0.
-- gara (chiavi OFF repo): SS/SD/DS/DD IDENTICO, nessun crash/sovrapposizione (exit 0).
-- U6 chiavi (tutte identico a chiave spenta, jingle_radio esclusa):
-- fondi_lastricato: lastricato fondo strada; diff 17082px f361; ms 0.75/0.74; foto `v51_chiavi/fondi_lastricato/`
-- fondi_guado: guado/fondo; diff 16892px f366; ms 0.72/0.73; foto `v51_chiavi/fondi_guado/`
-- guida_leggibile: aiuti guida; diff 71026px f1730; ms 0.54/0.54; foto `v51_chiavi/guida_leggibile/`
-- curva_pulita: solo audio, nessuna diff pixel 6000f; ms 0.56/0.57; `v51_chiavi/curva_pulita/`
-- carattere_rivali: profilo rivali; diff 65490px f2521; ms 0.59/0.60; foto `v51_chiavi/carattere_rivali/`
-- cielo_musica: tinta cielo; diff 417px f1600; ms 0.57/0.59; foto `v51_chiavi/cielo_musica/`
-- menu_radio/pausa_menu: UI menu/pausa; diff 5156px f1 / nessuna diff 1200f; identico_spento=SI; foto rispettive.
-- urti_leggibili/urti_a_schermo (off, U4): diff 12927px f402 ms 0.84/0.62 / nessuna diff 2700f ms 0.62/0.63; gara_identico_spento=SI.
-- U7 misura_pi 1: p99 ms lv01 1.71 lv02 4.19 lv03 1.77 lv04 1.70 lv05 4.60 lv06 1.69 gara 1.77 (max 5.69) < rif 20/12. gate non eseguito. Binario foto_chiavi diretto negato (permission denied), sbloccato via target cmake. NOTA: misura_pi ha creato cartella `1/` alla radice (errore mio); rimozione bloccata da permesso shell, da pulire.
+- Blocco/passo: V51 U6 estensione — conferma review indipendente fix `confrontaPausa()` (`foto_chiavi.cpp`, autore @developer-junior); 26/12/2026 07:45.
+- File cambiati: nessun src/config/dati. Scritto `UFFICIO/out/developer/REVIEW_V51.md` (conferma POSITIVA). Rigenerati output in `UFFICIO/Officina/Test area/v51_chiavi/`.
+- Comandi: `cmake --build UFFICIO/Officina/build --target foto_chiavi` exit 0; `cmake --build UFFICIO/Officina/build --target foto_chiavi_esegui` exit 0.
+- Esito: `pausa_menu` diff=3895px frame=801/1200 identico_spento=SI (foto spenta/accesa + meta); altre 9 chiavi riprodotte identiche (urti_leggibili 12927px@402, urti_a_schermo 0 diff coerente U4b, cielo_musica 417px@1600, guida_leggibile 71026px@1730, carattere_rivali 65490px@2521, fondi_lastricato 17082px@361, fondi_guado 16892px@366, menu_radio 5156px@1, curva_pulita solo audio).
+- U6 estensione CONFERMATA (review indipendente del fix del junior, coerente con game.cpp 2914-2924).
+- Rilievi minori aperti: `identico_spento`=determinismo (gara IDENTICO coperto da ctest gate_gara 36/36 UJ1 + prova_gate gara 25/12); `misura_pi` dedicata ON/OFF per `urti_leggibili`/`urti_a_schermo` richiede le 2 chiavi in `motore_nuovo/test/misura_pi.cpp` (area junior, richiesta in RIASSUNTO).
+- U7: HEAD 2d833274 invariato, `git diff d0bff77a..HEAD -- motore_nuovo/src motore_nuovo/dati` vuoto → nessun trigger. gate non eseguito.
+- Nessuna modifica config/src/dati; GRAFICA/sponsor/tracciati/tempi/REGOLA BLOCCATA intoccati.

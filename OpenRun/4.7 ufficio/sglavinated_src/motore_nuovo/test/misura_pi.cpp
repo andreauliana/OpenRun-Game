@@ -7,7 +7,8 @@
 //         Lanciare dalla cartella sglavinated_src (dati con percorsi relativi).
 //         [chiave] (V51 U6): accende a mano una chiave di config spenta, come i modi
 //         di prova_gate: pausa_menu, curva_pulita, guida_leggibile, cielo_musica,
-//         fondi_lastricato, fondi_guado, menu_radio, jingle_radio. Senza chiave il
+//         fondi_lastricato, fondi_guado, menu_radio, jingle_radio, carattere_rivali,
+//         urti_leggibili, urti_a_schermo. Senza chiave il
 //         comportamento e' identico a prima (config.json del repo mai toccato).
 //
 // Per ogni pista (6 livelli in tondo) e per la gara a tappe guida da sola
@@ -152,7 +153,7 @@ Pad pilota(const Game& game) {
 const char* const kChiaviMisurabili[] = {
     "pausa_menu", "curva_pulita", "guida_leggibile", "cielo_musica",
     "fondi_lastricato", "fondi_guado", "menu_radio", "jingle_radio",
-    "carattere_rivali",
+    "carattere_rivali", "urti_leggibili", "urti_a_schermo",
 };
 
 bool chiaveValida(const std::string& chiave) {
@@ -173,6 +174,8 @@ void applicaChiave(Game& game, const std::string& chiave) {
     else if (chiave == "menu_radio") game.impostaMenuV49(false, true, false);
     else if (chiave == "jingle_radio") game.impostaMenuV49(false, false, true);
     else if (chiave == "carattere_rivali") game.impostaCarattereRivali(true);
+    else if (chiave == "urti_leggibili") game.impostaUrtiLeggibili(true);
+    else if (chiave == "urti_a_schermo") game.impostaUrtiASchermo(true);
 }
 
 Risultato misura(const std::string& nome, const std::string& livello, int frames, std::FILE* csv,
@@ -247,7 +250,8 @@ int main(int argc, char** argv) {
     if (argc > 1 && argv[1][0] == '-') {
         std::printf("uso: misura_pi [cartella_out=out/misura_pi] [secondi_per_pista=60] [solo_livello] [chiave]\n"
                     "  chiave (V51 U6): pausa_menu, curva_pulita, guida_leggibile, cielo_musica,\n"
-                    "                   fondi_lastricato, fondi_guado, menu_radio, jingle_radio, carattere_rivali\n"
+                    "                   fondi_lastricato, fondi_guado, menu_radio, jingle_radio, carattere_rivali,\n"
+                    "                   urti_leggibili, urti_a_schermo\n"
                     "Lanciare dalla cartella sglavinated_src.\n");
         return 0;
     }
