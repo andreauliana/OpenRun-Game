@@ -203,17 +203,6 @@
    "flag": []
   },
   {
-   "percorso": "GRAFICA/scenari/trama.json",
-   "categoria": "scenari",
-   "tipo": "json",
-   "byte": 591,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "mtime": 1794513963,
-   "flag": []
-  },
-  {
    "percorso": "GRAFICA/scenari/comuni/oggetti/barca.png",
    "categoria": "scenari",
    "tipo": "png",
@@ -1065,21 +1054,6 @@
    "h": 128,
    "sha1": "fb2d0bcbaafa29e95fda55c28ad73bfbfe45e490",
    "mtime": 1794513963,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_04_cromo/skyline_trama.png",
-   "categoria": "scenari",
-   "tipo": "png",
-   "byte": 5575,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_04_cromo",
-   "w": 256,
-   "h": 128,
-   "sha1": "f40559d8eb59f7a40d27d18c4c432f3d6463e604",
-   "mtime": 1794856766,
    "flag": []
   },
   {
