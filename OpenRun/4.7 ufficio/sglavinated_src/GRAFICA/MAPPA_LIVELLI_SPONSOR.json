@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "descrizione": "Mappa temi livelli e distribuzione sponsor — Sglavinated Edition V3 (open)",
+    "descrizione": "Mappa dei temi livelli e banner sponsor",
     "licenza": "CC0-1.0",
-    "nota": "Questo file unifica la relazione tra livelli, scenari scelti (variante A) e sponsor."
+    "nota": "Questo file unifica la relazione tra livelli, scenari scelti e sponsor."
   },
   "livelli": [
     {
@@ -34,7 +34,7 @@
     {
       "id": "lv_03_foglie",
       "tema": "Viale delle foglie",
-      "stile": "psichedelico / cannabinoidi",
+      "stile": "psichedelico / Udine / Notte",
       "scenario": "scenario_foglie_03_varianteA",
       "palette": ["verde acido", "viola", "arancio", "fondo scuro"],
       "segmenti": 5900,
@@ -91,7 +91,7 @@
       "brinis_udine": "10-15% dei segmenti (presente in tutti i livelli)",
       "altri": "5-10% dei segmenti a rotazione (sponsor tematicamente coerenti col livello hanno priorita)"
     },
-    "totale_visibilita": "30-35% dei segmenti con almeno un cartellone",
+    "totale_visibilita": "25-30% dei segmenti con almeno un cartellone",
     "posizionamento": "lato strada (sinistro o destro), come oggetti bordo strada nel livello.json"
   }
 }

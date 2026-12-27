@@ -1,12 +1,12 @@
 {
-  "descrizione": "Cartella assets_originali: tutti gli asset grafici originali del progetto Sglavinated Edition (sprite, scenari, palette, font, UI, sponsor). Nessun asset copiato o imitato da giochi esistenti.",
+  "descrizione": "Cartella assets_originali: tutti gli asset grafici originali (sprite, scenari, palette, font, UI, sponsor).",
   "licenza": "CC0-1.0",
-  "autore": "@asset, @scenografo, @developer (progetto Sglavinated, creato da zero)",
+  "autore": "@grafico,@developer",
   "originale": true,
   "riferimenti_sega": false,
   "copre": [
     "MAPPA_LIVELLI_SPONSOR.json",
-    "tutti gli asset in sottocartelle (ciascuna puo' avere manifest piu' specifico)"
+    "tutti gli asset in sottocartelle"
   ],
   "note": "Licenza CC0-1.0 scelta da Andrea (vedi OPENSOURCE_PLAN.md). Le sottocartelle possono dichiarare licenze piu' specifiche nel proprio manifest.json; in tal caso vale quello piu' vicino al file."
 }
