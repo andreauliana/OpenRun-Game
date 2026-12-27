@@ -482,8 +482,9 @@ void scritta(Framebuffer& fb, Renderer& ren, TemaPremio tema, const ColoriPremio
     static const char* const SUF[4] = {"TH", "ST", "ND", "RD"};
     char riga1[24];
     std::snprintf(riga1, sizeof(riga1), "%d%s PLACE", pos, SUF[(pos >= 1 && pos <= 3) ? pos : 0]);
+    // Livello 3 (Foglie): nessun sottotitolo per il primo posto (Andrea 27/12).
     static const char* const MOTTO[6] = {
-        "NIGHT CHAMPION", "ATOMIC HERO", "UDINE BY NIGHT", "CHROME KING", "KING OF THE STREET", "WINNER.EXE"};
+        "NIGHT CHAMPION", "ATOMIC HERO", "", "CHROME KING", "KING OF THE STREET", "WINNER.EXE"};
     const char* riga2 = lv == 2 ? MOTTO[(i32)tema] : (lv == 1 ? "PODIUM!" : "RACE COMPLETE");
     const i32 scala = 2;
     const i32 n = (i32)std::strlen(riga1);
