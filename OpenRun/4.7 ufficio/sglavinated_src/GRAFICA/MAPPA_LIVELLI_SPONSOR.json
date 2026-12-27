@@ -13,9 +13,7 @@
       "palette": ["ciano", "magenta", "giallo acido", "fondo scuro"],
       "segmenti": 7650,
       "seme": 4211,
-      "stile_cartellone": "neon",
-      "sponsor_prevalenti": ["curve_pericolose", "brinis_udine", "piston_high"],
-      "sponsor_secondari": ["slow_down", "erba_medica", "green_box"],
+      "sponsor": ["canna_bis", "piston_high"],
       "atmosfera": "Radio di notte, griglia di luce, insegne neon inventate, sole a righe"
     },
     {
@@ -26,9 +24,7 @@
       "palette": ["rosa pastello", "menta", "giallo burro", "cromo"],
       "segmenti": 7250,
       "seme": 7731,
-      "stile_cartellone": "atomico",
-      "sponsor_prevalenti": ["curve_pericolose", "brinis_udine", "slow_down"],
-      "sponsor_secondari": ["piston_high", "erba_medica", "green_box"],
+      "sponsor": ["brinis_udine", "curve_pericolose"],
       "atmosfera": "Torri-razzo, UFO di latta, drive-in, colori pastello, atomic age"
     },
     {
@@ -39,9 +35,7 @@
       "palette": ["verde acido", "viola", "arancio", "fondo scuro"],
       "segmenti": 5900,
       "seme": 2098,
-      "stile_cartellone": "foglie",
-      "sponsor_prevalenti": ["curve_pericolose", "canna_bis", "green_box"],
-      "sponsor_secondari": ["brinis_udine", "piston_high", "erba_medica", "slow_down"],
+      "sponsor": ["brinis_udine", "erba_medica"],
       "atmosfera": "Alberi giganti, fumi stilizzati, colori che cambiano, parodia ironica"
     },
     {
@@ -52,9 +46,7 @@
       "palette": ["grigi", "cromo", "blu elettrico", "bianco"],
       "segmenti": 7500,
       "seme": 5309,
-      "stile_cartellone": "neon",
-      "sponsor_prevalenti": ["curve_pericolose", "brinis_udine", "piston_high"],
-      "sponsor_secondari": ["slow_down", "erba_medica", "green_box"],
+      "sponsor": ["canna_bis", "slow_down"],
       "atmosfera": "tangenziale sopraelevata tra megastrutture cromate: curvoni lunghi e veloci, una grande discesa"
     },
     {
@@ -65,9 +57,7 @@
       "palette": ["nero", "rosso", "giallo", "grigio cemento"],
       "segmenti": 4950,
       "seme": 8812,
-      "stile_cartellone": "atomico",
-      "sponsor_prevalenti": ["curve_pericolose", "brinis_udine", "piston_high"],
-      "sponsor_secondari": ["slow_down", "erba_medica", "green_box"],
+      "sponsor": ["green_box", "slow_down"],
       "atmosfera": "periferia industriale con muri a spray: incroci a 90 gradi, rettilinei corti, frenate"
     },
     {
@@ -78,20 +68,13 @@
       "palette": ["verde prato", "blu cielo", "grigio bevel", "bianco"],
       "segmenti": 5450,
       "seme": 9595,
-      "stile_cartellone": "foglie",
-      "sponsor_prevalenti": ["curve_pericolose", "brinis_udine", "piston_high"],
-      "sponsor_secondari": ["slow_down", "erba_medica", "green_box"],
+      "sponsor": ["green_box", "curve_pericolose"],
       "atmosfera": "prato verde e cielo con nuvole da sfondo del desktop: colline continue, saliscendi e curve medie"
     }
   ],
   "distribuzione_cartelloni": {
-    "regola": "Ogni livello usa i cartelloni nello stile corrispondente (neon/atomico/foglie)",
-    "densita_per_sponsor": {
-      "curve_pericolose": "20% dei segmenti (presente in tutti i livelli)",
-      "brinis_udine": "10-15% dei segmenti (presente in tutti i livelli)",
-      "altri": "5-10% dei segmenti a rotazione (sponsor tematicamente coerenti col livello hanno priorita)"
-    },
-    "totale_visibilita": "25-30% dei segmenti con almeno un cartellone",
-    "posizionamento": "lato strada (sinistro o destro), come oggetti bordo strada nel livello.json"
+    "regola": "Due sponsor per livello, alternati. Il gioco legge l'elenco da livello.json (tema_grafico.sponsor): si cambia li'.",
+    "densita": "circa 1 segmento su 10",
+    "posizionamento": "lato strada (sinistro o destro), mai su ponti e in galleria"
   }
 }

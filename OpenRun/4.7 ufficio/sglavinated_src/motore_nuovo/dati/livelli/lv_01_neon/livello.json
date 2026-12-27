@@ -133,7 +133,7 @@
       "oggetto.lv_01_neon.bidone",
       "oggetto.lv_01_neon.cassetta"
     ],
-    "stile_cartellone": "neon",
+    "sponsor": ["canna_bis", "piston_high"],
     "nota": "id di GRAFICA/CATALOGO_GRAFICO.json"
   },
   "paesaggio": {
@@ -166,17 +166,17 @@
     {
       "segmento": 0,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 106,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 167,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 256,
@@ -186,217 +186,217 @@
     {
       "segmento": 326,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 382,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 501,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 557,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 655,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 773,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 826,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 883,
       "lato": "destro",
-      "sponsor_id": "green_box"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 1001,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 1127,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 1217,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 1261,
       "lato": "sinistro",
-      "sponsor_id": "erba_medica"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 1367,
       "lato": "destro",
-      "sponsor_id": "green_box"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 1445,
       "lato": "destro",
-      "sponsor_id": "green_box"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 1526,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 1611,
       "lato": "sinistro",
-      "sponsor_id": "erba_medica"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 1750,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 1904,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 1929,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 1986,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 2100,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 2124,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 2254,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 2348,
       "lato": "sinistro",
-      "sponsor_id": "slow_down"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 2441,
       "lato": "destro",
-      "sponsor_id": "erba_medica"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 2555,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 2608,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 2710,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 2783,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 2889,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 3011,
       "lato": "sinistro",
-      "sponsor_id": "slow_down"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 3093,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 3259,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 3337,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 3430,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 3495,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 3552,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 3650,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 3809,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 3906,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 3992,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 4057,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 4126,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 4220,
@@ -406,27 +406,27 @@
     {
       "segmento": 4285,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 4374,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 4439,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 4549,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "piston_high"
     },
     {
       "segmento": 4586,
       "lato": "destro",
-      "sponsor_id": "slow_down"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 4671,
@@ -436,12 +436,12 @@
     {
       "segmento": 4732,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 4834,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "piston_high"
     }
   ]
 }

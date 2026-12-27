@@ -46,7 +46,7 @@ rifatti danno raw identici a prima.
 | `rivali/` | 7 | auto_rivale_<colore>_retro |
 | `traffico/` | 4 | traffico_*_retro |
 | `traffico_incrocio/` | 4 | lato_berlina_gialla/verde, lato_bus_rosso, lato_furgone_bianco |
-| `sponsor/` | 21 | 7 sponsor x 3 stili (li ridisegna solo Andrea) |
+| `sponsor/` | 7 | un cartellone per sponsor (li ridisegna solo Andrea) |
 | `ui/` | 1 | logo_openrun (segnaposto) |
 | `scenari/comuni/` | 12 (+1) | barca, boa, faro, scoglio, ombrellone, motoscafo, freccia_curva_dx/sx, freccia_cresta_dx/sx, parete_galleria, luce_galleria; (+ guardrail: disegno di Andrea, oggi non usato) |
 | `scenari/lv_01_neon/` | 12 | skyline, albero, cespuglio, ciuffo, edificio_alto/medio/basso, bidone, cassetta, lampione, palina, palo_neon |

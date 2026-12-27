@@ -132,7 +132,7 @@
       "oggetto.lv_06_desktop.delfino_cartone",
       "oggetto.lv_06_desktop.icona_cartella"
     ],
-    "stile_cartellone": "foglie",
+    "sponsor": ["green_box", "curve_pericolose"],
     "nota": "id di GRAFICA/CATALOGO_GRAFICO.json; oggetti propri variante A (grafico): pali con cavi, case-computer, delfini di cartone, icona cartella. Skyline e PNG/raw da disegnare/convertire (python3 non disponibile questo turno); stati catalogo da portare a pronto dopo ok Andrea."
   },
   "paesaggio": {
@@ -168,7 +168,7 @@
     {
       "segmento": 0,
       "lato": "sinistro",
-      "sponsor_id": "erba_medica"
+      "sponsor_id": "green_box"
     },
     {
       "segmento": 140,
@@ -178,7 +178,7 @@
     {
       "segmento": 280,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "green_box"
     },
     {
       "segmento": 420,
@@ -188,27 +188,27 @@
     {
       "segmento": 560,
       "lato": "destro",
-      "sponsor_id": "piston_high"
+      "sponsor_id": "green_box"
     },
     {
       "segmento": 700,
       "lato": "destro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "curve_pericolose"
     },
     {
       "segmento": 840,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "green_box"
     },
     {
       "segmento": 980,
       "lato": "destro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "curve_pericolose"
     },
     {
       "segmento": 1120,
       "lato": "destro",
-      "sponsor_id": "erba_medica"
+      "sponsor_id": "green_box"
     },
     {
       "segmento": 1260,
@@ -218,7 +218,7 @@
     {
       "segmento": 1400,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "green_box"
     },
     {
       "segmento": 1540,
@@ -228,27 +228,27 @@
     {
       "segmento": 1680,
       "lato": "sinistro",
-      "sponsor_id": "piston_high"
+      "sponsor_id": "green_box"
     },
     {
       "segmento": 1820,
       "lato": "destro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "curve_pericolose"
     },
     {
       "segmento": 1960,
       "lato": "destro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "green_box"
     },
     {
       "segmento": 2100,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "curve_pericolose"
     },
     {
       "segmento": 2240,
       "lato": "destro",
-      "sponsor_id": "erba_medica"
+      "sponsor_id": "green_box"
     },
     {
       "segmento": 2380,
@@ -258,7 +258,7 @@
     {
       "segmento": 2520,
       "lato": "sinistro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "green_box"
     },
     {
       "segmento": 2660,
@@ -268,27 +268,27 @@
     {
       "segmento": 2800,
       "lato": "destro",
-      "sponsor_id": "piston_high"
+      "sponsor_id": "green_box"
     },
     {
       "segmento": 2940,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "curve_pericolose"
     },
     {
       "segmento": 3080,
       "lato": "destro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "green_box"
     },
     {
       "segmento": 3220,
       "lato": "destro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "curve_pericolose"
     },
     {
       "segmento": 3360,
       "lato": "sinistro",
-      "sponsor_id": "erba_medica"
+      "sponsor_id": "green_box"
     },
     {
       "segmento": 3500,
@@ -298,7 +298,7 @@
     {
       "segmento": 3640,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "green_box"
     },
     {
       "segmento": 3780,
@@ -308,27 +308,27 @@
     {
       "segmento": 3920,
       "lato": "destro",
-      "sponsor_id": "piston_high"
+      "sponsor_id": "green_box"
     },
     {
       "segmento": 4060,
       "lato": "destro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "curve_pericolose"
     },
     {
       "segmento": 4200,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "green_box"
     },
     {
       "segmento": 4340,
       "lato": "destro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "curve_pericolose"
     },
     {
       "segmento": 4480,
       "lato": "destro",
-      "sponsor_id": "erba_medica"
+      "sponsor_id": "green_box"
     },
     {
       "segmento": 4620,
@@ -338,7 +338,7 @@
     {
       "segmento": 4760,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "green_box"
     },
     {
       "segmento": 4900,
@@ -348,17 +348,17 @@
     {
       "segmento": 5040,
       "lato": "sinistro",
-      "sponsor_id": "piston_high"
+      "sponsor_id": "green_box"
     },
     {
       "segmento": 5180,
       "lato": "destro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "curve_pericolose"
     },
     {
       "segmento": 5320,
       "lato": "destro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "green_box"
     }
   ]
 }

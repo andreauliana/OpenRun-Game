@@ -567,6 +567,7 @@ private:
     std::string percorsoDati(const std::string& relativo) const;
     std::string radiceDati_; // vuota = cartella corrente (runner), es. sglavinated_src
     i32 risolviSponsorSprite(const std::string& sponsorId) const;
+    i32 sponsorDelLivello(Rng& rnd) const; // indice in sponsorSpriteIdx_, solo fra gli sponsor della tappa
 
     // Accessori verso renderer/HUD/fx (dati show, nessun testo qui).
     const DatiShow& showDati() const { return showManager_.datiShow(); }
@@ -616,7 +617,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     f32 bumpSpintaLaterale_ = 200.0f; // spinta laterale urto rivale (unita'/s, config.json)
     f32 km_ = 0.0f;              // distanza percorsa (contachilometri dell'HUD)
     f32 tempoGiocoS_ = 0;        // secondi di gioco accumulati (frequenza indipendente)
-    std::string stileCartellone_; // "neon" | "atomico" | "foglie" (tema_grafico.stile_cartellone)
+    std::vector<std::string> sponsorLivello_; // sponsor ammessi nella tappa (tema_grafico.sponsor); vuoto = tutti
 
     // Tema grafico della tappa (tema_grafico di livello.json): id del catalogo
     // dello skyline sopra l'orizzonte e degli oggetti a bordo strada. Letto una

@@ -59,7 +59,7 @@ Fanali e stop sono nel tuo disegno. Lo stop acceso in frenata e' un PNG a parte,
 | Rivali (7 colori) | `sprite/rivali/auto_rivale_<colore>_retro.png` | 48x24 |
 | Traffico (4 veicoli) | `sprite/traffico/traffico_<nome>_retro.png` | quella del file attuale (34-42 x 22-32) |
 | Pubblico all'arrivo | `sprite/pubblico/pubblico_<a/b>_<giu/su>.png` | 40x26 |
-| Cartelloni sponsor | `sponsor/<sponsor>/cartellone_<neon/atomico/foglie>.png` | 128x64 |
+| Cartelloni sponsor | `sponsor/<sponsor>/cartellone.png` (uno solo per sponsor; colori in `sponsor/palette.json`) | 128x64 |
 | Parapetto del ponte / guardrail | `scenari/comuni/oggetti/parapetto.png` / `guardrail.png` | 32x48 / 48x32 |
 | Skyline e oggetti di ogni livello | il file indicato in `CATALOGO_GRAFICO.json` (campo `file`) della voce `scenario.<livello>.skyline` o dell'oggetto | quella del file attuale (skyline 256x128) |
 

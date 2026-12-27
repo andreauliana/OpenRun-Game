@@ -1,0 +1,12 @@
+{
+  "nota": "Una palette per sponsor, uguale in tutti i livelli. I nomi sono quelli di GRAFICA/scenari/comuni/palette.json: niente colori fuori da li'.",
+  "sponsor": {
+    "brinis_udine": ["notte", "blu_insegna", "ciano"],
+    "canna_bis": ["notte", "ardesia", "bianco", "mattone", "rosso", "giallo"],
+    "green_box": ["notte", "ardesia", "bianco", "rosso", "giallo", "ciano"],
+    "curve_pericolose": ["notte", "crema", "rosso", "giallo"],
+    "erba_medica": ["notte", "bianco", "cemento", "giallo"],
+    "piston_high": ["notte", "bianco", "giallo", "ciano"],
+    "slow_down": ["notte", "bianco", "crema", "blu_insegna"]
+  }
+}

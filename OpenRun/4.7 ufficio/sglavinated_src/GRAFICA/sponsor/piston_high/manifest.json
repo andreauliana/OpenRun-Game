@@ -3,13 +3,11 @@
   "nome_display": "PISTON HIGH",
   "slogan": "Erba del Pilota",
   "descrizione": "Gioco di parole motoristico: pistone + high. Livrea da corsa.",
-  "autore": "genera_sponsor.py",
+  "autore": "bozza automatica, da ridisegnare (Andrea)",
   "licenza": "CC0-1.0",
   "originale": true,
   "riferimenti_sega": false,
   "file": [
-    "cartellone_neon.png",
-    "cartellone_atomico.png",
-    "cartellone_foglie.png"
+    "cartellone.png"
   ]
 }
