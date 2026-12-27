@@ -36,6 +36,9 @@ OpenRun/4.7 ufficio/sglavinated_src/UFFICIO/out/test_smoke/
 OpenRun/4.7 ufficio/sglavinated_src/UFFICIO/out/collaudatore/**/*.ppm
 OpenRun/4.7 ufficio/sglavinated_src/UFFICIO/out/collaudatore/*/*.ppm
 
+# Misure finite nella cartella sbagliata: `misura_pi 5` prende 5 come nome di cartella, non come secondi (27/12)
+OpenRun/4.7 ufficio/sglavinated_src/[0-9]*/
+
 # Python cache
 __pycache__/
 *.pyc
