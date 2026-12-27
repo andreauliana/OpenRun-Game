@@ -33,7 +33,11 @@ constexpr f32 CERCA_DZ = 1100.0f;          // tolleranza nella scelta del capann
 constexpr i32 SBUFFI = 6;                  // sbuffi in volo per sorgente
 constexpr f32 SBUFFO_S = 2.4f;             // secondi di vita di uno sbuffo
 constexpr f32 SALITA = 1.6f;               // quanto sale, in altezze del capannello
-constexpr f32 FUMO_SCALA = 2.6f;           // scala degli sbuffi (il capannello e' 3.3)
+// Brace della sigaretta disegnata nei supporto_<a|b>_*.png (colonna e riga del
+// pixel, uguali nelle tre pose): da li' parte il fumo. V. disegna_pubblico.py.
+constexpr f32 BRACE_X[2] = {58.0f, 62.0f};
+constexpr f32 BRACE_Y = 26.0f;
+constexpr f32 FUMO_SCALA = 2.6f;           // scala degli sbuffi (il capannello: scalaPubblico)
 
 constexpr u8 BAYER[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
 
@@ -96,7 +100,12 @@ void Game::preparaCittaViva() {
     for (const f32 zc : road_.incroci()) {
         const SpriteInstance* scelti[2] = {cerca(zc - CAPANNELLO_DZ, 1.0f), cerca(zc + CAPANNELLO_DZ, -1.0f)};
         for (const SpriteInstance* g : scelti)
-            if (g && g->sprite) fumoIncroci_.push_back(*g);
+            if (g && g->sprite) {
+                // Gruppo a o b come lo sceglie aggiungiPubblicoIncroci (dall'indice).
+                const size_t k = (size_t)(g - pubblicoIncrocio_.data());
+                fumoIncroci_.push_back(*g);
+                fumoIncroci_.back().sprite = &spriteSupporto_[((k / 2 + k) % 2) * 3];
+            }
     }
     std::sort(fumoIncroci_.begin(), fumoIncroci_.end(),
               [](const SpriteInstance& a, const SpriteInstance& b) { return a.worldZ < b.worldZ; });
@@ -115,10 +124,10 @@ void Game::aggiungiFumoIncroci() {
         if (dz <= 0.0f || dz >= vista) continue;
         const f32 unita = Renderer::SPRITE_WORLD_PX * g.scale;
         const f32 alto = (f32)g.sprite->height * unita;
-        // Chi fuma sta sul lato del gruppo verso la strada, testa in alto.
+        // Il fumo parte dalla brace di chi fuma e piega verso la strada.
         const f32 lato = g.worldX > 0.0f ? -1.0f : 1.0f;
-        const f32 x0 = g.worldX + lato * 0.22f * (f32)g.sprite->width * unita;
-        const f32 a0 = 0.62f * alto; // all'altezza delle teste (sopra ci sono i fumetti)
+        const f32 x0 = g.worldX + (BRACE_X[g.sprite == &spriteSupporto_[3] ? 1 : 0] + 0.5f - 0.5f * (f32)g.sprite->width) * unita;
+        const f32 a0 = ((f32)g.sprite->height - 1.0f - BRACE_Y) * unita;
         auto metti = [&](const Sprite* sp, f32 x, f32 alza, f32 davanti, f32 scala) {
             SpriteInstance e;
             e.worldZ = g.worldZ - davanti; // appena davanti al capannello: sopra di lui

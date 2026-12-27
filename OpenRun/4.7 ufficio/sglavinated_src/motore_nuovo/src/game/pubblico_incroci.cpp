@@ -19,7 +19,6 @@
 namespace sgl {
 namespace {
 
-constexpr f32 INC_SCALA = 3.3f;             // come i gruppi della partenza (FOLLA_SCALA)
 constexpr f32 INC_ANGOLO_DZ = Road::INCROCIO_MEZZA + 0.5f * Road::INCROCIO_MARCIAPIEDE + 60.0f;
 constexpr f32 INC_STRISCE_DA = Road::INCROCIO_MEZZA + Road::INCROCIO_MARCIAPIEDE + 200.0f;
 constexpr f32 INC_INDIETRO_DA = Road::INCROCIO_ZONA + 400.0f;
@@ -41,14 +40,15 @@ void Game::preparaPubblicoIncroci() {
             spriteSupporto_[(size_t)i] = caricaSpriteRaw(percorsoDati(std::string("motore_nuovo/dati/sprite_raw/pubblico/") + NOMI[i] + ".sglraw"));
     }
     if (spriteSupporto_[0].width == 0) return;
-    const f32 metaGruppo = 0.5f * (f32)spriteSupporto_[0].width * Renderer::SPRITE_WORLD_PX * INC_SCALA;
+    const f32 scala = scalaPubblico(spriteSupporto_[0]); // come i gruppi della partenza
+    const f32 metaGruppo = 0.5f * (f32)spriteSupporto_[0].width * Renderer::SPRITE_WORLD_PX * scala;
     Rng rnd(seed_ ^ 0x494E4352u ^ (u32)numeroTappa_ * 0x9E3779B1u);
     i32 n = 0;
     auto metti = [&](f32 z, f32 x) {
         SpriteInstance s;
         s.worldZ = z;
         s.worldX = x;
-        s.scale = INC_SCALA;
+        s.scale = scala;
         s.sprite = &spriteSupporto_[(size_t)((n % 2) * 3)];
         pubblicoIncrocio_.push_back(s);
         ++n;

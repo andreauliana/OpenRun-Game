@@ -216,8 +216,7 @@ constexpr u32 COLORI_RIVALI[] = {0xFFFF3030u, 0xFF40A0FFu, 0xFFFFE020u, 0xFF40E0
 // Arrivo (Andrea 29/10): pubblico dietro le transenne ai lati della strada,
 // da FOLLA_PRIMA unita' prima del traguardo a FOLLA_DOPO dopo (l'auto si
 // ferma li' in mezzo), un gruppo ogni FOLLA_PASSO per lato. Le persone sono
-// alte come l'auto (40x26 px x SPRITE_WORLD_PX x 3.3).
-constexpr f32 FOLLA_SCALA = 3.3f;
+// alte come l'auto (v. Game::scalaPubblico)
 constexpr f32 FOLLA_PASSO = 600.0f;
 constexpr f32 FOLLA_PRIMA = 9000.0f, FOLLA_DOPO = 26000.0f;
 // Partenza (Andrea 08/11): gruppi di supporto della gara clandestina a bordo
@@ -4468,7 +4467,8 @@ void Game::preparaArrivo() {
     if (spriteFolla_[0].width == 0) caricaSpriteFolla();
     if (spriteFolla_[0].width == 0) return;
     const f32 giro = (f32)road_.totalLength();
-    const f32 metaGruppo = 0.5f * (f32)spriteFolla_[0].width * Renderer::SPRITE_WORLD_PX * FOLLA_SCALA;
+    const f32 scala = scalaPubblico(spriteFolla_[0]);
+    const f32 metaGruppo = 0.5f * (f32)spriteFolla_[0].width * Renderer::SPRITE_WORLD_PX * scala;
     auto fila = [&](f32 da, f32 a) {
         for (f32 z = da; z < a; z += FOLLA_PASSO) {
             const f32 bordo = Road::ROAD_HALF_WORLD * road_.larghezzaAt(z) + 150.0f + metaGruppo;
@@ -4476,7 +4476,7 @@ void Game::preparaArrivo() {
                 SpriteInstance s;
                 s.worldZ = z;
                 s.worldX = lato * bordo;
-                s.scale = FOLLA_SCALA;
+                s.scale = scala;
                 s.sprite = &spriteFolla_[0];
                 folla_.push_back(s);
             }
@@ -4511,7 +4511,8 @@ void Game::preparaPartenza() {
         if (spriteSupporto_[0].width == 0) std::printf("partenza: raw dei gruppi di supporto mancanti (png_a_raw.py)\n");
     }
     if (spriteSupporto_[0].width == 0) return;
-    const f32 metaGruppo = 0.5f * (f32)spriteSupporto_[0].width * Renderer::SPRITE_WORLD_PX * FOLLA_SCALA;
+    const f32 scala = scalaPubblico(spriteSupporto_[0]);
+    const f32 metaGruppo = 0.5f * (f32)spriteSupporto_[0].width * Renderer::SPRITE_WORLD_PX * scala;
     Rng rnd(seed_ ^ 0x53555050u);
     i32 n = 0;
     for (f32 z = SUPPORTO_DA_Z; z < SUPPORTO_A_Z; z += SUPPORTO_PASSO) {
@@ -4522,7 +4523,7 @@ void Game::preparaPartenza() {
             SpriteInstance s;
             s.worldZ = z + (f32)rnd.next(400);
             s.worldX = lato * (Road::ROAD_HALF_WORLD * road_.larghezzaAt(s.worldZ) + 150.0f + metaGruppo + (f32)rnd.next(350));
-            s.scale = FOLLA_SCALA;
+            s.scale = scala;
             s.sprite = &spriteSupporto_[(size_t)((n % 2) * 3)];
             supporto_.push_back(s);
             ++n;

@@ -484,7 +484,7 @@
             "motore_nuovo/dati/sprite_raw/pubblico/pubblico_b_giu.sglraw",
             "motore_nuovo/dati/sprite_raw/pubblico/pubblico_b_su.sglraw"
          ],
-         "nota": "Pubblico all'arrivo (Andrea 29/10): due file di persone dietro la transenna, ai lati della strada prima e dopo il traguardo della tappa d'arrivo. Due gruppi (a, b) in due pose (giu = braccia giu', su = esultano): il motore alterna le pose. 40x26 px, disegnati da zero con TOOLS/disegna_pubblico.py (Claude); raw in motore_nuovo/dati/sprite_raw/pubblico/ via png_a_raw.py. Per ridisegnarli: stesso nome e misura, poi png_a_raw.py."
+         "nota": "Pubblico all'arrivo (Andrea 29/10): due file di persone dietro la transenna, ai lati della strada prima e dopo il traguardo della tappa d'arrivo. Due gruppi (a, b) in due pose (giu = braccia giu', su = esultano): il motore alterna le pose. 80x52 px, disegnati da zero con TOOLS/disegna_pubblico.py (Claude); raw in motore_nuovo/dati/sprite_raw/pubblico/ via png_a_raw.py. Per ridisegnarli: stesso nome e misura, poi png_a_raw.py."
       },
       {
          "id": "sprite.supporto.a_relax",
