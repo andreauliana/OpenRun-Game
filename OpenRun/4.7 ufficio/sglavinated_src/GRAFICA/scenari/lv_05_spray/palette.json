@@ -8,14 +8,6 @@
     ]
   },
   {
-    "nome": "marrone_scuro",
-    "rgb": [
-      47,
-      36,
-      30
-    ]
-  },
-  {
     "nome": "grigio_nebbia",
     "rgb": [
       90,
@@ -24,31 +16,31 @@
     ]
   },
   {
-    "nome": "nuvola",
+    "nome": "grigio_ombra",
     "rgb": [
-      141,
-      141,
-      159
+      127,
+      132,
+      144
     ]
   },
   {
     "nome": "grigio_chiaro",
     "rgb": [
-      190,
-      190,
-      198
+      189,
+      193,
+      202
     ]
   },
   {
     "nome": "bianco",
     "rgb": [
-      245,
-      243,
-      238
+      244,
+      241,
+      255
     ]
   },
   {
-    "nome": "terra_cemento",
+    "nome": "terra",
     "rgb": [
       122,
       106,
@@ -64,39 +56,23 @@
     ]
   },
   {
-    "nome": "verde_scuro",
+    "nome": "verde_prato",
     "rgb": [
-      70,
-      84,
-      52
+      47,
+      174,
+      78
     ]
   },
   {
-    "nome": "verde_salvia",
+    "nome": "giallo",
     "rgb": [
-      163,
-      179,
-      104
+      255,
+      207,
+      74
     ]
   },
   {
-    "nome": "giallo_finestra",
-    "rgb": [
-      235,
-      223,
-      106
-    ]
-  },
-  {
-    "nome": "giallo_taxi",
-    "rgb": [
-      247,
-      191,
-      47
-    ]
-  },
-  {
-    "nome": "rosso_bus",
+    "nome": "rosso",
     "rgb": [
       214,
       41,
@@ -112,11 +88,11 @@
     ]
   },
   {
-    "nome": "magenta_insegna",
+    "nome": "magenta",
     "rgb": [
-      196,
-      63,
-      180
+      217,
+      60,
+      184
     ]
   },
   {

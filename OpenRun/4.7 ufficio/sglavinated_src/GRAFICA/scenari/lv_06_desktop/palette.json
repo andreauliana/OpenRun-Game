@@ -40,7 +40,7 @@
     ]
   },
   {
-    "nome": "grigio_bevel",
+    "nome": "grigio_chiaro",
     "rgb": [
       189,
       193,
@@ -48,18 +48,10 @@
     ]
   },
   {
-    "nome": "grigio_finestra",
-    "rgb": [
-      230,
-      232,
-      238
-    ]
-  },
-  {
     "nome": "bianco",
     "rgb": [
-      255,
-      255,
+      244,
+      241,
       255
     ]
   },
@@ -72,7 +64,7 @@
     ]
   },
   {
-    "nome": "verde_albero",
+    "nome": "verde_prato",
     "rgb": [
       47,
       174,
@@ -80,7 +72,7 @@
     ]
   },
   {
-    "nome": "verde_lime",
+    "nome": "lime_desktop",
     "rgb": [
       148,
       234,
@@ -96,27 +88,11 @@
     ]
   },
   {
-    "nome": "magenta",
-    "rgb": [
-      196,
-      47,
-      192
-    ]
-  },
-  {
     "nome": "rosa_fiore",
     "rgb": [
       255,
-      122,
-      192
-    ]
-  },
-  {
-    "nome": "rosa_chiaro",
-    "rgb": [
-      255,
-      194,
-      224
+      160,
+      211
     ]
   },
   {
