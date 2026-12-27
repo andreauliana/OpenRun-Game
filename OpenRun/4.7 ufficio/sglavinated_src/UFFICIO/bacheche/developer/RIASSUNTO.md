@@ -1,10 +1,11 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 27/12/2026, Turno 1 (09:47).
-- V51 U4a/U4b/U5/U6/U6-estensione CHIUSI. U7 eseguito questo turno su HEAD 78c7ff14.
-- Trigger U7: diff 0359da57..HEAD su src/dati = solo `dati/sprite_raw/sponsor/canna_bis_foglie.sglraw` (32780->32780 byte), src invariato.
-- `cmake --build UFFICIO/Officina/build --target misura_pi` exit 0; misura_pi 5 s/pista exit 0 in `Test area/v51_u7`, 0.0% >budget ovunque.
-- p99 ms: lv01 2.51, lv02 1.24, lv03 1.84, lv04 2.07, lv05 1.31, lv06 1.76, gara 1.78.
-- Ripetizione lv01 5 s: p99 2.09 ms (varianza tra/run 0.42 ms >> 0.10): nessun regresso attribuibile al commit, nessuna riga PER_CLAUDE.
-- gate non eseguito questo turno. Nessuna modifica src/config/dati (solo misure e bacheca).
+- Data/ora: 27/12/2026, Turno 1 (10:17).
+- V51 U4a/U4b/U5/U6 chiusi. U7 eseguito su HEAD 579285b0 (dopo 78c7ff14).
+- Trigger U7: diff 78c7ff14..HEAD su dati = 3 sglraw lv_03_foglie (viale_albero_spoglio_a, viale_freccia_blu, viale_siepe) stessa dimensione; src invariato.
+- `cmake --build UFFICIO/Officina/build --target misura_pi` exit 0.
+- `./UFFICIO/Officina/build/misura_pi 5` (x2) exit 0; log `out/misura_pi/misura.txt` e `5/misura.txt`.
+- p99 ms (run 2): lv01 1.77, lv02 4.48, lv03 2.77, lv04 2.51, lv05 4.96, lv06 1.97, gara 1.99; max spike OS (lv03 115 ms) e p99 rumorosi come 09:47.
+- Confronto v51_u7 (5s, stesso Mac): lv01 2.51, lv02 1.24, lv03 1.84, lv04 2.07, lv05 1.31, lv06 1.76, gara 1.78; delta non attribuibile (diff solo asset stessi byte, nessun src).
+- Nessuna riga PER_CLAUDE. gate non eseguito. Nessuna modifica src/config/dati.
 - Attesa: D21 capo (schede U6 pronte), D22 capo (tempi UJ4), UJ4 junior.
 - D20/REGOLA BLOCCATA, GRAFICA, sponsor, tracciati intoccati.

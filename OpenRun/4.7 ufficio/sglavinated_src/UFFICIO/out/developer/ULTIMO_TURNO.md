@@ -1,12 +1,14 @@
-# ULTIMO TURNO developer
-- Data/ora: 27/12/2026, Turno 1 (09:47).
-- Blocco/passo: V51 U7, misura_pi dopo commit che tocca `dati/` (HEAD 78c7ff14).
-- File cambiati: nessuno in src/dati/config; misure in `UFFICIO/Officina/Test area/v51_u7/` e `v51_u7_lv01/`; bacheca developer.
-- `git log --oneline -5`: HEAD 78c7ff14 (prima 0359da57).
-- `git diff --stat 0359da57..HEAD -- motore_nuovo/src motore_nuovo/dati` exit 0: solo `sprite_raw/sponsor/canna_bis_foglie.sglraw` 32780->32780 byte, src invariato.
-- `cmake --build UFFICIO/Officina/build --target misura_pi` exit 0.
-- `UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_u7" 5` exit 0.
-- `UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_u7_lv01" 5 lv_01_neon` exit 0.
-- Esito: p99 lv01 2.51, lv02 1.24, lv03 1.84, lv04 2.07, lv05 1.31, lv06 1.76, gara 1.78 ms; 0.0% >budget su tutte le piste.
-- Ripetizione lv01: p99 2.09 ms, varianza 0.42 ms tra/run >> soglia 0.10: nessun regresso attribuibile al commit, nessuna riga PER_CLAUDE.
-- gate non eseguito questo turno.
+# ULTIMO_TURNO — developer (27/12/2026 10:17)
+- Blocco/passo: V51 U7 (controllo misura dopo commit che tocca dati/src). U4a/U4b/U5/U6 chiusi.
+- HEAD: 579285b0. Diff 78c7ff14..HEAD su motore_nuovo/src motore_nuovo/dati: solo 3 sglraw lv_03_foglie (viale_albero_spoglio_a, viale_freccia_blu, viale_siepe), 28684/2316/24588 byte invariati; src invariato.
+- Comandi (exit code):
+  - `git log --oneline -5` (exit 0)
+  - `git diff --stat 78c7ff14..HEAD -- motore_nuovo/src motore_nuovo/dati` (exit 0)
+  - `cmake --build UFFICIO/Officina/build --target misura_pi` (exit 0)
+  - `./UFFICIO/Officina/build/misura_pi 5` (x2, exit 0; il binario ha riportato "60 s per pista")
+- Misure p99 ms (run 2, stesso Mac): lv01 1.77, lv02 4.48, lv03 2.77, lv04 2.51, lv05 4.96, lv06 1.97, gara 1.99. Max spike OS (lv02 56.66, lv03 115.28). 0.0-0.1% >budget.
+- Confronto v51_u7 09:47 (5s, stesso Mac): lv01 2.51, lv02 1.24, lv03 1.84, lv04 2.07, lv05 1.31, lv06 1.76, gara 1.78. Delta rumoroso/non attribuibile (diff solo asset stessi byte). Nessuna riga PER_CLAUDE.
+- File cambiati da me: `UFFICIO/bacheche/developer/diario.md`, `UFFICIO/bacheche/developer/RIASSUNTO.md`, `UFFICIO/out/developer/ULTIMO_TURNO.md`. Nessuna modifica src/config/dati.
+- Artefatti misura (generati dal binario): `out/misura_pi/misura.txt`, `out/misura_pi/frame_ms.csv`, `5/misura.txt`, `5/frame_ms.csv`.
+- gate: non eseguito.
+- Attesa: D21/D22 (capo), UJ4 (junior). Prossimo dev: U7 al prossimo commit che tocca src/dati.
