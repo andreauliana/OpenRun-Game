@@ -52,7 +52,7 @@ rifatti danno raw identici a prima.
 | `scenari/comuni/` | 12 (+1) | barca, boa, faro, scoglio, ombrellone, motoscafo, freccia_curva_dx/sx, freccia_cresta_dx/sx, parete_galleria, luce_galleria; (+ guardrail: disegno di Andrea, oggi non usato) |
 | `scenari/lv_01_neon/` | 12 | skyline, albero, cespuglio, ciuffo, edificio_alto/medio/basso, bidone, cassetta, lampione, palina, palo_neon |
 | `scenari/lv_02_atomico/` | 13 | skyline, albero, cespuglio, ciuffo, edificio_alto/medio/basso, bancone_drive_in, cupola, freccia, panchina_cromata, segnale_atomico, torre_razzo |
-| `scenari/lv_03_foglie/` | 12 | skyline, albero, cespuglio, ciuffo, edificio_alto/medio/basso, foglia_gigante, fungo_psico, insegna_fumosa, panchina_curva, panchina_fumo |
+| `scenari/lv_03_foglie/` | 9 | skyline, albero, cespuglio, ciuffo, edificio_alto/medio/basso, foglia_gigante, fungo_psico |
 | `scenari/lv_04_cromo/` | 11 | skyline, albero, cespuglio, ciuffo, edificio_alto/medio/basso, guard_rail_cromo, lampione_lama, pilone_cromo, robot_servizio |
 | `scenari/lv_05_spray/` | 11 | skyline, albero, cespuglio, ciuffo, edificio_alto/medio/basso, bidone, cassonetto, serranda_spray, transenna |
 | `scenari/lv_06_desktop/` | 14 | skyline, albero, albero_fiori, albero_pino, cespuglio, cespuglio_fiori, ciuffo, edificio_alto/medio/basso, case_computer, delfino_cartone, icona_cartella, pali_cavi |

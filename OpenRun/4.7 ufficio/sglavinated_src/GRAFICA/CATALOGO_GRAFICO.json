@@ -437,40 +437,6 @@
          "raw": "motore_nuovo/dati/sprite_raw/scenari/lv_03_foglie/fungo_psico.sglraw"
       },
       {
-         "id": "oggetto.lv_03_foglie.insegna_fumosa",
-         "tipo": "oggetto_bordo_strada",
-         "stato": "pronto",
-         "file": "GRAFICA/scenari/lv_03_foglie/oggetti/obj_insegna_fumosa.png",
-         "livelli": [
-            "lv_03_foglie"
-         ],
-         "nota": "D6: variante A. Altezza >=32x96",
-         "raw": "motore_nuovo/dati/sprite_raw/scenari/lv_03_foglie/insegna_fumosa.sglraw"
-      },
-      {
-         "id": "oggetto.lv_03_foglie.panchina_curva",
-         "tipo": "oggetto_bordo_strada",
-         "stato": "pronto",
-         "file": "GRAFICA/scenari/lv_03_foglie/oggetti/obj_panchina_curva.png",
-         "livelli": [
-            "lv_03_foglie",
-            "lv_06_desktop"
-         ],
-         "nota": "D6: variante A. Altezza >=32x96",
-         "raw": "motore_nuovo/dati/sprite_raw/scenari/lv_03_foglie/panchina_curva.sglraw"
-      },
-      {
-         "id": "oggetto.lv_03_foglie.panchina_fumo",
-         "tipo": "oggetto_bordo_strada",
-         "stato": "pronto",
-         "file": "GRAFICA/scenari/lv_03_foglie/oggetti/obj_panchina_fumo.png",
-         "livelli": [
-            "lv_03_foglie"
-         ],
-         "nota": "D6: variante A. Altezza >=32x96",
-         "raw": "motore_nuovo/dati/sprite_raw/scenari/lv_03_foglie/panchina_fumo.sglraw"
-      },
-      {
          "id": "ui.font",
          "tipo": "ui",
          "stato": "approvato",

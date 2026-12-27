@@ -11,20 +11,14 @@
   "risoluzione_skyline": [256, 128],
   "oggetti_bordo_strada": [
     "foglia_gigante",
-    "panchina_curva",
-    "fungo_psico",
-    "insegna_fumosa",
-    "panchina_fumo"
+    "fungo_psico"
   ],
   "file": {
     "skyline": "skyline.png",
     "palette_dati": "palette.json",
     "oggetti": [
       "oggetti/obj_foglia_gigante.png",
-      "oggetti/obj_panchina_curva.png",
       "oggetti/obj_fungo_psico.png",
-      "oggetti/obj_insegna_fumosa.png",
-      "oggetti/obj_panchina_fumo.png",
       "oggetti/obj_albero.png",
       "oggetti/obj_cespuglio.png",
       "oggetti/obj_ciuffo.png",

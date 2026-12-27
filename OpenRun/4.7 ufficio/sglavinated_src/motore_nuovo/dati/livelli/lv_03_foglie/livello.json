@@ -133,10 +133,7 @@
     "skyline": "scenario.lv_03_foglie.skyline",
     "oggetti_bordo_strada": [
       "oggetto.lv_03_foglie.foglia_gigante",
-      "oggetto.lv_03_foglie.fungo_psico",
-      "oggetto.lv_03_foglie.insegna_fumosa",
-      "oggetto.lv_03_foglie.panchina_fumo",
-      "oggetto.lv_03_foglie.panchina_curva"
+      "oggetto.lv_03_foglie.fungo_psico"
     ],
     "stile_cartellone": "foglie",
     "nota": "id di GRAFICA/CATALOGO_GRAFICO.json"
