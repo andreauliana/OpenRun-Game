@@ -55,7 +55,7 @@ Poi si chiude e si riapre il gioco (non serve ricompilare) e si carica tutto con
 
 - Per lo sfondo si ritocca `skyline.png`. `skyline_trama.png` lo riscrive il comando.
 - Se manca Pillow (`No module named 'PIL'`), una volta sola: `python3 -m pip install Pillow`.
-- I colori di ogni livello sono in `GRAFICA/scenari/<livello>/palette.json`, le misure dei disegni in `UFFICIO/Dipartimento Grafico/GUIDA_GRAFICA_ANDREA.md`.
+- I colori di ogni livello sono in `GRAFICA/scenari/<livello>/palette.json` (oggetti comuni, come quelli del ponte: `GRAFICA/scenari/comuni/palette.json`), le misure dei disegni in `UFFICIO/Dipartimento Grafico/GUIDA_GRAFICA_ANDREA.md`.
 
 ### Le 3 regole d'oro
 1. Un foglio, uno scrittore.

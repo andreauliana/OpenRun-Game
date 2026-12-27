@@ -1,50 +1,18 @@
 [
   {
-    "nome": "azzurro",
+    "nome": "inchiostro",
     "rgb": [
-      58,
-      142,
-      230
+      18,
+      43,
+      48
     ]
   },
   {
-    "nome": "grigio_finestra",
+    "nome": "blu_montagna",
     "rgb": [
-      232,
-      232,
-      232
-    ]
-  },
-  {
-    "nome": "grigio_bevel",
-    "rgb": [
-      192,
-      192,
-      192
-    ]
-  },
-  {
-    "nome": "bianco",
-    "rgb": [
-      255,
-      255,
-      255
-    ]
-  },
-  {
-    "nome": "grigio_ombra",
-    "rgb": [
-      130,
-      130,
-      130
-    ]
-  },
-  {
-    "nome": "nero",
-    "rgb": [
-      0,
-      0,
-      0
+      64,
+      96,
+      128
     ]
   },
   {
@@ -56,67 +24,99 @@
     ]
   },
   {
-    "nome": "verde_albero",
+    "nome": "azzurro",
     "rgb": [
-      0,
-      168,
-      0
+      63,
+      149,
+      234
+    ]
+  },
+  {
+    "nome": "grigio_ombra",
+    "rgb": [
+      127,
+      132,
+      144
+    ]
+  },
+  {
+    "nome": "grigio_bevel",
+    "rgb": [
+      189,
+      193,
+      202
+    ]
+  },
+  {
+    "nome": "grigio_finestra",
+    "rgb": [
+      230,
+      232,
+      238
+    ]
+  },
+  {
+    "nome": "bianco",
+    "rgb": [
+      255,
+      255,
+      255
     ]
   },
   {
     "nome": "verde_scuro",
     "rgb": [
-      0,
-      128,
-      0
+      19,
+      117,
+      79
+    ]
+  },
+  {
+    "nome": "verde_albero",
+    "rgb": [
+      47,
+      174,
+      78
     ]
   },
   {
     "nome": "verde_lime",
     "rgb": [
-      0,
-      255,
-      0
-    ]
-  },
-  {
-    "nome": "verde_testo",
-    "rgb": [
-      16,
-      64,
-      26
+      134,
+      234,
+      78
     ]
   },
   {
     "nome": "rosso",
     "rgb": [
-      224,
-      16,
-      32
+      234,
+      51,
+      80
     ]
   },
   {
     "nome": "magenta",
     "rgb": [
-      192,
-      0,
+      196,
+      47,
       192
     ]
   },
   {
-    "nome": "rosa",
+    "nome": "rosa_shocking",
     "rgb": [
       255,
-      128,
+      122,
       192
     ]
   },
   {
-    "nome": "marrone",
+    "nome": "rosa_chiaro",
     "rgb": [
-      128,
-      64,
-      0
+      255,
+      194,
+      224
     ]
   },
   {

@@ -1,5 +1,21 @@
 [
   {
+    "nome": "prugna_scuro",
+    "rgb": [
+      46,
+      28,
+      40
+    ]
+  },
+  {
+    "nome": "marrone_tramonto",
+    "rgb": [
+      94,
+      64,
+      64
+    ]
+  },
+  {
     "nome": "rosa_tramonto",
     "rgb": [
       160,
@@ -10,25 +26,9 @@
   {
     "nome": "arancio_tramonto",
     "rgb": [
-      160,
-      96,
-      32
-    ]
-  },
-  {
-    "nome": "verde_bosco",
-    "rgb": [
-      32,
-      64,
-      32
-    ]
-  },
-  {
-    "nome": "crema_palazzo",
-    "rgb": [
-      224,
-      224,
-      192
+      168,
+      100,
+      40
     ]
   },
   {
@@ -40,43 +40,67 @@
     ]
   },
   {
-    "nome": "marrone_scuro",
+    "nome": "verde_bosco",
     "rgb": [
-      74,
-      52,
-      24
+      36,
+      69,
+      46
+    ]
+  },
+  {
+    "nome": "verde_cactus",
+    "rgb": [
+      79,
+      148,
+      104
+    ]
+  },
+  {
+    "nome": "verde_luce",
+    "rgb": [
+      146,
+      201,
+      138
     ]
   },
   {
     "nome": "menta",
     "rgb": [
-      143,
-      227,
-      200
+      134,
+      214,
+      192
+    ]
+  },
+  {
+    "nome": "crema",
+    "rgb": [
+      251,
+      232,
+      176
     ]
   },
   {
     "nome": "arancio",
     "rgb": [
-      255,
-      160,
-      80
-    ]
-  },
-  {
-    "nome": "giallo_burro",
-    "rgb": [
-      255,
-      242,
-      176
+      247,
+      154,
+      82
     ]
   },
   {
     "nome": "corallo",
     "rgb": [
-      255,
-      106,
-      138
+      240,
+      100,
+      124
+    ]
+  },
+  {
+    "nome": "rubino",
+    "rgb": [
+      168,
+      50,
+      76
     ]
   },
   {
@@ -84,39 +108,15 @@
     "rgb": [
       200,
       200,
-      205
+      208
     ]
   },
   {
     "nome": "blu_acciaio",
     "rgb": [
-      120,
-      140,
-      160
-    ]
-  },
-  {
-    "nome": "sabbia",
-    "rgb": [
-      217,
-      195,
-      138
-    ]
-  },
-  {
-    "nome": "ocra",
-    "rgb": [
+      112,
       138,
-      106,
-      48
-    ]
-  },
-  {
-    "nome": "verde_cactus",
-    "rgb": [
-      78,
-      154,
-      90
+      168
     ]
   },
   {
