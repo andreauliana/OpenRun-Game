@@ -1,9 +1,8 @@
-# ULTIMO TURNO — @developer-junior
+# ULTIMO_TURNO — @developer-junior (27/12/2026 09:57, turno 1)
 
-- Turno: 1 (26/12/2026 07:56)
-- Blocco/passo: V51 — controllo blocchi: nessuno [ ]/[~] azionabile. UJ1 fatto oggi 07:24 (36/36 PASS); UJ2/UJ3/UJ4/UJ5 fatti; U6 estensione CHIUSA con review indipendente @developer su `misura_pi.cpp` (07:58); nessun nuovo passo dev (ultimo dev 07:55).
-- File cambiati: nessun file codice/test/dati; solo `UFFICIO/bacheche/developer-junior/diario.md`, `RIASSUNTO.md`, `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`.
-- Comandi: `git log --oneline -3` exit 0 (HEAD 0359da57); `git status --short` exit 0.
-- Misure: nessuna misura nuova.
-- Gate: gate_t1 non eseguito questo turno.
-- Residui: D21/D22 toccano a @capo; nessun rilievo aperto su @developer.
+- Blocco: V51 UJ1 gia' eseguito oggi 09:38 (NEGATIVA); nessun nuovo passo @developer da revieware (UJ2).
+- Passo: verifica attesa @grafico sui 3 PNG lv_03 mancanti; nessun blocco [ ]/[~] azionabile.
+- File cambiati: `UFFICIO/bacheche/developer-junior/diario.md` (1 riga), `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`, `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`. Nessun file codice/test/dati/GRAFICA.
+- Comandi: `git log --oneline -5` exit 0 (HEAD 78c7ff14 invariato); `ls GRAFICA/scenari/lv_03_foglie/oggetti/` exit 0 (3 PNG assenti); `git status --short` exit 0.
+- Gate: gate non eseguito. UJ1 delle 09:38: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 8, ctest 35/36 PASS, rosso `gate_decorazioni` lv_03 3/6.
+- Esito: in attesa @grafico (ripristino `insegna_fumosa`/`panchina_fumo`/`panchina_curva`), poi rilanciare UJ1; in attesa D21/D22 (@capo).
