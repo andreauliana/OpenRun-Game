@@ -1,122 +1,122 @@
 [
   {
-    "nome": "nero_contorno",
+    "nome": "fondo_scuro",
     "rgb": [
-      28,
-      28,
-      40
+      11,
+      13,
+      33
     ]
   },
   {
     "nome": "ardesia",
     "rgb": [
-      68,
-      72,
+      58,
+      67,
       88
     ]
   },
   {
-    "nome": "grigio_medio",
+    "nome": "grigio_ombra",
     "rgb": [
-      118,
-      118,
-      136
+      127,
+      132,
+      144
     ]
   },
   {
     "nome": "grigio_chiaro",
     "rgb": [
-      178,
-      180,
-      196
+      190,
+      190,
+      198
     ]
   },
   {
     "nome": "bianco",
     "rgb": [
-      242,
-      242,
+      245,
+      243,
       238
     ]
   },
   {
-    "nome": "tela",
+    "nome": "crema",
     "rgb": [
+      251,
       232,
-      220,
-      196
-    ]
-  },
-  {
-    "nome": "sabbia",
-    "rgb": [
-      196,
-      173,
-      130
-    ]
-  },
-  {
-    "nome": "legno",
-    "rgb": [
-      122,
-      74,
-      46
-    ]
-  },
-  {
-    "nome": "rosso_segnale",
-    "rgb": [
-      216,
-      52,
-      58
-    ]
-  },
-  {
-    "nome": "rosso_scuro",
-    "rgb": [
-      140,
-      36,
-      54
-    ]
-  },
-  {
-    "nome": "giallo_segnale",
-    "rgb": [
-      255,
-      203,
-      46
-    ]
-  },
-  {
-    "nome": "giallo_ombra",
-    "rgb": [
-      191,
-      138,
-      42
-    ]
-  },
-  {
-    "nome": "blu_segnale",
-    "rgb": [
-      44,
-      86,
       176
     ]
   },
   {
-    "nome": "blu_mare",
+    "nome": "cemento",
     "rgb": [
-      28,
-      47,
-      102
+      168,
+      157,
+      134
     ]
   },
   {
-    "nome": "azzurro_vetro",
+    "nome": "mattone",
     "rgb": [
-      143,
-      208,
-      234
+      147,
+      80,
+      58
+    ]
+  },
+  {
+    "nome": "rosso_bus",
+    "rgb": [
+      214,
+      41,
+      58
+    ]
+  },
+  {
+    "nome": "rubino",
+    "rgb": [
+      168,
+      50,
+      76
+    ]
+  },
+  {
+    "nome": "giallo_insegna",
+    "rgb": [
+      255,
+      207,
+      74
+    ]
+  },
+  {
+    "nome": "ambra_lampione",
+    "rgb": [
+      245,
+      176,
+      74
+    ]
+  },
+  {
+    "nome": "blu_insegna",
+    "rgb": [
+      47,
+      127,
+      198
+    ]
+  },
+  {
+    "nome": "indaco",
+    "rgb": [
+      45,
+      42,
+      110
+    ]
+  },
+  {
+    "nome": "ciano_elettrico",
+    "rgb": [
+      47,
+      220,
+      245
     ]
   },
   {
