@@ -1,11 +1,8 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 27/12/2026, Turno 1 (10:17).
-- V51 U4a/U4b/U5/U6 chiusi. U7 eseguito su HEAD 579285b0 (dopo 78c7ff14).
-- Trigger U7: diff 78c7ff14..HEAD su dati = 3 sglraw lv_03_foglie (viale_albero_spoglio_a, viale_freccia_blu, viale_siepe) stessa dimensione; src invariato.
-- `cmake --build UFFICIO/Officina/build --target misura_pi` exit 0.
-- `./UFFICIO/Officina/build/misura_pi 5` (x2) exit 0; log `out/misura_pi/misura.txt` e `5/misura.txt`.
-- p99 ms (run 2): lv01 1.77, lv02 4.48, lv03 2.77, lv04 2.51, lv05 4.96, lv06 1.97, gara 1.99; max spike OS (lv03 115 ms) e p99 rumorosi come 09:47.
-- Confronto v51_u7 (5s, stesso Mac): lv01 2.51, lv02 1.24, lv03 1.84, lv04 2.07, lv05 1.31, lv06 1.76, gara 1.78; delta non attribuibile (diff solo asset stessi byte, nessun src).
-- Nessuna riga PER_CLAUDE. gate non eseguito. Nessuna modifica src/config/dati.
-- Attesa: D21 capo (schede U6 pronte), D22 capo (tempi UJ4), UJ4 junior.
-- D20/REGOLA BLOCCATA, GRAFICA, sponsor, tracciati intoccati.
+- Data/ora: 27/12/2026 11:34 Turno 2.
+- V51 U4a OFF (11:26, HEAD 5f5827aa, chiavi repo false): `prova_gate "UFFICIO/Officina/Test area/v51_u4a_off" lv_01_neon gara` exit 0 (GATE GARA OK: SS 137.3s pos2/8 inc1 sovr0, SD 149.7s pos5/8 inc1 sovr1, DS 152.1s pos3/8 inc1 sovr0, DD 135.5s pos1/8 inc0 sovr0, replay IDENTICO 4/4).
+- V51 U4a ON (11:34): config repo patchata temporaneamente `urti_leggibili=true` poi ripristinata; `prova_gate "UFFICIO/Officina/Test area/v51_u4a_on" lv_01_neon gara` exit 0 (GATE GARA OK identico a OFF: SS 137.3 pos2 inc1 sovr0, SD 149.7 pos5 inc1 sovr1, DS 152.1 pos3 inc1 sovr0, DD 135.5 pos1 inc0 sovr0, replay IDENTICO 4/4). U4a on/off: nessuna differenza tempi/pos/vel; urtiLeggibili_ tocca solo suono/urtoEffetto/silenziaRibalta.
+- U4b (11:07): `misura_urti 10 0 0 0` exit 0 OFF; `misura_urti 10 0 0 1` exit 0 ON (urti_a_schermo): rivale in curva 0/16 senza contatto err 1px (vecchio 16), traffico 0/61 err 1px (vecchio 29), dritto 0. Fine misura OK.
+- U5 fatto 10:41 (lv_03 rotatorie/viale, 3 passaggi, gara+percorso exit 0). U6 consolidato 10:58 (10 chiavi, riepilogo v51_chiavi; misure ON fondi_guado 1.72ms, fondi_lastricato 1.64ms exit 0). U7 ultimo 10:33 HEAD 5f5827aa, nessun nuovo trigger.
+- Next: U5 gia' fatto; U6 schede restanti misura ON/OFF dedicate per altre chiavi; UJ2 review U4a/U4b/UJ4 (junior); D21/D22 capo. U7 dopo commit che tocca src/dati.
+- D20/REGOLA BLOCCATA, GRAFICA, sponsor, tracciati intoccati. gate_t1.sh non eseguito. Nessuna modifica permanente src/config/dati.

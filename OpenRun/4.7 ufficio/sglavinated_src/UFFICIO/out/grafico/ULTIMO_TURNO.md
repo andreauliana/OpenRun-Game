@@ -1,9 +1,10 @@
-# ULTIMO_TURNO — @grafico (27/12/2026 09:58, Turno 1)
+# ULTIMO TURNO — @grafico (27/12/2026 11:32, Turno 2)
 
-- Blocco e passo: V51 UG3 [~] — conversione PNG nuovi di Andrea (oggetti lv_03).
-- `python3 "UFFICIO/Dipartimento Grafico/TOOLS/controlla_png_nuovi_g4.py"` exit 1: 2 PNG dopo il raw piu' recente (`obj_viale_albero_spoglio_a.png`, `obj_viale_freccia_blu.png`).
-- `python3 "UFFICIO/Dipartimento Grafico/TOOLS/converti_oggetti_raw.py"` exit 0: aggiornati `viale_albero_spoglio_a.sglraw` (64x112), `viale_freccia_blu.sglraw` (16x36); errori 0.
-- Ricontrollo `controlla_png_nuovi_g4.py` exit 0: 198 PNG, 186 sglraw, 0 PNG dopo il raw piu' recente.
-- File cambiati: i 2 `.sglraw` sopra in `motore_nuovo/dati/sprite_raw/scenari/lv_03_foglie/`; nessun PNG/catalogo toccato.
-- Lacuna: `GRAFICA/ui/font/varianteB/font.png` senza convertitore noto (vedi RIASSUNTO).
-- Gate: gate non eseguito (27/12/2026 09:58). Zero risorse esterne, zero Sega.
+- **Blocco/passo:** V51 UG3 CHECK (nessun PNG nuovo da convertire).
+- **Comando:** `python3 "UFFICIO/Dipartimento Grafico/TOOLS/controlla_png_nuovi_g4.py"` — exit 0.
+- **Esito:** 197 PNG, 183 sglraw, 0 PNG dopo il raw piu' recente, nessun PNG nuovo. Nessuna conversione.
+- **File cambiati:** `UFFICIO/bacheche/grafico/diario.md` (+1 riga), `UFFICIO/bacheche/grafico/RIASSUNTO.md` (riscritto), `UFFICIO/out/grafico/ULTIMO_TURNO.md` (riscritto).
+- **PNG/raw/catalogo toccati:** nessuno.
+- **Lacuna nota:** `GRAFICA/ui/font/varianteB/font.png` senza convertitore/raw dedicato noto (serve decisione @developer/Andrea).
+- **Gate:** gate non eseguito (27/12/2026 11:32).
+- **Risorse esterne/Sega:** nessuna / zero.

@@ -28,3 +28,6 @@
 2026-12-27 T1@capo: NUOVO jr09:38 UJ1 ctest 35/36 FAIL gate_decorazioni(lv_03 insegna_fumosa/panchina_fumo/panchina_curva PNG cancellati ma referenziati); gf09:43 UG3 conv viale_siepe.sglraw e0. 0CP. Aggiorno stati/deleghe.
 2026-12-27 T1(1/12)@capo: dev09:47 U7 post78c7ff14 misura_pi e0 no regresso (var host), jr09:52/gf09:53 no-op. ctest35/36 gate_decorazioni ancora rosso. V51[~] 0CP. Aggiorno stati.
 2026-12-27 T1(2/12)@capo: nessun cambio stato (jr09:57 no-op attesa grafico, dev/gf invariati, no gate/review). V51[~] 0CP. Mi fermo.
+2026-12-27 T1@capo: dev10:17 U7 misura_pi e0 no reg(spike OS,max115ms) jr10:22 UJ1 35/36 FAIL gate_decorazioni lv_03 HEAD afe26dae; gf09:58 UG3 conv 2 sglraw e0. 0CP. Aggiorno stati.
+2026-12-27 T1@capo: nuovo dev10:48 U6 parz(fondi_guado/lastricato ON 2s e0 p99<=1.72,no foto/gara). Jr/gf inv. ctest35/36 resta. 0CP. Aggiorno stati.
+2026-12-27 T2@capo: nuovi dev11:07 U4b misura_urti ON 0contatto err1px curva(no mod, manca garaID+urti_leggibili ON) gf11:05 UG3 check e0 0PNG; jr10:22 inv. CHK auto11:23 no peer. 0CP. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO.
