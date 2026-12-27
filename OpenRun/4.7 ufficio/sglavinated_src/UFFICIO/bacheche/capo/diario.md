@@ -27,3 +27,4 @@
 2026-12-27 T1(0/12)@capo: nessun ULTIMO_TURNO nuovo, nessun gate nuovo, nessun cambio stato da ultimo turno. V51[~] 0CP chiudibili. Mi fermo.
 2026-12-27 T1@capo: NUOVO jr09:38 UJ1 ctest 35/36 FAIL gate_decorazioni(lv_03 insegna_fumosa/panchina_fumo/panchina_curva PNG cancellati ma referenziati); gf09:43 UG3 conv viale_siepe.sglraw e0. 0CP. Aggiorno stati/deleghe.
 2026-12-27 T1(1/12)@capo: dev09:47 U7 post78c7ff14 misura_pi e0 no regresso (var host), jr09:52/gf09:53 no-op. ctest35/36 gate_decorazioni ancora rosso. V51[~] 0CP. Aggiorno stati.
+2026-12-27 T1(2/12)@capo: nessun cambio stato (jr09:57 no-op attesa grafico, dev/gf invariati, no gate/review). V51[~] 0CP. Mi fermo.
