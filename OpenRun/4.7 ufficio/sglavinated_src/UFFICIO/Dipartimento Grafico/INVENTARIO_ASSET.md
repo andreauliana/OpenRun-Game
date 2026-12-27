@@ -25,9 +25,8 @@ sglavinated_src/
 ```
 
 Dopo aver ridisegnato un PNG, da `sglavinated_src/`:
-- oggetti dei livelli e comuni: `python3 "UFFICIO/Dipartimento Grafico/TOOLS/converti_oggetti_raw.py"`
+- oggetti dei livelli e comuni, e gli `skyline.png`: `python3 "UFFICIO/Dipartimento Grafico/TOOLS/converti_oggetti_raw.py"`
 - pose dell'auto: `python3 "UFFICIO/Dipartimento Grafico/TOOLS/converti_pose_auto.py"`
-- skyline (con la trama Bayer): `python3 "UFFICIO/Dipartimento Grafico/TOOLS/trama_scenari.py"`
 - sponsor, rivali, traffico, pubblico: `python3 motore_nuovo/strumenti_py/png_a_raw.py`
 
 ## Come e' stato controllato
@@ -61,7 +60,7 @@ Pose che il gioco cerca ma non ci sono ancora (facoltative): `auto_dx1..4` (si u
 `auto_salita`, `auto_discesa` e i loro `auto_stop_*`.
 
 Altri file tenuti perche' servono: `ui/font/varianteB/font.png` (-> `font_hud.h`, font HUD),
-`font/born2bsporty/Born2bSportyV2.ttf` (-> `font_titolo.h`), `scenari/lv_04_cromo/skyline_trama.png`.
+`font/born2bsporty/Born2bSportyV2.ttf` (-> `font_titolo.h`).
 
 ## Musica
 

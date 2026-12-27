@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CC0-1.0
-# Riconverte gli oggetti bordo strada di GRAFICA nei raw che il motore legge
+# Riconverte gli oggetti bordo strada e gli sfondi di GRAFICA nei raw che il motore legge
 # (motore_nuovo/dati/sprite_raw/scenari/<livello>/<nome>.sglraw), cosi' i PNG
 # ridisegnati dal grafico (es. oggetti alti 27/10) arrivano davvero nel gioco.
 # Per ogni raw oggetto gia' presente cerca obj_<nome>.png in
-# GRAFICA/scenari/<livello>/oggetti/ e lo riscrive se il PNG e' diverso. Formato: "SGLR" + u32 LE w + u32 LE h + RGBA8888.
+# GRAFICA/scenari/<livello>/oggetti/ (lo sfondo e' GRAFICA/scenari/<livello>/skyline.png,
+# copiato pixel per pixel) e lo riscrive se il PNG e' diverso. Formato: "SGLR" + u32 LE w + u32 LE h + RGBA8888.
 # Scrittura atomica (file temporaneo + os.replace): il motore non vede mai un raw
 # a meta' se la conversione viene interrotta.
 # Un PNG che PIL non riesce ad aprire (salvato a meta', troncato) non ferma gli
@@ -26,7 +27,10 @@ RAW = RADICE / "motore_nuovo/dati/sprite_raw/scenari"
 
 
 def png_variante_a(livello, nome):
-    png = SCENARI / livello / "oggetti" / f"obj_{nome}.png"
+    if nome == "skyline":
+        png = SCENARI / livello / "skyline.png"
+    else:
+        png = SCENARI / livello / "oggetti" / f"obj_{nome}.png"
     return png if png.exists() else None
 
 
@@ -87,8 +91,6 @@ def main():
     errori = []
     for raw in sorted(RAW.glob("*/*.sglraw")):
         nome, livello = raw.stem, raw.parent.name
-        if nome == "skyline":
-            continue
         png = png_variante_a(livello, nome)
         if png is None:
             continue
@@ -107,7 +109,7 @@ def main():
         print(f"aggiornato {raw} ({size[0]}x{size[1]}) da {png}")
         n += 1
     n += converti_comuni(errori)
-    print(f"raw oggetti aggiornati: {n}")
+    print(f"raw oggetti e sfondi aggiornati: {n}")
     print(f"errori: {len(errori)}")
     return 0 if not errori else 1
 

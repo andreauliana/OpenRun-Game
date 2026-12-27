@@ -123,7 +123,7 @@
     ],
     "note_per_scenografo": "DA FARE: scenario non ancora disegnato; max 16 colori per sprite; nessun elemento Sega"
   },
-  "colori": {"cielo": "#3A8EE6", "erba": "#34A834", "erba_alt": "#2C922C", "rumble": "#C0C0C0"},
+  "colori": {"cielo": "#3F95EA", "erba": "#2FAE4E", "erba_alt": "#289443", "rumble": "#BDC1CA"},
   "tema_grafico": {
     "skyline": "scenario.lv_06_desktop.skyline",
     "oggetti_bordo_strada": [
