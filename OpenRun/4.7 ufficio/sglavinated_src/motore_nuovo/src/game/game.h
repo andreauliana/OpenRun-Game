@@ -106,6 +106,14 @@ public:
     size_t numeroCartelloni() const { return cartelloni_.size(); }
     // Oggetti decorativi della tappa (posizioni fisse; per i gate).
     const std::vector<SpriteInstance>& oggettiStrada() const { return oggettiStrada_; }
+    // Sola lettura, per la mappa dei percorsi (test/esporta_mappa.cpp, 27/12).
+    const std::vector<SpriteInstance>& cartelloni() const { return cartelloni_; }
+    const std::vector<SpriteInstance>& oggettiPonte() const { return oggettiTerra_; }
+    const std::vector<SpriteInstance>& oggettiViale() const { return lampioni_; }
+    const std::vector<f32>& rotatorieZ() const { return isoleZ_; }
+    // Tratto a doppia carreggiata del viale; 0 e 0 se il livello non ce l'ha.
+    f32 vialeDaZ() const { return viale_.attivo ? vialePienoDa_ : 0.0f; }
+    f32 vialeFinoZ() const { return viale_.attivo ? vialePienoFino_ : 0.0f; }
     // Zona del paesaggio alla posizione z (Nessuna se il livello non ha zone).
     Zona zonaPaesaggioAt(f32 z) const {
         if (zonaSeg_.empty()) return Zona::Nessuna;
