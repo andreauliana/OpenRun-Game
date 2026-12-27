@@ -2,49 +2,25 @@
   {
     "nome": "blu_notte",
     "rgb": [
-      11,
-      16,
-      48
+      18,
+      15,
+      51
     ]
   },
   {
     "nome": "blu_acciaio",
     "rgb": [
-      34,
-      44,
-      70
+      40,
+      40,
+      80
     ]
   },
   {
     "nome": "grigio_asfalto",
     "rgb": [
       74,
-      85,
-      96
-    ]
-  },
-  {
-    "nome": "petrolio",
-    "rgb": [
-      30,
       80,
-      96
-    ]
-  },
-  {
-    "nome": "ciano_elettrico",
-    "rgb": [
-      0,
-      216,
-      255
-    ]
-  },
-  {
-    "nome": "ciano_scuro",
-    "rgb": [
-      0,
-      170,
-      200
+      104
     ]
   },
   {
@@ -64,14 +40,6 @@
     ]
   },
   {
-    "nome": "viola_luce",
-    "rgb": [
-      128,
-      96,
-      224
-    ]
-  },
-  {
     "nome": "blu_palazzo",
     "rgb": [
       96,
@@ -80,42 +48,74 @@
     ]
   },
   {
-    "nome": "luce_finestra",
+    "nome": "viola_luce",
     "rgb": [
-      192,
-      192,
-      160
-    ]
-  },
-  {
-    "nome": "cromo_ombra",
-    "rgb": [
-      150,
-      150,
-      165
-    ]
-  },
-  {
-    "nome": "cromo",
-    "rgb": [
-      200,
-      200,
-      210
+      132,
+      98,
+      230
     ]
   },
   {
     "nome": "petrolio_scuro",
     "rgb": [
-      18,
+      16,
       48,
-      56
+      63
+    ]
+  },
+  {
+    "nome": "petrolio",
+    "rgb": [
+      31,
+      90,
+      112
+    ]
+  },
+  {
+    "nome": "ciano_scuro",
+    "rgb": [
+      26,
+      166,
+      201
+    ]
+  },
+  {
+    "nome": "ciano_elettrico",
+    "rgb": [
+      47,
+      220,
+      245
+    ]
+  },
+  {
+    "nome": "luce_finestra",
+    "rgb": [
+      214,
+      204,
+      154
+    ]
+  },
+  {
+    "nome": "cromo_ombra",
+    "rgb": [
+      143,
+      144,
+      171
+    ]
+  },
+  {
+    "nome": "cromo",
+    "rgb": [
+      196,
+      199,
+      220
     ]
   },
   {
     "nome": "bianco_freddo",
     "rgb": [
-      232,
-      244,
+      234,
+      243,
       255
     ]
   },

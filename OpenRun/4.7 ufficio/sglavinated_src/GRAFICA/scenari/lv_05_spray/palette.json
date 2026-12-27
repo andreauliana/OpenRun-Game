@@ -1,5 +1,21 @@
 [
   {
+    "nome": "antracite",
+    "rgb": [
+      43,
+      43,
+      51
+    ]
+  },
+  {
+    "nome": "marrone_scuro",
+    "rgb": [
+      47,
+      36,
+      30
+    ]
+  },
+  {
     "nome": "grigio_nebbia",
     "rgb": [
       90,
@@ -8,27 +24,11 @@
     ]
   },
   {
-    "nome": "terra_cemento",
+    "nome": "nuvola",
     "rgb": [
-      138,
-      127,
-      106
-    ]
-  },
-  {
-    "nome": "rosso",
-    "rgb": [
-      224,
-      16,
-      32
-    ]
-  },
-  {
-    "nome": "giallo",
-    "rgb": [
-      255,
-      220,
-      0
+      141,
+      141,
+      159
     ]
   },
   {
@@ -36,87 +36,87 @@
     "rgb": [
       190,
       190,
-      190
-    ]
-  },
-  {
-    "nome": "antracite",
-    "rgb": [
-      45,
-      45,
-      42
+      198
     ]
   },
   {
     "nome": "bianco",
     "rgb": [
-      255,
-      255,
-      255
+      245,
+      243,
+      238
     ]
   },
   {
-    "nome": "giallo_finestra",
+    "nome": "terra_cemento",
     "rgb": [
-      225,
-      220,
-      0
-    ]
-  },
-  {
-    "nome": "marrone_scuro",
-    "rgb": [
-      42,
-      36,
-      28
+      122,
+      106,
+      85
     ]
   },
   {
     "nome": "cemento",
     "rgb": [
-      154,
-      148,
-      136
-    ]
-  },
-  {
-    "nome": "ambra",
-    "rgb": [
-      255,
-      200,
-      0
+      168,
+      157,
+      134
     ]
   },
   {
     "nome": "verde_scuro",
     "rgb": [
-      74,
-      82,
-      40
+      70,
+      84,
+      52
     ]
   },
   {
     "nome": "verde_salvia",
     "rgb": [
-      168,
-      176,
-      96
+      163,
+      179,
+      104
+    ]
+  },
+  {
+    "nome": "giallo_finestra",
+    "rgb": [
+      235,
+      223,
+      106
+    ]
+  },
+  {
+    "nome": "giallo_taxi",
+    "rgb": [
+      247,
+      191,
+      47
+    ]
+  },
+  {
+    "nome": "rosso_bus",
+    "rgb": [
+      214,
+      41,
+      58
     ]
   },
   {
     "nome": "blu_insegna",
     "rgb": [
-      27,
-      136,
-      212
+      47,
+      127,
+      198
     ]
   },
   {
     "nome": "magenta_insegna",
     "rgb": [
-      205,
-      16,
-      224
+      196,
+      63,
+      180
     ]
   },
   {

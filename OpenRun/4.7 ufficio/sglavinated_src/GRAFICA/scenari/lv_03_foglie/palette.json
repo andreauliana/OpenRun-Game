@@ -10,113 +10,113 @@
   {
     "nome": "viola_notte",
     "rgb": [
-      42,
-      14,
-      58
-    ]
-  },
-  {
-    "nome": "viola",
-    "rgb": [
-      154,
-      90,
-      200
-    ]
-  },
-  {
-    "nome": "magenta_psico",
-    "rgb": [
-      220,
-      40,
-      200
-    ]
-  },
-  {
-    "nome": "verde_lime",
-    "rgb": [
-      168,
-      240,
-      96
-    ]
-  },
-  {
-    "nome": "verde_foglia",
-    "rgb": [
-      56,
-      168,
-      56
-    ]
-  },
-  {
-    "nome": "verde_prato_scuro",
-    "rgb": [
-      31,
-      111,
-      31
-    ]
-  },
-  {
-    "nome": "verde_siepe",
-    "rgb": [
       43,
-      74,
-      46
-    ]
-  },
-  {
-    "nome": "arancio",
-    "rgb": [
-      255,
-      120,
-      30
+      24,
+      64
     ]
   },
   {
     "nome": "ardesia",
     "rgb": [
       58,
-      70,
-      82
-    ]
-  },
-  {
-    "nome": "corteccia",
-    "rgb": [
-      94,
-      84,
-      76
-    ]
-  },
-  {
-    "nome": "mattone",
-    "rgb": [
-      140,
-      74,
-      50
-    ]
-  },
-  {
-    "nome": "intonaco",
-    "rgb": [
-      208,
-      164,
-      132
+      67,
+      88
     ]
   },
   {
     "nome": "grigio_metallo",
     "rgb": [
+      154,
       160,
-      164,
-      168
+      176
     ]
   },
   {
-    "nome": "bianco_cartello",
+    "nome": "viola",
     "rgb": [
-      244,
-      244,
-      240
+      142,
+      92,
+      196
+    ]
+  },
+  {
+    "nome": "magenta_psico",
+    "rgb": [
+      217,
+      60,
+      184
+    ]
+  },
+  {
+    "nome": "rosa_psico",
+    "rgb": [
+      255,
+      154,
+      223
+    ]
+  },
+  {
+    "nome": "verde_lime",
+    "rgb": [
+      178,
+      232,
+      92
+    ]
+  },
+  {
+    "nome": "verde_foglia",
+    "rgb": [
+      63,
+      163,
+      77
+    ]
+  },
+  {
+    "nome": "verde_siepe",
+    "rgb": [
+      39,
+      88,
+      58
+    ]
+  },
+  {
+    "nome": "verde_notte",
+    "rgb": [
+      18,
+      48,
+      31
+    ]
+  },
+  {
+    "nome": "corteccia",
+    "rgb": [
+      95,
+      80,
+      72
+    ]
+  },
+  {
+    "nome": "mattone",
+    "rgb": [
+      147,
+      80,
+      58
+    ]
+  },
+  {
+    "nome": "intonaco",
+    "rgb": [
+      211,
+      162,
+      127
+    ]
+  },
+  {
+    "nome": "ambra_lampione",
+    "rgb": [
+      245,
+      176,
+      74
     ]
   },
   {
