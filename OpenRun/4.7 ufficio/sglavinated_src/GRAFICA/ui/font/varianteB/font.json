@@ -1,10 +1,10 @@
 {
   "id": "font_pixel_b",
-  "descrizione": "font pixel 5x7 variante B, disegnato da zero, tema bianco e nero, UI/HUD/velocita/tempo 320x224. Stato BOZZA in attesa di approvazione (SCAMBIO voce 57).",
+  "descrizione": "font pixel 5x7 variante B, Stato: approvato (SCAMBIO voce 57, procedere)",
   "stato": "bozza",
   "licenza": "MIT",
-  "autore": "@grafico (reparto grafico, progetto Sglavinated)",
-  "url": "interno al progetto: GRAFICA/ui/ (disegnato da zero, nessun asset Sega)",
+  "autore": "@grafico",
+  "url": "interno al progetto: nessun asset proprietario",
   "sheet": "font/varianteB/font.png",
   "sheet_w": 60,
   "sheet_h": 56,
