@@ -16,7 +16,7 @@ OBJ = ROOT / "GRAFICA" / "scenari" / "comuni" / "oggetti"
 RAW = ROOT / "motore_nuovo" / "dati" / "sprite_raw" / "scenari" / "comuni"
 MAGIC = b"SGLR"
 
-# Bayer 4x4 ordinato (stesso ordine usato in trama_scenari.py)
+# Bayer 4x4 ordinato
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
 

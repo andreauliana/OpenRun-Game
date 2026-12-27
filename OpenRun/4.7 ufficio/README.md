@@ -45,15 +45,14 @@ Dopo aver ridisegnato i PNG in `sglavinated_src/GRAFICA/` (stesso nome, stessa m
 ```
 cd ~/Documents/GitHub/OpenRun-Game/"OpenRun/4.7 ufficio/sglavinated_src"
 python3 "UFFICIO/Dipartimento Grafico/TOOLS/converti_oggetti_raw.py"
-python3 "UFFICIO/Dipartimento Grafico/TOOLS/trama_scenari.py"
 python3 motore_nuovo/strumenti_py/png_a_raw.py
 python3 "UFFICIO/Dipartimento Grafico/TOOLS/converti_pose_auto.py"
 ```
-Nell'ordine converte: oggetti e palazzi dei livelli, sfondi, rivali con traffico, pubblico e sponsor, auto del giocatore. Si puo' lanciare tutte le volte che serve: quello che non e' cambiato resta uguale.
+Nell'ordine converte: oggetti, palazzi e sfondi dei livelli, rivali con traffico, pubblico e sponsor, auto del giocatore. Si puo' lanciare tutte le volte che serve: quello che non e' cambiato resta uguale.
 
 Poi si chiude e si riapre il gioco (non serve ricompilare) e si carica tutto con GitHub Desktop: i PNG e anche i file `.sglraw`, che sono quelli letti dal gioco.
 
-- Per lo sfondo si ritocca `skyline.png`. `skyline_trama.png` lo riscrive il comando.
+- Per lo sfondo si ritocca `skyline.png`, l'unico file: in gara si vede identico, pixel per pixel. Il puntinato (dithering) fa parte del disegno.
 - Se manca Pillow (`No module named 'PIL'`), una volta sola: `python3 -m pip install Pillow`.
 - I colori di ogni livello sono in `GRAFICA/scenari/<livello>/palette.json` (oggetti comuni, come quelli del ponte: `GRAFICA/scenari/comuni/palette.json`), le misure dei disegni in `UFFICIO/Dipartimento Grafico/GUIDA_GRAFICA_ANDREA.md`.
 
