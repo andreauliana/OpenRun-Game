@@ -8,6 +8,7 @@
 # Produce: GRAFICA/sprite/pubblico/pubblico_<gruppo>_<posa>.png (40x26)
 # Poi: python3 motore_nuovo/strumenti_py/png_a_raw.py (scrive i .sglraw).
 # Per ridisegnarli a mano: stesso nome e stessa misura, poi png_a_raw.py.
+import json
 import os
 import random
 from PIL import Image, ImageDraw
@@ -17,16 +18,37 @@ OUT = os.path.abspath(os.path.join(BASE, "..", "..", "..", "GRAFICA", "sprite", 
 os.makedirs(OUT, exist_ok=True)
 
 W, H = 40, 26
-PELLE = [(240, 200, 160), (200, 144, 96), (138, 90, 58)]
-CAPELLI = [(32, 24, 16), (106, 64, 32), (224, 192, 96), (60, 60, 64)]
-MAGLIE = [(224, 48, 48), (48, 96, 224), (240, 208, 48), (48, 176, 80),
-          (240, 240, 240), (208, 64, 192), (64, 200, 224), (240, 128, 48)]
-GAMBE = (40, 40, 56)
-ROSSO, BIANCO, NERO = (208, 32, 32), (244, 244, 244), (20, 20, 20)
+# Solo colori di GRAFICA/scenari/comuni/palette.json (Andrea 27/12: il pubblico
+# usa la palette comune). Per cambiare una tinta si cambia la palette.
+with open(os.path.join(OUT, "..", "..", "scenari", "comuni", "palette.json"), encoding="utf-8") as f:
+    C = {v["nome"]: tuple(v["rgb"]) for v in json.load(f) if v["nome"] != "trasparente"}
+
+NERO, GRIGIO_SCURO, GRIGIO, GRIGIO_CHIARO, BIANCO = (
+    C[n] for n in ("notte", "ardesia", "grigio_ombra", "grigio_chiaro", "bianco"))
+CREMA, CEMENTO, LEGNO, ROSSO, GIALLO, BLU, CIANO = (
+    C[n] for n in ("crema", "cemento", "mattone", "rosso", "giallo", "blu_insegna", "ciano"))
+
+# L'ordine conta: rnd.choice() pesca per posizione, cosi' le persone restano le stesse.
+PELLE = [CREMA, LEGNO, LEGNO]  # la palette non ha una tinta media: il cemento sembra grigio
+CAPELLI = [NERO, LEGNO, GIALLO, GRIGIO_SCURO]
+MAGLIE = [ROSSO, BLU, GIALLO, CIANO, BIANCO, ROSSO, CIANO, GIALLO]
+GAMBE = NERO
+
+# Chi sta nella fila dietro e' in ombra: ogni tinta passa a quella piu' scura della palette.
+# La pelle non cambia (in ombra diventerebbe grigia).
+OMBRA = {CREMA: CREMA, LEGNO: LEGNO, ROSSO: GRIGIO_SCURO, GIALLO: CEMENTO, CIANO: BLU,
+         BLU: GRIGIO_SCURO, BIANCO: GRIGIO_CHIARO, GRIGIO_SCURO: NERO, NERO: NERO}
 
 
-def scurisci(c, k=0.72):
-    return tuple(int(v * k) for v in c)
+def scurisci(c):
+    return OMBRA[c]
+
+
+def testa_e_capelli(d, x, testa, pelle, capelli):
+    if capelli == pelle:  # capelli castani su pelle scura: neri, o la testa sembra calva
+        capelli = NERO
+    d.rectangle([x + 1, testa + 1, x + 3, testa + 3], fill=pelle)
+    d.line([x + 1, testa, x + 3, testa], fill=capelli)
 
 
 def persona(d, x, piedi, p, su, scuro):
@@ -38,8 +60,7 @@ def persona(d, x, piedi, p, su, scuro):
     d.rectangle([x, piedi - 3, x + 1, piedi], fill=GAMBE)
     d.rectangle([x + 3, piedi - 3, x + 4, piedi], fill=GAMBE)
     d.rectangle([x, testa + 4, x + 4, piedi - 4], fill=maglia)
-    d.rectangle([x + 1, testa + 1, x + 3, testa + 3], fill=pelle)
-    d.line([x + 1, testa, x + 3, testa], fill=capelli)
+    testa_e_capelli(d, x, testa, pelle, capelli)
     if su:  # braccia alzate, mani sopra la testa
         d.line([x - 1, testa - 2, x - 1, testa + 5], fill=maglia)
         d.line([x + 5, testa - 2, x + 5, testa + 5], fill=maglia)
@@ -63,7 +84,7 @@ def transenna(d):
     d.line([0, H - 6, W - 1, H - 6], fill=BIANCO)
     for x in range(0, W, 4):
         d.rectangle([x, H - 5, x + 3, H - 2], fill=ROSSO if (x // 4) % 2 == 0 else BIANCO)
-    d.line([0, H - 1, W - 1, H - 1], fill=scurisci(ROSSO, 0.5))
+    d.line([0, H - 1, W - 1, H - 1], fill=LEGNO)
 
 
 def gruppo(seme):
@@ -91,7 +112,7 @@ def gruppo(seme):
 # Pose: relax (braccia giu', uno con le mani sui fianchi), parla (uno gesticola,
 # fumetto a puntini sopra la testa), esulta (braccia su allo START).
 # Produce: supporto_<gruppo>_<posa>.png (40x26), poi png_a_raw.py.
-FUMETTO = (250, 250, 250)
+FUMETTO = BIANCO
 
 
 def persona_relax(d, x, piedi, p, posa, scuro=False):
@@ -103,8 +124,7 @@ def persona_relax(d, x, piedi, p, posa, scuro=False):
         testa = piedi - 11
         d.rectangle([x, piedi - 1, x + 4, piedi], fill=GAMBE)
         d.rectangle([x, testa + 4, x + 4, piedi - 2], fill=maglia)
-        d.rectangle([x + 1, testa + 1, x + 3, testa + 3], fill=pelle)
-        d.line([x + 1, testa, x + 3, testa], fill=capelli)
+        testa_e_capelli(d, x, testa, pelle, capelli)
         d.line([x - 1, testa + 5, x - 1, testa + 7], fill=maglia)
         d.line([x + 5, testa + 5, x + 5, testa + 7], fill=maglia)
         return testa
@@ -115,8 +135,7 @@ def persona_relax(d, x, piedi, p, posa, scuro=False):
     d.rectangle([x, piedi - 3, x + 1, piedi], fill=GAMBE)
     d.rectangle([x + 3, piedi - 3, x + 4, piedi], fill=GAMBE)
     d.rectangle([x, testa + 4, x + 4, piedi - 4], fill=maglia)
-    d.rectangle([x + 1, testa + 1, x + 3, testa + 3], fill=pelle)
-    d.line([x + 1, testa, x + 3, testa], fill=capelli)
+    testa_e_capelli(d, x, testa, pelle, capelli)
     if posa == "fianchi":  # mani sui fianchi: gomiti in fuori
         d.point([(x - 1, testa + 5), (x - 2, testa + 6), (x - 1, testa + 7),
                  (x + 5, testa + 5), (x + 6, testa + 6), (x + 5, testa + 7)], fill=maglia)
@@ -139,19 +158,19 @@ def fumetto(d, x, y):
 
 def stereo(d, x, y):
     """Stereo portatile 9x5 appoggiato a terra: due casse e la maniglia."""
-    d.rectangle([x, y + 1, x + 8, y + 5], fill=(50, 50, 60))
-    d.line([x + 2, y, x + 6, y], fill=(150, 150, 160))
+    d.rectangle([x, y + 1, x + 8, y + 5], fill=GRIGIO_SCURO)
+    d.line([x + 2, y, x + 6, y], fill=GRIGIO_CHIARO)
     for cx in (x + 2, x + 6):
-        d.rectangle([cx - 1, y + 2, cx + 1, y + 4], fill=(120, 120, 130))
+        d.rectangle([cx - 1, y + 2, cx + 1, y + 4], fill=GRIGIO)
         d.point((cx, y + 3), fill=NERO)
-    d.point((x + 4, y + 2), fill=(240, 80, 80))
+    d.point((x + 4, y + 2), fill=ROSSO)
 
 
 def cassa(d, x, y):
     """Cassa di legno 8x5."""
-    d.rectangle([x, y, x + 7, y + 4], fill=(150, 100, 50))
-    d.line([x, y + 2, x + 7, y + 2], fill=(110, 70, 30))
-    d.line([x, y, x + 7, y], fill=(190, 140, 80))
+    d.rectangle([x, y, x + 7, y + 4], fill=LEGNO)
+    d.line([x, y + 2, x + 7, y + 2], fill=NERO)
+    d.line([x, y, x + 7, y], fill=CEMENTO)
 
 
 def ombra(d, x0, x1, y):
