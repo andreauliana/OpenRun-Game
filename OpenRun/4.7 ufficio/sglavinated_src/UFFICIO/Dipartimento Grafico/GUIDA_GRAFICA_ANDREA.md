@@ -29,7 +29,7 @@ Per vedere o variare una palette su Coolors (massimo 10 colori per pagina, quind
 | `lv_03_foglie` | [colori 1-8](https://coolors.co/0f0a19-2b1840-3a4358-9aa0b0-8e5cc4-d93cb8-ff9adf-b2e85c) | [colori 9-15](https://coolors.co/3fa34d-27583a-12301f-5f5048-93503a-d3a27f-f5b04a) |
 | `lv_04_cromo` | [colori 1-8](https://coolors.co/120f33-282850-4a5068-402040-6040a0-6060a0-8462e6-10303f) | [colori 9-15](https://coolors.co/1f5a70-1aa6c9-2fdcf5-d6cc9a-8f90ab-c4c7dc-eaf3ff) |
 | `lv_05_spray` | [colori 1-8](https://coolors.co/2b2b33-2f241e-5a5a66-8d8d9f-bebec6-f5f3ee-7a6a55-a89d86) | [colori 9-15](https://coolors.co/465434-a3b368-ebdf6a-f7bf2f-d6293a-2f7fc6-c43fb4) |
-| `lv_06_desktop` | [colori 1-8](https://coolors.co/122b30-406080-4060a0-3f95ea-7f8490-bdc1ca-e6e8ee-ffffff) | [colori 9-15](https://coolors.co/13754f-2fae4e-86ea4e-ea3350-c42fc0-ff7ac0-ffc2e0) |
+| `lv_06_desktop` | [colori 1-8](https://coolors.co/122b30-406080-156abe-3f95ea-7f8490-bdc1ca-e6e8ee-ffffff) | [colori 9-15](https://coolors.co/13754f-2fae4e-94ea3e-ea3e94-c42fc0-ff7ac0-ffc2e0) |
 | `comuni` | [colori 1-8](https://coolors.co/0b0d21-3a4358-7f8490-bebec6-f5f3ee-fbe8b0-a89d86-93503a) | [colori 9-15](https://coolors.co/d6293a-a8324c-ffcf4a-f5b04a-2f7fc6-2d2a6e-2fdcf5) |
 
 ## 1. Auto del giocatore (pose disegnate da Andrea, decisione 06/11)
