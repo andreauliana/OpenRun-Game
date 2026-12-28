@@ -326,6 +326,9 @@ private:
     // Arrivo sulla strada (Andrea 29/10): linea a scacchi, pubblico ai lati
     // dietro le transenne, l'auto frena da sola e si ferma, poi la classifica.
     void preparaArrivo();     // sulla tappa d'arrivo: linea e pubblico
+    // Scala dei gruppi di pubblico: a schermo restano grandi uguali qualunque sia
+    // la misura del PNG (Andrea 27/12: disegni da 80x52, prima 40x26).
+    static f32 scalaPubblico(const Sprite& s) { return 3.3f * 40.0f / (f32)s.width; }
     void caricaSpriteFolla(); // dati/sprite_raw/pubblico/ (PNG in GRAFICA/sprite/pubblico/)
     void frenataArrivo(f32 dt);
     // La strada si disegna e si aggiorna in gara, a fine tempo e sotto i
