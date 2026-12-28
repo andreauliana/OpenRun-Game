@@ -25,6 +25,7 @@
   "pubblico_incroci": true,
   "effetti_rivali": true,
   "rivale_fuori": true,
+  "urti_rivali": true,
   "scia_visibile": true,
   "fondi_variabili": true,
   "fondi_lastricato": false,

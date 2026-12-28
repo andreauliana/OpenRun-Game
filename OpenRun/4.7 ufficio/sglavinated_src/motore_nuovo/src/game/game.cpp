@@ -1275,6 +1275,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("pubblico_incroci", pubblicoIncroci_);
         leggiSiNo("effetti_rivali", effettiRivali_);
         leggiSiNo("rivale_fuori", rivaleFuori_);
+        leggiSiNo("urti_rivali", urtiRivali_); // Andrea 28/12
         leggiSiNo("scia_visibile", sciaVisibile_);
         leggiSiNo("fondi_variabili", fondiVariabili_);
         leggiSiNo("fondi_lastricato", fondiLastricato_);
@@ -1878,6 +1879,9 @@ void Game::inizializzaRivali() {
         // elementi. Tempo d'arrivo registrato in r.tempoArrivoS (>=0 quando
         // finito).
         r.urti = 0;
+        r.spintaX = 0.0f;
+        r.dallaBottaS = -1.0f;
+        r.latoBotta = 0;
         r.koS = 0.0f;
         r.sbandataS = 0.0f;
         r.carattere = caratteri[i];
@@ -2284,6 +2288,7 @@ void Game::aggiornaRivali() {
             tappaDopo = indiceTappa(latoBivio_ < 0 ? t->sinistra : t->destra);
     for (i32 i = 0; i < RIVALI; ++i) {
         Rivale& r = rivali_[i];
+        if (urtiRivali_) aggiornaBottaRivale(r, dt);
         if (r.tempoArrivoS >= 0.0f) {
             // Gia' al traguardo: fuori dalla corsa. Finche' il giocatore non
             // arriva, chi ha appena passato la linea davanti a lui prosegue al
@@ -2377,21 +2382,25 @@ void Game::aggiornaRivali() {
         if (r.koS > 0.0f) {
             // KO (4a botta): quasi fermo a bordo strada, poi riparte piano.
             r.koS = std::max(0.0f, r.koS - dt);
-            r.passo = std::min(r.passo, r.passoMax * (0.25f + 0.5f * (1.0f - r.koS / RIVALE_KO_S)));
+            if (urtiRivali_ && r.koS <= 0.0f) r.urti = 2; // riparte ammaccato: altre due botte per il prossimo KO
+            const f32 tetto = urtiRivali_ ? tettoKoIncidente(r) : -1.0f;
+            r.passo = std::min(r.passo, r.passoMax * (tetto >= 0.0f ? tetto : 0.25f + 0.5f * (1.0f - r.koS / RIVALE_KO_S)));
         }
         if (r.incidenteS > 0.0f) {
             // Incidente (Andrea 18/11): si ferma in ~0.6 s, resta fermo, poi
             // riparte da zero (la ripresa e' quella normale, RIVALE_ACCEL_TAU_S).
             r.incidenteS = std::max(0.0f, r.incidenteS - dt);
             const f32 trascorso = RIVALE_INCIDENTE_S - r.incidenteS;
-            r.passo = std::min(r.passo, r.passoMax * 0.6f * std::max(0.0f, 1.0f - trascorso / 0.6f));
+            const f32 tetto = urtiRivali_ ? tettoKoIncidente(r) : -1.0f;
+            r.passo = std::min(r.passo, r.passoMax * (tetto >= 0.0f ? tetto : 0.6f * std::max(0.0f, 1.0f - trascorso / 0.6f)));
             r.xObiettivo = r.x < 0.0f ? -RIVALE_X_MAX : RIVALE_X_MAX; // scivola verso il bordo, non resta in mezzo
         }
         // MIG1 D2: sbandata dopo sportellata, recupero graduale in ~5 s.
         if (r.sbandataS > 0.0f) {
             r.sbandataS = std::max(0.0f, r.sbandataS - dt);
             const f32 k = r.sbandataS / 5.0f; // 1 subito dopo il colpo, 0 a recupero completo
-            r.passo *= 1.0f - 0.12f * k;
+            if (urtiRivali_) r.passo = std::min(r.passo, r.passoMax * tettoSbandata(r)); // un tetto, non un freno a ogni frame
+            else r.passo *= 1.0f - 0.12f * k;
         }
         // Chi arriva da dietro non tampona il giocatore: cambia corsia e resta
         // alla sua velocita' solo finche' e' ancora dritto dietro di lui.
@@ -2645,7 +2654,7 @@ void Game::aggiungiSpriteRivale(Rivale& r, i32 i, f32 zLocale, bool mioRamo, i32
     const i32 indice = mioRamo ? 0 : latoBivio_ == 0 ? (ramoQui < 0 ? 0 : 1) : (ramoQui == latoBivio_ ? 0 : 1);
     SpriteInstance s;
     s.worldZ = road_.playerZ + zRel;
-    s.worldX = c.centro[indice] + r.x * c.fattore;
+    s.worldX = c.centro[indice] + (r.x + ondeggiaRivale(r)) * c.fattore;
     s.scale = SCALA_RIVALE;
     s.sprite = r.spriteIdx >= 0 ? ren_.rivaleSprite(r.spriteIdx) : nullptr; // RIV punto b: sprite vero se disponibile
     s.paletteBase = r.colore;
@@ -2666,6 +2675,7 @@ void Game::aggiungiSpriteRivale(Rivale& r, i32 i, f32 zLocale, bool mioRamo, i32
 
 void Game::incidenteRivale(Rivale& r) {
     r.incidenteS = RIVALE_INCIDENTE_S;
+    r.incidenteDaBotta = false;
     r.segnalinoS = std::max(r.segnalinoS, SEGNALINO_DURATA_S);
     r.sbandataS = 0.0f;
 }
@@ -3125,6 +3135,7 @@ void Game::aggiornaGuida(f32 dt) {
         f32 dxTamponato = 0.0f;
         if (gara_ && !playerFlipping_) {
             for (size_t k = 0; k < sprites_.size() && k < spritesFonte_.size(); ++k) {
+                if (rivaleInVolo(spritesFonte_[k])) continue; // urti_rivali: sta volando sopra
                 const f32 dz = sprites_[k].worldZ - road_.playerZ;
                 const f32 dx = urtiASchermo_ ? dxUrtoSchermo(sprites_[k]) : (sprites_[k].worldX - player_.x);
                 // Solo chi e' ancora davanti alla carrozzeria; chi e' gia' a fianco e' un urto laterale.
@@ -3439,6 +3450,7 @@ void Game::aggiornaGuida(f32 dt) {
             i32 fonte = 0;
             bool trovata = false;
             for (size_t k = 0; k < sprites_.size() && k < spritesFonte_.size(); ++k) {
+                if (rivaleInVolo(spritesFonte_[k])) continue;
                 f32 dz = std::fmod(sprites_[k].worldZ - road_.playerZ, giro);
                 if (dz < 0.0f) dz += giro;
                 const f32 dx = urtiASchermo_ ? dxUrtoSchermo(sprites_[k]) : (sprites_[k].worldX - player_.x);
@@ -3474,6 +3486,7 @@ void Game::aggiornaGuida(f32 dt) {
             const f32 giro = (f32)road_.totalLength();
             for (size_t k = 0; k < sprites_.size() && k < spritesFonte_.size(); ++k) {
                 const auto& s = sprites_[k];
+                if (rivaleInVolo(spritesFonte_[k])) continue;
                 f32 dz = std::fmod(s.worldZ - road_.playerZ, giro);
                 if (dz < 0.0f) dz += giro;
                 const f32 dxW = s.worldX - player_.x;
@@ -4605,7 +4618,10 @@ void Game::urto(i32 fonte, f32 dx, bool tamponamento) {
     playerBumpSpintaX_ = lato * (traffico ? URTO_SPINTA_TRAFFICO : URTO_SPINTA_RIVALE);
     const f32 scala = ROAD_SCROLL_SCALE * (1.0f + ROAD_SCROLL_SPEED_BOOST * player_.speed / player_.maxSpeed());
     const f32 vAuto = passoFonte(fonte) / scala; // velocita' dell'altra auto in unita' del giocatore
-    if (tamponamento)
+    const bool nuovo = urtiRivali_ && !traffico; // urti_rivali: velocita', spinta e danni in game/urti_rivali.cpp
+    if (nuovo)
+        urtoRivale(fonte, lato, tamponamento, scala);
+    else if (tamponamento)
         player_.speed = std::min(player_.speed, vAuto * (traffico ? URTO_TRAFFICO_DOPO : URTO_RIVALE_DOPO));
     else
         player_.speed *= traffico ? 0.85f : bumpRallentaFattore_;
@@ -4613,7 +4629,7 @@ void Game::urto(i32 fonte, f32 dx, bool tamponamento) {
     if (traffico) {
         Veicolo& v = traffico_[-1 - fonte];
         v.x = std::clamp(v.x - lato * 260.0f, -RIVALE_X_MAX * 2.5f, RIVALE_X_MAX * 2.5f);
-    } else {
+    } else if (!nuovo) {
         Rivale& r = rivali_[fonte];
         // Piu' lo scarto del giocatore e' veloce, piu' il rivale viene spostato (11/11 sera).
         const f32 forza = tamponamento ? 1.0f
@@ -4634,7 +4650,7 @@ void Game::urto(i32 fonte, f32 dx, bool tamponamento) {
     urtoEffettoDurataS_ = traffico ? URTO_EFFETTO_TRAFFICO_S : URTO_EFFETTO_RIVALE_S;
     urtoEffettoS_ = urtoEffettoDurataS_;
     mixer_.suonaUrto(traffico);
-    if (!traffico) {
+    if (!traffico && !nuovo) {
         // Il rivale si ricorda le botte: un po' piu' lento a ognuna, KO alla 4a.
         Rivale& r = rivali_[fonte];
         ++r.urti;
@@ -4863,7 +4879,7 @@ void Game::ordinaSpriteFissi() {
     preparaPubblicoIncroci(); // V49 pubblico_incroci (game/pubblico_incroci.cpp); chiave spenta = vuoto
     preparaCittaViva();       // V49 citta_viva (game/citta_viva.cpp); chiave spenta = vuoto
     scenaSprites_.reserve(RIVALI + TRAFFICO + AUTO_INCROCIO + 8 + cartelloni_.size() + oggettiStrada_.size()
-                          + pubblicoIncrocio_.size() + (effettiRivali_ ? RIVALI * 12 : 0)); // zero alloc per frame
+                          + pubblicoIncrocio_.size() + (effettiRivali_ ? RIVALI * (urtiRivali_ ? 20 : 12) : 0)); // zero alloc per frame
 }
 
 void Game::aggiungiVisibili(const std::vector<SpriteInstance>& fissi) {
@@ -4909,7 +4925,9 @@ bool Game::collisioneRivaleVicino() const {
     if (giro <= 0.0f) return false;
     // sprites_ contiene gli avversari e il traffico (fuori gara, il traffico sintetico).
     // Urto: un'auto dove a schermo c'e' la carrozzeria del giocatore (URTO_Z_MIN..MAX).
-    for (const SpriteInstance& oggetto : sprites_) {
+    for (size_t k = 0; k < sprites_.size(); ++k) {
+        const SpriteInstance& oggetto = sprites_[k];
+        if (k < spritesFonte_.size() && rivaleInVolo(spritesFonte_[k])) continue;
         f32 dz = std::fmod(oggetto.worldZ - road_.playerZ, giro);
         if (dz < 0.0f) dz += giro;
         const f32 dx = urtiASchermo_ ? dxUrtoSchermo(oggetto) : (oggetto.worldX - player_.x);

@@ -51,7 +51,7 @@ Queste azioni sono il linguaggio del gioco. **Restano come sono.** Una novita' s
 | Sportellata a un rivale | sterzando verso l'auto vicina lo scarto e' secco; vale anche su muso e coda del rivale; piu' lo scarto e' veloce piu' viene spostato (11/11 sera) | `AFFIANCATA_DX`, `SPORTELLATA_*`, `URTO_SPINTA_RIVALE` |
 | Sportellate ripetute | memoria dei colpi: a 3.5 sopra il 40% l'auto vola e fa incidente | `colpiMemoria_` |
 | Incidente | sale fino a 30 px girando, atterra, riparte da fermo nello stesso punto | game.cpp |
-| Danni al rivale | -3% di punta a botta, alla 4a KO per 4 s, triangolo acceso | `RIVALE_DANNO`, `RIVALE_KO_*` |
+| Danni al rivale | -3% di punta a botta, alla 4a KO per 4 s (poi riparte ammaccato: altre 2 botte per il prossimo), triangolo acceso; fumo dalla 1a botta, sempre piu' fitto, nero nel KO (28/12, chiave `urti_rivali`) | `RIVALE_DANNO`, `RIVALE_KO_*`, `game/urti_rivali.cpp` |
 | Paletti | si abbattono passandoci sopra all'altezza dell'auto, volano sull'erba (si vedono, 18/11), -3% | `abbattiPali`, `PALO_X`, `PALO_AUTO_Z` |
 | Rivali (18/11) | si disegnano sul ramo che prendono davvero; chi non era in vista entra solo da lontano o da dietro; sbagliano le curve forti secondo carattere (vanno larghi, perdono velocita', a volte incidente); incidente anche prendendo in pieno un'auto dell'incrocio o tamponando il traffico (saltano, girano, si fermano a bordo strada e ripartono) | `aggiornaRivali`, `RIVALE_ERRORE_*`, `RIVALE_INCIDENTE_*` |
 | Cartelloni | sopra meta' punta incidente, sotto botta secca | game.cpp |

@@ -51,6 +51,7 @@ add_library(sglavinated_core
     src/game/urti_schermo.cpp
     src/game/effetti_rivali.cpp
     src/game/rivali_sfida.cpp
+    src/game/urti_rivali.cpp
     src/game/scia_visibile.cpp
     src/game/guado.cpp
     src/game/notte.cpp

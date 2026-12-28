@@ -445,6 +445,7 @@ public:
     void impostaPubblicoIncroci(bool p) { pubblicoIncroci_ = p; preparaPubblicoIncroci(); }
     void impostaEffettiRivali(bool e) { effettiRivali_ = e; preparaEffettiRivali(); }
     void impostaRivaleFuori(bool si) { rivaleFuori_ = si; }
+    void impostaUrtiRivali(bool si) { urtiRivali_ = si; }
     void impostaSciaVisibile(bool v) { sciaVisibile_ = v; }
     void impostaCurvaPulita(bool c) { curvaPulita_ = c; } // V49 V4: chiave accesa senza toccare config.json
     void impostaGuidaLeggibile(bool c) { guidaLeggibile_ = c; } // V49 V5: come la chiave
@@ -469,6 +470,7 @@ public:
     void impostaCodaTraffico(bool c) { codaTraffico_ = c; }
     bool nelGuado() const { return nelGuado_; } // V49 fondi_variabili: ruote nel tratto allagato
     i32 rivaliMandatiFuori() const { return rivaliFuori_; } // V49 rivale_fuori: in questa gara
+    i32 botteAiRivali() const { i32 n = 0; for (const Rivale& r : rivali_) n += r.urti; return n; } // per i gate
     const std::vector<SpriteInstance>& pubblicoIncroci() const { return pubblicoIncrocio_; }
 private:
     bool menuDecorato_ = false, menuRadio_ = false, jingleRadio_ = false;
@@ -701,6 +703,11 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
         bool inCurvaForte = false; // gia' "tirato il dado" per questa curva (errori in curva, 18/11)
         f32 erroreS = 0.0f;        // secondi di curva sbagliata: largo, gomme che stridono, piu' lento
         bool disegnatoOra = false;
+        // urti_rivali (Andrea 28/12, game/urti_rivali.cpp)
+        f32 spintaX = 0.0f;       // spinta laterale ancora da scaricare
+        f32 dallaBottaS = -1.0f;  // secondi dall'ultima botta del giocatore (-1 = mai)
+        bool incidenteDaBotta = false; // l'incidente in corso l'ha causato il giocatore
+        i32 latoBotta = 0;        // lato colpito (0 = da dietro)
     };
     static constexpr i32 RIVALI = 7;
     // V49 effetti_rivali (game/effetti_rivali.cpp): scintille dell'ultima
@@ -726,6 +733,14 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     bool rivaleFuori_ = false;
     i32 rivaliFuori_ = 0; // rivali mandati fuori dal giocatore in questa gara
     void provaRivaleFuori(i32 fonte, f32 lato);
+    // urti_rivali (game/urti_rivali.cpp): botte coi rivali riviste
+    bool urtiRivali_ = false;
+    bool rivaleInVolo(i32 fonte) const; // sta saltando sopra la strada: non si tocca
+    void urtoRivale(i32 fonte, f32 lato, bool tamponamento, f32 scala);
+    void aggiornaBottaRivale(Rivale& r, f32 dt);
+    f32 tettoKoIncidente(const Rivale& r) const;
+    f32 tettoSbandata(const Rivale& r) const;
+    f32 ondeggiaRivale(const Rivale& r) const;
     // V49 scia_visibile (game/scia_visibile.cpp)
     bool sciaVisibile_ = false, sciaSentita_ = false;
     void segnaScia();
