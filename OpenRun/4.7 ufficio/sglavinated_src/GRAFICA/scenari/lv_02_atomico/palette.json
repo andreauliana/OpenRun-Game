@@ -8,7 +8,7 @@
     ]
   },
   {
-    "nome": "marrone_tramonto",
+    "nome": "marrone",
     "rgb": [
       94,
       64,
@@ -24,19 +24,19 @@
     ]
   },
   {
-    "nome": "arancio_tramonto",
-    "rgb": [
-      168,
-      100,
-      40
-    ]
-  },
-  {
     "nome": "malva",
     "rgb": [
       128,
       96,
       128
+    ]
+  },
+  {
+    "nome": "arancio_tramonto",
+    "rgb": [
+      168,
+      100,
+      40
     ]
   },
   {
@@ -56,19 +56,19 @@
     ]
   },
   {
-    "nome": "verde_luce",
-    "rgb": [
-      146,
-      201,
-      138
-    ]
-  },
-  {
     "nome": "menta",
     "rgb": [
       134,
       214,
       192
+    ]
+  },
+  {
+    "nome": "sabbia",
+    "rgb": [
+      217,
+      195,
+      138
     ]
   },
   {
@@ -93,30 +93,6 @@
       240,
       100,
       124
-    ]
-  },
-  {
-    "nome": "rubino",
-    "rgb": [
-      168,
-      50,
-      76
-    ]
-  },
-  {
-    "nome": "cromo",
-    "rgb": [
-      200,
-      200,
-      208
-    ]
-  },
-  {
-    "nome": "blu_acciaio",
-    "rgb": [
-      112,
-      138,
-      168
     ]
   },
   {

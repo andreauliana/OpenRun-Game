@@ -1,6 +1,6 @@
 [
   {
-    "nome": "fondo_scuro",
+    "nome": "notte",
     "rgb": [
       11,
       13,
@@ -32,7 +32,7 @@
     ]
   },
   {
-    "nome": "grigio_neon",
+    "nome": "lavanda",
     "rgb": [
       179,
       180,
@@ -50,57 +50,33 @@
   {
     "nome": "ciano",
     "rgb": [
-      36,
-      232,
-      240
-    ]
-  },
-  {
-    "nome": "viola",
-    "rgb": [
-      138,
-      63,
-      252
+      47,
+      220,
+      245
     ]
   },
   {
     "nome": "magenta",
     "rgb": [
-      242,
-      44,
-      192
+      217,
+      60,
+      184
     ]
   },
   {
-    "nome": "rosa_neon",
+    "nome": "rosso",
     "rgb": [
-      255,
-      139,
-      224
+      214,
+      41,
+      58
     ]
   },
   {
-    "nome": "ciliegia",
-    "rgb": [
-      232,
-      39,
-      79
-    ]
-  },
-  {
-    "nome": "giallo_insegna",
+    "nome": "giallo",
     "rgb": [
       255,
       207,
       74
-    ]
-  },
-  {
-    "nome": "giallo_acido",
-    "rgb": [
-      217,
-      242,
-      79
     ]
   },
   {
