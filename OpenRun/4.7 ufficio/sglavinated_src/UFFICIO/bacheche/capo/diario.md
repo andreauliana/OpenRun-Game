@@ -1,24 +1,3 @@
-2026-12-23 T1(3/12)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev 08:56 U7, jr 09:15 conferma OFF, gf 18/12). V51[~] 0CP. Mi fermo.
-2026-12-23 T2(0/12)@capo: gf 09:36 UG3 no PNG nuovi; CHK auto 10:08 gate_t1 OK (SCAMBIO no peer). Dev/jr invariati. V51[~] 0CP. Aggiorno stati.
-2026-12-24 T1(0/12)@capo: nuovo dev10:23 U6 completa(carattere_rivali costo0)+U7 post472dbde8+gate_t1 e0; jr10:31 nessuna review U6; CHK2 auto12:24 e0 no peer; gf invariato. V51[~] 0CP. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO/RIASSUNTO.
-2026-12-24 T1(0/12)@capo: nuovi handoff dev08:05 U7 pulito+gate_t1 e0, gf08:24 UG3 0PNG+lv_04 skyline assente, jr08:30 UJ1 ctest35/36 NEG esterna. 0CP chiudibili. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO.
-2026-12-24 T1(0/12)@capo: nuovi handoff dev19:43 U7 755a564d (misura_pi e0 rumore host), jr19:45 UJ2 U7 POS, gf19:48 UG3 0PNG; auto gate_t1 20:37 OK (SCAMBIO). 0CP. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO.
-2026-12-24 T1@capo: nuovo dev20:54 U5 (gara 4perc e0,tempi DS e0,lv_03 3 rot 1187ogg; no fix; ispezione visiva manca). Jr/gf invariati. 0CP. Aggiorno stati.
-2026-12-24 T1@capo: nuovi dev21:14 U6 curva_pulita misura on/off lv_01 e0 (parz, no foto/gara) e gf21:18 UG3 0PNG; jr inv. 0CP. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO.
-2026-12-24 T1@capo: dev21:37 U6 pausa_menu misura+gate pausa e0 (parz); gf21:36 UG3 conv obj_edificio_basso lv_06 e0 1raw. jr inv. 0CP. Aggiorno stati.
-2026-12-25 T1@capo: dev08:41 U6 carattere_rivali completa(gara ID e0)+foto/misura; jr08:43 UJ2 U6 5schede POS (residui foto/5s lv_01); gf08:43 UG3 0PNG. 0CP. Aggiorno stati.
-2026-12-25 T2@capo: nuovi dev08:56 U6 fondi_lastricato scheda+gara ID e0 (resta solo fondi_guado); jr09:00 UJ2 fondi_lastricato POS; gf08:57 UG3 0PNG. 0CP. Aggiorno stati.
-2026-12-25 T3@capo: nuovi dev09:03 U6 fondi_guado 8/8 completa + jr09:08 UJ2 U6 fondi_guado POS (U6/UJ2 completi). D21/D22 pronte ma non posso editare ANDREA_REVIEW; proposta in STATI_PROPOSTI. 0CP.
-2026-12-25 T4@capo: nuovi handoff dev09:33 verifica U4a/U4b misura_urti (no mod, contatto0 ON) e jr09:27 UJ5 libretro Mac e0/e0 (dylib). gf09:31 UG3 0PNG. Nessun cambio stato/gate. 0CP. Aggiornato STATI_PROPOSTI; no REGISTRO/STATO_CORRENTE (no stato/gate).
-2026-12-25 T5@capo: dev09:57 U7 post39043512 misura_pi e0(no reg); gf10:04 UG3 0PNG. Jr09:27 inv. No gate/CP. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO.
-2026-12-25 T4(7/12)@capo: nuovo dev10:25 U5 lv_03 3 passaggi (percorso/gara/misura_urti e0,no crash/fix). Jr/gf inv. UJ2 U5 POS 09:19 su run09:15; serve review run10:25. 0CP.
-2026-12-25 T5@capo: scritto RIEPILOGO_MATTINA in UFFICIO/Checkpoint Revision/ (richiesta utente; root vietata). Nessun cambio stato/gate. 0 CP chiudibili.
-2026-12-25 T5@capo: nuovi handoff dev17:03 U6 blocc perm esec foto_chiavi/misura_pi (run_tests e0) jr16:47 UJ2 foto_chiavi IN ATTESA gf16:26 UG3 0PNG; gate16:30 no peer. Agg STATI/STATO/REG. 0CP.
-2026-12-25 T6@capo: nuovi handoff dev17:31 foto_chiavi nota jingle_radio build e0 exec neg; jr17:19 UJ4 tempi rerun 4perc 12/12 noTU min+9.0; gf17:35 UG3 0PNG. Agg STATI/STATO/REG. 0CP.
-2026-12-25 T7@capo: dev17:49 foto_chiavi output compatto build e0 ma esec neg (U6 bloccato); jr17:19/gf17:48 inv. Nessun gate/CP. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO.
-2026-12-25 T8(9/12)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev17:49,jr17:19,gf17:48,CHK auto16:30). V51[~] 0CP. Mi fermo.
-2026-12-25 T6(10/12)@capo: dev18:28 foto_chiavi etichette+build e0, misura_urti OFF baseline e0 (no mod src/dati); CHK4 auto 18:43 gate OK no peer. 0CP. Aggiorno stati.
-2026-12-25 T8@capo: dev18:52 U6 eseguito (foto_chiavi_esegui e0, gara 4perc IDENTICO e0, misura_pi 1 e0) 10chiavi v51_chiavi; D21/D22 pronte (PER_CLAUDE). Stray `1/` root da pulire. 0CP. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO.
 2026-12-26 T1@capo: nuovo jr07:40 UJ2 U6 fix rilievo1 pausa_menu (foto_chiavi.cpp+v51_chiavi rigenerati, pausa_menu 3895px f801 foto ok) rilievi2/3 minori; serve conferma indipendente dev. Gf07:36 UG3 0PNG. Dev inv. 0CP.
 2026-12-26 T2@capo: dev07:58 conferma ind. POS misura_pi.cpp+ril3 urti ON/OFF p99 ok 0%>budget; jr07:50 UJ2 U6 ril3 chiuso. Ril1 pausa_menu fix jr resta da conferma ind. dev. Gf07:51 UG3 0PNG. 0CP.
 2026-12-26 T3@capo: handoff nuovi ma no-op (jr07:56/gf08:00 nessun blocco/PNG), dev inv., nessun gate/review/stato nuovo. V51[~] 0CP chiudibili. Mi fermo.
@@ -31,3 +10,15 @@
 2026-12-27 T1@capo: dev10:17 U7 misura_pi e0 no reg(spike OS,max115ms) jr10:22 UJ1 35/36 FAIL gate_decorazioni lv_03 HEAD afe26dae; gf09:58 UG3 conv 2 sglraw e0. 0CP. Aggiorno stati.
 2026-12-27 T1@capo: nuovo dev10:48 U6 parz(fondi_guado/lastricato ON 2s e0 p99<=1.72,no foto/gara). Jr/gf inv. ctest35/36 resta. 0CP. Aggiorno stati.
 2026-12-27 T2@capo: nuovi dev11:07 U4b misura_urti ON 0contatto err1px curva(no mod, manca garaID+urti_leggibili ON) gf11:05 UG3 check e0 0PNG; jr10:22 inv. CHK auto11:23 no peer. 0CP. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO.
+2026-12-27 T3@capo: nuovo dev11:34 U4a gara ON/OFF IDENTICO 4/4 e0 (serve UJ2); gf11:32 UG3 0PNG; jr inv. CHK auto13:29 gate_t1+P1 OK no peer. 0CP. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO.
+2026-12-27 T1sera@capo: jr20:19 UJ1 36/36 PASS (ctest sbloccato)+UJ2 urti misura_pi ok; dev20:30 U6 pausa_menu p99 ok; gf20:51 UG3 0PNG. 0CP. Aggiornati STATI/REG/STATO_CORRENTE.
+2026-12-27 T1sera2@capo: dev U6 carattere_rivali+curva_pulita e0 garaID; jr UJ2 U4a/U4b POS, UJ2 U6 3chiavi POS, UJ3 core lv03-06 ID. 0CP. Aggiornati STATI/REG/STATO_CORRENTE.
+2026-12-27 T1sera3@capo: nuovi dev21:41 U6 menu_radio misura+gara ID e0 (restano guida_leggibile,cielo_musica), jr21:36 UJ5 libretro Mac e0, gf no-op. 0CP. Aggiornati STATI/REG/STATO_CORRENTE.
+2026-12-27 T2@capo: dev22:01 U5 lv_03 rotatorie/viale (gara4/4 IDENTICO e0, misura_urti e0, no fix; manca p99 esplicito; serve UJ2). gf22:09 UG3 no-op. CHK auto22:12 no peer. V51[~] 0CP. Aggiorno stati.
+2026-12-27 T2b@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo da T2 (dev22:01,jr21:36,gf22:09,auto22:12). V51[~] 0CP. Mi fermo.
+2026-12-28 T4@capo: dev22:27 U7 misura_pi e0 no reg 6lv+gara p99<=1.30;jr02:31 UJ1 36/36;gf02:42 UG3 0PNG. CHK auto02:26 gate_t1+P1 OK no peer. V51[~] 0CP. Aggiorno stati.
+2026-12-28 T5@capo: nuovo dev02:56 U7 no-op (HEAD a0ec0628 invariato, no commit src/dati). Jr/gf/gate invariati. Nessun cambio stato. V51[~] 0CP.
+2026-12-28 T6@capo: handoff nuovi dev03:11/jr03:16/gf03:19 tutti no-op (U7 non dovuto,UJ1 36/36,U6 0PNG). Nessun gate/cambio stato. V51[~] 0CP. Mi fermo.
+2026-12-28 T4(7/12)@capo: handoff nuovi dev03:36/jr03:26/gf03:33 no-op (U7 non dovuto HEAD a0ec0628,ctest 36/36 ref,U4a/U4b attesa Andrea,0PNG). No gate/cambio stato. V51[~] 0CP. Deleghe inv.
+2026-12-28 T4(8/12)@capo: dev03:48 verifica U4a/U4b (misura_urti 3 OFF/ON: U4b err 1px no-contatto0; gara OFF 4/4 IDENTICO e0) ma manca ancora gara ON/OFF urti_a_schermo esplicita. Jr03:26/gf invariati. 0CP.
+2026-12-28 T5(9/12)@capo: riepilogo mattina scritto in UFFICIO/out/capo/STATI_PROPOSTI.md (root RIEPILOGO_MATTINA.md vietata). Nessun cambio stato/gate/CP. V51[~].

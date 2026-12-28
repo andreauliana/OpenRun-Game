@@ -10,7 +10,7 @@ Inspirations: 'OutRun', 2YK, Road Race, GTA, City-Pop, London, Japan, India, Ita
 | Stile | ispirarsi al genere e atmosfera, OutRun, Road Race, GTA, retro-game |
 | Personaggi | Gianni, Gesu', UFO. Restano e verranno inseriti da Andrea, da importare nel asset C++ |
 | Palette | max 16 colori per sprite; gradienti, colori con toni vivi e accesi su fondali tendenzialmente piu scuri (a parte eccezzioni dovute al tema del livello), palette definite internamente |
-| Scenari | 1) Neon, 2) Atomico, 3) Foglie, 4) Cromo, 5) Spray, 6) Desktop |
+| Scenari | 1) Neon, 2) Atomico, 3) Udine by Night, 4) Cromo, 5) Spray, 6) Desktop |
 | Tracciati percorsi stradali | generati da zero (seed), un tema per percorso |
 | Musica | tracker .xm file di Andrea: Menu.xm (per il menu), MainRace.xm (gioco principale), Final-Level.xm (livello finale e ultimo del percorso) |
 
@@ -23,7 +23,7 @@ Ogni livello ha uno stile dichiarato in livello.json (`stile`):
 |---|---|
 | lv_01_neon | USA, Neon Lights, Shaded Buildings, Heroin, shining metalli, metal gradient, futuristic, romantic, gradients, colori: pastello |
 | lv_02_atomico | robots, AI, computers, hi-tech, Internet Servers, cloned hybrids, wiring cables, cromature, atomic age, high buildings, steampunk, stars & planets, ufo, engines, colori: toni grigi e accenti rubin red |
-| lv_03_foglie | plants, foglie di canapa, palm trees, sea side, beach, Birre, Jeans, Rasta culture, Fumo, colori: Jamaica inspired, with green and brown and blue sky |
+| lv_03_foglie | **Udine by Night** (Andrea 27/12: ispirato alla periferia di Udine): viale alberato, notte, palazzi dai colori neon, verdi accesi. Idee di partenza: plants, foglie di canapa, palm trees, sea side, beach, Birre, Jeans, Rasta culture, Fumo, colori: Jamaica inspired, with green and brown and blue sky |
 | lv_04_cromo | Sunset, Visual grids, neon lights, Pin ups, videogame culture, toni verdi-blue, grunge texture, industrial, colori brillanti su sfondo scuro notturno |
 | lv_05_spray | Urban Megalopoli, London inspired, Public Transport (tube or trains), Busy life in a big City with many different random people and cultures, donne nude ai lati della strada, cloudy, fog, industrial, delfini, colori: bevel grigio, red, blue, white |
 | lv_06_desktop | Blue sky, green fields surroundings, wild animals, Nature, birds, folder symbols and operating system icons, long dark and coloured connecting cables, motheboard circuits, Internet Culture, meme, colori: rosa shoking, azzurro, lime green, pink |

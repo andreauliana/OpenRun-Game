@@ -68,7 +68,7 @@ strada atomica anni '50: razzi di latta, UFO di stagno e colori pastello. Tempo 
 
 ## lv_03_foglie
 
-viale delle foglie: colori che cambiano e fumi stilizzati, parodia dentro il messaggio di sicurezza stradale. Tempo limite 59 s, 18 tratti, 5240 segmenti per giro della sequenza.
+Udine by Night: viale alberato di notte alla periferia di Udine, lampioni, rotatorie e palazzi dai colori neon. Tempo limite 59 s, 18 tratti, 5240 segmenti per giro della sequenza.
 
 | # | tratto | curva | collina | segmenti |
 |---|---|---|---|---|

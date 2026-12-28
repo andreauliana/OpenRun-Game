@@ -106,6 +106,14 @@ public:
     size_t numeroCartelloni() const { return cartelloni_.size(); }
     // Oggetti decorativi della tappa (posizioni fisse; per i gate).
     const std::vector<SpriteInstance>& oggettiStrada() const { return oggettiStrada_; }
+    // Sola lettura, per la mappa dei percorsi (test/esporta_mappa.cpp, 27/12).
+    const std::vector<SpriteInstance>& cartelloni() const { return cartelloni_; }
+    const std::vector<SpriteInstance>& oggettiPonte() const { return oggettiTerra_; }
+    const std::vector<SpriteInstance>& oggettiViale() const { return lampioni_; }
+    const std::vector<f32>& rotatorieZ() const { return isoleZ_; }
+    // Tratto a doppia carreggiata del viale; 0 e 0 se il livello non ce l'ha.
+    f32 vialeDaZ() const { return viale_.attivo ? vialePienoDa_ : 0.0f; }
+    f32 vialeFinoZ() const { return viale_.attivo ? vialePienoFino_ : 0.0f; }
     // Zona del paesaggio alla posizione z (Nessuna se il livello non ha zone).
     Zona zonaPaesaggioAt(f32 z) const {
         if (zonaSeg_.empty()) return Zona::Nessuna;
@@ -326,6 +334,9 @@ private:
     // Arrivo sulla strada (Andrea 29/10): linea a scacchi, pubblico ai lati
     // dietro le transenne, l'auto frena da sola e si ferma, poi la classifica.
     void preparaArrivo();     // sulla tappa d'arrivo: linea e pubblico
+    // Scala dei gruppi di pubblico: a schermo restano grandi uguali qualunque sia
+    // la misura del PNG (Andrea 27/12: disegni da 80x52, prima 40x26).
+    static f32 scalaPubblico(const Sprite& s) { return 3.3f * 40.0f / (f32)s.width; }
     void caricaSpriteFolla(); // dati/sprite_raw/pubblico/ (PNG in GRAFICA/sprite/pubblico/)
     void frenataArrivo(f32 dt);
     // La strada si disegna e si aggiorna in gara, a fine tempo e sotto i

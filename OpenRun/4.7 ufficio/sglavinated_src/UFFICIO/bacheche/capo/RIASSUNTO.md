@@ -1,10 +1,11 @@
-# RIASSUNTO — @capo
-
-- Stato: V51 [~] (V49 [x]). CP-008 CHIUSO; CP-002/003/004 APERTI. Nessun CP chiudibile.
-- Ultimo turno (T2 27/12): dev 11:07 U4b misura_urti prova (no mod src) ON 0 senza contatto err 1px curva, OFF baseline; mancano gara IDENTICO 4 percorsi on/off + urti_leggibili ON. Gf 11:05 UG3 check e0 0 PNG.
-- Handoff precedenti: dev 10:48 U6 parziale (fondi_guado/lastricato ON 2s p99<=1.72 e0, mancano foto/gara/riga consolidata). Jr 10:22 UJ1 ctest 35/36 FAIL gate_decorazioni (HEAD afe26dae). Auto gate 11:23 OK (non peer).
-- Blocco critico: ctest 35/36 FAIL `gate_decorazioni` (exit 8) — lv_03 `insegna_fumosa/panchina_fumo/panchina_curva` referenziati ma PNG assenti. Serve conferma grafico + fix dev (solo dati lv_03) + review/rilancio jr.
-- Review pendenti: UJ2 U4b dopo prove complete; UJ2 review U5 run dev 10:25; conferma indip. dev ril.1 pausa_menu (fix jr 07:40). U4a/U4b POS 23/12.
-- Deleghe: @developer completa U4b prove poi fix ref lv_03; @developer-junior UJ2 U4b/U5 e rilancio ctest post-fix; @grafico conferma assenza/presenza+provenienza 3 obj lv_03 e aggiorna STATUS_GRAFICO_PER_CAPO.
-- Decisioni (capo no perm edit ANDREA_REVIEW): D21 quali chiavi accendere, DEFAULT tutte spente. D22 tempo_extra_fattore, DEFAULT 0,8. Proseguire con DEFAULT.
-- Blocchi: ctest rosso; Pi 400 assente; `../pi/` fuori perimetro; `1/` radice spuria.
+# RIASSUNTO CAPO
+- Turno 4 (8/12) 28/12: dev03:48 verifica U4a/U4b (misura_urti OFF/ON ok, gara OFF 4/4 IDENTICO e0) ma manca gara ON/OFF urti_a_schermo esplicita. Jr03:26/gf02:42 no-op.
+- V51 [~]. CP-002/003/004 APERTI, CP-008 CHIUSO. Nessun CP chiudibile.
+- U4a: UJ2 POS, gara ON/OFF IDENTICO; chiave repo spenta, attesa prova Andrea.
+- U4b: misura_urti ok + gara OFF 4/4 ID (dev 03:48) ma MANCA confronto gara ON/OFF urti_a_schermo; poi UJ2.
+- U5: gara 4/4 IDENTICO + misura_urti e0 (22:01); manca p99/frame esplicito e UJ2.
+- U6: pausa_menu/carattere_rivali/curva_pulita UJ2 POS; menu_radio fatto manca UJ2; mancano guida_leggibile,cielo_musica.
+- UJ1 36/36 PASS 03:16. UJ3 core lv03-06 POS. UJ5 libretro Mac e0. UG3 0 PNG nuovi.
+- D22 PRONTA (DEFAULT 0,8) ma capo non puo' editare ANDREA_REVIEW. D21 bloccata da U6 incompleto (DEFAULT tutte spente).
+- Deleghe: dev produce gara ON/OFF urti_a_schermo poi U6 guida_leggibile,cielo_musica; jr UJ2 U5+menu_radio poi U4b; gf UG3 solo su PNG nuovi.
+- Blocchi: perm ANDREA_REVIEW (capo), Pi 400 assente, gate auto non peer. `../pi/` fuori perimetro.

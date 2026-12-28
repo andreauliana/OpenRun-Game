@@ -1,26 +1,26 @@
 [
   {
-    "nome": "blu_notte",
+    "nome": "notte",
     "rgb": [
-      18,
-      15,
-      51
+      11,
+      13,
+      33
     ]
   },
   {
-    "nome": "blu_acciaio",
+    "nome": "indaco",
     "rgb": [
-      40,
-      40,
-      80
+      45,
+      42,
+      110
     ]
   },
   {
-    "nome": "grigio_asfalto",
+    "nome": "ardesia",
     "rgb": [
-      74,
-      80,
-      104
+      58,
+      67,
+      88
     ]
   },
   {
@@ -32,18 +32,10 @@
     ]
   },
   {
-    "nome": "viola",
+    "nome": "viola_palazzo",
     "rgb": [
       96,
       64,
-      160
-    ]
-  },
-  {
-    "nome": "blu_palazzo",
-    "rgb": [
-      96,
-      96,
       160
     ]
   },
@@ -53,14 +45,6 @@
       132,
       98,
       230
-    ]
-  },
-  {
-    "nome": "petrolio_scuro",
-    "rgb": [
-      16,
-      48,
-      63
     ]
   },
   {
@@ -80,7 +64,7 @@
     ]
   },
   {
-    "nome": "ciano_elettrico",
+    "nome": "ciano",
     "rgb": [
       47,
       220,
@@ -88,34 +72,26 @@
     ]
   },
   {
-    "nome": "luce_finestra",
+    "nome": "grigio_ombra",
     "rgb": [
-      214,
-      204,
-      154
+      127,
+      132,
+      144
     ]
   },
   {
-    "nome": "cromo_ombra",
+    "nome": "lavanda",
     "rgb": [
-      143,
-      144,
-      171
+      179,
+      180,
+      222
     ]
   },
   {
-    "nome": "cromo",
+    "nome": "bianco",
     "rgb": [
-      196,
-      199,
-      220
-    ]
-  },
-  {
-    "nome": "bianco_freddo",
-    "rgb": [
-      234,
-      243,
+      244,
+      241,
       255
     ]
   },
