@@ -1880,8 +1880,6 @@ void Game::inizializzaRivali() {
         // finito).
         r.urti = 0;
         r.spintaX = 0.0f;
-        r.dallaBottaS = -1.0f;
-        r.latoBotta = 0;
         r.koS = 0.0f;
         r.sbandataS = 0.0f;
         r.carattere = caratteri[i];
@@ -2375,6 +2373,7 @@ void Game::aggiornaRivali() {
             elastico = 1.0f - 0.15f * std::min(1.0f, (distaccoS - RIVALE_LIBERO_S) / RIVALE_ELASTICO_RAMPA_S);
         else if (distaccoS < -RIVALE_LIBERO_S)
             elastico = 1.0f + RIVALE_RINCORSA * std::min(1.0f, (-distaccoS - RIVALE_LIBERO_S) / RIVALE_ELASTICO_RAMPA_S);
+        if (moltoDanneggiato(r)) elastico = std::min(elastico, 1.0f); // niente rincorsa
         r.ritmoFase += r.ritmoVel * dt;
         const f32 ritmo = 1.0f + RIVALE_RITMO * std::sin(r.ritmoFase);
         if (lancioRivale) r.passo = std::min(r.passoMax * elastico * ritmo * lentaCurva, passoLancio);
@@ -2382,16 +2381,14 @@ void Game::aggiornaRivali() {
         if (r.koS > 0.0f) {
             // KO (4a botta): quasi fermo a bordo strada, poi riparte piano.
             r.koS = std::max(0.0f, r.koS - dt);
-            if (urtiRivali_ && r.koS <= 0.0f) r.urti = 2; // riparte ammaccato: altre due botte per il prossimo KO
-            const f32 tetto = urtiRivali_ ? tettoKoIncidente(r) : -1.0f;
-            r.passo = std::min(r.passo, r.passoMax * (tetto >= 0.0f ? tetto : 0.25f + 0.5f * (1.0f - r.koS / RIVALE_KO_S)));
+            r.passo = std::min(r.passo, r.passoMax * (0.25f + 0.5f * (1.0f - r.koS / RIVALE_KO_S)));
         }
         if (r.incidenteS > 0.0f) {
             // Incidente (Andrea 18/11): si ferma in ~0.6 s, resta fermo, poi
             // riparte da zero (la ripresa e' quella normale, RIVALE_ACCEL_TAU_S).
             r.incidenteS = std::max(0.0f, r.incidenteS - dt);
             const f32 trascorso = RIVALE_INCIDENTE_S - r.incidenteS;
-            const f32 tetto = urtiRivali_ ? tettoKoIncidente(r) : -1.0f;
+            const f32 tetto = urtiRivali_ ? tettoIncidente(r) : -1.0f;
             r.passo = std::min(r.passo, r.passoMax * (tetto >= 0.0f ? tetto : 0.6f * std::max(0.0f, 1.0f - trascorso / 0.6f)));
             r.xObiettivo = r.x < 0.0f ? -RIVALE_X_MAX : RIVALE_X_MAX; // scivola verso il bordo, non resta in mezzo
         }
@@ -2517,7 +2514,7 @@ void Game::aggiornaRivali() {
         // KO, incidente o sbandata (Andrea 18/11): niente carattere, si fa da
         // parte. Prima l'aggressivo KO tornava davanti al giocatore quasi fermo
         // e lo bloccava a forza di tamponamenti.
-        const bool fuoriGioco = r.koS > 0.0f || r.incidenteS > 0.0f || r.sbandataS > 3.0f;
+        const bool fuoriGioco = r.koS > 0.0f || r.incidenteS > 0.0f || r.sbandataS > 3.0f || moltoDanneggiato(r);
         if (fuoriGioco) {
         } else if (r.carattere == RIV_CAR_AGGRESSIVO) { // Andrea 19/12: distanze sulla tappa (dietroLocale), non sul totale
             // Chiude la traiettoria: se il giocatore arriva da dietro, si mette davanti.
@@ -2654,7 +2651,7 @@ void Game::aggiungiSpriteRivale(Rivale& r, i32 i, f32 zLocale, bool mioRamo, i32
     const i32 indice = mioRamo ? 0 : latoBivio_ == 0 ? (ramoQui < 0 ? 0 : 1) : (ramoQui == latoBivio_ ? 0 : 1);
     SpriteInstance s;
     s.worldZ = road_.playerZ + zRel;
-    s.worldX = c.centro[indice] + (r.x + ondeggiaRivale(r)) * c.fattore;
+    s.worldX = c.centro[indice] + r.x * c.fattore;
     s.scale = SCALA_RIVALE;
     s.sprite = r.spriteIdx >= 0 ? ren_.rivaleSprite(r.spriteIdx) : nullptr; // RIV punto b: sprite vero se disponibile
     s.paletteBase = r.colore;
@@ -4879,7 +4876,7 @@ void Game::ordinaSpriteFissi() {
     preparaPubblicoIncroci(); // V49 pubblico_incroci (game/pubblico_incroci.cpp); chiave spenta = vuoto
     preparaCittaViva();       // V49 citta_viva (game/citta_viva.cpp); chiave spenta = vuoto
     scenaSprites_.reserve(RIVALI + TRAFFICO + AUTO_INCROCIO + 8 + cartelloni_.size() + oggettiStrada_.size()
-                          + pubblicoIncrocio_.size() + (effettiRivali_ ? RIVALI * (urtiRivali_ ? 20 : 12) : 0)); // zero alloc per frame
+                          + pubblicoIncrocio_.size() + (effettiRivali_ ? RIVALI * 12 : 0)); // zero alloc per frame
 }
 
 void Game::aggiungiVisibili(const std::vector<SpriteInstance>& fissi) {

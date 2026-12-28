@@ -13,7 +13,8 @@
 //  - incidente e KO lo fermavano di colpo: usciva dallo schermo in 3 frame e
 //    salto e fumo non si vedevano; qui vola e fuma accanto al giocatore;
 //  - si sbatteva contro un'auto che stava volando sopra la strada;
-//  - dopo il primo KO ogni botta era di nuovo KO: qui ne servono altre due;
+//  - quattro stati di danno e un KO che fermava il rivale erano troppo
+//    (Andrea 29/12): qui tre stati, al terzo corre piano ma arriva;
 //  - chi veniva speronato perdeva quanto chi sperona.
 // Chiave "urti_rivali" assente o false: nulla di questo gira.
 #include "game/game.h"
@@ -39,12 +40,10 @@ constexpr f32 TAMPONA_VOLA = 0.40f;        // differenza (sulla punta) da cui il
 constexpr f32 TAMPONA_SBANDATA_S = 2.0f;
 constexpr f32 TAMPONA_DOPO = 0.95f;        // = URTO_RIVALE_DOPO (game.cpp)
 constexpr f32 SPINTA_X = 120.0f, OBIETTIVO_X = 190.0f; // scivolata, e dove poi si assesta
-constexpr f32 KO_CALA_S = 1.6f;            // nel KO la velocita' cala in tanto, non di colpo
 constexpr f32 INCIDENTE_FRENA_S = 0.7f;    // atterrato, si ferma in tanto
-constexpr i32 KO_URTI = 4;                 // = RIVALE_KO_URTI (game.cpp)
-constexpr f32 KO_S = 4.0f;                 // = RIVALE_KO_S (game.cpp)
+constexpr i32 MOLTO_DANNEGGIATO = 3;       // tre stati (Andrea 29/12): leggero, danneggiato, molto danneggiato
+constexpr f32 MOLTO_DANNEGGIATO_PUNTA = 0.82f; // non si ferma: corre piu' piano fino all'arrivo
 constexpr f32 DANNO = 0.03f;               // = RIVALE_DANNO (game.cpp)
-constexpr f32 ONDEGGIA_S = 1.3f, ONDEGGIA_X = 45.0f;
 
 } // namespace
 
@@ -57,7 +56,7 @@ void Game::urtoRivale(i32 fonte, f32 lato, bool tamponamento, f32 scala) {
     // lato = spinta del giocatore (-1/+1); il rivale va dall'altra parte.
     Rivale& r = rivali_[(size_t)fonte];
     const f32 punta = player_.maxSpeed();
-    const bool giaFuori = r.koS > 0.0f || r.incidenteS > 0.0f; // relitto: niente altri danni
+    const bool giaFuori = r.incidenteS > 0.0f; // relitto: niente altri danni
     const bool sperona = tamponamento || player_.vLat * -lato > SPERONA_V_LAT;
     const f32 forza = tamponamento ? 0.6f : 1.0f + 0.6f * std::min(1.0f, std::abs(player_.vLat) / 1000.0f);
     const bool eraVersoIlBordo = r.x * -lato >= FUORI_X;
@@ -82,17 +81,16 @@ void Game::urtoRivale(i32 fonte, f32 lato, bool tamponamento, f32 scala) {
 
     r.spintaX = -lato * SPINTA_X * forza;
     r.xObiettivo = std::clamp(r.x - lato * OBIETTIVO_X * forza, -BORDO_X, BORDO_X);
-    r.dallaBottaS = 0.0f;
-    r.latoBotta = tamponamento ? 0 : (i32)lato;
     r.segnalinoS = std::max(r.segnalinoS, 2.5f); // = SEGNALINO_DURATA_S
-    if (effettiRivali_) segnaScintilleRivale(fonte, r.latoBotta);
+    if (effettiRivali_) segnaScintilleRivale(fonte, tamponamento ? 0 : (i32)lato);
     if (giaFuori) return;
 
     r.sbandataS = std::max(r.sbandataS, tamponamento ? TAMPONA_SBANDATA_S : FIANCO_SBANDATA_S);
     if (!tamponamento && r.carattere == RIV_CAR_VENDICATIVO) r.vendettaS = 8.0f;
+    if (r.urti >= MOLTO_DANNEGGIATO) return; // peggio di cosi' non va
     ++r.urti;
-    if (r.urti >= KO_URTI) {
-        r.koS = KO_S;
+    if (r.urti == MOLTO_DANNEGGIATO) {
+        r.passoMax *= MOLTO_DANNEGGIATO_PUNTA;
         r.xObiettivo = r.x < 0.0f ? -BORDO_X : BORDO_X; // si fa da parte
     } else {
         r.passoMax *= 1.0f - DANNO;
@@ -106,8 +104,6 @@ void Game::urtoRivale(i32 fonte, f32 lato, bool tamponamento, f32 scala) {
 
 void Game::aggiornaBottaRivale(Rivale& r, f32 dt) {
     // Una volta per frame, prima del passo del rivale.
-    if (r.dallaBottaS < 0.0f) return;
-    r.dallaBottaS += dt;
     if (r.spintaX != 0.0f) {
         const f32 passo = r.spintaX * std::min(1.0f, SCIVOLA_PER_S * dt);
         r.x = std::clamp(r.x + passo, -BORDO_X, BORDO_X);
@@ -115,7 +111,7 @@ void Game::aggiornaBottaRivale(Rivale& r, f32 dt) {
     }
 }
 
-f32 Game::tettoKoIncidente(const Rivale& r) const {
+f32 Game::tettoIncidente(const Rivale& r) const {
     // Punta (frazione) concessa a chi e' fuori combattimento per una botta
     // del giocatore; < 0 = regola di sempre (incidenti agli incroci, in curva).
     if (r.incidenteS > 0.0f) {
@@ -124,19 +120,11 @@ f32 Game::tettoKoIncidente(const Rivale& r) const {
         if (t < INCIDENTE_GIRO_S) return 0.92f - 0.14f * t / INCIDENTE_GIRO_S;
         return 0.78f * std::max(0.0f, 1.0f - (t - INCIDENTE_GIRO_S) / INCIDENTE_FRENA_S);
     }
-    const f32 t = KO_S - r.koS;
-    if (r.koS > 0.0f && t < KO_CALA_S) return 0.88f - 0.48f * t / KO_CALA_S;
     return -1.0f;
 }
 
 f32 Game::tettoSbandata(const Rivale& r) const {
     return 1.0f - SBANDATA_TETTO * std::min(1.0f, r.sbandataS / FIANCO_SBANDATA_S);
-}
-
-f32 Game::ondeggiaRivale(const Rivale& r) const {
-    // Coda che scodinzola appena colpito, poi torna dritto.
-    if (!urtiRivali_ || r.dallaBottaS < 0.0f || r.dallaBottaS >= ONDEGGIA_S || r.incidenteS > 0.0f) return 0.0f;
-    return ONDEGGIA_X * (1.0f - r.dallaBottaS / ONDEGGIA_S) * std::sin(r.dallaBottaS * 15.0f);
 }
 
 } // namespace sgl

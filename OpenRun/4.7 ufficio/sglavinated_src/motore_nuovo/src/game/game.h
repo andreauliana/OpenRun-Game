@@ -705,9 +705,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
         bool disegnatoOra = false;
         // urti_rivali (Andrea 28/12, game/urti_rivali.cpp)
         f32 spintaX = 0.0f;       // spinta laterale ancora da scaricare
-        f32 dallaBottaS = -1.0f;  // secondi dall'ultima botta del giocatore (-1 = mai)
         bool incidenteDaBotta = false; // l'incidente in corso l'ha causato il giocatore
-        i32 latoBotta = 0;        // lato colpito (0 = da dietro)
     };
     static constexpr i32 RIVALI = 7;
     // V49 effetti_rivali (game/effetti_rivali.cpp): scintille dell'ultima
@@ -738,9 +736,9 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     bool rivaleInVolo(i32 fonte) const; // sta saltando sopra la strada: non si tocca
     void urtoRivale(i32 fonte, f32 lato, bool tamponamento, f32 scala);
     void aggiornaBottaRivale(Rivale& r, f32 dt);
-    f32 tettoKoIncidente(const Rivale& r) const;
+    bool moltoDanneggiato(const Rivale& r) const { return urtiRivali_ && r.urti >= 3; }
+    f32 tettoIncidente(const Rivale& r) const;
     f32 tettoSbandata(const Rivale& r) const;
-    f32 ondeggiaRivale(const Rivale& r) const;
     // V49 scia_visibile (game/scia_visibile.cpp)
     bool sciaVisibile_ = false, sciaSentita_ = false;
     void segnaScia();
