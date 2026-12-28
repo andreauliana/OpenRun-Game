@@ -1,34 +1,35 @@
 # Stato corrente — OpenRun 4.7
 
-> **Claude 20/12 (con Andrea):** V49 [x], blocco attivo **V51 [~]**. Base legacy 08/11 + lavoro dic PR#176-185 bloccati: additivo dietro chiavi. 60 Hz solo.
-> Aggiornato: 2026-12-27 (T2 capo). Fonti: TAPPE/ANDREA_REVIEW(prec.ass., D20 B chiusa; D21/D22 pronte, capo no perm edit)/DIREZIONE_ARTISTICA/CONTROLLO/AGENTS/RICHIESTA_APERTA V51/SCAMBIO_RECENTE+handoff. Auto gate 27/12 11:23 GATE T1+SCREENSHOT P1 OK (non peer).
+> **Claude 20/12 (con Andrea):** V49 [x], blocco attivo **V51 [~]**. Base legacy 08/11 + lavoro di PR#176-185 bloccati: additivo dietro chiavi. 60 Hz solo.
+> Aggiornato: 2026-12-28 (T4/8 capo). Fonti: TAPPE/ANDREA_REVIEW(prec.ass., D20 B chiusa; D22 pronta, D21 quando U6 completo; capo no perm edit)/DIREZIONE_ARTISTICA/CONTROLLO/AGENTS/RICHIESTA_APERTA V51/SCAMBIO_RECENTE+handoff. Auto gate 28/12 02:26 GATE T1+SCREENSHOT P1 OK (non peer).
 
 | Campo | Stato |
 |---|---|
 | Fase | v4.7: **V51 [~]** (V49 [x]). |
 | Ultimo checkpoint | **CP-008 CHIUSO** (01/12). CP-002/003/004 APERTI. Nessun CP con gate+review registrati, nessuno chiudibile. |
-| Stato attività | Dev 27/12 11:07 U4b misura_urti (no mod src): build exit 0; OFF 40gare rivale curva 5urti 2 senza contatto err25px, traffico 37/2 err31px; ON urti_a_schermo 40gare rivale 16/0 err1px, traffico 61/0 err1px (criterio 0 contatto, err<=14px OK). Mancano gara IDENTICO 4 percorsi on/off e misura_urti con urti_leggibili=ON. Dev 10:48 U6 parziale fondi_guado/lastricato ON 2s p99<=1.72ms e0 (no foto/gara). Jr 27/12 10:22 UJ1: run_tests.sh exit 8 (HEAD afe26dae) ctest 35/36 FAIL `gate_decorazioni` (lv_03 `insegna_fumosa`/`panchina_fumo`/`panchina_curva` PNG assenti). Gf 27/12 11:05 UG3 check: controlla_png_nuovi_g4.py exit 0 (197 PNG,183 sglraw,0 nuovi). STATUS_GRAFICO_PER_CAPO stale (08:00). |
+| Stato attività | Dev 28/12 03:48 U4a/U4b verifica: misura_urti OFF/ON e0 (U4b err 1px no-contatto0, tot>=meta baseline) + prova_gate gara OFF 4/4 IDENTICO e0; manca gara ON/OFF urti_a_schermo esplicita. Dev 22:01 U5 rotatorie/viale lv_03: misura_urti e0 + gara 4/4 IDENTICO e0; manca p99/frame esplicito; serve UJ2. Dev 21:41 U6 menu_radio misura+gara ID e0. Jr 28/12 03:26 no-op (UJ1 ref 03:16 36/36). Gf 28/12 02:42 UG3 no-op (0 PNG). UJ2 POS: U4a/U4b misura_urti, U6 pausa_menu/carattere_rivali/curva_pulita. UJ3 core lv03-06 IDENTICI. |
 | Sorgenti attivi | `motore_nuovo/`, `GRAFICA/`, `UFFICIO/Officina/TOOL/`. Scrittura solo `UFFICIO/` e `motore_nuovo/` se richiesto. |
 | Ruoli | @capo, @developer, @developer-junior, @grafico (AGENTS.md). |
-| Review | U4a/U4b POS jr 23/12; **U4b nuova prova dev 11:07 da revieware (UJ2) dopo prove complete**. U5 POS jr su run 09:15; **serve UJ2 review U5 run dev 10:25**. U7 POS jr (24/12) + misure dev 27/12 no reg. U6 ril.1 pausa_menu (fix jr 07:40) **serve conferma ind. dev**; ril.3 chiuso; U6 schede parziali. UJ1 27/12 10:22 35/36 FAIL gate_decorazioni. Autori/revisori distinti. |
-| Build/test | Dev 27/12 11:07: misura_urti OFF/ON exit 0. Dev 27/12 10:48: misura_pi ON 2s x2 e0. Jr 27/12 10:22: run_tests.sh exit 8 (35/36). Gf 27/12 11:05: controlla_png_nuovi_g4 exit 0. Auto gate 27/12 11:23 gate_t1+SCREENSHOT P1 OK (SCAMBIO, non peer). Capo non ha eseguito gate. |
+| Review | U4a: UJ2 POS + gara ON/OFF dev 11:34. U4b: UJ2 misura_urti POS ma manca evidenza esplicita gara IDENTICO 4 percorsi ON/OFF urti_a_schermo (dev 03:48 ha solo OFF 4/4). U5 dev 22:01: review UJ2 mancante. U6 pausa_menu/carattere_rivali/curva_pulita: UJ2 POS. U6 menu_radio: review UJ2 mancante. UJ3 POS. UJ5 build non peer code. Ril.1 pausa_menu conferma ind. dev ancora aperta. |
+| Build/test | Dev 28/12 03:48: build misura_urti e0; misura_urti 3 OFF e0, ON e0; prova_gate v51_u4_check gara e0 (4/4 IDENTICO). Dev 27/12 22:27: misura_pi e0 (p99 0.95/0.95/1.29/1.30/1.05/1.02/0.98). Dev 22:01: build misura_urti e0, misura_urti 1 e0, build prova_gate e0, prova_gate gara e0 (4/4 IDENTICO). Jr 28/12 03:16: run_tests.sh exit 0 36/36. Auto gate 28/12 02:26 gate_t1+P1 OK (non peer). |
 | Limite prova | macOS/headless; Pi 400 misure assenti; 60 Hz solo; `../pi/` fuori sglavinated_src. |
 
 ## Handoff
-- Grafico: `UFFICIO/out/grafico/ULTIMO_TURNO.md` (27/12 11:05, UG3 check 0 PNG). `STATUS_GRAFICO_PER_CAPO.md` stale (08:00).
-- Developer: `UFFICIO/out/developer/ULTIMO_TURNO.md` (27/12 11:07, U4b misura_urti prova) + `REVIEW_V51.md`.
-- Developer-junior: `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` (27/12 10:22, UJ1 35/36 FAIL) + `REVIEW_V51.md`.
-- Officina: `UFFICIO/Officina/STATUS_OFFICINA.md` (fare fede ai singoli ULTIMO_TURNO).
+- Grafico: `UFFICIO/out/grafico/STATUS_GRAFICO_PER_CAPO.md` (28/12 02:42, UG3 no-op) + ULTIMO_TURNO.
+- Developer: `UFFICIO/out/developer/ULTIMO_TURNO.md` (28/12 03:48, U4a/U4b verifica; manca gara ON/OFF urti_a_schermo).
+- Developer-junior: `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` (28/12 03:26, no-op; UJ1 ref 03:16 36/36) + `REVIEW_V51.md`.
+- Officina: `UFFICIO/Officina/STATUS_OFFICINA.md` (parziale; fare fede ai singoli ULTIMO_TURNO/REVIEW_V51).
 
 ## Prossime azioni
-1. @grafico: confermare assenza/presenza in GRAFICA di `insegna_fumosa/panchina_fumo/panchina_curva` (lv_03) e provenienza; aggiornare `STATUS_GRAFICO_PER_CAPO.md`; poi UG1/UG2. UG3 solo se PNG nuovi.
-2. @developer: completare U4b (gara IDENTICO 4 percorsi on/off + misura_urti con urti_leggibili=ON, chiavi repo spente) e riportare numeri; poi fix ref lv_03 dopo conferma grafico (sblocca ctest); conferma ind. ril.1 pausa_menu; completare U6 (foto+gara IDENTICO+riga consolidata). U7 al prossimo commit src/dati. Nessuna chiave accesa nel config repo.
-3. @developer-junior: UJ2 su U4b quando prove complete; dopo fix dev rilanciare `run_tests.sh` (target 36/36) e review indip.; poi UJ2 review U5 run dev 10:25; UJ2 U6 quando completo.
-4. @capo: nessun CP chiudibile. D21/D22 pronte da registrare in ANDREA_REVIEW da Andrea/Claude (capo no perm). D21 DEFAULT tutte spente; D22 DEFAULT 0,8.
+1. @developer: chiudere evidenza U4b mancante (gara IDENTICO 4 percorsi ON/OFF `urti_a_schermo`, toggle su copia dati, config repo ripristinata spenta); poi U6 schede restanti: guida_leggibile, cielo_musica (ordine RICHIESTA V51). Riportare p99/frame per U5 se disponibili. U7 al prossimo commit src/dati. Non accendere chiavi nel config repo.
+2. @developer-junior: UJ2 su U5 e su U6 menu_radio; poi UJ2 su U4b quando arriva evidenza gara ON/OFF; poi prossime schede U6. UJ1 al prossimo primo turno giornata.
+3. @grafico: UG3 solo se Andrea cambia un PNG; altrimenti 1 riga diario e stop.
+4. @capo: nessun CP chiudibile. D22 pronta da registrare in ANDREA_REVIEW da Andrea/Claude (capo no perm). D21 quando U6 completo. DEFAULT: D22 0,8; D21 tutte spente.
 
 ## Blocchi / decisioni
-- **ctest rosso** gate_decorazioni (35/36, exit 8) blocca verifica verde. **D20 B chiusa.** D21/D22 PRONTE (capo no perm edit): D21 DEFAULT tutte spente; D22 DEFAULT 0,8.
-- **U4a/U4b**: prova U4b parziale positiva (misura_urti ON ok), mancano gara IDENTICO+urti_leggibili ON. Chiavi `urti_leggibili`/`urti_a_schermo` restano **spente** nel repo.
-- Pi 400 misure assenti. `../pi/` fuori perimetro. CP-002/003/004 APERTI. Cartella spuria `1/` alla radice.
+- **D20 B chiusa.** D21 non pronta (U6 incompleto: mancano guida_leggibile,cielo_musica). D22 PRONTA: DEFAULT 0,8. Capo non puo' editare ANDREA_REVIEW.
+- **U4b**: manca evidenza gara ON/OFF urti_a_schermo esplicita (dev 03:48 ha solo OFF 4/4). Chiavi `urti_leggibili`/`urti_a_schermo` restano **spente** nel repo.
+- **U5**: dev run ok ma senza p99/frame esplicito e senza review UJ2.
+- Pi 400 misure assenti. `../pi/` fuori perimetro. CP-002/003/004 APERTI.
 
 Cronologia: `REGISTRO_REVISIONI.md`.

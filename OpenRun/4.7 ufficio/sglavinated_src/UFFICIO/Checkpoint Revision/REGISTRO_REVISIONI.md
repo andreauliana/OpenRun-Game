@@ -217,3 +217,11 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-27 | — | T1@capo: dev10:17 U7 no reg(spike OS); jr10:22 UJ1 35/36 FAIL gate_decorazioni lv_03 HEAD afe26dae; gf09:58 UG3 2 sglraw e0. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-27 | — | T1@capo: dev10:48 U6 parz(fondi_guado/lastricato ON 2s p99<=1.72 e0,no foto/gara); jr/gf inv; ctest35/36 resta. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-27 | — | T2@capo: dev11:07 U4b misura_urti ON 0contatto err1px curva (OFF baseline), mancano garaID+urti_leggibili ON; gf11:05 UG3 0PNG e0. CHK11:23 auto no peer. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-27 | — | T3@capo: dev11:34 U4a gara ON/OFF IDENTICO 4/4 e0 (review UJ2 manca); gf11:32 UG3 0PNG. CHK13:29 no peer. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-27 | — | T1sera@capo: jr UJ1 36/36 PASS+UJ2 urti p99 ok; dev U6 pausa_menu p99 ok; gf20:51 0PNG. ctest sbloccato. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-27 | — | T1sera2@capo: dev U6 car_rivali+curva_pulita e0 garaID. jr UJ2 U4a/U4b POS, UJ2 U6 3chiavi POS, UJ3 core lv03-06 ID. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-27 | — | T1sera3@capo: dev U6 menu_radio misura+gara ID e0 (restano guida_leggibile,cielo_musica). jr UJ5 libretro Mac e0. gf UG3 0PNG. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-27 | — | T2@capo V51: dev22:01 U5 lv_03 rotatorie gara4/4 ID e0 misura_urti e0 no fix (p99 non riportato; serve UJ2). gf22:09 UG3 no-op. CHK22:12 auto. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-28 | — | T4@capo: dev22:27 U7 no reg;jr02:31 UJ1 36/36;gf02:42 UG3 0PNG. CHK auto02:26 no peer. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-28 | — | T5@capo: dev02:56 U7 no-op(HEAD inv.). jr/gf/gate invariati. No cambio stato. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-28 | — | T4(7/12)@capo: dev03:48 U4a/U4b misura_urti OFF/ON ok+gara OFF 4/4 ID e0; manca gara ON/OFF urti_a_schermo. jr03:26 no-op. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
