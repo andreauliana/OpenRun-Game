@@ -107,6 +107,15 @@ Tutto automatico, nessun campo nuovo obbligatorio in livello.json:
   dall'autostrada, arco di lampadine entrando e uscendo dalla citta' (mai nella
   zona del bivio ne' sul ponte).
 
+## Mappa dei percorsi in PDF (Andrea 27/12)
+
+Andrea annota a mano una mappa di ogni livello (tracciato, sponsor, decorazioni,
+zone dense e vuote) e la rimanda: dai segni si risale a segmento, lato e oggetto.
+Le posizioni arrivano dal gioco (`test/esporta_mappa.cpp`), non da livello.json,
+perche' il motore aggiunge e toglie oggetti al caricamento. Si rigenera e si
+rilegge con `strumenti_py/mappa_percorsi.py`: i comandi sono in cima al file.
+Il livello 3 e' il massimo di elementi: gli altri non devono superarlo.
+
 ## Note di conformita
 
 - Regola 16: i 3 livelli usano 3 stili diversi (synthwave/C-wave, sci-fi anni '50, psichedelico/cannabinoidi); tutte le varianti dell'albero di tappe vanno considerate, ciascuna con stile diverso (l'albero completo, default 5 tappe/bivi, e' definito nel blocco FED/D3; questi 3 sono i livelli di prova).

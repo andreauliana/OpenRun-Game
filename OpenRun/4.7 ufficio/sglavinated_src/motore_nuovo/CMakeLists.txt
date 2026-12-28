@@ -283,6 +283,15 @@ add_custom_target(misura_pi_esegui
 )
 
 # ---------------------------------------------------------------------------
+# Target: esporta_mappa — scrive in JSON dove il gioco mette davvero strada,
+# sponsor e decorazioni nelle 6 tappe della gara. Lo usa
+# strumenti_py/mappa_percorsi.py per il PDF da annotare. Nessun test ctest.
+# ---------------------------------------------------------------------------
+add_executable(esporta_mappa test/esporta_mappa.cpp src/runner/sponsor_loader.cpp)
+target_include_directories(esporta_mappa PRIVATE src)
+target_link_libraries(esporta_mappa PRIVATE sglavinated_core)
+
+# ---------------------------------------------------------------------------
 # Target: misura_urti — cosa si vede a schermo a ogni urto del giocatore
 # (Andrea 21/12: urti invisibili in curva). Solo misura: nessun test ctest.
 # ---------------------------------------------------------------------------
