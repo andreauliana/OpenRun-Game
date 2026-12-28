@@ -110,6 +110,7 @@ public:
     const std::vector<SpriteInstance>& cartelloni() const { return cartelloni_; }
     const std::vector<SpriteInstance>& oggettiPonte() const { return oggettiTerra_; }
     const std::vector<SpriteInstance>& oggettiViale() const { return lampioni_; }
+    const std::vector<SpriteInstance>& oggettiBivioViale() const { return verdeBivio_; }
     const std::vector<f32>& rotatorieZ() const { return isoleZ_; }
     // Tratto a doppia carreggiata del viale; 0 e 0 se il livello non ce l'ha.
     f32 vialeDaZ() const { return viale_.attivo ? vialePienoDa_ : 0.0f; }
@@ -799,6 +800,13 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     Sprite spriteViale_[VIALE_SPRITE];
     std::vector<f32> isoleZ_;               // z delle isole delle rotatorie (urti)
     bool isolaToccata_ = false;
+    // Verde e case lungo i due rami del bivio (Andrea 28/12: finale vuoto).
+    // worldX = posizione a scelta aperta; a scelta fatta ognuno segue il suo
+    // ramo (aggiungiVerdeBivio). Ordinati per worldZ; ramo 0 = fra i due rami.
+    std::vector<SpriteInstance> verdeBivio_;
+    std::vector<i8> verdeBivioRamo_;
+    void preparaVerdeBivio();
+    void aggiungiVerdeBivio();
     void leggiViale(const JsonValue* radice);
     void preparaViale(const std::string& livelloId); // dopo il paesaggio, prima di ordinaSpriteFissi
     bool toccaIsola() const;

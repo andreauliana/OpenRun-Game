@@ -33,6 +33,7 @@ public:
     // BIVIO_RETTILINEO_PRIMA segmenti prima dell'apertura e finisce
     // BIVIO_RETTILINEO_DOPO segmenti dopo il blocco della scelta; curve e
     // quote entrano ed escono in BIVIO_RACCORDO segmenti (~1 s a tutta velocita').
+    static constexpr i32 BIVIO_SEG_MIN = 600;     // sotto, l'apertura dei rami e' troppo brusca
     static constexpr i32 BIVIO_RETTILINEO_PRIMA = 200;
     static constexpr i32 BIVIO_RETTILINEO_DOPO = 0;
     static constexpr i32 BIVIO_RACCORDO = 120;
@@ -222,8 +223,12 @@ public:
         if (bivio_ != attivo) { bivio_ = attivo; calcolaDintorni(); }
     }
     bool bivioAttivo() const { return bivio_; }
-    f32 bivioInizioZ() const { return (f32)(totalLen_ - BIVIO_SEG * SEG_LEN); }
-    f32 bivioBloccoZ() const { return bivioInizioZ() + 0.6f * (f32)(BIVIO_SEG * SEG_LEN); }
+    // Lunghezza del bivio della tappa (livello.json "bivio_segmenti"; Andrea
+    // 28/12: finale di lv_03 troppo lungo). Senza campo BIVIO_SEG. Prima di build().
+    void impostaBivioSeg(i32 seg) { bivioSeg_ = seg < BIVIO_SEG_MIN ? BIVIO_SEG_MIN : (seg > BIVIO_SEG ? BIVIO_SEG : seg); }
+    i32 bivioSeg() const { return bivioSeg_; }
+    f32 bivioInizioZ() const { return (f32)(totalLen_ - bivioSeg_ * SEG_LEN); }
+    f32 bivioBloccoZ() const { return bivioInizioZ() + 0.6f * (f32)(bivioSeg_ * SEG_LEN); }
     // zAbs: distanza dall'inizio della tappa (anche oltre la fine). lato: 0 = scelta
     // aperta (rami a -D e +D), -1/+1 = ramo scelto, ricentrato a 0 (l'altro curva via).
     Carreggiate carreggiate(f32 zAbs, i32 lato) const;
@@ -294,6 +299,7 @@ private:
     f32 curX = 0.0f, curY = 0.0f, curZ = 0.0f; // cursore di costruzione
     u32 seed_ = 1;
     bool bivio_ = false;
+    i32 bivioSeg_ = BIVIO_SEG;
     f32 nasoZ_ = 0.0f;
     std::vector<f32> incrociZ_;
 };
