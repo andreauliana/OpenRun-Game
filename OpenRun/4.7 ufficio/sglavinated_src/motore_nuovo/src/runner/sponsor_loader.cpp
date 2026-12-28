@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Caricamento cartelloni sponsor per il runner SDL2.
-// Decodifica i PNG di GRAFICA/sponsor/ (originali, CC0-1.0, generati da
-// GRAFICA/sponsor/genera_sponsor.py) in sgl::Sprite indicizzati con
+// Decodifica i PNG di GRAFICA/sponsor/ (originali, CC0-1.0) in sgl::Sprite indicizzati con
 // palette RGBA di proprieta'. Il core C++ non decodifica immagini: resta privo
 // di SDL e di qualsiasi dipendenza da piattaforma.
 #include "sponsor_loader.h"
@@ -19,12 +18,11 @@ namespace sgl {
 
 namespace {
 
-// I 7 sponsor fittizi del catalogo e i 3 stili (neon, atomico, foglie): i nomi
+// I 7 sponsor fittizi del catalogo, un cartellone ciascuno: i nomi
 // corrispondono alle sottocartelle di GRAFICA/sponsor/ (v. CATALOGO_SPONSOR.json).
 const char* kSponsorId[7] = {
     "curve_pericolose", "brinis_udine", "piston_high", "canna_bis",
     "slow_down", "erba_medica", "green_box"};
-const char* kStile[3] = { "neon", "atomico", "foglie" };
 
 #ifdef SGL_HAVE_SDL2_IMAGE
 // Converte una superficie RGBA in Sprite indicizzato.
@@ -77,40 +75,38 @@ std::vector<std::pair<std::string, Sprite>> caricaSponsorSprite(const std::strin
     std::vector<std::pair<std::string, Sprite>> out;
     i32 daPng = 0, daRaw = 0;
     for (i32 si = 0; si < 7; ++si) {
-        for (i32 ti = 0; ti < 3; ++ti) {
-            const std::string chiave = std::string(kSponsorId[si]) + "/" + kStile[ti];
-            bool ok = false;
+        const std::string chiave = kSponsorId[si];
+        bool ok = false;
 #ifdef SGL_HAVE_SDL2_IMAGE
-            const std::string path = radice + "/" + kSponsorId[si] + "/cartellone_" + kStile[ti] + ".png";
-            if (SDL_Surface* surf = IMG_Load(path.c_str())) {
-                SDL_Surface* conv = SDL_ConvertSurfaceFormat(surf, SDL_PIXELFORMAT_RGBA32, 0);
-                SDL_FreeSurface(surf);
-                if (conv) {
-                    out.push_back({chiave, convertiSprite(conv)});
-                    SDL_FreeSurface(conv);
-                    ok = true;
-                    ++daPng;
-                }
+        const std::string path = radice + "/" + kSponsorId[si] + "/cartellone.png";
+        if (SDL_Surface* surf = IMG_Load(path.c_str())) {
+            SDL_Surface* conv = SDL_ConvertSurfaceFormat(surf, SDL_PIXELFORMAT_RGBA32, 0);
+            SDL_FreeSurface(surf);
+            if (conv) {
+                out.push_back({chiave, convertiSprite(conv)});
+                SDL_FreeSurface(conv);
+                ok = true;
+                ++daPng;
             }
+        }
 #else
-            (void)radice;
+        (void)radice;
 #endif
-            if (!ok) {
-                // Ripiego senza SDL2_image: stessi cartelloni gia' convertiti in raw
-                // (dati/sprite_raw/sponsor/, stesso formato usato da prova_gate).
-                const std::string raw = std::string("motore_nuovo/dati/sprite_raw/sponsor/") +
-                                        kSponsorId[si] + "_" + kStile[ti] + ".sglraw";
-                Sprite s = caricaSpriteRaw(raw);
-                if (s.width > 0) {
-                    out.push_back({chiave, std::move(s)});
-                    ++daRaw;
-                } else {
-                    std::printf("sponsor_loader: cartellone mancante %s\n", chiave.c_str());
-                }
+        if (!ok) {
+            // Ripiego senza SDL2_image: stessi cartelloni gia' convertiti in raw
+            // (dati/sprite_raw/sponsor/, stesso formato usato da prova_gate).
+            const std::string raw = std::string("motore_nuovo/dati/sprite_raw/sponsor/") +
+                                    kSponsorId[si] + ".sglraw";
+            Sprite s = caricaSpriteRaw(raw);
+            if (s.width > 0) {
+                out.push_back({chiave, std::move(s)});
+                ++daRaw;
+            } else {
+                std::printf("sponsor_loader: cartellone mancante %s\n", chiave.c_str());
             }
         }
     }
-    std::printf("sponsor_loader: %zu/21 cartelloni caricati (%d da PNG, %d da raw)\n",
+    std::printf("sponsor_loader: %zu/7 cartelloni caricati (%d da PNG, %d da raw)\n",
                 out.size(), daPng, daRaw);
     return out;
 }

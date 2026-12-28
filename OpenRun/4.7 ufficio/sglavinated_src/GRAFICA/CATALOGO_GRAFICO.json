@@ -20,233 +20,84 @@
    },
    "elementi": [
       {
-         "id": "sponsor.brinis_udine.neon",
+         "id": "sponsor.brinis_udine",
          "tipo": "cartellone",
          "stato": "approvato",
-         "file": "GRAFICA/sponsor/brinis_udine/cartellone_neon.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/brinis_udine_neon.sglraw",
+         "file": "GRAFICA/sponsor/brinis_udine/cartellone.png",
+         "raw": "motore_nuovo/dati/sprite_raw/sponsor/brinis_udine.sglraw",
          "livelli": [
-            "lv_01_neon"
+            "lv_02_atomico",
+            "lv_03_foglie"
          ],
          "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
       },
       {
-         "id": "sponsor.brinis_udine.atomico",
+         "id": "sponsor.canna_bis",
          "tipo": "cartellone",
          "stato": "approvato",
-         "file": "GRAFICA/sponsor/brinis_udine/cartellone_atomico.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/brinis_udine_atomico.sglraw",
+         "file": "GRAFICA/sponsor/canna_bis/cartellone.png",
+         "raw": "motore_nuovo/dati/sprite_raw/sponsor/canna_bis.sglraw",
          "livelli": [
-            "lv_02_atomico"
+            "lv_01_neon",
+            "lv_04_cromo"
          ],
          "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
       },
       {
-         "id": "sponsor.brinis_udine.foglie",
+         "id": "sponsor.curve_pericolose",
          "tipo": "cartellone",
          "stato": "approvato",
-         "file": "GRAFICA/sponsor/brinis_udine/cartellone_foglie.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/brinis_udine_foglie.sglraw",
+         "file": "GRAFICA/sponsor/curve_pericolose/cartellone.png",
+         "raw": "motore_nuovo/dati/sprite_raw/sponsor/curve_pericolose.sglraw",
+         "livelli": [
+            "lv_02_atomico",
+            "lv_06_desktop"
+         ],
+         "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
+      },
+      {
+         "id": "sponsor.erba_medica",
+         "tipo": "cartellone",
+         "stato": "approvato",
+         "file": "GRAFICA/sponsor/erba_medica/cartellone.png",
+         "raw": "motore_nuovo/dati/sprite_raw/sponsor/erba_medica.sglraw",
          "livelli": [
             "lv_03_foglie"
          ],
          "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
       },
       {
-         "id": "sponsor.canna_bis.neon",
+         "id": "sponsor.green_box",
          "tipo": "cartellone",
          "stato": "approvato",
-         "file": "GRAFICA/sponsor/canna_bis/cartellone_neon.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/canna_bis_neon.sglraw",
+         "file": "GRAFICA/sponsor/green_box/cartellone.png",
+         "raw": "motore_nuovo/dati/sprite_raw/sponsor/green_box.sglraw",
+         "livelli": [
+            "lv_05_spray",
+            "lv_06_desktop"
+         ],
+         "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
+      },
+      {
+         "id": "sponsor.piston_high",
+         "tipo": "cartellone",
+         "stato": "approvato",
+         "file": "GRAFICA/sponsor/piston_high/cartellone.png",
+         "raw": "motore_nuovo/dati/sprite_raw/sponsor/piston_high.sglraw",
          "livelli": [
             "lv_01_neon"
          ],
          "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
       },
       {
-         "id": "sponsor.canna_bis.atomico",
+         "id": "sponsor.slow_down",
          "tipo": "cartellone",
          "stato": "approvato",
-         "file": "GRAFICA/sponsor/canna_bis/cartellone_atomico.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/canna_bis_atomico.sglraw",
+         "file": "GRAFICA/sponsor/slow_down/cartellone.png",
+         "raw": "motore_nuovo/dati/sprite_raw/sponsor/slow_down.sglraw",
          "livelli": [
-            "lv_02_atomico"
-         ],
-         "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
-      },
-      {
-         "id": "sponsor.canna_bis.foglie",
-         "tipo": "cartellone",
-         "stato": "approvato",
-         "file": "GRAFICA/sponsor/canna_bis/cartellone_foglie.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/canna_bis_foglie.sglraw",
-         "livelli": [
-            "lv_03_foglie"
-         ],
-         "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
-      },
-      {
-         "id": "sponsor.curve_pericolose.neon",
-         "tipo": "cartellone",
-         "stato": "approvato",
-         "file": "GRAFICA/sponsor/curve_pericolose/cartellone_neon.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/curve_pericolose_neon.sglraw",
-         "livelli": [
-            "lv_01_neon"
-         ],
-         "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
-      },
-      {
-         "id": "sponsor.curve_pericolose.atomico",
-         "tipo": "cartellone",
-         "stato": "approvato",
-         "file": "GRAFICA/sponsor/curve_pericolose/cartellone_atomico.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/curve_pericolose_atomico.sglraw",
-         "livelli": [
-            "lv_02_atomico"
-         ],
-         "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
-      },
-      {
-         "id": "sponsor.curve_pericolose.foglie",
-         "tipo": "cartellone",
-         "stato": "approvato",
-         "file": "GRAFICA/sponsor/curve_pericolose/cartellone_foglie.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/curve_pericolose_foglie.sglraw",
-         "livelli": [
-            "lv_03_foglie"
-         ],
-         "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
-      },
-      {
-         "id": "sponsor.erba_medica.neon",
-         "tipo": "cartellone",
-         "stato": "approvato",
-         "file": "GRAFICA/sponsor/erba_medica/cartellone_neon.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/erba_medica_neon.sglraw",
-         "livelli": [
-            "lv_01_neon"
-         ],
-         "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
-      },
-      {
-         "id": "sponsor.erba_medica.atomico",
-         "tipo": "cartellone",
-         "stato": "approvato",
-         "file": "GRAFICA/sponsor/erba_medica/cartellone_atomico.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/erba_medica_atomico.sglraw",
-         "livelli": [
-            "lv_02_atomico"
-         ],
-         "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
-      },
-      {
-         "id": "sponsor.erba_medica.foglie",
-         "tipo": "cartellone",
-         "stato": "approvato",
-         "file": "GRAFICA/sponsor/erba_medica/cartellone_foglie.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/erba_medica_foglie.sglraw",
-         "livelli": [
-            "lv_03_foglie"
-         ],
-         "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
-      },
-      {
-         "id": "sponsor.green_box.neon",
-         "tipo": "cartellone",
-         "stato": "approvato",
-         "file": "GRAFICA/sponsor/green_box/cartellone_neon.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/green_box_neon.sglraw",
-         "livelli": [
-            "lv_01_neon"
-         ],
-         "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
-      },
-      {
-         "id": "sponsor.green_box.atomico",
-         "tipo": "cartellone",
-         "stato": "approvato",
-         "file": "GRAFICA/sponsor/green_box/cartellone_atomico.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/green_box_atomico.sglraw",
-         "livelli": [
-            "lv_02_atomico"
-         ],
-         "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
-      },
-      {
-         "id": "sponsor.green_box.foglie",
-         "tipo": "cartellone",
-         "stato": "approvato",
-         "file": "GRAFICA/sponsor/green_box/cartellone_foglie.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/green_box_foglie.sglraw",
-         "livelli": [
-            "lv_03_foglie"
-         ],
-         "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
-      },
-      {
-         "id": "sponsor.piston_high.neon",
-         "tipo": "cartellone",
-         "stato": "approvato",
-         "file": "GRAFICA/sponsor/piston_high/cartellone_neon.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/piston_high_neon.sglraw",
-         "livelli": [
-            "lv_01_neon"
-         ],
-         "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
-      },
-      {
-         "id": "sponsor.piston_high.atomico",
-         "tipo": "cartellone",
-         "stato": "approvato",
-         "file": "GRAFICA/sponsor/piston_high/cartellone_atomico.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/piston_high_atomico.sglraw",
-         "livelli": [
-            "lv_02_atomico"
-         ],
-         "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
-      },
-      {
-         "id": "sponsor.piston_high.foglie",
-         "tipo": "cartellone",
-         "stato": "approvato",
-         "file": "GRAFICA/sponsor/piston_high/cartellone_foglie.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/piston_high_foglie.sglraw",
-         "livelli": [
-            "lv_03_foglie"
-         ],
-         "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
-      },
-      {
-         "id": "sponsor.slow_down.neon",
-         "tipo": "cartellone",
-         "stato": "approvato",
-         "file": "GRAFICA/sponsor/slow_down/cartellone_neon.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/slow_down_neon.sglraw",
-         "livelli": [
-            "lv_01_neon"
-         ],
-         "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
-      },
-      {
-         "id": "sponsor.slow_down.atomico",
-         "tipo": "cartellone",
-         "stato": "approvato",
-         "file": "GRAFICA/sponsor/slow_down/cartellone_atomico.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/slow_down_atomico.sglraw",
-         "livelli": [
-            "lv_02_atomico"
-         ],
-         "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
-      },
-      {
-         "id": "sponsor.slow_down.foglie",
-         "tipo": "cartellone",
-         "stato": "approvato",
-         "file": "GRAFICA/sponsor/slow_down/cartellone_foglie.png",
-         "raw": "motore_nuovo/dati/sprite_raw/sponsor/slow_down_foglie.sglraw",
-         "livelli": [
-            "lv_03_foglie"
+            "lv_04_cromo",
+            "lv_05_spray"
          ],
          "nota": "D2/D2b; originale ripristinato 09/11, lo ridisegna solo Andrea"
       },

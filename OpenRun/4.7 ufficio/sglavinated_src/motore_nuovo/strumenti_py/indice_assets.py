@@ -29,7 +29,7 @@ SCELTE = [
 SERVE = [
     ("auto giocatore", "sprite/auto_gt/", "", 3),
     ("traffico / altri veicoli", "sprite/traffico/", "", 1),
-    ("cartelloni sponsor (7 sponsor x 3 stili)", "sponsor/", "cartellone_", 21),
+    ("cartelloni sponsor (uno per sponsor)", "sponsor/", "cartellone.png", 7),
     ("skyline per livello", "scenari/", "skyline.png", 3),
     ("oggetti bordo strada", "scenari/", "oggetti/obj_", 10),
     ("HUD", "ui/hud/", "", 1),

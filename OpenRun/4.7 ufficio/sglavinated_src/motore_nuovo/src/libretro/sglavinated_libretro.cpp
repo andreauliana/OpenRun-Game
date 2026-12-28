@@ -165,7 +165,7 @@ bool avviaGioco(const char* percorsoContenuto) {
     }
     g_game->setTrafficoSprites(std::move(trafficoSprites));
     // Auto del giocatore: le pose di Andrea le carica Game::init (sprite_raw/giocatore/pose/).
-    // Cartelloni sponsor: raw .sglraw (chiave "sponsor_id/stile"), come fallback del
+    // Cartelloni sponsor: raw .sglraw (chiave "sponsor_id" = nome del file), come fallback del
     // runner; decodifica PNG non disponibile nel core.
     {
         std::vector<std::pair<std::string, sgl::Sprite>> sponsorSprites;
@@ -175,13 +175,8 @@ bool avviaGioco(const char* percorsoContenuto) {
             if (sec || !e.is_regular_file()) continue;
             const auto& p = e.path();
             if (p.extension() != ".sglraw") continue;
-            const std::string stem = p.stem().string();
-            const auto pos = stem.rfind('_');
-            if (pos == std::string::npos) continue;
-            const std::string id = stem.substr(0, pos);
-            const std::string stile = stem.substr(pos + 1);
             sgl::Sprite s = sgl::caricaSpriteRaw(p.string());
-            if (s.width > 0) sponsorSprites.emplace_back(id + "/" + stile, std::move(s));
+            if (s.width > 0) sponsorSprites.emplace_back(p.stem().string(), std::move(s));
         }
         if (!sponsorSprites.empty()) g_game->setSponsorSprites(std::move(sponsorSprites));
     }

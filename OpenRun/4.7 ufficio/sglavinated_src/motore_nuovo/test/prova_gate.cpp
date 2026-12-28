@@ -139,13 +139,12 @@ bool spriteVisibile(const Sprite& s) {
     return false;
 }
 
-// Tabelle dei cartelloni: stessi 7 sponsor e 3 stili di runner/sponsor_loader.cpp.
+// Tabelle dei cartelloni: stessi 7 sponsor di runner/sponsor_loader.cpp.
 // A livello di file perche' servono sia al caricamento sia al controllo della
 // scansione usata dal core libretro (verificaSponsorCore).
 const char* kSponsorId[7] = {
     "curve_pericolose", "brinis_udine", "piston_high", "canna_bis",
     "slow_down", "erba_medica", "green_box"};
-const char* kStile[3] = { "neon", "atomico", "foglie" };
 
 // Cartelloni sponsor veri (raw SGLR generati da strumenti_py/png_a_raw.py): stesso
 // ordine e stessi sponsor_id del runner (runner/sponsor_loader.cpp), cosi' il gate
@@ -153,39 +152,35 @@ const char* kStile[3] = { "neon", "atomico", "foglie" };
 void caricaSponsor(Game& game) {
     std::vector<std::pair<std::string, Sprite>> sprites;
     for (const char* id : kSponsorId) {
-        for (const char* stile : kStile) {
-            Sprite s = caricaSpriteRaw(std::string("motore_nuovo/dati/sprite_raw/sponsor/") + id + "_" + stile + ".sglraw");
-            if (s.width > 0) {
-                if (!spriteVisibile(s))
-                    std::printf("prova_gate: cartellone sponsor %s/%s tutto trasparente\n", id, stile);
-                sprites.push_back({std::string(id) + "/" + stile, std::move(s)});
-            }
-            else std::printf("prova_gate: cartellone sponsor %s/%s non trovato\n", id, stile);
+        Sprite s = caricaSpriteRaw(std::string("motore_nuovo/dati/sprite_raw/sponsor/") + id + ".sglraw");
+        if (s.width > 0) {
+            if (!spriteVisibile(s))
+                std::printf("prova_gate: cartellone sponsor %s tutto trasparente\n", id);
+            sprites.push_back({std::string(id), std::move(s)});
         }
+        else std::printf("prova_gate: cartellone sponsor %s non trovato\n", id);
     }
     // Conteggio esplicito: un raw mancante non deve passare in silenzio (stesso
     // rilievo fatto al caricamento sponsor del core libretro, VJ5 11/11).
-    std::printf("prova_gate: cartelloni sponsor %zu/%d caricati\n", sprites.size(), 21);
+    std::printf("prova_gate: cartelloni sponsor %zu/%d caricati\n", sprites.size(), 7);
     game.setSponsorSprites(std::move(sprites));
 }
 
 // VJ5 (11/11, passo infinito, file nuovo): il core libretro (`avviaGioco` in
 // src/libretro/sglavinated_libretro.cpp) carica i cartelloni scansionando la
-// cartella raw e ricavando la chiave "id/stile" dallo stem del file (rfind('_')),
-// mentre il runner (runner/sponsor_loader.cpp) usa le 7x3 combinazioni fisse.
+// cartella raw (chiave = nome del file senza estensione), mentre il runner
+// (runner/sponsor_loader.cpp) usa i 7 id fissi.
 // Qui si replica la scansione del core e si verifica che:
 //  1. ogni .sglraw decodifichi e abbia pixel non trasparenti;
-//  2. le chiavi ricavate siano esattamente le 21 attese (una mancante = cartellone
+//  2. le chiavi ricavate siano esattamente le 7 attese (una mancante = cartellone
 //     assente nel core senza avviso: il core non logga i mancanti);
-//  3. ogni livello abbia stile_cartellone fra i 3 stili con i raw, cosi' la ricerca
-//     "id/stile" ha sempre successo e l'ordine di scansione del filesystem non
-//     decide il ripiego "qualsiasi stile" (diverso fra runner e core).
+//  3. ogni livello elenchi i suoi sponsor (tema_grafico.sponsor), tutti fra i 7, e
+//     i cartelloni_sponsor del livello usino solo quelli.
 bool verificaSponsorCore() {
     namespace fs = std::filesystem;
     const std::string dir = "motore_nuovo/dati/sprite_raw/sponsor";
     std::vector<std::string> attese;
-    for (const char* id : kSponsorId)
-        for (const char* stile : kStile) attese.push_back(std::string(id) + "/" + stile);
+    for (const char* id : kSponsorId) attese.push_back(id);
 
     std::error_code sec;
     if (!fs::is_directory(dir, sec)) {
@@ -203,15 +198,7 @@ bool verificaSponsorCore() {
         const fs::path p = e.path();
         if (p.extension() != ".sglraw") continue;
         ++file;
-        const std::string stem = p.stem().string();
-        const size_t pos = stem.rfind('_');
-        if (pos == std::string::npos) {
-            std::printf("FALLITO: %s senza '_': il core non ne ricava la chiave\n",
-                        p.filename().string().c_str());
-            ok = false;
-            continue;
-        }
-        const std::string chiave = stem.substr(0, pos) + "/" + stem.substr(pos + 1);
+        const std::string chiave = p.stem().string();
         if (std::find(attese.begin(), attese.end(), chiave) == attese.end())
             std::printf("ATTENZIONE: %s ricava la chiave %s, non usata dal gioco\n",
                         p.filename().string().c_str(), chiave.c_str());
@@ -237,13 +224,6 @@ bool verificaSponsorCore() {
         std::printf("FALLITO: chiavi ricavate %zu, attese %zu\n", chiavi.size(), attese.size());
         ok = false;
     }
-    // Ordine della cartella: il core lo eredita dal filesystem (non specificato).
-    // Se non coincide con l'ordine fisso del runner, il ripiego "qualsiasi stile"
-    // sceglie un cartellone diverso fra runner e core: rilievo, non errore finche'
-    // ogni livello dichiara uno stile fra i 3 con i raw.
-    std::printf("sponsor core: ordine cartella %s all'ordine del runner\n",
-                chiavi == attese ? "uguale" : "DIVERSO");
-
     static const char* kLivelli[6] = { "lv_01_neon", "lv_02_atomico", "lv_03_foglie",
                                        "lv_04_cromo", "lv_05_spray", "lv_06_desktop" };
     for (const char* lv : kLivelli) {
@@ -251,38 +231,44 @@ bool verificaSponsorCore() {
         std::stringstream ss;
         ss << f.rdbuf();
         JsonReader r(ss.str());
-        std::string stile;
         if (!r.parse() || !jsonIsObject(r.valore())) {
-            std::printf("FALLITO: %s illeggibile per il controllo stile cartellone\n", lv);
+            std::printf("FALLITO: %s illeggibile per il controllo sponsor\n", lv);
             ok = false;
             continue;
         }
-        JsonValue tg;
-        if (jsonGet(jsonAsObject(r.valore()), "tema_grafico", tg) && jsonIsObject(tg)) {
-            JsonValue sv;
-            if (jsonGet(jsonAsObject(tg), "stile_cartellone", sv) && jsonIsString(sv))
-                stile = jsonAsString(sv);
-        }
-        bool disponibile = false;
-        for (const char* s : kStile)
-            if (stile == s) disponibile = true;
-        std::printf("sponsor core: %s stile_cartellone=%s %s\n", lv,
-                    stile.empty() ? "(assente)" : stile.c_str(),
-                    disponibile ? "ok" : "FUORI DAI 3 STILI (ripiego)");
-        if (!disponibile) ok = false;
+        std::vector<std::string> delLivello;
+        JsonValue tg, sv, cs;
+        if (jsonGet(jsonAsObject(r.valore()), "tema_grafico", tg) && jsonIsObject(tg) &&
+            jsonGet(jsonAsObject(tg), "sponsor", sv) && jsonIsArray(sv))
+            for (const JsonValue& v : jsonAsArray(sv))
+                if (jsonIsString(v)) delLivello.push_back(jsonAsString(v));
+        bool okLivello = !delLivello.empty();
+        for (const std::string& id : delLivello)
+            if (std::find(attese.begin(), attese.end(), id) == attese.end()) okLivello = false;
+        i32 estranei = 0;
+        if (jsonGet(jsonAsObject(r.valore()), "cartelloni_sponsor", cs) && jsonIsArray(cs))
+            for (const JsonValue& v : jsonAsArray(cs)) {
+                JsonValue id;
+                if (!jsonIsObject(v) || !jsonGet(jsonAsObject(v), "sponsor_id", id) || !jsonIsString(id)) continue;
+                if (std::find(delLivello.begin(), delLivello.end(), jsonAsString(id)) == delLivello.end()) ++estranei;
+            }
+        if (estranei > 0) okLivello = false;
+        std::printf("sponsor core: %s %zu sponsor, %d cartelloni fuori elenco | %s\n", lv,
+                    delLivello.size(), estranei, okLivello ? "ok" : "FALLITO");
+        ok = ok && okLivello;
     }
     return ok;
 }
 
 // VJ5 (16/11, passo infinito, file nuovo): il runner decodifica i PNG di
-// `GRAFICA/sponsor/` con le 7x3 combinazioni fisse della sua tabella
-// (`runner/sponsor_loader.cpp:24-27`) e, se un PNG manca o non decodifica,
-// ripiega in silenzio sul raw gia' convertito (`sponsor_loader.cpp:98-110`):
+// `GRAFICA/sponsor/` con i 7 id fissi della sua tabella
+// (`runner/sponsor_loader.cpp`, kSponsorId) e, se un PNG manca o non decodifica,
+// ripiega in silenzio sul raw gia' convertito:
 // un PNG nuovo di Andrea non riconvertito resta invisibile senza avviso.
 // Qui la tabella si legge DAL sorgente del runner (non da una copia nel test),
 // cosi' tabella, PNG sulla radice e dati non possono divergere in silenzio:
-//  1. gli id/stili del runner sono 7x3 e identici alla tabella del gate;
-//  2. ogni combinazione ha il suo PNG nella radice dichiarata dal loader;
+//  1. gli id del runner sono 7 e identici alla tabella del gate;
+//  2. ogni sponsor ha il suo PNG nella radice dichiarata dal loader;
 //  3. ogni PNG e' un file non vuoto (una troncatura = IMG_Load fallito).
 bool verificaSponsorPng() {
     namespace fs = std::filesystem;
@@ -319,26 +305,21 @@ bool verificaSponsorPng() {
         std::printf("FALLITO: sorgenti del runner sponsor non leggibili\n");
         return false;
     }
-    std::vector<std::string> ids, stili;
-    if (!stringheDi(cpp, "kSponsorId[7]", ids) || !stringheDi(cpp, "kStile[3]", stili)) {
-        std::printf("FALLITO: tabelle kSponsorId/kStile non riconosciute in sponsor_loader.cpp\n");
+    std::vector<std::string> ids;
+    if (!stringheDi(cpp, "kSponsorId[7]", ids)) {
+        std::printf("FALLITO: tabella kSponsorId non riconosciuta in sponsor_loader.cpp\n");
         return false;
     }
     bool ok = true;
-    std::printf("sponsor png: runner %zu sponsor x %zu stili\n", ids.size(), stili.size());
-    if (ids.size() != 7 || stili.size() != 3) {
-        std::printf("FALLITO: tabelle runner %zu x %zu (attese 7 x 3)\n", ids.size(), stili.size());
+    std::printf("sponsor png: runner %zu sponsor\n", ids.size());
+    if (ids.size() != 7) {
+        std::printf("FALLITO: tabella runner %zu (attesi 7)\n", ids.size());
         ok = false;
     }
     // Tabella del runner = tabella del gate (una copia stantia nel test non passa).
     for (const char* id : kSponsorId)
         if (std::find(ids.begin(), ids.end(), std::string(id)) == ids.end()) {
             std::printf("FALLITO: runner senza lo sponsor %s che il gate disegna\n", id);
-            ok = false;
-        }
-    for (const char* stile : kStile)
-        if (std::find(stili.begin(), stili.end(), std::string(stile)) == stili.end()) {
-            std::printf("FALLITO: runner senza lo stile %s che il gate disegna\n", stile);
             ok = false;
         }
     // Radice dichiarata dal loader (default del prototipo): si segue il sorgente,
@@ -356,29 +337,19 @@ bool verificaSponsorPng() {
     }
     i32 trovati = 0;
     for (const std::string& id : ids) {
-        for (const std::string& stile : stili) {
-            const std::string png = radice + "/" + id + "/cartellone_" + stile + ".png";
-            std::error_code se;
-            const bool regolare = fs::is_regular_file(png, se) && !se;
-            const std::uintmax_t byte = regolare ? fs::file_size(png, se) : 0;
-            if (!regolare || se || byte == 0) {
-                std::printf("FALLITO: PNG mancante o vuoto %s (il runner userebbe il raw)\n",
-                            png.c_str());
-                ok = false;
-                continue;
-            }
-            ++trovati;
+        const std::string png = radice + "/" + id + "/cartellone.png";
+        std::error_code se;
+        const bool regolare = fs::is_regular_file(png, se) && !se;
+        const std::uintmax_t byte = regolare ? fs::file_size(png, se) : 0;
+        if (!regolare || se || byte == 0) {
+            std::printf("FALLITO: PNG mancante o vuoto %s (il runner userebbe il raw)\n", png.c_str());
+            ok = false;
+            continue;
         }
+        ++trovati;
     }
-    const i32 attesi = (i32)(ids.size() * stili.size());
-    std::printf("sponsor png: %d/%d PNG in %s\n", trovati, attesi, radice.c_str());
-    if (trovati != attesi) ok = false;
-    // Rilievo: l'intestazione promette "vettore vuoto" senza SDL2_image, il codice
-    // ripiega sui raw (comportamento voluto: qui si controlla che il commento lo dica).
-    if (hdr.find("vettore vuoto") != std::string::npos &&
-        cpp.find("caricaSpriteRaw") != std::string::npos)
-        std::printf("sponsor png: rilievo, sponsor_loader.h:16-17 dice \"vettore vuoto\" "
-                    "ma .cpp:98-110 ripiega sui raw\n");
+    std::printf("sponsor png: %d/%zu PNG in %s\n", trovati, ids.size(), radice.c_str());
+    if (trovati != (i32)ids.size()) ok = false;
     return ok;
 }
 

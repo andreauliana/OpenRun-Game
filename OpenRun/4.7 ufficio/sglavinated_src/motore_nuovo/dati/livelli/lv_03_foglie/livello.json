@@ -135,7 +135,7 @@
       "oggetto.lv_03_foglie.foglia_gigante",
       "oggetto.lv_03_foglie.fungo_psico"
     ],
-    "stile_cartellone": "foglie",
+    "sponsor": ["brinis_udine", "erba_medica"],
     "nota": "id di GRAFICA/CATALOGO_GRAFICO.json"
   },
   "paesaggio": {
@@ -169,12 +169,12 @@
     {
       "segmento": 6,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 64,
       "lato": "destro",
-      "sponsor_id": "canna_bis"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 188,
@@ -184,97 +184,97 @@
     {
       "segmento": 268,
       "lato": "sinistro",
-      "sponsor_id": "piston_high"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 325,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 453,
       "lato": "destro",
-      "sponsor_id": "green_box"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 529,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 616,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 673,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 714,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 791,
       "lato": "destro",
-      "sponsor_id": "canna_bis"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 874,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 906,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 954,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 1040,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 1116,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 1228,
       "lato": "sinistro",
-      "sponsor_id": "erba_medica"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 1269,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 1301,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 1387,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 1429,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 1470,
       "lato": "sinistro",
-      "sponsor_id": "green_box"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 1531,
@@ -284,7 +284,7 @@
     {
       "segmento": 1607,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 1671,
@@ -294,7 +294,7 @@
     {
       "segmento": 1751,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 1796,
@@ -304,7 +304,7 @@
     {
       "segmento": 1847,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 1929,
@@ -314,157 +314,157 @@
     {
       "segmento": 2016,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 2076,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 2165,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 2274,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 2373,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 2417,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 2510,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 2567,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 2641,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 2685,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 2743,
       "lato": "sinistro",
-      "sponsor_id": "brinis_udine"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 2848,
       "lato": "destro",
-      "sponsor_id": "canna_bis"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 2915,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 2972,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 3049,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 3087,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 3116,
       "lato": "sinistro",
-      "sponsor_id": "canna_bis"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 3208,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 3275,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 3349,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 3435,
       "lato": "sinistro",
-      "sponsor_id": "slow_down"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 3492,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 3562,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 3639,
       "lato": "destro",
-      "sponsor_id": "piston_high"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 3693,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 3738,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 3786,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 3827,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 3913,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 3974,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "brinis_udine"
     },
     {
       "segmento": 4079,
       "lato": "sinistro",
-      "sponsor_id": "green_box"
+      "sponsor_id": "erba_medica"
     },
     {
       "segmento": 4140,

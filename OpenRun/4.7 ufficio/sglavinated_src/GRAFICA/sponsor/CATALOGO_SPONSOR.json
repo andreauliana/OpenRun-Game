@@ -2,19 +2,14 @@
   "_meta": {
     "descrizione": "Catalogo unificato sponsor fittizi — Sglavinated Edition V3 (open)",
     "licenza": "CC0-1.0",
-    "autore": "genera_sponsor.py (Claude App)",
+    "autore": "Andrea Uliana (brinis_udine, canna_bis, green_box); bozze automatiche da ridisegnare: curve_pericolose, erba_medica, piston_high, slow_down",
     "riferimenti_sega": false,
     "originale": true,
-    "generatore": "GRAFICA/sponsor/genera_sponsor.py",
     "nota_andrea": "cartelloni sponsor: li ridisegna solo Andrea (09/11); gli agenti non li toccano, li convertono soltanto in raw se Andrea cambia un PNG",
     "sprite": "128x64 RGBA PNG",
-    "stili_disponibili": ["neon", "atomico", "foglie"],
     "regole_posizionamento": {
-      "densita_totale": "30-35% dei segmenti con almeno un cartellone visibile",
-      "curve_pericolose": "20% dei segmenti",
-      "brinis_udine": "10-15% dei segmenti",
-      "altri_sponsor": "distribuiti nei segmenti rimanenti a rotazione",
-      "nota": "ciascun livello usa lo stile corrispondente (lv_01 -> neon, lv_02 -> atomico, lv_03 -> foglie)"
+      "regola": "un solo cartellone per sponsor, uguale in tutti i livelli; ogni livello mostra solo gli sponsor elencati in livello.json (tema_grafico.sponsor)",
+      "densita_totale": "circa 1 segmento su 10"
     }
   },
   "sponsor": [
@@ -25,12 +20,11 @@
       "slogan": "appoggiati al peggio",
       "descrizione": "Sponsor fittizio di intimo, doppio senso guida+corpo. Pin-up stilizzate in posa su curve stradali.",
       "icona": "icon_curva",
-      "frequenza": "alta (20%)",
-      "file_per_stile": {
-        "neon": "curve_pericolose/cartellone_neon.png",
-        "atomico": "curve_pericolose/cartellone_atomico.png",
-        "foglie": "curve_pericolose/cartellone_foglie.png"
-      }
+      "file": "curve_pericolose/cartellone.png",
+      "livelli": [
+        "lv_02_atomico",
+        "lv_06_desktop"
+      ]
     },
     {
       "id": "brinis_udine",
@@ -43,12 +37,11 @@
       ],
       "descrizione": "Pubblicita locale, stile insegna di officina/negozio di provincia italiana.",
       "icona": "icon_motorino",
-      "frequenza": "media (10-15%)",
-      "file_per_stile": {
-        "neon": "brinis_udine/cartellone_neon.png",
-        "atomico": "brinis_udine/cartellone_atomico.png",
-        "foglie": "brinis_udine/cartellone_foglie.png"
-      }
+      "file": "brinis_udine/cartellone.png",
+      "livelli": [
+        "lv_02_atomico",
+        "lv_03_foglie"
+      ]
     },
     {
       "id": "piston_high",
@@ -57,12 +50,10 @@
       "slogan": "Erba del Pilota",
       "descrizione": "Pistone + high. Livrea da corsa, gioco di parole motoristico.",
       "icona": "icon_pistone",
-      "frequenza": "bassa (rotazione)",
-      "file_per_stile": {
-        "neon": "piston_high/cartellone_neon.png",
-        "atomico": "piston_high/cartellone_atomico.png",
-        "foglie": "piston_high/cartellone_foglie.png"
-      }
+      "file": "piston_high/cartellone.png",
+      "livelli": [
+        "lv_01_neon"
+      ]
     },
     {
       "id": "canna_bis",
@@ -71,12 +62,11 @@
       "slogan": "L'unico sponsor che ti fa andare forte... rimanendo piantato.",
       "descrizione": "Ironia: sponsor velocita con prodotto che rallenta. Gioco di parole cannabis/bis.",
       "icona": "icon_foglia",
-      "frequenza": "bassa (rotazione, prevalente in lv_03_foglie)",
-      "file_per_stile": {
-        "neon": "canna_bis/cartellone_neon.png",
-        "atomico": "canna_bis/cartellone_atomico.png",
-        "foglie": "canna_bis/cartellone_foglie.png"
-      }
+      "file": "canna_bis/cartellone.png",
+      "livelli": [
+        "lv_01_neon",
+        "lv_04_cromo"
+      ]
     },
     {
       "id": "slow_down",
@@ -85,12 +75,11 @@
       "slogan": "Pastiglie per freni molto rilassati",
       "descrizione": "Pastiglie freno ironiche. Doppio senso: rallentare / rilassarsi.",
       "icona": "icon_freno",
-      "frequenza": "bassa (rotazione)",
-      "file_per_stile": {
-        "neon": "slow_down/cartellone_neon.png",
-        "atomico": "slow_down/cartellone_atomico.png",
-        "foglie": "slow_down/cartellone_foglie.png"
-      }
+      "file": "slow_down/cartellone.png",
+      "livelli": [
+        "lv_04_cromo",
+        "lv_05_spray"
+      ]
     },
     {
       "id": "erba_medica",
@@ -99,12 +88,10 @@
       "slogan": "Ammortizzatori ad alta quota",
       "descrizione": "Ammortizzatori con doppio senso erba/altitudine. Nome pianta reale usato come brand fittizio.",
       "icona": "icon_molla",
-      "frequenza": "bassa (rotazione)",
-      "file_per_stile": {
-        "neon": "erba_medica/cartellone_neon.png",
-        "atomico": "erba_medica/cartellone_atomico.png",
-        "foglie": "erba_medica/cartellone_foglie.png"
-      }
+      "file": "erba_medica/cartellone.png",
+      "livelli": [
+        "lv_03_foglie"
+      ]
     },
     {
       "id": "green_box",
@@ -113,12 +100,11 @@
       "slogan": "Il Pit Stop della felicita",
       "descrizione": "Pit stop ironico, box verde. Gioco di parole box = garage pit stop.",
       "icona": "icon_box",
-      "frequenza": "bassa (rotazione)",
-      "file_per_stile": {
-        "neon": "green_box/cartellone_neon.png",
-        "atomico": "green_box/cartellone_atomico.png",
-        "foglie": "green_box/cartellone_foglie.png"
-      }
+      "file": "green_box/cartellone.png",
+      "livelli": [
+        "lv_05_spray",
+        "lv_06_desktop"
+      ]
     }
   ]
 }

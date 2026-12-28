@@ -58,6 +58,7 @@ Campi:
 | musica | oggetto | no | radio iniziale e brani (riferimento playlist.json) |
 | segmenti | array di oggetti | no | tracciato: lista `{curva, collina, lunghezza}` ripetuta in anello (vedi sotto) |
 | cartelloni_sponsor | array di oggetti | no | `{segmento, lato, sponsor_id}`; `segmento` = indice di segmento da 200 unità |
+| tema_grafico.sponsor | array di stringhe | no | sponsor ammessi nel livello (id di `GRAFICA/sponsor/`); i cartelloni usano solo questi. Se manca: tutti |
 
 **segmenti** (letti da `Game::init`, costruiti da `Road::build`):
 - `lunghezza`: numero di segmenti da 200 unità (es. 80 = 16000 unità, circa mezzo secondo a velocità massima). Lo stesso indice usato da `cartelloni_sponsor.segmento`.

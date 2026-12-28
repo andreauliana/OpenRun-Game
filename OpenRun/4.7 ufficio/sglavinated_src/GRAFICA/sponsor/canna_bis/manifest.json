@@ -3,13 +3,11 @@
   "nome_display": "CANNA-BIS",
   "slogan": "L'unico sponsor che ti fa andare forte... rimanendo piantato.",
   "descrizione": "Ironia: sponsor velocita con prodotto che rallenta",
-  "autore": "genera_sponsor.py",
+  "autore": "Andrea Uliana",
   "licenza": "CC0-1.0",
   "originale": true,
   "riferimenti_sega": false,
   "file": [
-    "cartellone_neon.png",
-    "cartellone_atomico.png",
-    "cartellone_foglie.png"
+    "cartellone.png"
   ]
 }

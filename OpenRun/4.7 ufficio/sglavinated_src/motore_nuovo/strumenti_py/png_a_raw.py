@@ -5,11 +5,11 @@
 # Usa solo la libreria standard di Python 3 (zlib). Da lanciare dalla radice
 # del progetto (sglavinated_src):
 #   python3 motore_nuovo/strumenti_py/png_a_raw.py
-# Legge:  GRAFICA/sponsor/<id>/cartellone_<stile>.png  (7 sponsor x 3 stili)
+# Legge:  GRAFICA/sponsor/<id>/cartellone.png  (7 sponsor)
 #         GRAFICA/sprite/rivali/auto_rivale_<colore>_retro.png (7 rivali, RIV punto b)
 #         GRAFICA/sprite/traffico/traffico_<nome>_retro.png (4 veicoli di traffico)
 #         GRAFICA/sprite/pubblico/pubblico_<gruppo>_<posa>.png (pubblico all'arrivo)
-# Scrive: motore_nuovo/dati/sprite_raw/sponsor/<id>_<stile>.sglraw
+# Scrive: motore_nuovo/dati/sprite_raw/sponsor/<id>.sglraw
 #         motore_nuovo/dati/sprite_raw/rivali/auto_rivale_<colore>_retro.sglraw
 #         motore_nuovo/dati/sprite_raw/traffico/traffico_<nome>_retro.sglraw
 #         motore_nuovo/dati/sprite_raw/pubblico/pubblico_<gruppo>_<posa>.sglraw
@@ -22,14 +22,14 @@ PROJECT = Path(__file__).resolve().parent.parent.parent
 ASSETS = PROJECT / "GRAFICA" / "sponsor"
 OUTDIR = PROJECT / "motore_nuovo" / "dati" / "sprite_raw" / "sponsor"
 
-SPONSOR_STILI = [
-    ("curve_pericolose", ["neon", "atomico", "foglie"]),
-    ("brinis_udine", ["neon", "atomico", "foglie"]),
-    ("piston_high", ["neon", "atomico", "foglie"]),
-    ("canna_bis", ["neon", "atomico", "foglie"]),
-    ("slow_down", ["neon", "atomico", "foglie"]),
-    ("erba_medica", ["neon", "atomico", "foglie"]),
-    ("green_box", ["neon", "atomico", "foglie"]),
+SPONSOR = [
+    "curve_pericolose",
+    "brinis_udine",
+    "piston_high",
+    "canna_bis",
+    "slow_down",
+    "erba_medica",
+    "green_box",
 ]
 
 MAGIC = b"SGLR"
@@ -116,21 +116,20 @@ def leggi_png(path):
 def main():
     OUTDIR.mkdir(parents=True, exist_ok=True)
     n = 0
-    for sponsor, stili in SPONSOR_STILI:
-        for stile in stili:
-            src = ASSETS / sponsor / f"cartellone_{stile}.png"
-            if not src.exists():
-                print(f"salta (manca): {src}")
-                continue
-            w, h, rgba = leggi_png(src)
-            dst = OUTDIR / f"{sponsor}_{stile}.sglraw"
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            with open(dst, "wb") as f:
-                f.write(MAGIC)
-                f.write(struct.pack("<II", w, h))
-                f.write(rgba)
-            print(f"scritto {dst} ({w}x{h})")
-            n += 1
+    for sponsor in SPONSOR:
+        src = ASSETS / sponsor / "cartellone.png"
+        if not src.exists():
+            print(f"salta (manca): {src}")
+            continue
+        w, h, rgba = leggi_png(src)
+        dst = OUTDIR / f"{sponsor}.sglraw"
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        with open(dst, "wb") as f:
+            f.write(MAGIC)
+            f.write(struct.pack("<II", w, h))
+            f.write(rgba)
+        print(f"scritto {dst} ({w}x{h})")
+        n += 1
 
     # Auto rivali (blocco RIV punto b): 7 modelli, uno per rivale (Andrea 29/10),
     # disegnati da UFFICIO/Dipartimento Grafico/TOOLS/disegna_rivali.py.

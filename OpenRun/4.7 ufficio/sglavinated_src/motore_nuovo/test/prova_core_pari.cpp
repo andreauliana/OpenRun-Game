@@ -194,13 +194,8 @@ void preparaDiretto(Game& game, const std::string& radice) {
         if (sec || !e.is_regular_file()) continue;
         const auto& p = e.path();
         if (p.extension() != ".sglraw") continue;
-        const std::string stem = p.stem().string();
-        const auto pos = stem.rfind('_');
-        if (pos == std::string::npos) continue;
-        const std::string id = stem.substr(0, pos);
-        const std::string stile = stem.substr(pos + 1);
         Sprite s = caricaSpriteRaw(p.string());
-        if (s.width > 0) sponsor.emplace_back(id + "/" + stile, std::move(s));
+        if (s.width > 0) sponsor.emplace_back(p.stem().string(), std::move(s));
     }
     if (!sponsor.empty()) game.setSponsorSprites(std::move(sponsor));
 

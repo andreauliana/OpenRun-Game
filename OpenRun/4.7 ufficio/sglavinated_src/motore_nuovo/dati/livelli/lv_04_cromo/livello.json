@@ -130,7 +130,7 @@
       "oggetto.lv_04_cromo.robot_servizio",
       "oggetto.lv_04_cromo.pilone_cromo"
     ],
-    "stile_cartellone": "neon",
+    "sponsor": ["canna_bis", "slow_down"],
     "nota": "id di GRAFICA/CATALOGO_GRAFICO.json; oggetti propri variante A (grafico): guard-rail cromati, lampioni a lama, robot di servizio, pilone cromo. Skyline skyline.futurista gia' presente (pronto, ok Andrea pendente). PNG e raw degli oggetti da disegnare/convertire (python3 non disponibile questo turno); stati catalogo da portare a pronto dopo ok Andrea."
   },
   "paesaggio": {
@@ -166,7 +166,7 @@
     {
       "segmento": 0,
       "lato": "sinistro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 140,
@@ -176,37 +176,37 @@
     {
       "segmento": 280,
       "lato": "destro",
-      "sponsor_id": "piston_high"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 420,
       "lato": "sinistro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     },
     {
       "segmento": 560,
       "lato": "destro",
-      "sponsor_id": "green_box"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 700,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     },
     {
       "segmento": 840,
       "lato": "sinistro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 980,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     },
     {
       "segmento": 1120,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 1260,
@@ -216,37 +216,37 @@
     {
       "segmento": 1400,
       "lato": "destro",
-      "sponsor_id": "piston_high"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 1540,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     },
     {
       "segmento": 1680,
       "lato": "sinistro",
-      "sponsor_id": "green_box"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 1820,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     },
     {
       "segmento": 1960,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 2100,
       "lato": "sinistro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     },
     {
       "segmento": 2240,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 2380,
@@ -256,37 +256,37 @@
     {
       "segmento": 2520,
       "lato": "sinistro",
-      "sponsor_id": "piston_high"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 2660,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     },
     {
       "segmento": 2800,
       "lato": "destro",
-      "sponsor_id": "green_box"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 2940,
       "lato": "sinistro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     },
     {
       "segmento": 3080,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 3220,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     },
     {
       "segmento": 3360,
       "lato": "sinistro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 3500,
@@ -296,37 +296,37 @@
     {
       "segmento": 3640,
       "lato": "destro",
-      "sponsor_id": "piston_high"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 3780,
       "lato": "sinistro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     },
     {
       "segmento": 3920,
       "lato": "destro",
-      "sponsor_id": "green_box"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 4060,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     },
     {
       "segmento": 4200,
       "lato": "sinistro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 4340,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     },
     {
       "segmento": 4480,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 4620,
@@ -336,37 +336,37 @@
     {
       "segmento": 4760,
       "lato": "destro",
-      "sponsor_id": "piston_high"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 4900,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     },
     {
       "segmento": 5040,
       "lato": "sinistro",
-      "sponsor_id": "green_box"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 5180,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     },
     {
       "segmento": 5320,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 5460,
       "lato": "sinistro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     },
     {
       "segmento": 5600,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 5740,
@@ -376,37 +376,37 @@
     {
       "segmento": 5880,
       "lato": "sinistro",
-      "sponsor_id": "piston_high"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 6020,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     },
     {
       "segmento": 6160,
       "lato": "destro",
-      "sponsor_id": "green_box"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 6300,
       "lato": "sinistro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     },
     {
       "segmento": 6440,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 6580,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     },
     {
       "segmento": 6720,
       "lato": "sinistro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 6860,
@@ -416,22 +416,22 @@
     {
       "segmento": 7000,
       "lato": "destro",
-      "sponsor_id": "piston_high"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 7140,
       "lato": "sinistro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     },
     {
       "segmento": 7280,
       "lato": "destro",
-      "sponsor_id": "green_box"
+      "sponsor_id": "canna_bis"
     },
     {
       "segmento": 7420,
       "lato": "destro",
-      "sponsor_id": "curve_pericolose"
+      "sponsor_id": "slow_down"
     }
   ]
 }

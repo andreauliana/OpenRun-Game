@@ -866,7 +866,7 @@ void Game::caricaLivello(const std::string& livelloId) {
             b.worldZ = (f32)(i * Road::SEG_LEN);
             b.worldX = (k & 1) ? latoDx : latoSx; // lato alternato: distribuzione bilanciata
             b.scale = 1.0f;
-            b.sprite = ren_.sponsorSprite(sponsorSpriteIdx_[rndCartelloni.next((u32)sponsorSpriteIdx_.size())]);
+            b.sprite = ren_.sponsorSprite(sponsorSpriteIdx_[(size_t)sponsorDelLivello(rndCartelloni)]);
             b.paletteBase = 0;
             cartelloni_.push_back(b);
             segmentoOccupato[(size_t)i] = true;
@@ -1565,7 +1565,7 @@ void Game::leggiTemaDaFile(const JsonValue* radice) {
     // Default storici: livelli senza "colori" o "tema_grafico" restano come prima.
     TemaColori tema;
     tema.sabbia = 0; // 0 = non indicata nel livello: si ricava dal prato sotto
-    stileCartellone_.clear();
+    sponsorLivello_.clear();
     if (radice && jsonIsObject(*radice)) {
         const JsonObject& root = jsonAsObject(*radice);
         JsonValue colori;
@@ -1586,10 +1586,11 @@ void Game::leggiTemaDaFile(const JsonValue* radice) {
             jsonGet(jsonAsObject(fx), "sollevamento_auto_alta_velocita", solleva) &&
             std::holds_alternative<bool>(solleva.v))
             sollevamentoAttivo_ = std::get<bool>(solleva.v);
-        JsonValue grafica, stile, skyline, oggetti;
+        JsonValue grafica, sponsor, skyline, oggetti;
         if (jsonGet(root, "tema_grafico", grafica) && jsonIsObject(grafica) &&
-            jsonGet(jsonAsObject(grafica), "stile_cartellone", stile) && jsonIsString(stile))
-            stileCartellone_ = jsonAsString(stile);
+            jsonGet(jsonAsObject(grafica), "sponsor", sponsor) && jsonIsArray(sponsor))
+            for (const JsonValue& s : jsonAsArray(sponsor))
+                if (jsonIsString(s)) sponsorLivello_.push_back(jsonAsString(s));
         if (jsonGet(jsonAsObject(grafica), "skyline", skyline) && jsonIsString(skyline))
             skylineId_ = jsonAsString(skyline);
         if (jsonGet(jsonAsObject(grafica), "oggetti_bordo_strada", oggetti) && jsonIsArray(oggetti)) {
@@ -1816,7 +1817,8 @@ void Game::preparaBivio() {
         if (!cartello) cartello = c.sprite;
         if (c.worldZ < inizio) tenuti.push_back(c);
     }
-    const i32 idx = risolviSponsorSprite("curve_pericolose");
+    // Primo sponsor della tappa, come il resto dei cartelloni.
+    const i32 idx = sponsorLivello_.empty() ? -1 : risolviSponsorSprite(sponsorLivello_.front());
     if (idx >= 0) cartello = ren_.sponsorSprite(sponsorSpriteIdx_[idx]);
     if (cartello) {
         SpriteInstance b;
@@ -2751,19 +2753,19 @@ void Game::setInput(const Pad& pad) {
 
 i32 Game::risolviSponsorSprite(const std::string& sponsorId) const {
     if (sponsorId.empty()) return -1;
-    // Prima lo stile del cartellone della tappa ("id/stile"), poi qualsiasi stile.
-    if (!stileCartellone_.empty()) {
-        const std::string conStile = sponsorId + "/" + stileCartellone_;
-        for (size_t i = 0; i < sponsorId_.size(); ++i)
-            if (sponsorId_[i] == conStile) return (i32)i;
-    }
-    for (size_t i = 0; i < sponsorId_.size(); ++i) {
-        const std::string& id = sponsorId_[i];
-        if (id == sponsorId || (id.size() > sponsorId.size() && id.compare(0, sponsorId.size(), sponsorId) == 0 &&
-                                id[sponsorId.size()] == '/'))
-            return (i32)i;
-    }
+    for (size_t i = 0; i < sponsorId_.size(); ++i)
+        if (sponsorId_[i] == sponsorId) return (i32)i;
     return -1; // sconosciuto: il chiamante sceglie a caso (seeded RNG)
+}
+
+i32 Game::sponsorDelLivello(Rng& rnd) const {
+    // Per id e non per posizione: l'ordine di caricamento cambia fra runner e core.
+    // Chiamare solo con almeno uno sprite caricato.
+    if (!sponsorLivello_.empty()) {
+        const i32 i = risolviSponsorSprite(sponsorLivello_[rnd.next((u32)sponsorLivello_.size())]);
+        if (i >= 0) return i;
+    }
+    return (i32)rnd.next((u32)sponsorSpriteIdx_.size());
 }
 
 void Game::setSponsorSprites(std::vector<std::pair<std::string, Sprite>> sprites) {
@@ -2879,19 +2881,19 @@ bool Game::leggiCartelloniDaFile(const JsonValue* radice, std::vector<bool>& seg
         if (jsonGet(o, "sponsor_id", idV) && jsonIsString(idV)) sponsorId = jsonAsString(idV);
         i32 spriteIdx = risolviSponsorSprite(sponsorId);
         if (spriteIdx < 0) {
-            // sponsor a caso (seed).
+            // sponsor a caso fra quelli della tappa (seed).
             // Guardia: senza sprite registrati (setSponsorSprites non chiamato)
             // l'accesso sotto andrebbe fuori range (modulo per zero). init()
             // usa allora il posizionamento cartelloni di fallback.
             if (sponsorSpriteIdx_.empty()) return false;
-            spriteIdx = sponsorSpriteIdx_[rndCampi.next((u32)sponsorSpriteIdx_.size())];
+            spriteIdx = sponsorDelLivello(rndCampi);
         }
 
         SpriteInstance b;
         b.worldZ = (f32)segmento * (f32)Road::SEG_LEN;
         b.worldX = worldX;
         b.scale = 1.0f;
-        b.sprite = ren_.sponsorSprite(spriteIdx);
+        b.sprite = ren_.sponsorSprite(sponsorSpriteIdx_[(size_t)spriteIdx]);
         b.paletteBase = 0;
         cartelloni_.push_back(b);
     }
