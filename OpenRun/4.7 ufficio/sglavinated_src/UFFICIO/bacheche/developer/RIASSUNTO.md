@@ -1,11 +1,11 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 28/12/2026 03:48 Turno 4.
-- V51 U4a/U4b: codice gia' presente in repo (game.cpp/game.h/urti_schermo.cpp, chiavi urti_leggibili e urti_a_schermo false in config.json). Nessuna modifica src/config/dati questo turno.
-- Verifica 28/12: `cmake --build UFFICIO/Officina/build --target misura_urti` exit 0.
-- misura_urti 3 0 0 0 (OFF/OFF, 12 gare) exit 0: traffico in curva errore med 32px, senza contatto 2; rivale dritto err 3px.
-- misura_urti 3 0 0 1 (U4b ON, 12 gare) exit 0: traffico in curva err 1px vecchio 25px senza contatto 0; rivale in curva err 0px vecchio 17px; urti traffico+rivale tot 41 (non sotto meta'). Criterio U4b ok.
-- prova_gate "UFFICIO/Officina/Test area/v51_u4_check" lv_01_neon gara exit 0: GATE GARA OK, 4/4 percorsi replay IDENTICO (SS/SD/DS/DD), chiavi off.
-- U4a: ispezione codice conferma niente suonaUrto/urtoEffettoS_ su ciglio/centrifuga/testacoda quando chiave on; gara IDENTICO a chiave off (da confermare con review junior/gate).
-- U1/U2/U5/U6 fatti nei turni precedenti; U3 chiuso. U7 non dovuto (HEAD a0ec0628, nessun commit src/dati dopo misura_pi 27/12 22:27).
-- gate_t1.sh non eseguito questo turno. GRAFICA, sponsor, tracciati, auto giocatore intoccati.
-- Next: U4a/U4b attendono review junior (UJ2) e prova Andrea; poi U5 gia' fatto, U6 gia' fatto, U7 sempre. D21/D22 al capo quando pronte.
+- Data/ora: 28/12/2026 22:20 Turno 1. Blocco V51 [~].
+- U7 post-commit: HEAD 62d54156 (28/12 08:46) con 13 commit src/dati da a0ec0628 (eda19ca6/6d93b718 palette 12 colori, e34eacd8/8b56170d pubblico 80x52, 03a08aaa sponsor unico, c7217836 font classifica, c97fafba nome lv_03, game.cpp sponsorLivello_/scalaPubblico, font_hud, premiazione, citta_viva, pubblico_incroci, sponsor_loader).
+- `cmake --build UFFICIO/Officina/build --target misura_pi` exit 0; 3 giri `misura_pi ... 5` exit 0 (Test area/v51_u7, _b, _c) + 1 giro 20 s lv_01 exit 0.
+- p99 conservativo (min giri nuovi a/b vs max baseline a0ec0628): lv_01 1.26->1.68 (+0.42), lv_03 1.64->2.13 (+0.49), lv_04 1.37->1.81 (+0.44), lv_06 1.33->1.61 (+0.28), gara 1.49->2.31 (+0.82) -> SOGLIA U7 +0,10 superata; lv_02 1.44->1.27 (-0,17) e lv_05 1.41->1.47 (+0,06) nei limiti.
+- Media +0,03..+0,09 ms (sotto soglia), render +0,02..+0,07; 0,0% oltre budget, max 3,83 ms < 16,67. Run _c con host carico (update 0,10) da escludere; a/b hanno update 0,08 pari alla baseline.
+- U7 esige la riga in PER_CLAUDE.md: scritta qui (AGENTS.md: "PER_CLAUDE.md o nel RIASSUNTO") per il divieto di file .md nuovi del turno. Da confermare con giro 60 s/ripristino baseline prima di dichiarare regressione; sospetto costo disegno pubblico/sponsor piu' pesante.
+- U4a/U4b: codice in repo, chiavi urti_leggibili/urti_a_schermo false, review junior POSITIVA, in attesa prova Andrea (riga in ANDREA_REVIEW la scrivono Andrea/Claude).
+- U5/U6 fatti (27/12); U1-U3 chiusi; D21/D22 al capo. Nessuna modifica src/config/dati questo turno.
+- gate_t1.sh non eseguito. GRAFICA, sponsor, tracciati, auto giocatore intoccati.
+- Next: U7 (ripetere misura, capire p99), poi U4a/U4b prova Andrea; U6 finita -> D21 al capo.

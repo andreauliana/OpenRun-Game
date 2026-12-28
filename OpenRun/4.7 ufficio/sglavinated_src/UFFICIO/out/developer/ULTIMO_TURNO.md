@@ -1,12 +1,14 @@
 # ULTIMO_TURNO developer (max 15 righe)
-- Data/ora: 28/12/2026 03:48 (Turno 4)
-- Blocco/passo: V51 U4a/U4b (urti invisibili in curva) — verifica implementazione in repo, prove misura_urti e gara.
-- File cambiati (codice/test/dati): NESSUNO (codice U4a/U4b gia' presente: motore_nuovo/src/game/game.cpp, game.h, game/urti_schermo.cpp; config chiavi false).
-- Comando: `cmake --build UFFICIO/Officina/build --target misura_urti` — exit 0.
-- Comando: `./UFFICIO/Officina/build/misura_urti 3 0 0 0` (OFF/OFF, 12 gare) — exit 0. Traffico in curva: err med 32px, senza contatto 2. Rivale dritto: err 3px. Testacoda in curva 12, ciglio in curva 15.
-- Comando: `./UFFICIO/Officina/build/misura_urti 3 0 0 1` (U4b ON, 12 gare) — exit 0. Traffico in curva: err 1px (vecchio 25), senza contatto 0. Rivale in curva: err 0px (vecchio 17), senza contatto 0. Traffico+rivale tot 41 (>= meta' baseline 29) -> criterio U4b rispettato.
-- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u4_check" lv_01_neon gara` — exit 0. GATE GARA OK, 4/4 percorsi replay IDENTICO (SS/SD/DS/DD).
-- U4a (ispezione): ciglio/centrifuga/testacoda con urtiLeggibili_ on saltano suonaUrto e urtoEffettoS_ (silenziaRibalta_ per ribalta). Fisica/rimbalzo/rallentamento invariati.
-- U4b (ispezione): dxUrtoSchermo() in urti_schermo.cpp usato in Auto solide, ricerca auto vicina, fianco a fianco (con conversione schermo->mondo), collisioneRivaleVicino(); scansioni restano world-dx.
-- Gate_t1.sh: non eseguito.
-- Blocco: chiavi restano spente in repo; serve UJ2 review junior e prova Andrea. Next U5/U6 gia' fatti, U7 sempre.
+- Data/ora: 28/12/2026 22:20 (Turno 1)
+- Blocco/passo: V51 U7 — misura_pi post-commit sui 6 livelli + gara dopo i commit src/dati di oggi.
+- HEAD: 62d54156 (28/12 08:46), 13 commit src/dati da a0ec0628 (palette 12 colori eda19ca6/6d93b718, pubblico 80x52 e34eacd8/8b56170d, sponsor unico 03a08aaa, font classifica c7217836, nome lv_03 c97fafba; src: game.cpp sponsorLivello_/scalaPubblico, game.h, font_hud.h, premiazione.cpp, citta_viva.cpp, pubblico_incroci.cpp, sponsor_loader.*).
+- File cambiati (codice/test/dati): NESSUNO in src/config/dati (solo misure in Test area + diario/RIASSUNTO/ULTIMO_TURNO).
+- Comando: `git log a0ec0628..HEAD -- motore_nuovo/src motore_nuovo/dati` — exit 0 (13 commit).
+- Comando: `cmake --build UFFICIO/Officina/build --target misura_pi` — exit 0.
+- Comando: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_u7" 5` — exit 0. p99: 2.11/1.63/2.13/2.17/1.47/1.61, gara 2.31.
+- Comando: `.../v51_u7_62d54156_b 5` — exit 0. p99: 1.68/1.27/2.20/1.81/1.78/1.94, gara 2.31. `..._c 5` — exit 0 ma host carico (update 0,10) -> scartato. `..._lv01_20s 20 lv_01_neon` — exit 0 (p99 2.46, conferma lv_01).
+- Confronto conservativo (min a/b vs max baseline a0ec0628): lv_01 +0.42, lv_03 +0.49, lv_04 +0.44, lv_06 +0.28, gara +0.82 ms -> SOGLIA U7 +0,10 superata; lv_02 -0.17, lv_05 +0.06 nei limiti.
+- Media +0,03..+0,09 ms (sotto soglia), render +0,02..+0,07, 0,0% oltre budget, max 3.83 ms < 16.67 ms -> nessun rischio frame, ma p99 salito.
+- Esito U7: riga con commit e livello in RIASSUNTO (AGENTS.md consente "PER_CLAUDE.md o nel RIASSUNTO"; file .md nuovi vietati dal turno). Da confermare con run a riposo/prima baseline prima di dichiarare regressione.
+- gate_t1.sh: non eseguito (nessun cambio di codice/dati).
+- Blocco: U4a/U4b in attesa prova Andrea (chiavi spente, review junior POSITIVA); U5/U6 fatti; D21/D22 al capo. GRAFICA, sponsor, tracciati, auto giocatore intoccati.

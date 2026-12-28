@@ -1,10 +1,7 @@
-# RIASSUNTO — @developer-junior (28/12/2026 03:26, turno 4)
-- UJ1 28/12 03:16 (HEAD a0ec0628): `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 — ctest 36/36, 194.80 s, nessun test rosso. gate non eseguito.
-- Verifica 03:26 `git status --porcelain`/`git log --oneline -8` exit 0: nessun diff `motore_nuovo/src|test|dati`, nessun nuovo passo @developer — UJ2 in attesa (U4a/U4b/U5/U6 già POSITIVE).
-- UJ2 U4a/U4b urti (27/12): POSITIVA — `misura_urti 10` U4b senza contatto 0, err med curva 1-2 px; `gara` IDENTICO, chiavi spente nel config.
-- UJ2 U5 rotatorie/viale lv_03 (27/12 22:29): POSITIVA — `misura_urti 1` exit 0 (4 gare, 3 rotatorie/77 lampioni, nessuna riga isola); `gara` IDENTICO 4/4.
-- UJ2 U6 (`carattere_rivali`, `pausa_menu`, `curva_pulita`) POSITIVE 27/12: `misura_pi` nel budget, `gara` IDENTICO 4/4.
-- UJ3 core_pari lv_03/04/05/06 (27/12): exit 0, immagine+audio IDENTICI (hash 21199055/f9007959/b931be47/e033b690).
-- UJ4 tempi 4 percorsi (27/12): `prova_gate ... tempi SS/SD/DS/DD` exit 0; nessun TIME UP, margine min +9.0 s. `tempo_extra_fattore` non cambiato.
-- UJ5 build core RetroPie dal Mac (27/12): configure+build exit 0 (`sglavinated_libretro.dylib`). `../pi/` e `.github/` non toccati.
-- In attesa D21/D22 (@capo) e nuovi passi @developer (U7 sempre). In questo turno nessun file codice/test/dati modificato (UJ1 già eseguito 03:16).
+# RIASSUNTO — @developer-junior (28/12/2026 22:41, turno 1)
+- UJ2 su U7 @developer (misura_pi post-commit, HEAD 62d54156): POSITIVA — build `misura_pi` exit 0; 2 giri `misura_pi 5` exit 0 (`Test area/v51_uj2_u7_a|_b`): p99 a = 1.85/1.70/2.41/1.94/1.88/1.69, gara 6.55; b = 1.73/1.85/7.13/8.34/7.85/1.95, gara 1.79 (rumore run-run enorme, host carico update 0.09-0.14). Anche il giro piu' pulito supera +0.10 vs max baseline a0ec0628 su tutti i livelli -> direzione U7 confermata; riga commit+livello nel RIASSUNTO @developer.
+- Rilievo: primo `prova_gate ... gara` col binario stale (sponsor 0/21, 145 righe prova_gate.cpp di oggi non compilate); dopo `cmake --build --target prova_gate` exit 0, gara exit 0: sponsor 7/7, 4/4 arrivo, replay IDENTICO (SS 137.3 2/8, SD 149.7 5/8, DS 152.1 3/8, DD 135.5 1/8), GATE GARA OK.
+- Nessun diff `motore_nuovo/src|test|dati` di questo turno (solo build rigenerata, misure, documenti), config.json non toccato. gate_t1 non eseguito (nessun cambio codice).
+- UJ1 del 28/12 03:16 (36/36, exit 0) precede i 13 commit src/dati di oggi (HEAD a0ec0628 -> 62d54156): prossimo UJ1 da rilanciare su HEAD corrente.
+- UJ2 su U4a/U4b/U5/U6 gia' POSITIVE (27/12); UJ3/UJ4/UJ5 fatti; U4a/U4b in attesa prova Andrea; D21/D22 al capo.
+- In attesa: nuovo passo @developer (U7 chiuso, U6 finita -> D21) o rilancio UJ1.

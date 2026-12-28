@@ -22,3 +22,4 @@
 2026-12-28 T4(7/12)@capo: handoff nuovi dev03:36/jr03:26/gf03:33 no-op (U7 non dovuto HEAD a0ec0628,ctest 36/36 ref,U4a/U4b attesa Andrea,0PNG). No gate/cambio stato. V51[~] 0CP. Deleghe inv.
 2026-12-28 T4(8/12)@capo: dev03:48 verifica U4a/U4b (misura_urti 3 OFF/ON: U4b err 1px no-contatto0; gara OFF 4/4 IDENTICO e0) ma manca ancora gara ON/OFF urti_a_schermo esplicita. Jr03:26/gf invariati. 0CP.
 2026-12-28 T5(9/12)@capo: riepilogo mattina scritto in UFFICIO/out/capo/STATI_PROPOSTI.md (root RIEPILOGO_MATTINA.md vietata). Nessun cambio stato/gate/CP. V51[~].
+2026-12-28 T1(10/12)@capo: gf ULTIMO_TURNO 03:59 no-op (0 PNG,UG3) ma stato invariato; dev03:48/jr03:26/gate invariati. Nessun passo che cambia stato. V51[~] 0CP. Mi fermo.
