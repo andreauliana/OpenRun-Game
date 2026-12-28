@@ -1,6 +1,6 @@
 # Sterzo di riferimento (OutRun Mega Drive, 1991): cosa fa, in numeri
 
-Studio solo in lettura, 18 nov. Nessun codice, dato o grafica Sega va nel repo OpenRun: qui ci sono solo comportamenti e numeri, da reimplementare a modo nostro.
+Studio solo in lettura, 18 nov. Nessun codice, dato o grafica Sega va nel repo OpenRun: qui ci sono solo comportamenti e numeri, da reinterretare a modo nostro.
 
 **Come è stato fatto.** rea per il 68000 richiede Ghidra, che qui non c'è. Ho letto il codice della cartuccia con un disassemblatore (capstone). Non ho potuto avviare un emulatore, quindi i numeri sono letti dal codice e non misurati giocando. Unità: "u" = unità laterali del gioco. La carreggiata tra i due limiti duri è larga 512 u. Non so se la logica gira a 60 o a 30 aggiornamenti al secondo, quindi do i valori "per aggiornamento".
 

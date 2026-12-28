@@ -23,3 +23,8 @@
 2026-12-28 T4(8/12)@capo: dev03:48 verifica U4a/U4b (misura_urti 3 OFF/ON: U4b err 1px no-contatto0; gara OFF 4/4 IDENTICO e0) ma manca ancora gara ON/OFF urti_a_schermo esplicita. Jr03:26/gf invariati. 0CP.
 2026-12-28 T5(9/12)@capo: riepilogo mattina scritto in UFFICIO/out/capo/STATI_PROPOSTI.md (root RIEPILOGO_MATTINA.md vietata). Nessun cambio stato/gate/CP. V51[~].
 2026-12-28 T1(10/12)@capo: gf ULTIMO_TURNO 03:59 no-op (0 PNG,UG3) ma stato invariato; dev03:48/jr03:26/gate invariati. Nessun passo che cambia stato. V51[~] 0CP. Mi fermo.
+2026-12-28 T1(0/12)@capo: dev22:55 U7 regresso p99 confermato 6/7 (+0.10 vs a0ec0628,assoluti ok max5.04ms/60s 0%>budget); jr22:51 UJ1 36/36 HEAD 05f06aff + UJ2 U7 POS replay ID. U4b gara ON/OFF manca. 0CP.
+2026-12-28 T1(1/12)@capo: nuovi ULTIMO_TURNO dev23:29/jr23:36 no-op (U7 non dovuto HEAD 05f06aff, UJ1 rerun 36/36) + CHK auto04:09 gate_t1+P1 OK no peer; nessun cambio stato. V51[~] 0CP. Mi fermo.
+2026-12-28 T1(2/12)@capo: dev23:47 U6 parz urti_leg/urti_schermo misura5s e0(no foto/garaON); jr23:36 UJ1 36/36; gf23:28 no-op. 0CP. Aggiornati STATI/REG/STATO_CORRENTE.
+2026-12-29 T2(2/12)@capo: dev00:12 U7 misura5s e0 p99<=3.38 no reg evidente; jr00:04 UJ1 36/36; gf00:16 UG3 0PNG. CHK auto 00:12 gate_t1+P1 OK no peer. 0CP chiudibili. Aggiornati STATI/REG/STATO_CORRENTE.
+2026-12-29 T2(2/12)b@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo da ultimo turno (dev00:12,jr00:04,gf00:16,auto00:12). V51[~] 0CP. Mi fermo.

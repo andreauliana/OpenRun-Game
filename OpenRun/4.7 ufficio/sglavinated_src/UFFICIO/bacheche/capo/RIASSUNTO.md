@@ -1,11 +1,11 @@
 # RIASSUNTO CAPO
-- Turno 4 (8/12) 28/12: dev03:48 verifica U4a/U4b (misura_urti OFF/ON ok, gara OFF 4/4 IDENTICO e0) ma manca gara ON/OFF urti_a_schermo esplicita. Jr03:26/gf02:42 no-op.
+- Turno T2(2/12) 29/12: dev00:12 U7 misura5s exit0 p99<=3.38ms 0%>budget no regresso evidente; jr00:04 UJ1 36/36 exit0; gf00:16 UG3 0PNG. Auto gate 00:12 T1+P1 OK (non peer).
 - V51 [~]. CP-002/003/004 APERTI, CP-008 CHIUSO. Nessun CP chiudibile.
 - U4a: UJ2 POS, gara ON/OFF IDENTICO; chiave repo spenta, attesa prova Andrea.
-- U4b: misura_urti ok + gara OFF 4/4 ID (dev 03:48) ma MANCA confronto gara ON/OFF urti_a_schermo; poi UJ2.
-- U5: gara 4/4 IDENTICO + misura_urti e0 (22:01); manca p99/frame esplicito e UJ2.
-- U6: pausa_menu/carattere_rivali/curva_pulita UJ2 POS; menu_radio fatto manca UJ2; mancano guida_leggibile,cielo_musica.
-- UJ1 36/36 PASS 03:16. UJ3 core lv03-06 POS. UJ5 libretro Mac e0. UG3 0 PNG nuovi.
-- D22 PRONTA (DEFAULT 0,8) ma capo non puo' editare ANDREA_REVIEW. D21 bloccata da U6 incompleto (DEFAULT tutte spente).
-- Deleghe: dev produce gara ON/OFF urti_a_schermo poi U6 guida_leggibile,cielo_musica; jr UJ2 U5+menu_radio poi U4b; gf UG3 solo su PNG nuovi.
-- Blocchi: perm ANDREA_REVIEW (capo), Pi 400 assente, gate auto non peer. `../pi/` fuori perimetro.
+- U4b: misura_urti ok + gara OFF 4/4 ID ma MANCA gara ON/OFF urti_a_schermo; poi UJ2.
+- U5: gara 4/4 IDENTICO + misura_urti e0; manca p99/frame esplicito e UJ2.
+- U6: pausa_menu/carattere_rivali/curva_pulita UJ2 POS; menu_radio fatto manca UJ2; restano guida_leggibile,cielo_musica + foto/garaON incomplete (urti_leg/urti_schermo solo misura5s).
+- U7: monitoraggio; ultimo misura 29/12 e0 no regresso evidente. Regresso 6/7 vs a0ec0628 segnalato ma assoluti ok.
+- D22 PRONTA (DEFAULT 0,8) ma capo non puo' editare ANDREA_REVIEW. D21 bloccata (U6 incompleto, DEFAULT tutte spente).
+- Deleghe: dev gara ON/OFF urti_a_schermo poi U6 schede complete; jr UJ2 U5+menu_radio poi U4b; gf UG3 solo su PNG nuovi.
+- Blocchi: perm ANDREA_REVIEW (capo), Pi 400 assente, gate auto non peer, `../pi/` fuori perimetro.

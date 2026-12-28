@@ -1,15 +1,9 @@
-# ULTIMO_TURNO developer-junior (max 15 righe)
-- Data/ora: 28/12/2026 22:41 (Turno 1)
-- Blocco/passo: V51 UJ2 review di U7 (@developer, misura_pi post-commit, fatto 22:20). Esito: POSITIVA.
-- HEAD: 62d54156 (13 commit src/dati da a0ec0628, gia' misurati da U7).
-- File cambiati (codice/test/dati): NESSUNO (solo build rigenerata, misure in Test area, documenti di ruolo).
-- Comando: `cmake --build UFFICIO/Officina/build --target misura_pi` — exit 0.
-- Comando: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_uj2_u7_a" 5` — exit 0. p99: 1.85/1.70/2.41/1.94/1.88/1.69, gara 6.55.
-- Comando: `.../v51_uj2_u7_b 5` — exit 0. p99: 1.73/1.85/7.13/8.34/7.85/1.95, gara 1.79 (rumore host carico, update 0.09-0.14).
-- Confronto vs max baseline a0ec0628: giro a supera +0.10 ms su tutti e 6 i livelli e gara (lv_01 +0.59, lv_03 +0.77, lv_04 +0.57, lv_06 +0.36, gara +5.06) -> direzione U7 confermata, precisione limitata dal rumore.
-- Comando: `cmake --build UFFICIO/Officina/build --target prova_gate` — exit 0 (binario era stale: sponsor 0/21, sponsor unico 03a08aaa non compilato).
-- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_uj2_u7_gara_b" lv_01_neon gara` — exit 0: sponsor 7/7, 4/4 arrivo si, replay IDENTICO (SS 137.3 2/8, SD 149.7 5/8, DS 152.1 3/8, DD 135.5 1/8), GATE GARA OK.
-- Nessun diff `motore_nuovo/src|test|dati`, config.json non toccato, GRAFICA/sponsor/tracciati/auto giocatore intoccati.
-- gate_t1 non eseguito (nessun cambio codice di questo turno).
-- Nota: UJ1 del 28/12 03:16 (36/36, exit 0) precede i 13 commit di oggi -> prossimo UJ1 da rilanciare su HEAD corrente.
-- Review: `UFFICIO/out/developer-junior/REVIEW_V51.md` (riga UJ2 su U7).
+# ULTIMO TURNO — @developer-junior (29/12/2026 00:04)
+- Blocco/passo: V51 UJ1 (ctest completo, primo turno del giorno). Nessun altro blocco [ ]/[~] azionabile (U4a/U4b in attesa prova Andrea; nessun nuovo passo @developer).
+- Verifiche: `git log --oneline -1` exit 0 (HEAD 05f06aff); `git status --porcelain -- motore_nuovo/src motore_nuovo/test motore_nuovo/dati` exit 0 (soli 2 raw `pubblico_b_*` @grafico noti).
+- Comando: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0.
+- Misura: ctest 36/36 verdi, 216.15 s, nessun test rosso.
+- File cambiati (questo turno): `UFFICIO/bacheche/developer-junior/diario.md` (1 riga), `UFFICIO/bacheche/developer-junior/RIASSUNTO.md` (riscritto), `UFFICIO/out/developer-junior/REVIEW_V51.md` (riga UJ1), `UFFICIO/out/developer-junior/ULTIMO_TURNO.md` (riscritto), `UFFICIO/Officina/STATUS_OFFICINA.md` (riga developer-junior riscritta).
+- Nessun file codice/test/dati modificato. config/salvataggi non toccati.
+- gate_t1: non eseguito.
+- Problemi residui: nessuno; in attesa nuovo passo @developer o UJ1 domani.
