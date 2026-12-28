@@ -140,7 +140,40 @@ void Game::aggiungiEffettiRivali() {
             }
         }
         // Fumo dal cofano: grigio dalla 2a botta, nero nel KO.
-        if (r.koS > 0.0f || r.urti >= 2) {
+        // urti_rivali (Andrea 28/12: "e' bello quando gli avversari emanano
+        // fumo in seguito alla collisione"): fumo gia' dalla prima botta.
+        if (urtiRivali_) {
+            const f32 eta = r.dallaBottaS;
+            // Sbuffo dal punto colpito, si allarga verso chi segue.
+            if (eta >= 0.0f && eta < 0.8f) {
+                const f32 a = eta / 0.8f;
+                for (i32 p = 0; p < 3; ++p) {
+                    const f32 dx = r.latoBotta == 0 ? ((f32)p - 1.0f) * mezza * (0.5f + 0.6f * a)
+                                                    : (f32)r.latoBotta * mezza * (0.9f + (0.25f + 0.3f * (f32)p) * a);
+                    aggiungi(fumo(p == 1 ? 0 : 3, (i32)(a * 4.0f)), dx, alta * (0.1f + 0.22f * (f32)p) * (0.4f + a), 5.0f + (f32)p, false, 2.0f);
+                }
+            }
+            // Gomme che strisciano finche' scodinzola.
+            if (eta >= 0.0f && eta < 1.3f && r.erroreS <= 0.0f && r.incidenteS <= 0.0f)
+                for (i32 p = 0; p < 2; ++p) {
+                    const f32 a = frazione(t * 2.5f + 0.5f * (f32)p);
+                    const f32 lato = p == 0 ? -1.0f : 1.0f;
+                    aggiungi(fumo(3, (i32)(a * 4.0f)), lato * mezza * (0.8f + 0.4f * a), alta * 0.25f * a, 2.0f, false, 1.6f);
+                }
+            // Pennacchio dal cofano: 1a botta grigio per 6 s, 2a grigio fisso,
+            // 3a piu' fitto e sporco, KO o incidente atterrato nero.
+            const bool nero = r.koS > 0.0f || (r.incidenteS > 0.0f && r.incidenteS <= INCIDENTE_S - INCIDENTE_GIRO_S);
+            const bool recente = eta >= 0.0f && eta < 6.0f;
+            const i32 sbuffi = nero ? 7 : r.urti >= 3 ? 6 : r.urti == 2 ? 5 : (r.urti == 1 && recente) ? (eta < 3.0f ? 4 : 2) : 0;
+            for (i32 p = 0; p < sbuffi; ++p) {
+                const f32 a = frazione(t * 0.8f + (f32)p / (f32)sbuffi + 0.13f * (f32)i);
+                const f32 deriva = 0.3f * mezza * std::sin(6.2832f * (a + 0.37f * (f32)p));
+                const i32 tinta = nero ? 1 : (r.urti >= 3 && (p & 1)) ? 1 : 0;
+                aggiungi(fumo(tinta, (i32)(a * 3.6f)), deriva, alta * (0.5f + (nero ? 1.3f : 1.0f) * a), 8.0f + (f32)p, false,
+                         (nero ? 1.7f : 1.4f) + 0.5f * a);
+            }
+        }
+        else if (r.koS > 0.0f || r.urti >= 2) {
             const i32 tinta = r.koS > 0.0f ? 1 : 0;
             const i32 sbuffi = 4;
             for (i32 p = 0; p < sbuffi; ++p) {
