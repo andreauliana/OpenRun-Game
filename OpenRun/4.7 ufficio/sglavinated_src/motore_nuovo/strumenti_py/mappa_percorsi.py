@@ -50,6 +50,7 @@ BIVIO_DIST = 1900.0
 SCALA = [(0, 0.0), (900, 0.32), (2500, 0.62), (6000, 0.84), (24000, 1.0)]
 
 LIVELLI = ["lv_01_neon", "lv_02_atomico", "lv_03_foglie", "lv_04_cromo", "lv_05_spray", "lv_06_desktop"]
+NOMI = {3: "UDINE BY NIGHT"}  # dove il nome del livello non e' quello della cartella
 SPONSOR = {  # codice, colore (palette verificata per daltonismo; il codice resta sempre scritto)
     "curve_pericolose": ("CP", "#2a6fd6"), "brinis_udine": ("BU", "#c2410c"),
     "piston_high": ("PH", "#0f8a5f"), "canna_bis": ("CB", "#b0208c"),
@@ -358,7 +359,7 @@ def genera(gioco, cartella):
         return pos
 
     def nome_livello(t):
-        return LIVELLI[t.n - 1].split("_", 2)[2].upper()
+        return NOMI.get(t.n) or LIVELLI[t.n - 1].split("_", 2)[2].upper()
 
     def piede():
         testo(W - 22, 12, f"mappa {versione}", 7.5, N, GRIGIO, "r")
@@ -594,7 +595,7 @@ def genera(gioco, cartella):
         testo(20, y, f"{t.segmenti} segmenti, {len(d['sponsor'])} sponsor: {n_scritti} scritti nel file del livello, "
               f"{len(d['sponsor']) - n_scritti} a caso", 9.5, N, GRIGIO)
         y -= 20
-        for xx, s, dove in ((20, "Tratto", "l"), (190, "Zona", "l"), (290, "Segmenti", "r"), (335, "Foglio", "r"), (380, "Sponsor", "r")):
+        for xx, s, dove in ((20, "Tratto", "l"), (178, "Zona", "l"), (290, "Segmenti", "r"), (335, "Foglio", "r"), (380, "Sponsor", "r")):
             testo(xx, y, s, 8.5, B, GRIGIO, dove)
         passo = min(17, 300 / len(d["tratti"]))
         for tr in d["tratti"]:
@@ -604,7 +605,7 @@ def genera(gioco, cartella):
             c.rect(16, y - passo * 0.3, W - 32, passo - 1, fill=1, stroke=0)
             f0, f1 = tr["da"] // t.passo, (tr["a"] - 1) // t.passo
             testo(20, y, nome_tratto(tr["nome"]), 9.5)
-            testo(190, y, ZONE[d["zona"][meta]][0], 9.5)
+            testo(178, y, ZONE[d["zona"][meta]][0], 9.5)
             testo(290, y, f"{tr['da']}-{tr['a']}", 9.5, dove="r")
             testo(335, y, str(f0 + 1) if f0 == f1 else f"{f0 + 1}-{f1 + 1}", 9.5, dove="r")
             testo(380, y, str(sum(tr["da"] <= s[0] / 200 < tr["a"] for s in d["sponsor"])), 9.5, dove="r")
