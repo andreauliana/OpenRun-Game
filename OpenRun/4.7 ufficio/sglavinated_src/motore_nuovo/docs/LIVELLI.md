@@ -36,7 +36,7 @@ Trigger show (da dati/show_logica.md): crash -> Gesu' (priorita'), uscita di str
 |---|---|---|---|---|---|---|---|
 | lv_01_neon | autostrada con luci a neon tramonto/nottura tra megastrutture | synthwave | rettilinei lunghi, curve larghe e dolci | 7650 (~53 s) | 4211 | bassa, 5/km | scenario_neon_01 |
 | lv_02_atomico | strada atomica anni '50 | sci-fi anni '50 | dossi forti, chicane sinistra-destra-sinistra, un tornante | 7250 (~51 s) | 7731 | bassa, 6/km | scenario_atomico_02 |
-| lv_03_foglie | viale delle foglie, parodia | psichedelico / cannabinoidi | tortuoso: percorso con tratti ad esse continue, tornanti, rettilinei corti | 5900 (~42 s) | 2098 | media, 7/km | scenario_foglie_03 |
+| lv_03_foglie | Udine by Night, viale alberato | Udine di notte / neon | tortuoso: percorso con tratti ad esse continue, tornanti, rettilinei corti | 5900 (~42 s) | 2098 | media, 7/km | scenario_foglie_03 |
 | lv_04_cromo | tangenziale stradale sopraelevata tra megastrutture | futurista | sopraelevato: tragitto in salita, percorso sopraelevato, scenario urbano percepito dall'alto, discesa graduale | 7500 (~52 s) | 5309 | media, 7/km | scenario_cromo_04 (da fare) |
 | lv_05_spray | periferia industriale con muri a spray | punk | urbano: grigio, curve piu strette, maggiore traffico, popolazione, rettilinei corti | 4950 (~35 s) | 8812 | alta, 9/km | scenario_spray_05 (da fare) |
 | lv_06_desktop | prati ed animali ai lati, sfondo cielo azzurro e delicate nuvole bianche sparse | Windows 95 vibe | variazione con colline continue con curve medie | 5450 (~39 s) | 9595 | bassa, 5/km | scenario_desktop_06 (da fare) |
