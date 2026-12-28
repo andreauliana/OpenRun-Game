@@ -46,6 +46,11 @@ PUBBLICO_FILES = ["pubblico_a_giu", "pubblico_a_su", "pubblico_b_giu", "pubblico
                   "supporto_b_relax", "supporto_b_parla", "supporto_b_esulta"]
 
 
+# Passate Adam7 (x0, y0, dx, dy): Sketch e altri programmi salvano PNG interlacciati.
+ADAM7 = [(0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4),
+         (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2)]
+
+
 def leggi_png(path):
     data = Path(path).read_bytes()
     if data[:8] != b"\x89PNG\r\n\x1a\n":
@@ -55,12 +60,9 @@ def leggi_png(path):
     ihdr = None
     while pos < len(data):
         (length,) = struct.unpack_from(">I", data, pos)
-        pos += 4
-        ctype = data[pos:pos + 4]
-        pos += 4
-        cdata = data[pos:pos + length]
-        pos += length
-        pos += 4
+        ctype = data[pos + 4:pos + 8]
+        cdata = data[pos + 8:pos + 8 + length]
+        pos += 12 + length
         if ctype == b"IHDR":
             ihdr = cdata
         elif ctype == b"IDAT":
@@ -68,48 +70,44 @@ def leggi_png(path):
         elif ctype == b"IEND":
             break
     w, h, bd, ct, comp, filt, inter = struct.unpack(">IIBBBBB", ihdr)
-    if bd != 8 or inter != 0 or ct not in (2, 6):
-        raise ValueError(f"{path}: servono PNG 8-bit RGB/RGBA senza interlaccio")
+    if bd != 8 or inter not in (0, 1) or ct not in (2, 6):
+        raise ValueError(f"{path}: servono PNG 8-bit RGB/RGBA")
     raw = zlib.decompress(bytes(idat))
     bpp = 4 if ct == 6 else 3
-    stride = w * bpp
     out = bytearray(w * h * 4)
-    prev = bytearray(stride)
     i = 0
-    for y in range(h):
-        f = raw[i]; i += 1
-        line = bytearray(raw[i:i + stride]); i += stride
-        if f == 1:
-            for x in range(bpp, stride):
-                line[x] = (line[x] + line[x - bpp]) & 0xFF
-        elif f == 2:
-            for x in range(stride):
-                line[x] = (line[x] + prev[x]) & 0xFF
-        elif f == 3:
-            for x in range(stride):
-                a = line[x - bpp] if x >= bpp else 0
-                line[x] = (line[x] + ((a + prev[x]) >> 1)) & 0xFF
-        elif f == 4:
-            for x in range(stride):
+    for x0, y0, dx, dy in (ADAM7 if inter else [(0, 0, 1, 1)]):
+        pw = (w - x0 + dx - 1) // dx
+        ph = (h - y0 + dy - 1) // dy
+        if pw <= 0 or ph <= 0:
+            continue
+        stride = pw * bpp
+        prev = bytearray(stride)
+        for y in range(ph):
+            f = raw[i]; i += 1
+            line = bytearray(raw[i:i + stride]); i += stride
+            if f > 4:
+                raise ValueError(f"{path}: filtro {f} non supportato")
+            for x in range(stride if f else 0):
                 a = line[x - bpp] if x >= bpp else 0
                 b = prev[x]
-                c = prev[x - bpp] if x >= bpp else 0
-                p = a + b - c
-                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
-                pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                if f == 1:
+                    pr = a
+                elif f == 2:
+                    pr = b
+                elif f == 3:
+                    pr = (a + b) >> 1
+                else:
+                    c = prev[x - bpp] if x >= bpp else 0
+                    p = a + b - c
+                    pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                    pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
                 line[x] = (line[x] + pr) & 0xFF
-        elif f != 0:
-            raise ValueError(f"{path}: filtro {f} non supportato")
-        prev = line
-        base = y * w * 4
-        if ct == 6:
-            out[base:base + stride] = line
-        else:
-            for x in range(w):
-                out[base + 4 * x] = line[3 * x]
-                out[base + 4 * x + 1] = line[3 * x + 1]
-                out[base + 4 * x + 2] = line[3 * x + 2]
-                out[base + 4 * x + 3] = 255
+            prev = line
+            for x in range(pw):
+                o = ((y0 + y * dy) * w + x0 + x * dx) * 4
+                out[o:o + 3] = line[bpp * x:bpp * x + 3]
+                out[o + 3] = line[bpp * x + 3] if ct == 6 else 255
     return w, h, bytes(out)
 
 
