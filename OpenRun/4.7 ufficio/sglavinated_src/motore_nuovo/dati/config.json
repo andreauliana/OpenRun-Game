@@ -41,6 +41,7 @@
   "guida_leggibile": false,
   "urti_leggibili": false,
   "urti_a_schermo": false,
+  "urti_tra_rivali": false,
   "cielo_musica": false,
   "palazzi_profondi": true,
   "traffico_colori": true

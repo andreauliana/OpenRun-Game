@@ -7,7 +7,7 @@ Unico documento di Andrea che gli agenti leggono. **Precedenza assoluta**.Lo sto
 1. Questo file.
 2. `DIREZIONE_ARTISTICA.md` — documento di Andrea: mood, stili dei 6 livelli (neon, atomico, foglie, cromo, spray, desktop), sponsor finti, regole grafiche. Riferimento per ogni lavoro grafico, di scenario, di nomi e di temi.
 3. `AGENTS.md` — cartelle e chi scrive dove.
-4. `RICHIESTA_APERTA.md` — il vostro blocco (dal 10/11: V47, seconda lista con passi sempre disponibili ∞).
+4. `RICHIESTA_APERTA.md` — il vostro blocco (dal 29/12: V52 e, per @grafico, V52-G).
 5. La vostra bacheca (`RIASSUNTO.md`, `DIARIO_RECENTE.md`).
 
 Se il tuo lavoro tocca guida, rivali, urti, tempi o fluidita': `REGOLE_AUTO_GIOCATORE.md` (numeri di guida e urti; in fondo il **riferimento di guida** dello studio del 18/11: metro della fisicita', non da copiare). Solo se il blocco lo chiede: `motore_nuovo/dati/tracciati/INDICE_TRACCIATI.md` (tracciati), `UFFICIO/Dipartimento Grafico/INVENTARIO_ASSET.md` (quali PNG e raw usa il gioco, dal 16/11), `CATALOGO_GRAFICO.json`.
@@ -78,6 +78,7 @@ Prove automatiche di `prova_gate` (`UFFICIO/Officina/build/prova_gate <out> <liv
 ## 4. Il vostro raggio d'azione (v4.7)
 
 - **Il BLOCCO MIG1** di `RICHIESTA.md`, poi il **BLOCCO V47** (sezione 6): @grafico G1 ANNULLATO (cartelloni: solo Andrea), G2 resta; @developer paletti che atterrano sull'erba (D1), sportellata efficace con recupero del rivale in ~5 s (D2), rivali con carattere (D3), nomi dei rivali da culture diverse legati ai temi (D4), audio solo extra (D5); @developer-junior prove e review (J1-J4).
+- **Oggi (29/12): BLOCCO V52** di `RICHIESTA.md`, scontri fra rivali dietro la chiave `urti_tra_rivali` e render piu' veloce a pixel identici. La riga qui sopra e' storica.
 - Costanti aperte: SOLO `AFFIANCATA_DX`, `URTO_SPINTA_RIVALE`, `RIVALE_SORPASSO_DX`, danni/KO/recupero dei rivali, volo dei paletti. Tutto il resto del vocabolario e' in sola lettura.
 - Passi piccoli: dopo ogni passo di codice `ctest` verde e `gate_t1.sh` exit 0. Niente test nuovi per ritocchi grafici.
 
@@ -96,7 +97,19 @@ Nessuno aspetta l'ok di Andrea. Finiti i propri passi MIG1, ogni ruolo va avanti
 
 ## 7. Decisioni aperte
 
-Nessuna aperta.
+Due, aperte da Claude il 29/12. Nessuna ferma il lavoro: gli agenti proseguono col DEFAULT.
+
+## D21 | V51 U6 | developer | [APERTA]
+Domanda: quali chiavi spente accendere? `urti_leggibili`, `urti_a_schermo`, `pausa_menu`, `carattere_rivali`, `curva_pulita`, `guida_leggibile`, `cielo_musica`, `menu_radio`, `fondi_lastricato`, `fondi_guado`.
+Opzioni: A) nessuna B) l'elenco di quelle che ti piacciono dopo averle provate
+DEFAULT usato nel frattempo: A. `urti_a_schermo` conviene provarla dopo V52 S3: oggi toglie gli urti senza contatto ma le botte col traffico salgono da 50 a 136 in 40 gare simulate.
+RISPOSTA DI ANDREA:
+
+## D22 | V51 UJ4 | developer-junior | [APERTA]
+Domanda: `tempo_extra_fattore`, quanto tempo si aggiunge a ogni tappa?
+Opzioni: A) 0,8 com'e' oggi B) 0,9, piu' facile
+DEFAULT usato nel frattempo: A. Nelle prove del 27/12 nessuno resta senza tempo: il margine piu' stretto a un checkpoint e' 9 secondi, con guida disordinata.
+RISPOSTA DI ANDREA:
 
 ## D20 | V47 V9 | developer | [CHIUSA 27/11]
 Domanda: tenere o annullare le ottimizzazioni di `Renderer::drawPlayerCar` (commit 8ab971a e c146cb5 del 26/11: limiti dello schermo calcolati una volta e scrittura diretta nel framebuffer, al posto di `fb_.put` per pixel)?

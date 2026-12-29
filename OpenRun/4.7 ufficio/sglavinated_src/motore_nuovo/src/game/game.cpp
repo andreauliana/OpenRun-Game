@@ -1302,6 +1302,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("guida_leggibile", guidaLeggibile_); // V49 V5
         leggiSiNo("urti_leggibili", urtiLeggibili_); // V51 U4a
         leggiSiNo("urti_a_schermo", urtiASchermo_);  // V51 U4b
+        leggiSiNo("urti_tra_rivali", urtiTraRivali_); // V52 S1
         leggiSiNo("cielo_musica", cieloMusica_); // V49 V6
         leggiSiNo("palazzi_profondi", palazziProfondi_); // Andrea 20/12
         leggiSiNo("traffico_colori", trafficoColori_);   // Andrea 20/12
