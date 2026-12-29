@@ -145,11 +145,9 @@ struct HudDati {
     i32 tappa = 1, tappe = 3, posizione = 0, concorrenti = 0;
     f32 sorpasso = 0.0f;  // 1 -> 0 dopo un sorpasso: la POS si accende e torna normale
     bool marciaAlta = false;
-    bool show = false;
     bool fuoristrada = false;
     i32 bivio = 0;        // 1 = bivio in vista e scelta aperta: frecce SX / DX
     bool arrivo = false, tempoScaduto = false;
-    bool premiazione = false; // festa all'arrivo: niente scritta SHOW in mezzo (premiazione.h)
     u64 frame = 0;        // per i lampeggi
 };
 

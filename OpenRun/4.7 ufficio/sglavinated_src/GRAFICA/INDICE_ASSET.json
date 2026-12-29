@@ -1516,21 +1516,6 @@
    "flag": []
   },
   {
-   "percorso": "GRAFICA/scenari/lv_06_desktop/oggetti/obj_cespuglio_fiori.png",
-   "categoria": "scenari",
-   "tipo": "png",
-   "byte": 256,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_06_desktop",
-   "w": 40,
-   "h": 24,
-   "sha1": "3893c43a2c33581d4c8b174199a53ccbc3778d20",
-   "mtime": 1794513963,
-   "flag": []
-  },
-  {
    "percorso": "GRAFICA/scenari/lv_06_desktop/oggetti/obj_ciuffo.png",
    "categoria": "scenari",
    "tipo": "png",

@@ -1582,17 +1582,6 @@
          "nota": "Livello desktop (07/11, Andrea: piu' pixelati, carini e vari, stile icone Windows 98): disegno a pixel 2x, contorno nero, tavolozza a 16 colori e ombra a scacchi, da TOOLS/disegna_paesaggio_w98.py, originale. Andrea lo ridisegna con lo stesso nome e la stessa misura."
       },
       {
-         "id": "oggetto.lv_06_desktop.cespuglio_fiori",
-         "tipo": "oggetto_paesaggio",
-         "stato": "pronto",
-         "file": "GRAFICA/scenari/lv_06_desktop/oggetti/obj_cespuglio_fiori.png",
-         "raw": "motore_nuovo/dati/sprite_raw/scenari/lv_06_desktop/cespuglio_fiori.sglraw",
-         "livelli": [
-            "lv_06_desktop"
-         ],
-         "nota": "Livello desktop (07/11, Andrea: piu' pixelati, carini e vari, stile icone Windows 98): disegno a pixel 2x, contorno nero, tavolozza a 16 colori e ombra a scacchi, da TOOLS/disegna_paesaggio_w98.py, originale. Andrea lo ridisegna con lo stesso nome e la stessa misura."
-      },
-      {
          "id": "ui.logo.openrun",
          "tipo": "logo",
          "stato": "approvato",
