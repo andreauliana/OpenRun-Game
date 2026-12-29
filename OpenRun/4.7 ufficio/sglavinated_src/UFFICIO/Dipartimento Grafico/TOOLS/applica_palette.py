@@ -207,6 +207,9 @@ def main():
     prima = {livello: {n: da_esa(c) for n, c in p.items()}
              for livello, p in json.loads(STATO.read_text(encoding="utf-8")).items()}
     dopo = {livello: leggi_palette(livello) for livello in prima}
+    for livello, palette in dopo.items():
+        if prima[livello].keys() <= palette.keys():  # voci aggiunte: i disegni le usano gia' cosi'
+            prima[livello] = {**palette, **prima[livello]}
     if "--solo-qui" not in argomenti:
         estendi(prima, dopo)
     cambi = {livello: cambi_di(livello, prima[livello], dopo[livello]) for livello in prima}

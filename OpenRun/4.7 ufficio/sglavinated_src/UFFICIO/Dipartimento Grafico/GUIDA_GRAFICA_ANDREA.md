@@ -19,7 +19,7 @@ E' il riferimento per disegnare o ritoccare la grafica di quel livello, per Andr
 - **Pubblico:** la gente ai bordi (`sprite/pubblico/`) usa la stessa palette `comuni`: la legge `TOOLS/disegna_pubblico.py`, che ridisegna le persone (per cambiare solo un colore non serve lanciarlo).
 - **Sfondo e oggetti insieme:** le palette partono dai colori dello `skyline.png` e ci accordano quelli degli oggetti. I neri sono tinti (blu, prugna, verde), mai 0,0,0, e gli accenti non sono mai saturi puri (255,0,255 ecc.).
 - **Pochi colori, usati ovunque:** sfondo e oggetti di un livello usano solo quei 12 colori, senza due toni quasi uguali (per esempio lime e giallo). Lo stesso nome ha lo stesso valore in tutti i livelli. Una sfumatura si fa a trama con due colori della palette, non con un colore nuovo.
-- **Si puo' cambiare:** per aggiustare un colore si modifica il suo `rgb`, per variare si sostituisce una voce. Restano 13 voci (12 colori), nomi diversi, `trasparente` per ultima.
+- **Si puo' cambiare:** per aggiustare un colore si modifica il suo `rgb`, per variare si sostituisce una voce. Restano 13 voci (12 colori; `comuni` ne ha 13), nomi diversi, `trasparente` per ultima.
 - **Il gioco non legge questo file:** i colori cambiati arrivano in gara con il comando qui sotto. Erba, cielo e cordoli stanno in `motore_nuovo/dati/livelli/<livello>/livello.json`, voce `colori`, con valori della palette (solo `erba_alt`, la striscia scura del prato, e' la stessa erba piu' scura).
 
 ### Cambiare un colore
@@ -47,7 +47,7 @@ Per vedere o variare una palette su Coolors (massimo 10 colori per pagina, quind
 | `lv_04_cromo` | [colori 1-6](https://coolors.co/0b0d21-2d2a6e-3a4358-402040-6040a0-8462e6) | [colori 7-12](https://coolors.co/1f5a70-1aa6c9-2fdcf5-7f8490-b3b4de-f4f1ff) |
 | `lv_05_spray` | [colori 1-6](https://coolors.co/2b2b33-5a5a66-7f8490-bdc1ca-f4f1ff-7a6a55) | [colori 7-12](https://coolors.co/a89d86-2fae4e-ffcf4a-d6293a-2f7fc6-d93cb8) |
 | `lv_06_desktop` | [colori 1-6](https://coolors.co/122b30-406080-156abe-3f95ea-7f8490-bdc1ca) | [colori 7-12](https://coolors.co/f4f1ff-13754f-2fae4e-94ea3e-ea3e94-ffa0d3) |
-| `comuni` | [colori 1-6](https://coolors.co/0b0d21-3a4358-7f8490-bdc1ca-f4f1ff-fbe8b0) | [colori 7-12](https://coolors.co/a89d86-93503a-d6293a-ffcf4a-2f7fc6-2fdcf5) |
+| `comuni` | [colori 1-7](https://coolors.co/0b0d21-3a4358-7f8490-bdc1ca-f4f1ff-fbe8b0-a89d86) | [colori 8-13](https://coolors.co/93503a-d6293a-ffcf4a-2f7fc6-2fdcf5-2fae4e) |
 
 ## 1. Auto del giocatore (pose disegnate da Andrea, decisione 06/11)
 
