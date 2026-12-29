@@ -3,11 +3,13 @@
 // scontri per avversari"). Con la chiave spenta due rivali che si toccavano
 // non facevano niente, e chi stava dietro veniva riportato indietro di colpo.
 //  - di fianco: nessuno entra nell'altro; chi ci va contro da' una botta,
-//    scintille dal lato giusto, i due si aprono e fumano per 3 s;
+//    scintille dal lato giusto e i due si aprono;
 //  - in fila: chi si trova troppo vicino alza il piede, non torna indietro;
 //  - al bivio, su strade diverse, non si ostacolano piu';
 //  - come vuole Andrea (29/12): niente KO, nessuno si ferma, e i tre stati di
-//    danno restano solo per le botte del giocatore (r.urti non si tocca).
+//    danno restano solo per le botte del giocatore (r.urti non si tocca);
+//  - botte leggere (Andrea 29/12: "non enfatizzare troppo"): solo scintille,
+//    il fumo e' di chi e' stato colpito dal giocatore.
 // Chiave "urti_tra_rivali" assente o false: nulla di questo gira.
 #include "game/game.h"
 #include <algorithm>
@@ -23,11 +25,11 @@ constexpr f32 FILA_CEDE = 2.0f;        // troppo vicino: tanto piu' piano quanto
 constexpr f32 FIANCO_Z = 500.0f;       // entro questa distanza le due auto sono di fianco
 constexpr f32 FIANCO_X = 245.0f;       // carrozzerie a contatto (unita' di strada)
 constexpr f32 STACCA_PER_S = 600.0f;   // se sono gia' sovrapposte si aprono piano
-constexpr f32 SPINTA_X = 60.0f;        // meta' della spinta data dal giocatore
-constexpr f32 OBIETTIVO_X = 130.0f;    // dove si assesta dopo la botta
-constexpr f32 PERDE = 0.97f;           // velocita' che resta a chi ha urtato
+constexpr f32 SPINTA_X = 40.0f;        // un terzo della spinta data dal giocatore
+constexpr f32 OBIETTIVO_X = 100.0f;    // dove si assesta dopo la botta
+constexpr f32 PERDE = 0.98f;           // velocita' che resta a chi ha urtato
 constexpr f32 TOCCO_Z = 600.0f;        // muso contro coda (in un frame chi frena ne perde fino a 300)
-constexpr f32 PAUSA_S = 8.0f;          // tempo minimo fra due botte (fumo nei primi 3 s, v. fumaPerBotta)
+constexpr f32 PAUSA_S = 20.0f;         // tempo minimo fra due botte
 constexpr f32 DUELLO_Z = 350.0f;       // fianco a fianco davvero, ben dentro FIANCO_Z
 constexpr f32 DUELLO_X = 700.0f;
 constexpr f32 VIA_S = 10.0f;           // il gruppo della partenza non si prende a botte
@@ -62,8 +64,8 @@ f32 Game::davantiDi(i32 i, i32 j, bool mosso) const {
 }
 
 bool Game::vuoleToccare(const Rivale& r, const Rivale& q) const {
-    // Il prudente tiene le distanze; gli altri, ogni tanto, cercano il contatto.
-    return r.carattere != RIV_CAR_PRUDENTE && r.bottaS <= 0.0f && q.bottaS <= 0.0f && r.erroreS <= 0.0f &&
+    // Solo l'aggressivo e il vendicativo cercano il contatto; gli altri tengono le distanze.
+    return (r.carattere == RIV_CAR_AGGRESSIVO || r.carattere == RIV_CAR_VENDICATIVO) && r.bottaS <= 0.0f && q.bottaS <= 0.0f && r.erroreS <= 0.0f &&
            r.incidenteS <= 0.0f && q.incidenteS <= 0.0f && !moltoDanneggiato(r) && tempoTotaleS() >= VIA_S &&
            r.passo >= PASSO_MIN * r.passoMax && q.passo >= PASSO_MIN * q.passoMax &&
            !(road_.bivioAttivo() && r.progressoTappa >= road_.bivioInizioZ());
@@ -110,7 +112,7 @@ void Game::spostaRivale(i32 i, f32 xNuovo, f32 dt, bool mosso) {
 
 void Game::cercaContatto(i32 i) {
     // Duello: chi e' fianco a fianco con un altro rivale lo va a stringere
-    // (il prudente no). Senza, i rivali si evitavano sempre e una botta fra
+    // (solo i due grintosi). Senza, i rivali si evitavano sempre e una botta fra
     // loro non si vedeva mai: 2 in 40 gare, nessuna davanti al giocatore.
     Rivale& r = rivali_[(size_t)i];
     for (i32 j = 0; j < RIVALI; ++j) {

@@ -122,6 +122,13 @@ public:
     // V49 (19/12): serie di urti di fianco -> Gianni consigliere (chiave accesa).
     void urtiLaterali() { urtiPending_ = true; }
 
+    // Una scena alla volta (Andrea 29/12: "non vorrei che andassero in
+    // conflitto"): il nucleo dice a ogni frame se l'UFO e' a schermo. Finche'
+    // c'e', gli show che si vedono aspettano. Per un incidente l'UFO scappa
+    // subito (gesuInAttesa) e Gesu' entra appena il cielo e' libero.
+    void impostaScenaOccupata(bool o) { scenaOccupata_ = o; }
+    bool gesuInAttesa() const { return crashAttesa_; }
+
     // Avanza di un frame e restituisce lo show attivo (o vuoto).
     const DatiShow& aggiorna(const StatoGameplayInput& in);
 
@@ -153,6 +160,8 @@ private:
     bool offRoadPending_ = false;   // evento off-road in attesa (v85c SBORDATA)
     f32 tempoOffRoadAttesaS_ = 0;   // secondi in cui e' scattato l'evento in attesa
     bool crashPending_ = false;
+    bool crashAttesa_ = false;      // Gesu' aspetta che l'UFO sia uscito
+    bool scenaOccupata_ = false;    // UFO a schermo (impostaScenaOccupata)
     bool inattivitaArmata_ = false; // serve un input per riarmare (una volta per pausa)
     bool garaVista_ = false;
     u32 rotRampa_ = 0;         // contatore alternanza Gianni/Gesu' ai livelli 1-2
@@ -164,6 +173,8 @@ private:
 
     void avviaShow(f32 tempoS, Personaggio p, OrigineShow o, u32 idFrase);
     void chiudiShow();
+    // Lo show in corso si vede (i periodici a escalation bassa no).
+    bool showVisibile() const { return show_.attivo && tempoS_ < fineVistoS_; }
 
     f32 prTab(i32 stage) const {
         const u32 i = (stage < 0) ? 0u : (static_cast<u32>(stage) < 5u

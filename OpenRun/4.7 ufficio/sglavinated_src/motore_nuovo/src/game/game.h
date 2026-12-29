@@ -472,6 +472,7 @@ public:
     void impostaUrtiLeggibili(bool c) { urtiLeggibili_ = c; } // V51 U4a: come la chiave
     void impostaUrtiASchermo(bool c) { urtiASchermo_ = c; }   // V51 U4b: come la chiave
     void impostaUrtiTraRivali(bool c) { urtiTraRivali_ = c; } // V52 S1: come la chiave
+    void impostaDannoATempo(bool c) { dannoATempo_ = c; }     // come la chiave
     void impostaCieloMusica(bool c) { cieloMusica_ = c; ren_.impostaCieloMusica(c); } // V49 V6: come la chiave
     // Andrea 20/12 (video OutRun "finto 3D"): come le chiavi di config.
     void impostaPalazziProfondi(bool c) { palazziProfondi_ = c; ren_.impostaPalazziProfondi(c); }
@@ -737,7 +738,9 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
         // urti_rivali (Andrea 28/12, game/urti_rivali.cpp)
         f32 spintaX = 0.0f;       // spinta laterale ancora da scaricare
         bool incidenteDaBotta = false; // l'incidente in corso l'ha causato il giocatore
-        f32 bottaS = 0.0f;        // urti_tra_rivali: secondi rimasti dopo una botta con un altro rivale
+        f32 bottaS = 0.0f;        // urti_tra_rivali: pausa rimasta dopo una botta con un altro rivale
+        f32 dannoS = 0.0f;        // danno_a_tempo: secondi rimasti prima di riprendersi
+        f32 dannoFattore = 1.0f;  // danno_a_tempo: quanto di passoMax torna alla ripresa
     };
     static constexpr i32 RIVALI = 7;
     // V49 effetti_rivali (game/effetti_rivali.cpp): scintille dell'ultima
@@ -768,7 +771,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     bool rivaleInVolo(i32 fonte) const; // sta saltando sopra la strada: non si tocca
     void urtoRivale(i32 fonte, f32 lato, bool tamponamento, f32 scala);
     void aggiornaBottaRivale(Rivale& r, f32 dt);
-    bool moltoDanneggiato(const Rivale& r) const { return urtiRivali_ && r.urti >= 3; }
+    bool moltoDanneggiato(const Rivale& r) const { return urtiRivali_ && r.urti >= 3 && (!dannoATempo_ || r.dannoS > 0.0f); }
     f32 tettoIncidente(const Rivale& r) const;
     f32 tettoSbandata(const Rivale& r) const;
     // V49 scia_visibile (game/scia_visibile.cpp)
@@ -798,7 +801,18 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     void cercaContatto(i32 i);
     void bottaTraRivali(i32 chi, i32 altro, bool dietro);
     bool vuoleToccare(const Rivale& r, const Rivale& q) const;
-    static bool fumaPerBotta(const Rivale& r) { return r.bottaS > 5.0f; } // 3 s di fumo su 8
+    // danno_a_tempo (Andrea 29/12, game/danno_a_tempo.cpp): dopo un po' senza botte ci si riprende.
+    bool dannoATempo_ = false;
+    f32 dannoGiocatoreS_ = 30.0f, dannoRivaliS_ = 30.0f; // config: danno_giocatore_s, danno_rivali_s
+    i32 dannoStato_ = 0; // 0 sana .. 3
+    f32 dannoS_ = 0.0f;
+    void azzeraDannoGiocatore();
+    void danneggiaGiocatore();
+    void aggiornaDannoGiocatore(f32 dt);
+    bool fumaGiocatore() const;
+    void danneggiaRivale(Rivale& r);
+    void aggiornaDannoRivale(Rivale& r, f32 dt);
+    bool fumaRivale(const Rivale& r) const { return r.urti > 0 && (!dannoATempo_ || r.dannoS > 0.0f); }
     bool silenziaRibalta_ = false;
     // V49 V6 cielo_musica (chiave config, spenta di serie): finestre e fascia
     // di cielo che seguono la musica. Solo disegno: la guida non cambia.

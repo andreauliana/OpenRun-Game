@@ -63,7 +63,7 @@ void Player::update(f32 dt) {
             ACCEL_BASE + ACCEL_BOOST * std::exp(-speed / ACCEL_BOOST_SPEED);
         // Sul bordo (rumble) la spinta cala e la punta scende a BORDO_PUNTA:
         // si guadagna poco o niente, ma col gas premuto non si perde velocita'.
-        const f32 punta = sulBordo ? BORDO_PUNTA * MAX_SPEED : MAX_SPEED;
+        const f32 punta = (sulBordo ? BORDO_PUNTA * MAX_SPEED : MAX_SPEED) * statoMotore;
         const f32 spinta = sulBordo ? BORDO_SPINTA : 1.0f;
         const f32 passo = std::min(acceleration * spinta * (1.0f - speed / punta), accelMax);
         speed += std::max(0.0f, passo * dt);
@@ -75,12 +75,13 @@ void Player::update(f32 dt) {
     // Rallentamento fuori strada: l'erba/terra frena l'auto.
     if (offroad) {
         const bool profonda = fuoriOltre > ERBA_ZONA_PROFONDA;
-        const f32 tetto = (profonda ? ERBA_TETTO_PROFONDO : ERBA_TETTO_VICINO) * MAX_SPEED;
+        const f32 tetto = (erbaPunta > 0.0f ? erbaPunta : profonda ? ERBA_TETTO_PROFONDO : ERBA_TETTO_VICINO) * MAX_SPEED;
         if (speed > tetto) speed = std::max(tetto, speed - (profonda ? ERBA_CALO_PROFONDO : ERBA_CALO_VICINO) * dt);
         else speed *= std::pow(ERBA_ATTRITO_PER_S, dt);
     }
     if (speed < 0.0f) speed = 0.0f;
     if (speed > MAX_SPEED) speed = MAX_SPEED;
+    if (speed > MAX_SPEED * statoMotore) speed = std::max(MAX_SPEED * statoMotore, speed - DANNO_CALO * dt); // danneggiata: cala piano
     // Avanzamento sulla strada (gestito anche da Game, qui si tiene la z locale).
     z += speed * dt;
     // Cambio automatico a tre marce (Andrea 16/11, prima due): sale alle

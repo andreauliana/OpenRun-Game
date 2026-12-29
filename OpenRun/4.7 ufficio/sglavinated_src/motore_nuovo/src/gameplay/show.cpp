@@ -24,11 +24,13 @@ void ShowManager::reset(u32 seed) {
     offRoadPending_ = false;
     tempoOffRoadAttesaS_ = 0;
     crashPending_ = false;
+    crashAttesa_ = false;
     inattivitaArmata_ = false;
     garaVista_ = false;
     rotRampa_ = 0;
     ufoVisto_ = false;
     urtiPending_ = false;
+    scenaOccupata_ = false;
     fineVistoS_ = -1.0e9f;
     ultimoVisto_ = Personaggio::Nessuno;
     nRecenti_ = 0;
@@ -46,6 +48,7 @@ void ShowManager::cambiaStage() {
     offRoadPending_ = false;
     tempoOffRoadAttesaS_ = 0;
     crashPending_ = false;
+    crashAttesa_ = false;
     inattivitaArmata_ = false;
     rotRampa_ = 0;
     fermoPending_ = false;
@@ -184,7 +187,9 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
 
     // 4) SBORDATA (v85c): off-road in attesa fa chiudere uno show periodico
     //    che ha gia' fatto leggere il fumetto; gli show reattivi non si tagliano.
-    if (offRoadPending_ && show_.attivo &&
+    //    Coerente: uno show che si vede finisce sempre con la sua uscita
+    //    (prima Gianni spariva di colpo a meta' scena).
+    if (offRoadPending_ && show_.attivo && !(coerente_ && showVisibile()) &&
         show_.origine == OrigineShow::Periodico &&
         tempoS_ - show_.tempoInizio >= cfg_.offRoadTagliaPeriodico) {
         chiudiShow();
@@ -222,12 +227,14 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
 
     // 7) Crash: priorita' massima, sostituisce qualsiasi show (Gesu' interrompe
     //    chiunque). Fuori gara viene ignorato (menu/demo intatti, regola v87).
-    if (crashPending_) {
+    if (crashPending_ || (crashAttesa_ && !scenaOccupata_)) {
+        const bool nuovo = crashPending_; // false = Gesu' che aspettava l'uscita dell'UFO
         crashPending_ = false;
+        crashAttesa_ = false;
         if (in.inGara) {
             offRoadPending_ = false;
             tempoOffRoadS_ = 0;
-            if (coerente_) esc_.notificaCrash(in.frame); // V49: l'incidente e' un errore
+            if (coerente_ && nuovo) esc_.notificaCrash(in.frame); // V49: l'incidente e' un errore
             // V49 (19/12): Gesu' prende il posto di chi e' a schermo, ma non
             // arriva subito dopo un altro personaggio (pausa minima).
             // Giro 3: sostituisce solo uno show periodico, e Gesu' non torna di
@@ -235,16 +242,21 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
             // Uno show periodico che non si vede (escalation bassa) si sostituisce.
             const bool sostituisce = show_.attivo && show_.origine == OrigineShow::Periodico &&
                                      esc_.livello() < LIVELLO_PERIODICO_VISTO;
-            if (!coerente_ || ((!show_.attivo || sostituisce) && pausaOkPer(Personaggio::Gesu, PAUSA_CRASH_S)))
-                avviaShow(tempoS_, Personaggio::Gesu, OrigineShow::Crash, fraseCrash());
+            if (!coerente_ || ((!show_.attivo || sostituisce) && pausaOkPer(Personaggio::Gesu, PAUSA_CRASH_S))) {
+                if (coerente_ && scenaOccupata_) crashAttesa_ = true;
+                else avviaShow(tempoS_, Personaggio::Gesu, OrigineShow::Crash, fraseCrash());
+            }
         }
         ufo_.aggiorna(tempoS_, show_.attivo);
         return show_;
     }
 
+    // Con l'UFO a schermo gli show che si vedono aspettano (Andrea 29/12).
+    const bool libera = !coerente_ || !scenaOccupata_;
+
     // V49 personaggi_fumetti: auto ferma in gara. Solo se il nucleo ha
     // chiamato fermo() (chiave accesa); l'incidente ha la precedenza.
-    if (fermoPending_ && (!coerente_ || pausaOk(PAUSA_FERMO_S))) {
+    if (fermoPending_ && libera && (!coerente_ || pausaOk(PAUSA_FERMO_S))) {
         fermoPending_ = false;
         if (in.inGara && !(show_.attivo && show_.origine == OrigineShow::Crash)) {
             const bool gesu = (rotFermo_++ & 1u) != 0u;
@@ -262,7 +274,7 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
     // V49 (Andrea 19/12): dopo una serie di urti di fianco Gianni consiglia.
     // Solo se il nucleo l'ha chiesto (chiave accesa); passa sopra a uno show
     // periodico o a un'uscita di strada, non a un incidente.
-    if (urtiPending_) {
+    if (urtiPending_ && libera) {
         urtiPending_ = false;
         if (in.inGara && pausaOkPer(Personaggio::Gianni, PAUSA_S) && !(show_.attivo && show_.origine == OrigineShow::Crash)) {
             avviaShow(tempoS_, Personaggio::Gianni, OrigineShow::Urti, pesca(tabelle::atab, 4));
@@ -272,7 +284,7 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
     }
 
     // V49 coerente: l'inattivita' passa sopra a uno show periodico.
-    if (coerente_ && in.inGara && inattivitaArmata_ && tempoIdleS_ >= cfg_.inattivitaSoglia &&
+    if (coerente_ && libera && in.inGara && inattivitaArmata_ && tempoIdleS_ >= cfg_.inattivitaSoglia &&
         prontoPerShow(tempoS_) && (!show_.attivo || show_.origine == OrigineShow::Periodico) &&
         pausaOk(PAUSA_S)) {
         inattivitaArmata_ = false;
@@ -289,7 +301,7 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
         if (offRoadPending_ && !pausaOkPer(Personaggio::Gianni, PAUSA_S) &&
             tempoS_ - tempoOffRoadAttesaS_ >= PAUSA_S) {
             offRoadPending_ = false; // V49 19/12: troppo vecchia, si lascia perdere
-        } else if (offRoadPending_ && pausaOkPer(Personaggio::Gianni, PAUSA_S) &&
+        } else if (offRoadPending_ && libera && pausaOkPer(Personaggio::Gianni, PAUSA_S) &&
             tempoS_ - tempoOffRoadAttesaS_ >= cfg_.offRoadAttesa) {
             offRoadPending_ = false;
             tempoOffRoadAttesaS_ = 0;
@@ -297,7 +309,7 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
                       fraseOffRoad());
         } else if (cooldownOk &&
                    tempoS_ - tempoUltimoShowS_ >= prTab(in.stage) &&
-                   (esc_.livello() < LIVELLO_PERIODICO_VISTO || pausaOk(PAUSA_STESSO_S))) {
+                   (esc_.livello() < LIVELLO_PERIODICO_VISTO || (libera && pausaOk(PAUSA_STESSO_S)))) {
             Personaggio p = Personaggio::Nessuno;
             TabId tab = TabId::Ph;
             const u32* ids = tabelle::ptab;
@@ -319,7 +331,7 @@ const DatiShow& ShowManager::aggiorna(const StatoGameplayInput& in) {
                 id = sel_.scegli(tab, ids, n);
             }
             avviaShow(tempoS_, p, OrigineShow::Periodico, id);
-        } else if (cooldownOk && inattivitaArmata_ &&
+        } else if (cooldownOk && libera && inattivitaArmata_ &&
                    tempoIdleS_ >= cfg_.inattivitaSoglia && pausaOk(PAUSA_S)) {
             inattivitaArmata_ = false;
             tempoIdleS_ = 0;
