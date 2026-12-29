@@ -263,6 +263,11 @@ public:
     // scala 0 = font mini 3x5 (etichette), 1..n = font 5x7 ingrandito.
     void drawTesto(i32 x, i32 y, const char* testo, u32 colore, i32 scala = 1, bool ombra = true);
     static i32 larghezzaTesto(const char* testo, i32 scala = 1);
+    // Stesso font 5x7 ma a passo proporzionale: ogni lettera occupa solo le sue
+    // colonne piu' 1 px. Per i testi fermi di menu e schermate (Andrea 29/12);
+    // l'HUD resta a passo fisso, cosi' i numeri non ballano. \xA9 = C cerchiata. ombra: colore pieno, 0 = niente.
+    void drawTestoStretto(i32 x, i32 y, const char* testo, u32 colore, u32 ombra = 0u);
+    static i32 larghezzaTestoStretto(const char* testo);
     // Font grassetto Born2bSporty (font_titolo.h, Andrea 09/11): titoli di
     // menu e schermate e numeri grandi dell'HUD. Proporzionale, alto 14 righe
     // (lettere e cifre 9-10 px), stessa ombra di 1 px di drawTesto.

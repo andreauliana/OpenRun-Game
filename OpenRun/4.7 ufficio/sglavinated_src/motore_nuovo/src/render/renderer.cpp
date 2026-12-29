@@ -4733,6 +4733,53 @@ void Renderer::drawTesto(i32 x, i32 y, const char* testo, u32 colore, i32 scala,
     }
 }
 
+// C cerchiata 9x9 (bit alto = colonna sinistra), una riga sopra e una sotto le lettere.
+static constexpr u16 COPYRIGHT[9] = {0x07C, 0x082, 0x139, 0x145, 0x141, 0x145, 0x139, 0x082, 0x07C};
+
+// Colonne usate da un carattere del font 5x7 (prima e numero); lo spazio vale 3.
+static i32 colonneStrette(char c, i32& prima) {
+    prima = 0;
+    if ((u8)c == 0xA9) return 9;
+    if ((u8)c < 32 || (u8)c > 126) return 0;
+    u32 usate = 0;
+    for (i32 r = 0; r < FONT_HUD_H; ++r) usate |= FONT_HUD[(u8)c - 32][r];
+    if (!usate) return 3;
+    i32 ultima = 0;
+    for (i32 k = FONT_HUD_W - 1; k >= 0; --k) if (usate & (1u << (FONT_HUD_W - 1 - k))) prima = k;
+    for (i32 k = 0; k < FONT_HUD_W; ++k) if (usate & (1u << (FONT_HUD_W - 1 - k))) ultima = k;
+    return ultima - prima + 1;
+}
+
+i32 Renderer::larghezzaTestoStretto(const char* testo) {
+    i32 w = 0, prima = 0;
+    for (const char* c = testo; *c; ++c) {
+        const i32 n = colonneStrette(*c, prima);
+        if (n > 0) w += n + 1;
+    }
+    return w > 0 ? w - 1 : 0;
+}
+
+void Renderer::drawTestoStretto(i32 x, i32 y, const char* testo, u32 colore, u32 ombra) {
+    for (i32 d = ombra ? 1 : 0; d >= 0; --d) { // prima l'ombra, spostata di 1 px
+        const u32 col = d ? ombra : colore;
+        i32 cx = x + d;
+        for (const char* c = testo; *c; ++c) {
+            i32 prima = 0;
+            const i32 n = colonneStrette(*c, prima);
+            if (n == 0) continue;
+            if ((u8)*c == 0xA9) {
+                for (i32 r = 0; r < 9; ++r)
+                    for (i32 k = 0; k < 9; ++k)
+                        if (COPYRIGHT[r] & (0x100u >> k)) fb_.put(cx + k, y + d + r, col);
+            } else {
+                const char l[2] = {*c, 0};
+                drawTesto(cx - prima, y + d, l, col, 1, false);
+            }
+            cx += n + 1;
+        }
+    }
+}
+
 // Passo di un carattere del font titolo; con cifreFisse cifre e spazio hanno
 // tutti lo stesso passo e la cifra sta al centro della sua casella.
 static i32 passoTitolo(char c, bool cifreFisse, i32* rientro) {

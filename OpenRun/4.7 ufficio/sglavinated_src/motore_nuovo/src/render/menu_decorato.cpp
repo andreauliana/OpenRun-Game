@@ -20,13 +20,16 @@ u32 scala(u32 c, f32 k) {
     return 0xFF000000u | r << 16 | g << 8 | b;
 }
 
-// Scurimenti interi (niente float per pixel): x0.3125 e x0.25.
-inline u32 scuroPannello(u32 c) { return 0xFF000000u | (((c >> 2) & 0x3F3F3Fu) + ((c >> 4) & 0x0F0F0Fu)); }
-
 // Bayer 4x4 (soglie 0..15): lo stesso dithering ordinato dei cieli di Andrea.
 constexpr u8 BAYER[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
 
 } // namespace
+
+void finestraPiena(Framebuffer& fb, i32 x0, i32 y0, i32 x1, i32 y1) {
+    fb.fillRect(x0, y0, x1, y1, TONO_SCURO);
+    fb.fillRect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, TONO_CHIARO);
+    fb.fillRect(x0 + 2, y0 + 2, x1 - 2, y1 - 2, TONO_FONDO);
+}
 
 void SfondoMenu::carica(const std::vector<std::string>& percorsi) {
     voci_.clear();
@@ -71,7 +74,7 @@ void SfondoMenu::carica(const std::vector<std::string>& percorsi) {
                 else if (conta.size() < 512) conta.push_back({c, 1u});
             }
             f32 meglio = -1.0f;
-            s.accento = 0xFFB4F02Cu; // l'accento del menu di sempre, se il disegno e' spento
+            s.accento = TONO_LIME; // l'accento del menu di sempre, se il disegno e' spento
             for (const auto& e : conta) {
                 if (e.second < 24) continue;
                 const f32 r = (f32)((e.first >> 16) & 0xFF), g = (f32)((e.first >> 8) & 0xFF), b = (f32)(e.first & 0xFF);
@@ -118,17 +121,8 @@ void SfondoMenu::disegna(Renderer& /*ren*/, Framebuffer& fb, i32 route, f32 t,
             if (++sx == s.w) sx = 0;
         }
     }
-    // 3) Fascia scurita dietro le voci, bordi a dithering (si leggono sopra i palazzi).
-    if (pan.x1 >= pan.x0 && pan.y1 >= pan.y0) {
-        for (i32 y = std::max(0, pan.y0 - 2); y <= std::min(H - 1, pan.y1 + 2); ++y) {
-            u32* riga = d + (size_t)y * W;
-            for (i32 x = std::max(0, pan.x0 - 2); x <= std::min(W - 1, pan.x1 + 2); ++x) {
-                const bool bordo = y < pan.y0 || y > pan.y1 || x < pan.x0 || x > pan.x1;
-                if (bordo && ((x + y) & 1)) continue;
-                riga[x] = scuroPannello(riga[x]);
-            }
-        }
-    }
+    // 3) Finestra piena dietro le voci, col fondo del menu.
+    if (pan.x1 >= pan.x0 && pan.y1 >= pan.y0) finestraPiena(fb, pan.x0, pan.y0, pan.x1, pan.y1);
 }
 
 } // namespace sgl
