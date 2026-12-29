@@ -130,7 +130,7 @@
     ],
     "note_per_scenografo": "max 16 colori per sprite; atmosfera atomic age, mai inquietante; nessun elemento Sega"
   },
-  "colori": {"cielo": "#A06060", "erba": "#D9C38A", "erba_alt": "#C9B074", "rumble": "#86D6C0"},
+  "colori": {"cielo": "#905757", "erba": "#FFCE90", "erba_alt": "#E5B981", "rumble": "#90CEAC"},
   "tema_grafico": {
     "skyline": "scenario.lv_02_atomico.skyline",
     "oggetti_bordo_strada": [
