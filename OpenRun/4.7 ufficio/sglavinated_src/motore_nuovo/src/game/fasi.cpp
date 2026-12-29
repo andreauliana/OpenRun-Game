@@ -21,7 +21,7 @@ namespace {
 constexpr f32 SPLASH_DURATA_S = 2.0f;   // logo, poi menu da solo o con un tasto
 // Una meta' della dissolvenza (spegnersi o accendersi): 21 fotogrammi a 60 Hz,
 // uno per passo di colore del Mega Drive (7 per canale, tre canali in fila).
-constexpr f32 DISSOLVENZA_S = 0.35f;
+constexpr f32 DISSOLVENZA_S = PARTENZA_FADE_S;
 constexpr f32 CARICAMENTO_S = 1.2f;     // V49 schermata_caricamento: la barra si riempie in questo tempo
 constexpr i32 CARICAMENTO_LARGA = 96;   // barra sottile sotto LOADING, dove poi va PRESS START
 constexpr f32 FINE_TEMPO_DURATA_S = 4.0f; // "TEMPO SCADUTO" visibile prima dei risultati

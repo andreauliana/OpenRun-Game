@@ -79,7 +79,7 @@ i32 contoPartenza(f32 t) {
 
 void disegnaPartenza(Framebuffer& fb, Renderer& ren, f32 t) {
     const i32 conto = contoPartenza(t);
-    if (conto == -2) return;
+    if (conto == -2 || t < PARTENZA_VISTA_S) return; // prima si guarda il livello (Andrea 29/12)
     const i32 cx = Framebuffer::WIDTH / 2;
 
     // Semaforo: barra scura con tre luci sopra la scritta. Si accende una

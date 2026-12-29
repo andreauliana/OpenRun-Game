@@ -13,11 +13,16 @@ class Renderer;
 // sovrimpressione a parte, disegnata sopra la scena solo alla partenza.
 //
 // Tempi (secondi dall'avvio della gara):
-//   0 .. PARTENZA_ATTESA_S          "GET READY", gente in relax
+//   0 .. PARTENZA_VISTA_S           solo il livello: la dissolvenza si apre e si
+//                                   guarda lo scenario, niente scritte (Andrea 29/12)
+//   VISTA .. PARTENZA_ATTESA_S      "GET READY" col semaforo spento, gente in relax
 //   ATTESA + 0, +1, +2              3, 2, 1 (un bip ciascuno, una luce rossa in piu')
 //   PARTENZA_VIA_S                  START! (bip acuto, luci verdi, musica, si parte)
 //   VIA .. VIA + PARTENZA_START_S   la scritta resta un attimo mentre si parte
-constexpr f32 PARTENZA_ATTESA_S = 1.6f;
+constexpr f32 PARTENZA_FADE_S = 0.35f;  // apertura della dissolvenza (DISSOLVENZA_S in fasi.cpp)
+constexpr f32 PARTENZA_SCENA_S = 1.5f;  // scenario libero dopo la dissolvenza (Andrea: 1 o 2 s al massimo)
+constexpr f32 PARTENZA_VISTA_S = PARTENZA_FADE_S + PARTENZA_SCENA_S;
+constexpr f32 PARTENZA_ATTESA_S = PARTENZA_VISTA_S + 1.6f;
 constexpr f32 PARTENZA_PASSO_S = 1.0f;
 constexpr f32 PARTENZA_VIA_S = PARTENZA_ATTESA_S + 3.0f * PARTENZA_PASSO_S;
 constexpr f32 PARTENZA_START_S = 1.2f;
