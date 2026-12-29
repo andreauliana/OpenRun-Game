@@ -30,3 +30,6 @@
 2026-12-29 T2(2/12)b@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo da ultimo turno (dev00:12,jr00:04,gf00:16,auto00:12). V51[~] 0CP. Mi fermo.
 2026-12-29 T3@capo: nuovi handoff dev01:40(no-op,U7 p99 0.94-1.28/gara1.10 calo vs 5a520d0) jr01:26(UJ1 36/36 b6cbccc5) gf01:37(UG3 0PNG). Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO. 0CP chiudibili.
 2026-12-29 T2(3/12)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo da T3 (dev01:40,jr01:26,gf01:43 no-op). V51[~] 0CP chiudibili. Mi fermo.
+2026-12-29 T4@capo: nuovi handoff dev02:05 U7 cb410a8c misura non affidabile(sovrapposta ctest) jr02:02 UJ1 36/36 f3dde2e6 gate_ciclo non riprodotto gf01:53 UG3 0PNG. Aggiornati STATI_PROPOSTI/STATO_CORRENTE. 0CP.
+2026-12-29 T4b@capo: dev02:09 U7 r5/r6 macchina scarica conferma regresso p99 +0.11..+0.46ms vs b6cbccc5 su 7/7 piste (lv03 1.74); jr02:02/gf02:07 no-op. V51[~] 0CP. Aggiorno stati.
+2026-12-29 T5@capo: dev02:35 U6 pausa_menu scheda parziale (misura off/on e0,shot off; manca foto ON+garaON, spec U6). U7 regresso confermato. 0CP chiudibili. Aggiornati STATI/REG/STATO_CORRENTE.

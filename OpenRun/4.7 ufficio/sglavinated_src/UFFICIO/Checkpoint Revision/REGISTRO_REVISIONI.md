@@ -229,3 +229,5 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-28 | — | T1(2/12)@capo: dev23:47 U6 parz urti_leg/urti_schermo misura5s e0 no foto/garaON; jr23:36 UJ1 36/36; gf23:28 0PNG. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-29 | — | T2(2/12)@capo: dev00:12 U7 misura5s e0 p99<=3.38 no reg; jr00:04 UJ1 36/36 e0; gf00:16 UG3 0PNG. CHK auto00:12 no peer. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-29 | — | T3@capo V51: dev01:40 U7 b6cbccc5 p99 0.94-1.28/gara1.10 calo vs 5a520d0 no-op; jr01:26 UJ1 36/36 e0; gf01:37 UG3 0PNG. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-29 | — | T4@capo V51: dev02:09 U7 r5/r6 scarica conferma regresso p99 +0.11..+0.46 vs b6cbccc5 (7/7); jr02:02 36/36; gf02:07 0PNG. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-29 | — | T5@capo V51: dev02:35 U6 pausa_menu scheda parziale (misura off/on e0,shot off; manca on+garaON) U7 regresso confermato. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |

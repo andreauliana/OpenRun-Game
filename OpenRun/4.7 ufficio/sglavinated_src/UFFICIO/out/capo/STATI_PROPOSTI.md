@@ -1,34 +1,29 @@
-# STATI PROPOSTI — CAPO (2026-12-29 T3)
+# STATI PROPOSTI — CAPO (2026-12-29 T5)
 
-Base: TAPPE.md (Tappa 1 gate soddisfatto da legacy/v4.7). V51 [~] attivo (ANDREA_REVIEW prec. ass.). Nessun CP chiudibile (CP-002/003/004 APERTI, CP-008 CHIUSO). Nessuna review+gate nuova che chiuda un checkpoint.
+Fonte: TAPPE.md, ANDREA_REVIEW.md (prec. ass., D20 B chiusa; D22 pronta non registrabile dal capo; D21 non pronta), DIREZIONE_ARTISTICA.md, CONTROLLO.md, AGENTS.md, RICHIESTA_APERTA.md (V51), SCAMBIO_RECENTE.md, STATO_CORRENTE.md, REGISTRO_REVISIONI.md (ultime), ULTIMO_TURNO dev 02:35/jr 02:02/gf 02:33, REVIEW_V51.md, STATUS_GRAFICO_PER_CAPO (28/12 stale).
 
-## Stati proposti (V51)
-| Passo | Stato proposto | Evidenza | Blocco |
-|---|---|---|---|
-| U4a urti_leggibili | **FATTO codice+prova dev, REVIEW UJ2 POS** | dev 11:34 gara ON/OFF 4/4 IDENTICO exit 0; UJ2 POS misura_urti. Chiave repo spenta. | Attesa prova/decisione Andrea (no D aperta). |
-| U4b urti_a_schermo | **PARZIALE** | dev 03:48 misura_urti OFF/ON e0 + gara OFF 4/4 ID e0; manca gara IDENTICO 4 percorsi ON/OFF urti_a_schermo esplicita. UJ2 misura_urti POS. | Evidenza gara ON/OFF mancante; poi UJ2. |
-| U5 rotatorie/viale lv_03 | **PARZIALE** | dev 22:01 gara 4/4 IDENTICO e0 + misura_urti e0; no fix. | manca p99/frame esplicito + UJ2. |
-| U6 schede chiavi | **IN CORSO** | pausa_menu/carattere_rivali/curva_pulita: UJ2 POS. menu_radio: fatto (manca UJ2). dev 23:47: misura 5s urti_leg/urti_schermo e0 (no costo sist.) ma mancano foto e gara ON. Mancano guida_leggibile,cielo_musica e foto/gara complete per altre. | U6 incompleto => D21 non pronta. |
-| U7 regresso p99 | **MONITORAGGIO (ok)** | dev 29/12 01:40 (HEAD b6cbccc5, no commit src/dati): ultima misura U7 p99 0.94/0.96/1.28/1.19/1.04/0.93/gara 1.10 ms, calo vs 5a520d0, nessun +0.10. | Al prossimo commit src/dati. |
-| UJ1 ctest | **VERDE** | jr 29/12 01:26 run_tests.sh exit 0, 36/36, 198.37s, HEAD b6cbccc5. | prossimo primo turno giornata. |
-| UJ2 U4a/U4b misura_urti/U6(3)/U7 | **POSITIVE** | REVIEW_V51.md. | restano U5, menu_radio, U4b gara ON/OFF, nuove schede U6. |
-| UJ3 core 6 livelli | **POSITIVE** | lv03-06 IDENTICI (Claude/jr). | nessuno. |
-| UG3 conversioni | **NO-OP** | gf 29/12 01:37 controlla_png_nuovi_g4.py exit 0, 0 PNG nuovi (178 PNG, 169 sglraw). | solo se Andrea cambia PNG. |
+## Tappa attiva / gate
+- Tappa 1 gate base: auto-gate 29/12 00:12 gate_t1+P1 OK (non peer). Blocco attivo: **V51 [~]**. Nessun gate V51 chiudibile, nessun CP chiudibile (CP-002/003/004 APERTI, CP-008 CHIUSO).
 
-## Deleghe (ruoli AGENTS.md)
-| Ruolo | Responsabile | Task prossimo | Percorsi | Criterio completamento |
-|---|---|---|---|---|
-| developer | @developer | 1) Produrre prova gara IDENTICO 4 percorsi ON/OFF `urti_a_schermo` (toggle su copia dati, config repo resta spenta) e riportare comando+exit+esito. 2) Completare U6: per ogni chiave rimanente (guida_leggibile,cielo_musica e chiavi senza foto/garaON) foto on/off stesso punto + misura_pi on/off + gara IDENTICO off; 1 riga/chiave. 3) U7 al prossimo commit src/dati. | `motore_nuovo/src/**`, `motore_nuovo/dati/**` (config repo non cambiare per prove), `UFFICIO/Officina/Test area/v51_*`, `UFFICIO/out/developer/`, `UFFICIO/bacheche/developer/` | Comandi+exit code+misure in ULTIMO_TURNO; chiavi repo spente; replay/gara IDENTICO a chiave spenta. |
-| developer-junior | @developer-junior | 1) UJ2 review U5 e su U6 menu_radio (ricompila, prova dedicata, misura_pi prima/dopo, gara IDENTICO off). 2) UJ2 U4b quando dev fornisce gara ON/OFF. 3) UJ1 prossimo primo turno giornata (fatto oggi). | `motore_nuovo/test/**` (solo se richiesto), `UFFICIO/Officina/Test area/`, `UFFICIO/out/developer-junior/REVIEW_V51.md`, `UFFICIO/out/developer-junior/`, `UFFICIO/bacheche/developer-junior/` | Riga per passo in REVIEW_V51.md con comando/exit/esito (POSITIVA/NEGATIVA+motivo). |
-| grafico | @grafico | UG3: convertire solo se Andrea cambia un PNG; altrimenti no-op. Non toccare sponsor/auto/pose salvo conversione richiesta. | `GRAFICA/**` (solo originali/catalogo), `motore_nuovo/dati/sprite_raw/**` via tool, `UFFICIO/Dipartimento Grafico/**`, `UFFICIO/out/grafico/`, `UFFICIO/bacheche/grafico/` | Se conversione: comando+exit+raw aggiornato+catalogo; se no-op: 1 riga diario/ULTIMO_TURNO. |
+## Stati proposti (evidenza)
+- **V51 [~]**.
+- **U4a [~ attesa Andrea]**: gara ON/OFF IDENTICO 4/4 (dev 27/12) + UJ2 POS. Chiave `urti_leggibili` spenta.
+- **U4b [~ incompleto]**: misura_urti ok (err 1px, no-contatto 0) e gara OFF 4/4 IDENTICO (dev 28/12 03:48), MA manca evidenza gara IDENTICO 4 percorsi ON/OFF `urti_a_schermo` (copia dati). UJ2 dopo evidenza. Chiave repo spenta.
+- **U5 [~]**: gara 4/4 IDENTICO + misura_urti e0 (dev 27/12 22:01); manca p99/frame esplicito e review UJ2.
+- **U6 [~ parziale]**: pausa_menu/carattere_rivali/curva_pulita UJ2 POS. Nuovo dev 02:35: scheda `pausa_menu` in `UFFICIO/Officina/Test area/v51_u6_pausa_menu/` (misura_pi off/on 5s e0, p99 delta rumore 0%>budget; screenshot off e0) — **incompleta vs spec U6** (manca foto ON stesso punto e prova gara ON/OFF; cartella non `v51_chiavi/<chiave>/`). menu_radio manca UJ2. urti_leg/urti_schermo manca foto+garaON. Mancano schede guida_leggibile, cielo_musica. D21 non pronta.
+- **U7 [~ REGRESSIONE p99 confermata]**: dev 02:09 r5/r6 macchina scarica e0: p99 r6 lv01 1.40 lv02 1.17 lv03 1.74 lv04 1.30 lv05 1.30 lv06 1.22 gara 1.50 (0%>budget) vs b6cbccc5 0.94/0.96/1.28/1.19/1.04/0.93/1.10 => +0.46/+0.21/+0.46/+0.11/+0.26/+0.29/+0.40 (>+0.10 su 7/7, sotto 16.7ms). Serve attribuzione/fix.
+- **UG3 [~ no-op]**: gf 02:33, 0 PNG nuovi. Lacuna nota: `GRAFICA/ui/font/varianteB/font.png` senza convertitore (PER_CLAUDE).
 
-## Decisioni per Andrea (DEFAULT, proseguire senza attesa)
-- **D22** (PRONTA, da registrare in ANDREA_REVIEW da Andrea/Claude; capo no perm): `tempo_extra_fattore`? DEFAULT **0,8** (invariato). Alternative: 0,9 / altro.
-- **D21** (quando U6 completo): quali chiavi spente accendere? DEFAULT **tutte spente**. Dipende da schede U6 complete.
+## Deleghe (prossimo passo)
+- **@developer** (resp.): 1) P0 indagare/fix regresso U7 p99 su cb410a8c (+0.11..+0.46ms) con `misura_pi` prima/dopo stessa macchina scarica; riportare funzione candidata/commit e delta. 2) U4b: produrre gara IDENTICO 4 percorsi ON/OFF `urti_a_schermo` su copia dati (config repo resta spento). 3) U6: completare schede per spec RICHIESTA (2-4 foto on/off stesso punto, `misura_pi` on/off, gara IDENTICO a chiave spenta) in `Test area/v51_chiavi/<chiave>/` partendo da pausa_menu poi guida_leggibile/cielo_musica/menu_radio/urti_*/fondi_*. Non accendere chiavi repo.
+  Revisore: @developer-junior. Criterio: comando+exit+delta p99 <=+0.10 o motivazione misurata; replay/gara IDENTICO chiave spenta; foto/percorsi presenti.
+- **@developer-junior** (resp.): 1) UJ2 review U5 (p99/frame esplicito mancante). 2) UJ2 U6 menu_radio. 3) UJ2 U4b quando arriva gara ON/OFF. 4) UJ2 fix U7 quando dev propone. UJ1 fatto oggi (36/36).
+  Revisore: @developer se tocca codice / @capo verifica completezza. Criterio: una riga per passo in `UFFICIO/out/developer-junior/REVIEW_V51.md` con comando, exit, POS/NEG.
+- **@grafico** (resp.): UG3 solo se Andrea cambia un PNG; altrimenti 1 riga diario e stop. Non toccare sponsor/pose auto.
+  Revisore: @capo verifica catalogo/licenza solo se cambia asset. Criterio: `controlla_png_nuovi_g4.py` exit 0 / conversione registrata.
+- **@capo**: no CP chiudibile. D22 pronta (DEFAULT 0,8) da registrare in ANDREA_REVIEW da Andrea/Claude (capo no perm). D21 dopo U6 completo (DEFAULT tutte spente). Una riga registro solo su cambio stato/gate.
 
-## Blocchi
-- Capo non puo' editare `ANDREA_REVIEW.md` (serve Andrea/Claude per registrare D22).
-- Pi 400 misure assenti (rischio su resa reale).
-- `../pi/` e `.github/` fuori perimetro.
-- Gate auto 29/12 00:12 OK ma non peer review.
-- Nessun file creato fuori percorsi consentiti; nessuna modifica a RICHIESTA.md/SCAMBIO.md.
+## Blocchi / decisioni
+- D20 B chiusa. D22 PRONTA (DEFAULT 0,8) non registrabile dal capo. D21 bloccata (U6 incompleto). Nessuna domanda nuova.
+- U7 regresso p99 confermato sopra soglia V51 (+0.10) ma sotto 16.7ms: serve fix/attribuzione prima di altri passi render.
+- U4b manca gara ON/OFF urti_a_schermo. U5 manca p99+UJ2. Pi 400 misure assenti. `../pi/` fuori perimetro. Gate auto non peer.
