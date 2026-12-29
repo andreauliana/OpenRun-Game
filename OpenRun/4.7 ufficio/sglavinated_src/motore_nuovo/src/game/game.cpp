@@ -726,6 +726,7 @@ void Game::caricaLivello(const std::string& livelloId) {
     const JsonValue* radiceLivello = livello.parse() ? &livello.valore() : nullptr;
     leggiTemaDaFile(radiceLivello); // colori di ambiente e stile dei cartelloni
     leggiNotte(radiceLivello);      // Andrea 20/12: blocco "notte" (game/notte.cpp)
+    leggiSole(radiceLivello);       // Andrea 29/12: blocco "sole" (render/sole.cpp)
     leggiViale(radiceLivello);      // Andrea 20/12: blocco "viale" (game/viale.cpp)
 
     std::vector<Road::SegmentDesc> descs;
@@ -916,6 +917,8 @@ void Game::caricaLivello(const std::string& livelloId) {
         std::printf("distanza oggetti %s: %d spostati, %d tolti\n", livelloId.c_str(), spostati, tolti);
     }
     preparaViale(livelloId); // Andrea 20/12: via Monsignor Nogara (game/viale.cpp)
+    applicaRitocchi(livelloId); // Andrea 29/12: oggetti sistemati sulla mappa (game/ritocchi.cpp)
+    separaIngombri(); // Andrea 29/12: niente oggetti dentro i palazzi (game/ingombri.cpp)
     ordinaSpriteFissi();
     // V8: riga di misura, ms da inizio a fine funzione (solo log, niente logica).
     const f32 msLivello = std::chrono::duration<f32, std::milli>(
@@ -935,6 +938,7 @@ void Game::caricaOggettiStrada(const std::string& livelloId) {
     oggettiStrada_.clear();
     oggettiTerra_.clear();
     ren_.clearOggettoSprites();
+    oggettoPerNome_.clear();
     // V49 uscita_ponte: discesa dopo il ponte, per paesaggio, paletti e barriera.
     if (uscitaPonte_) {
         segnaUscitaPonte(road_, uscitaSeg_);
@@ -949,7 +953,7 @@ void Game::caricaOggettiStrada(const std::string& livelloId) {
     for (i32 j = 0; j < nOggetti; ++j) {
         std::string nome = nomeOggettoDaId(oggettiBordoStrada_[j]);
         Sprite s = caricaSpriteRaw(percorsoDati("motore_nuovo/dati/sprite_raw/scenari/" + livelloId + "/" + nome + ".sglraw"));
-        if (s.width > 0) idxPerId[j] = ren_.aggiungiOggettoSprite(std::move(s));
+        if (s.width > 0) oggettoPerNome_[nome] = idxPerId[j] = ren_.aggiungiOggettoSprite(std::move(s));
     }
     // Ponte (Andrea 06/11): niente pannelli o ringhiere ai lati. Il ponte
     // resta aperto sull'acqua, "l'emozione di correre sospesi": il bordo e'
@@ -961,7 +965,10 @@ void Game::caricaOggettiStrada(const std::string& livelloId) {
         // (i puntatori del Renderer restano validi), poi si dispongono.
         auto carica = [&](const std::string& cartella, const std::string& nome) {
             Sprite s = caricaSpriteRaw(percorsoDati("motore_nuovo/dati/sprite_raw/scenari/" + cartella + "/" + nome + ".sglraw"));
-            return s.width > 0 ? ren_.aggiungiOggettoSprite(std::move(s)) : -1;
+            if (s.width <= 0) return -1;
+            const i32 idx = ren_.aggiungiOggettoSprite(std::move(s));
+            oggettoPerNome_[cartella == livelloId ? nome : cartella + "/" + nome] = idx;
+            return idx;
         };
         std::vector<std::vector<i32>> idxRuolo(4);
         for (size_t r = 0; r < 4; ++r)
@@ -1295,6 +1302,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("guida_leggibile", guidaLeggibile_); // V49 V5
         leggiSiNo("urti_leggibili", urtiLeggibili_); // V51 U4a
         leggiSiNo("urti_a_schermo", urtiASchermo_);  // V51 U4b
+        leggiSiNo("urti_tra_rivali", urtiTraRivali_); // V52 S1
         leggiSiNo("cielo_musica", cieloMusica_); // V49 V6
         leggiSiNo("palazzi_profondi", palazziProfondi_); // Andrea 20/12
         leggiSiNo("traffico_colori", trafficoColori_);   // Andrea 20/12
@@ -1531,6 +1539,12 @@ std::string nomeOggettoDaId(const std::string& id) {
     return id.substr(pos + 1);
 }
 } // namespace
+
+std::vector<std::string> Game::pezziPerRuolo(size_t ruolo) const {
+    std::vector<std::string> nomi;
+    for (const std::string& id : paesaggioPezzi_[ruolo]) nomi.push_back(nomeOggettoDaId(id));
+    return nomi;
+}
 
 void Game::leggiHud() {
     // dati/ui/hud.json (variante B): letto una volta; senza file resta l'HUD a barre.
@@ -1781,8 +1795,12 @@ void Game::sfoltisciIngressoTappa() {
     constexpr f32 GRANDI_DA_Z = 62000.0f;        // edifici: oltre la vista al checkpoint, poi densita' che sale
     constexpr f32 GRANDI_Z = 130000.0f;
     constexpr f32 ALTO_MONDO = 1800.0f;          // oltre questa altezza (unita' mondo) e' "grande"
+    std::vector<const Sprite*> ciuffi;
+    for (const std::string& nome : pezziPerRuolo(0)) ciuffi.push_back(spriteOggetto(nome));
     auto tieni = [&](const SpriteInstance& o, u32 k) {
         if (o.worldZ >= GRANDI_Z) return true;
+        if (o.worldZ >= ritocchiDa_ && o.worldZ < ritocchiA_ &&
+            std::find(ciuffi.begin(), ciuffi.end(), o.sprite) == ciuffi.end()) return true; // la mappa di Andrea e' gia' sfoltita
         const f32 alto = o.sprite ? (f32)o.sprite->height * Renderer::SPRITE_WORLD_PX * o.scale : 0.0f;
         const bool grande = alto > ALTO_MONDO;
         const f32 da = grande ? GRANDI_DA_Z : INGRESSO_INIZIO_Z;
@@ -3777,6 +3795,7 @@ void Game::render() {
     if (cittaViva_) aggiungiFumoIncroci();           // V49: fumo dai capannelli degli incroci
     if (effettiRivali_) aggiungiEffettiRivali();     // V49: scintille, fumo e polvere dei rivali
     if (carattereRivali_) aggiungiCarattereRivali(); // V49 V2: nuvoletta del rilassato
+    ren_.disegnaOmbreSole(oggettiStrada_, road_.playerZ); // Andrea 29/12: un solo sole per livello
     ren_.drawSprites(scenaSprites_, road_.playerZ, (f32)road_.totalLength());
     disegnaNotte(); // Andrea 20/12: notte del livello (prima dell'auto e dell'HUD)
     const bool steeringLeft = !arrivo_ && (input_.held & Pad::Left) != 0;

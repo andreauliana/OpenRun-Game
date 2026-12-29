@@ -57,6 +57,11 @@ constexpr f32 INIZIO_LIBERO_Z = 3000.0f; // griglia di partenza
 constexpr f32 VIALE_PIENO_DA = 90000.0f;    // viale tutto aperto da qui (la rampa finisce qui)
 constexpr f32 VIALE_FINE_LIBERA = 80000.0f; // e comincia a richiudersi qui, prima del bivio
 
+const char* const NOMI[] = {
+    "albero_spoglio_a", "albero_spoglio_b", "albero_foglie", "sempreverde", "cespuglio_rosso",
+    "lampione_y", "siepe", "casa_colonica", "condominio", "capannone", "cartello_rotatoria",
+    "triangolo_rotatoria", "cartello_udine", "isola_rotatoria", "freccia_blu", "pannello", "distributore"};
+
 f32 numero(const JsonObject& o, const char* k, f32 def) {
     JsonValue v;
     return jsonGet(o, k, v) && jsonIsNumber(v) ? (f32)jsonAsNumber(v) : def;
@@ -87,19 +92,26 @@ void Game::leggiViale(const JsonValue* radice) {
                 viale_.rotatorie.push_back((f32)jsonAsNumber(v));
 }
 
+const Sprite* Game::spriteViale(const std::string& nome) const {
+    static_assert(sizeof(NOMI) / sizeof(NOMI[0]) == VIALE_SPRITE);
+    for (i32 i = 0; i < VIALE_SPRITE; ++i)
+        if (nome == NOMI[i]) return &spriteViale_[i];
+    return nullptr;
+}
+
+bool Game::vialeCasa(const std::string& nome) {
+    return nome == "casa_colonica" || nome == "condominio" || nome == "capannone";
+}
+
 void Game::preparaViale(const std::string& livelloId) {
     isoleZ_.clear();
     verdeBivio_.clear();
     verdeBivioRamo_.clear();
     road_.impostaSpostamenti({}, 0.0f, 0.0f, 0.0f);
     if (!viale_.attivo) return;
-    const char* nomi[VIALE_SPRITE] = {
-        "albero_spoglio_a", "albero_spoglio_b", "albero_foglie", "sempreverde", "cespuglio_rosso",
-        "lampione_y", "siepe", "casa_colonica", "condominio", "capannone", "cartello_rotatoria",
-        "triangolo_rotatoria", "cartello_udine", "isola_rotatoria", "freccia_blu", "pannello", "distributore"};
     for (i32 i = 0; i < VIALE_SPRITE; ++i)
         spriteViale_[i] = caricaSpriteRaw(percorsoDati("motore_nuovo/dati/sprite_raw/scenari/" + livelloId +
-                                                       "/viale_" + nomi[i] + ".sglraw"));
+                                                       "/viale_" + NOMI[i] + ".sglraw"));
     enum { A_SPOGLIO, A_SPOGLIO_B, A_FOGLIE, SEMPREVERDE, CESPUGLIO, LAMPIONE, SIEPE, CASA, CONDOMINIO,
            CAPANNONE, CART_ROT, TRIANGOLO, UDINE, ISOLA, FRECCIA, PANNELLO, DISTRIBUTORE };
 
@@ -395,7 +407,7 @@ void Game::preparaVerdeBivio() {
             const f32 q = caso();
             if (ramo == latoCasa) {
                 const bool condominio = caso() < 0.5f;
-                metti(CESPUGLIO, ramo, z, 1900.0f, H_CESPUGLIO);
+                metti(CESPUGLIO, ramo, z - 80.0f, 1900.0f, H_CESPUGLIO); // davanti alla casa, non dentro (29/12)
                 metti(condominio ? CONDOMINIO : CASA, ramo, z, 2300.0f, condominio ? H_CONDOMINIO : H_CASA);
             } else if (q < 0.34f) metti(SIEPE, ramo, z, 700.0f + 500.0f * caso(), H_SIEPE * (0.7f + 0.4f * caso()));
             else if (q < 0.54f) metti(CESPUGLIO, ramo, z, 500.0f + 900.0f * caso(), H_CESPUGLIO * (0.9f + 0.5f * caso()));

@@ -470,6 +470,7 @@ public:
     void impostaCarattereRivali(bool c); // V51 U6: come la chiave, senza toccare config.json
     void impostaUrtiLeggibili(bool c) { urtiLeggibili_ = c; } // V51 U4a: come la chiave
     void impostaUrtiASchermo(bool c) { urtiASchermo_ = c; }   // V51 U4b: come la chiave
+    void impostaUrtiTraRivali(bool c) { urtiTraRivali_ = c; } // V52 S1: come la chiave
     void impostaCieloMusica(bool c) { cieloMusica_ = c; ren_.impostaCieloMusica(c); } // V49 V6: come la chiave
     // Andrea 20/12 (video OutRun "finto 3D"): come le chiavi di config.
     void impostaPalazziProfondi(bool c) { palazziProfondi_ = c; ren_.impostaPalazziProfondi(c); }
@@ -631,6 +632,17 @@ private:
     std::map<std::string, Zona> paesaggioTratti_;        // "tratto" o "tratto#n" -> zona
     std::array<std::vector<std::string>, 4> paesaggioPezzi_; // id: ciuffi, cespugli, alberi, edifici
     f32 paesaggioDensitaAlberi_ = 1.0f;
+    // Ritocchi di Andrea sulla mappa dei percorsi (29/12, game/ritocchi.cpp):
+    // ritocchi.json del livello al posto delle posizioni a caso, solo nel suo tratto.
+    void leggiSole(const JsonValue* radice); // blocco "sole" di livello.json (game/notte.cpp)
+    void separaIngombri(); // niente oggetti dentro palazzi o altri oggetti (game/ingombri.cpp)
+    void applicaRitocchi(const std::string& livelloId);
+    const Sprite* spriteOggetto(const std::string& nome) const;
+    const Sprite* spriteViale(const std::string& nome) const;   // game/viale.cpp
+    static bool vialeCasa(const std::string& nome);             // casa, condominio o capannone
+    std::vector<std::string> pezziPerRuolo(size_t ruolo) const; // nomi in paesaggioPezzi_
+    std::map<std::string, i32> oggettoPerNome_;                 // sprite del livello registrati nel Renderer
+    f32 ritocchiDa_ = 0.0f, ritocchiA_ = 0.0f;                  // tratto coperto (z), vuoto senza file
     std::vector<u8> zonaSeg_;                              // zona di ogni segmento della Road
     i32 tempoLimiteTappaS_ = 60; // tempo_limite_s della tappa caricata
     // Tempo extra entrando in una tappa nuova = tempo_limite_s della tappa *
@@ -774,6 +786,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // centrifuga e testacoda non suonano come urto con un'auto e non scuotono.
     bool urtiLeggibili_ = false;
     bool urtiASchermo_ = false;
+    bool urtiTraRivali_ = false; // V52 S1: chiave pronta, il comportamento lo scrive S1
     bool silenziaRibalta_ = false;
     // V49 V6 cielo_musica (chiave config, spenta di serie): finestre e fascia
     // di cielo che seguono la musica. Solo disegno: la guida non cambia.

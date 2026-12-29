@@ -112,6 +112,22 @@ void Game::leggiNotte(const JsonValue* radice) {
     if (jsonGet(o, "fari", f) && std::holds_alternative<bool>(f.v)) notte_.fari = std::get<bool>(f.v);
 }
 
+// "sole": {"lato": "sinistra" | "destra", "ombra": 0..0.5, "lunghezza": 0.3..2}
+void Game::leggiSole(const JsonValue* radice) {
+    Renderer::Sole sole;
+    JsonValue blocco;
+    if (radice && jsonIsObject(*radice) && jsonGet(jsonAsObject(*radice), "sole", blocco) && jsonIsObject(blocco)) {
+        const JsonObject& o = jsonAsObject(blocco);
+        JsonValue lato;
+        const bool destra = jsonGet(o, "lato", lato) && std::holds_alternative<std::string>(lato.v) &&
+                            std::get<std::string>(lato.v) == "destra";
+        sole.lato = destra ? 1 : -1;
+        sole.ombra = std::clamp(numero(o, "ombra", 0.2f), 0.0f, 0.5f);
+        sole.lunghezza = std::clamp(numero(o, "lunghezza", 1.0f), 0.3f, 2.0f);
+    }
+    ren_.impostaSole(sole);
+}
+
 void Game::preparaNotte(const std::string& livelloId) {
     lampioni_.clear();
     lampioniZ_.clear();

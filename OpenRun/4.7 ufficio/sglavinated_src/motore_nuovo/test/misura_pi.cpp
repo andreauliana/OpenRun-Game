@@ -8,7 +8,7 @@
 //         [chiave] (V51 U6): accende a mano una chiave di config spenta, come i modi
 //         di prova_gate: pausa_menu, curva_pulita, guida_leggibile, cielo_musica,
 //         fondi_lastricato, fondi_guado, menu_radio, jingle_radio, carattere_rivali,
-//         urti_leggibili, urti_a_schermo. Senza chiave il
+//         urti_leggibili, urti_a_schermo, urti_tra_rivali. Senza chiave il
 //         comportamento e' identico a prima (config.json del repo mai toccato).
 //
 // Per ogni pista (6 livelli in tondo) e per la gara a tappe guida da sola
@@ -86,6 +86,7 @@ struct Risultato {
     double tempC0 = -1.0, tempC1 = -1.0;
     long mhz0 = -1, mhz1 = -1;
     double velocitaMedia = 0.0; // controllo: l'auto deve correre davvero
+    u32 impronta = 2166136261u; // tutti i fotogrammi in un numero: uguale prima/dopo = stessi pixel
 };
 
 // Letture di sistema (Linux / Pi OS). Su Mac non ci sono: -1.
@@ -153,7 +154,7 @@ Pad pilota(const Game& game) {
 const char* const kChiaviMisurabili[] = {
     "pausa_menu", "curva_pulita", "guida_leggibile", "cielo_musica",
     "fondi_lastricato", "fondi_guado", "menu_radio", "jingle_radio",
-    "carattere_rivali", "urti_leggibili", "urti_a_schermo",
+    "carattere_rivali", "urti_leggibili", "urti_a_schermo", "urti_tra_rivali",
 };
 
 bool chiaveValida(const std::string& chiave) {
@@ -176,6 +177,7 @@ void applicaChiave(Game& game, const std::string& chiave) {
     else if (chiave == "carattere_rivali") game.impostaCarattereRivali(true);
     else if (chiave == "urti_leggibili") game.impostaUrtiLeggibili(true);
     else if (chiave == "urti_a_schermo") game.impostaUrtiASchermo(true);
+    else if (chiave == "urti_tra_rivali") game.impostaUrtiTraRivali(true);
 }
 
 Risultato misura(const std::string& nome, const std::string& livello, int frames, std::FILE* csv,
@@ -207,6 +209,8 @@ Risultato misura(const std::string& nome, const std::string& livello, int frames
         const auto t2 = Orologio::now();
         crtSbava(game->fb().data(), sbavato.data(), Framebuffer::WIDTH, Framebuffer::HEIGHT);
         const auto t3 = Orologio::now();
+        for (int i = 0; i < Framebuffer::WIDTH * Framebuffer::HEIGHT; ++i) // fuori dal cronometro
+            r.impronta = (r.impronta ^ game->fb().data()[i]) * 16777619u;
 
         const double u = msDa(t0, t1), d = msDa(t1, t2), c = msDa(t2, t3);
         if (csv) std::fprintf(csv, "%s,%d,%.3f,%.3f,%.3f\n", nome.c_str(), f, u, d, c);
@@ -241,7 +245,8 @@ void riga(std::ostringstream& o, const Risultato& r, double budget) {
         std::snprintf(buf, sizeof buf, " %4ld->%4ld MHz", r.mhz0, r.mhz1);
         o << buf;
     }
-    o << "\n";
+    std::snprintf(buf, sizeof buf, " | %08x", r.impronta);
+    o << buf << "\n";
 }
 
 } // namespace
@@ -251,7 +256,7 @@ int main(int argc, char** argv) {
         std::printf("uso: misura_pi [cartella_out=out/misura_pi] [secondi_per_pista=60] [solo_livello] [chiave]\n"
                     "  chiave (V51 U6): pausa_menu, curva_pulita, guida_leggibile, cielo_musica,\n"
                     "                   fondi_lastricato, fondi_guado, menu_radio, jingle_radio, carattere_rivali,\n"
-                    "                   urti_leggibili, urti_a_schermo\n"
+                    "                   urti_leggibili, urti_a_schermo, urti_tra_rivali\n"
                     "Lanciare dalla cartella sglavinated_src.\n");
         return 0;
     }
@@ -303,7 +308,7 @@ int main(int argc, char** argv) {
     if (!chiave.empty())
         o << "chiave accesa a mano: " << chiave << " (config.json del repo non toccato)\n";
     o << "\n";
-    o << "pista            update render    crt |  media    p95    p99     max | >budget | vel.  | temperatura / clock\n";
+    o << "pista            update render    crt |  media    p95    p99     max | >budget | vel.  | temperatura / clock | impronta\n";
     o << "---------------- ------ ------ ------ | ------ ------ ------ ------- | ------- | ----- | ----------------\n";
     Risultato peggiore;
     for (const auto& r : ris) {
@@ -315,6 +320,7 @@ int main(int argc, char** argv) {
                   peggiore.nome.c_str(), peggiore.totale.percentile(99),
                   100.0 * peggiore.totale.percentile(99) / budget);
     o << buf;
+    o << "impronta: a parita' di secondi, uguale prima e dopo una modifica = stessi pixel.\n";
     o << "Lettura: media e p99 sotto ~10 ms lasciano margine al runner (copia texture, CRT, vsync).\n"
          "p99 oltre il budget = scatti visibili su quella pista.\n";
 
