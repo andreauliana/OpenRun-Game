@@ -1436,8 +1436,11 @@ void Game::init(const std::string& livelloId) {
     showManager_.reset(seed_); // stesso seed = stessi show (determinismo)
     ufoVisivo_.reset();
     ufoGaraS_ = 0.0f;
-    ufoPeriodoPassato_ = -1;
-    ufoAttesaS_ = 0.0f;
+    ufoBersaglio_ = BersaglioUfo{};
+    ufoPausaS_ = UFO_PRIMO_S;
+    ufoChiamato_ = false;
+    ufoPubblicoPrima_ = false;
+    ufoPassaEBasta_ = false;
     serieUrti_ = 0.0f;
     consiglioDato_ = false;
 
@@ -3604,34 +3607,11 @@ void Game::aggiornaGuida(f32 dt) {
         // UFO da vedere (19/12): scappa quando Gianni o Gesu' arrivano davvero.
         const bool showVisto = ds.attivo &&
             (ds.origine != gameplay::OrigineShow::Periodico || periodicoDisegnabile_);
-        // Andrea 20/12 ("cattura uno del pubblico, altrimenti non lo si vede
-        // tanto", "a sorpresa"): con ufo_rapisce il passaggio non parte a orario
-        // fisso ma quando, dopo l'orario, c'e' pubblico davanti; l'orologio
-        // dell'UFO si ferma ad aspettarlo. Se in UFO_ATTESA_MAX_S non arriva
-        // nessuno, passa senza rapire (raro).
-        bool trattieni = false;
-        if (ufoRapisce_ && !demo_ && !ufoVisivo_.attivo() && ufoFrame_[0].width > 0) {
-            const gameplay::UfoConfig& uc = ufoVisivo_.config();
-            const f32 t = ufoGaraS_ + dt + uc.sfasamento;
-            const i32 periodo = uc.periodo > 0.0f ? (i32)(t / uc.periodo) : -1;
-            if (periodo >= 0 && periodo != ufoPeriodoPassato_ && std::fmod(t, uc.periodo) < uc.finestra) {
-                if (pubblicoDavantiUfo()) {
-                    ufoPeriodoPassato_ = periodo;
-                    ufoAttesaS_ = 0.0f;
-                } else if (ufoAttesaS_ < UFO_ATTESA_MAX_S) {
-                    ufoAttesaS_ += dt;
-                    trattieni = true;
-                } else {
-                    // Nessun pubblico dopo l'attesa (caso raro, Andrea 20/12:
-                    // "puo' darsi che non trovi nessuno"): passa e basta.
-                    ufoPeriodoPassato_ = periodo;
-                    ufoAttesaS_ = 0.0f;
-                }
-            }
-        }
-        if (!trattieni) ufoGaraS_ += dt;
+        ufoGaraS_ += dt;
         const bool ufoPassava = ufoVisivo_.attivo();
-        ufoVisivo_.aggiorna(ufoGaraS_, showVisto);
+        // Un rapimento cominciato si finisce, poi scappa: prima l'omino spariva a mezz'aria.
+        ufoVisivo_.aggiorna(ufoGaraS_, showVisto && !ufoBersaglio_.attivo);
+        aggiornaSorpresaUfo(dt, showVisto);
         // Passaggio finito (anche in fuga): il prossimo Gianni ne parla.
         if (ufoPassava && !ufoVisivo_.attivo() && ufoFrame_[0].width > 0 && !demo_)
             showManager_.ufoVisto();
@@ -4170,11 +4150,10 @@ void Game::preparaPersonaggiFumetti() {
     // se arriva Gianni o Gesu', scappa in alto a sinistra (la fuga si vede).
     // E' un UFO "da vedere" a parte (ufoVisivo_): quello di ShowManager resta
     // com'e' (decide quando partono gli show), questo segue solo gli show
-    // disegnati. Primo passaggio a 12 s di gara, poi uno ogni 41 s.
+    // disegnati. Quando passa lo decide aggiornaSorpresaUfo (Andrea 29/12).
     {
         gameplay::UfoConfig u;
-        u.unoPerPeriodo = true;
-        u.sfasamento = u.periodo - UFO_PRIMO_S;
+        u.periodo = 0.0f; // nessun calendario
         ufoVisivo_.setConfig(u);
     }
     // Pose disegnate da Andrea (una volta): senza file resta il cubetto.
@@ -4184,6 +4163,8 @@ void Game::preparaPersonaggiFumetti() {
             std::snprintf(nomeU, sizeof nomeU, "motore_nuovo/dati/sprite_raw/personaggi/ufo/frame_%02d.sglraw", (int)k);
             ufoFrame_[k] = caricaSpriteRaw(percorsoDati(nomeU));
         }
+        spriteRapito_[0] = caricaSpriteRaw(percorsoDati("motore_nuovo/dati/sprite_raw/pubblico/rapito_fuma.sglraw"));
+        spriteRapito_[1] = caricaSpriteRaw(percorsoDati("motore_nuovo/dati/sprite_raw/pubblico/rapito_su.sglraw"));
     }
     disegnoShow_.setLayout(lay);
     if (posePersonaggiCercate_) return;
@@ -4199,27 +4180,56 @@ void Game::preparaPersonaggiFumetti() {
     }
 }
 
-bool Game::puntoBersaglioUfo(i32& gx, i32& gy) const {
-    // Testa del gruppo bersaglio a schermo (stessa proiezione degli sprite).
+void Game::aggiornaSorpresaUfo(f32 dt, bool showVisto) {
+    // Andrea 29/12: "deve essere un imprevisto accidentale durante la corsa,
+    // inaspettato", "alle volte passa senza fare niente, ma molto raramente".
+    // Niente orario: ogni volta che sta arrivando un gruppo di pubblico (incroci,
+    // arrivo) si tira a sorte, 1 su UFO_CASO_SU. Il sorteggio mescola il seme con
+    // la posizione dell'auto: due corse guidate diversamente non hanno l'UFO
+    // negli stessi posti, ma con gli stessi tasti la corsa si ripete identica.
+    // 1 passaggio su UFO_VUOTO_SU non rapisce nessuno.
+    if (demo_ || arrivo_ || ufoFrame_[0].width <= 0) return;
+    if (ufoVisivo_.attivo()) { ufoPausaS_ = UFO_PAUSA_S; return; }
+    ufoPausaS_ -= dt;
+    const bool pubblico = passoGiocatore_ * (f32)frequenzaHz_ >= UFO_V_MIN && pubblicoDavantiUfo();
+    const bool nuovo = pubblico && !ufoPubblicoPrima_;
+    ufoPubblicoPrima_ = pubblico;
+    if (!nuovo || showVisto || (ufoPausaS_ > 0.0f && !ufoChiamato_)) return;
+    Rng rnd(seed_ ^ 0x55464F21u ^ (u32)(i32)road_.playerZ * 0x9E3779B1u ^ (u32)(i32)(player_.x * 16.0f) * 0x85EBCA6Bu);
+    rnd.next(); rnd.next();
+    if (rnd.next(UFO_CASO_SU) != 0 && !ufoChiamato_) return;
+    ufoPassaEBasta_ = rnd.next(UFO_VUOTO_SU) == 0;
+    ufoChiamato_ = false;
+    ufoBersaglio_ = BersaglioUfo{};
+    ufoVisivo_.parti(ufoGaraS_);
+}
+
+bool Game::puntoBersaglioUfo(i32& gx, i32& gy, f32& scala) const {
+    // Piede del gruppo bersaglio a schermo e sua scala (stessa proiezione degli sprite).
     const f32 giro = (f32)road_.totalLength();
     f32 z = ufoBersaglio_.z - road_.playerZ;
     if (giro > 0.0f && (z < 0.0f || z >= giro)) { z = std::fmod(z, giro); if (z < 0.0f) z += giro; }
     f32 sx, sy, proj;
     if (!ren_.puntoATerra(ufoBersaglio_.x, z, sx, sy, proj)) return false;
     gx = (i32)sx;
-    gy = (i32)(sy - ufoBersaglio_.alto * proj);
-    return gx >= 8 && gx < Framebuffer::WIDTH - 8 && gy > UFO_Y + 20 && gy < Framebuffer::HEIGHT;
+    gy = (i32)sy;
+    scala = ufoBersaglio_.unita * proj;
+    return gx >= 8 && gx < Framebuffer::WIDTH - 8 && gy > UFO_Y + 40 && gy < Framebuffer::HEIGHT;
 }
 
 bool Game::pubblicoDavantiUfo() const {
-    // Un gruppo di pubblico (incroci, arrivo) fra 25000 e 60000 unita' davanti:
-    // durante il passaggio arrivera' a tiro del raggio.
+    // Un gruppo di pubblico (incroci, arrivo) che alla velocita' di adesso
+    // arriva a tiro del raggio poco dopo l'entrata dell'UFO. Prima bastava
+    // vederlo fra 25000 e 60000 unita': a tutta velocita' era gia' passato
+    // quando l'UFO cominciava a cercare, e il passaggio restava vuoto.
     const f32 giro = (f32)road_.totalLength();
+    const f32 v = std::max(1.0f, passoGiocatore_ * (f32)frequenzaHz_);
     auto davanti = [&](const std::vector<SpriteInstance>& gruppi) {
         for (const SpriteInstance& g : gruppi) {
             f32 z = g.worldZ - road_.playerZ;
             if (giro > 0.0f && (z < 0.0f || z >= giro)) { z = std::fmod(z, giro); if (z < 0.0f) z += giro; }
-            if (z > 25000.0f && z < 60000.0f) return true;
+            const f32 fra = (z - UFO_TIRO) / v;
+            if (fra > 1.2f && fra < 2.2f) return true;
         }
         return false;
     };
@@ -4235,7 +4245,7 @@ bool Game::cercaBersaglioUfo() {
     const f32 zMin = std::max(2500.0f, v * 0.3f), zMax = std::max(zMin + 4000.0f, 14000.0f);
     f32 migliore = 1e30f;
     ufoBersaglio_.trovato = false;
-    auto prova = [&](const std::vector<SpriteInstance>& gruppi) {
+    auto prova = [&](const std::vector<SpriteInstance>& gruppi, bool transenna) {
         for (const SpriteInstance& g : gruppi) {
             if (!g.sprite || g.sprite->height <= 0) continue;
             f32 z = g.worldZ - road_.playerZ;
@@ -4247,23 +4257,24 @@ bool Game::cercaBersaglioUfo() {
             ufoBersaglio_.trovato = true;
             ufoBersaglio_.x = g.worldX;
             ufoBersaglio_.z = g.worldZ;
-            ufoBersaglio_.alto = (f32)g.sprite->height * Renderer::SPRITE_WORLD_PX * g.scale * 0.8f;
+            ufoBersaglio_.unita = Renderer::SPRITE_WORLD_PX * g.scale;
+            ufoBersaglio_.transenna = transenna;
         }
     };
-    if (pubblicoIncroci_) prova(pubblicoIncrocio_);
-    if (!folla_.empty() && (arrivo_ || road_.playerZ > giro - zMax - FOLLA_PRIMA)) prova(folla_);
+    if (pubblicoIncroci_) prova(pubblicoIncrocio_, false);
+    if (!folla_.empty() && (arrivo_ || road_.playerZ > giro - zMax - FOLLA_PRIMA)) prova(folla_, true);
     return ufoBersaglio_.trovato;
 }
 
-void Game::disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 k, i32 gx, i32 gy) {
+void Game::disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 k, i32 gx, i32 gy, f32 scala) {
     // Chiave ufo_rapisce (Andrea 19/12, facoltativa, spenta di serie): a meta'
     // passaggio l'UFO accende un raggio traente e si porta su uno spettatore
     // del bordo strada, stile cartone animato (nessuno si fa male: sale e
     // sparisce nel disco). Solo disegno: la gara non cambia.
     // k = avanzamento del rapimento, 0..1.
-    // Andrea 20/12: il raggio scende sulla testa del gruppo di pubblico scelto
-    // (gx, gy), non su un punto fisso.
-    const i32 cx = ux + w / 2, top = uy + h - 2, terra = std::max(top + 6, gy + 6);
+    // Andrea 20/12: il raggio scende sul gruppo di pubblico scelto (gx, gy = a
+    // terra, scala = pixel di schermo per pixel di sprite), non su un punto fisso.
+    const i32 cx = ux + w / 2, top = uy + h - 2, terra = std::max(top + 6, gy);
     if (k < 0.08f || k > 0.92f) return; // il raggio si accende in picchiata
     // Raggio: trapezio a retino che schiarisce verso il verde acqua.
     for (i32 y = top; y < terra; ++y) {
@@ -4283,37 +4294,45 @@ void Game::disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 k, i32 gx, i32 gy)
     // Spettatore (Andrea 19/12): uno del pubblico col cappellino a strisce
     // rosso/giallo/verde che si sta fumando una canna; prima sta a terra e
     // fuma, poi zac: il raggio lo tira su e sparisce dallo sportello.
-    static const char* TIPO[9] = {
-        ".rrr..", ".yyy..", "ggggg.", "dsss..", "dsssjf", ".ttt..", "tttt t", ".b.b..", ".b.b..",
-    };
-    const auto colore = [](char c) -> u32 {
-        switch (c) {
-            case 'r': return 0xFFE02828u; case 'y': return 0xFFFCD800u; case 'g': return 0xFF24B448u;
-            case 'd': return 0xFF2A1A10u; case 's': return 0xFF8A5A3Au; case 'j': return 0xFFF0F0F0u;
-            case 'f': return 0xFFFF6020u; case 't': return 0xFF40A050u; case 'b': return 0xFF4060E0u;
-            default: return 0u;
-        }
-    };
-    const i32 terraY = gy - 3; // esce dal gruppo
+    // Andrea 29/12 ("deve essere compatibile con il pubblico disegnato"): e' uno
+    // sprite della stessa mano (pubblico/rapito_fuma e rapito_su, disegnati da
+    // disegna_pubblico.py), con i piedi per terra nel gruppo e la sua stessa
+    // scala; salendo viene verso di noi e cresce, cosi' si vede chi e'.
     const f32 sale = k < 0.2f ? 0.0f : (k - 0.2f) / 0.8f;
-    const i32 py = terraY - (i32)((f32)(terraY - top) * sale);
-    const i32 px = gx + (i32)((f32)(cx - gx) * sale) - 2 + (sale > 0.0f ? ((((i32)(ufoGaraS_ / 0.12f)) & 1) ? 1 : -1) : 0);
-    if (sale == 0.0f) {
-        // Fumo che sale dalla canna (3 sbuffi a retino).
-        for (i32 i = 0; i < 3; ++i) {
-            const f32 f = std::fmod(ufoGaraS_ * 1.5f + (f32)i / 3.0f, 1.0f);
-            const i32 sx = px + 6 + (i32)(2.0f * std::sin(f * 6.0f)), sy = py + 3 - (i32)(f * 10.0f);
-            if (sx >= 0 && sx < Framebuffer::WIDTH && sy >= 0 && sy < Framebuffer::HEIGHT && ren_.cieloVisibile(sx, sy))
-                fb_.put(sx, sy, 0xFFB8B8C8u);
+    const Sprite& s = spriteRapito_[sale > 0.0f ? 1 : 0];
+    if (s.width <= 0 || s.palette.empty()) return;
+    const f32 grande = scala + (std::max(scala, RAPITO_SCALA_SU) - scala) * std::min(1.0f, sale * 3.0f);
+    const i32 pw = std::max(1, (i32)((f32)s.width * grande)), ph = std::max(1, (i32)((f32)s.height * grande));
+    const i32 posto = gx + (i32)(RAPITO_POSTO_PX * scala); // il posto libero fra gli altri
+    const i32 dondola = sale > 0.0f ? ((((i32)(ufoGaraS_ / 0.12f)) & 1) ? 1 : -1) : 0;
+    const i32 px = posto + (i32)((f32)(cx - posto) * sale) - pw / 2 + dondola;
+    const i32 py = gy - ph - (i32)((f32)(gy - ph - top) * sale);
+    // All'arrivo sta dietro la transenna: sotto il corrimano non si vede.
+    const i32 yMax = std::min(Framebuffer::HEIGHT, ufoBersaglio_.transenna ? gy - (i32)(TRANSENNA_PX * scala) : gy);
+    const auto pixel = [&](i32 x, i32 y) -> u8 {
+        if (x < 0 || y < 0 || x >= pw || y >= ph) return 0;
+        return s.pixels[(size_t)(y * s.height / ph) * (size_t)s.width + (size_t)(x * s.width / pw)];
+    };
+    for (i32 y = -1; y < ph; ++y) {
+        const i32 yy = py + y;
+        if (yy <= top || yy < 0 || yy >= yMax) continue; // dentro il disco non si vede
+        for (i32 x = -1; x < pw; ++x) {
+            const i32 xx = px + x;
+            if (xx < 0 || xx >= Framebuffer::WIDTH) continue;
+            const u8 c = pixel(x, y);
+            // Filo scuro a sinistra e sopra, come fra le persone del pubblico.
+            if (!c && !pixel(x + 1, y) && !pixel(x, y + 1)) continue;
+            if (ren_.cieloVisibile(xx, yy))
+                fb_.put(xx, yy, c ? s.palette[(size_t)c % s.palette.size()] : 0xFF0B0D21u);
         }
     }
-    for (i32 r = 0; r < 9; ++r) {
-        const i32 y = py + r;
-        if (y <= top || y < 0 || y >= Framebuffer::HEIGHT) continue; // dentro il disco non si vede
-        for (i32 c = 0; TIPO[r][c]; ++c) {
-            const u32 col = colore(TIPO[r][c]);
-            const i32 x = px + c;
-            if (col && x >= 0 && x < Framebuffer::WIDTH && ren_.cieloVisibile(x, y)) fb_.put(x, y, col);
+    if (sale == 0.0f) {
+        // Fumo che sale dalla canna (3 sbuffi), grigio chiaro della palette comune.
+        for (i32 i = 0; i < 3; ++i) {
+            const f32 f = std::fmod(ufoGaraS_ * 1.5f + (f32)i / 3.0f, 1.0f);
+            const i32 sx = px + (i32)(2.0f * std::sin(f * 6.0f)), sy = py + ph / 3 - (i32)(f * 10.0f);
+            if (sx >= 0 && sx < Framebuffer::WIDTH && sy >= 0 && sy < Framebuffer::HEIGHT && ren_.cieloVisibile(sx, sy))
+                fb_.put(sx, sy, 0xFFBDC1CAu);
         }
     }
 }
@@ -4339,7 +4358,7 @@ void Game::disegnaUfo() {
         // Nessun pubblico nel passaggio = passaggio normale.
         BersaglioUfo& bu = ufoBersaglio_;
         if (u.progresso < RAPIMENTO_CERCA_DA) bu = BersaglioUfo{}; // nuovo passaggio
-        else if (ufoRapisce_ && !bu.fatto && !bu.attivo && u.progresso < RAPIMENTO_CERCA_A && cercaBersaglioUfo()) {
+        else if (ufoRapisce_ && !ufoPassaEBasta_ && !bu.fatto && !bu.attivo && u.progresso < RAPIMENTO_CERCA_A && cercaBersaglioUfo()) {
             bu.attivo = true;
             bu.t0 = ufoGaraS_;
         }
@@ -4355,7 +4374,8 @@ void Game::disegnaUfo() {
                 // sposta di lato); quando esce di vista il punto resta fermo.
                 // Se sparisce prima della presa, niente rapimento.
                 i32 gx, gy;
-                if (puntoBersaglioUfo(gx, gy)) { bu.presaX = gx; bu.presaY = gy; bu.preso = true; }
+                f32 sc;
+                if (puntoBersaglioUfo(gx, gy, sc)) { bu.presaX = gx; bu.presaY = gy; bu.scala = std::min(sc, RAPITO_SCALA_MAX); bu.preso = true; }
                 else if (!bu.preso) { bu.attivo = false; bu.fatto = true; }
                 if (bu.attivo) {
                     // Si porta sopra il gruppo, scende in picchiata, poi riprende la rotta.
@@ -4369,7 +4389,7 @@ void Game::disegnaUfo() {
     }
     const bool rapisce = !u.fuga && ufoBersaglio_.attivo;
     const f32 kRapisce = rapisce ? (ufoGaraS_ - ufoBersaglio_.t0) / RAPIMENTO_S : 0.0f;
-    if (rapisce) disegnaRaggioUfo(ux, uy, w, ufoFrame_[0].height, kRapisce, ufoBersaglio_.presaX, ufoBersaglio_.presaY);
+    if (rapisce) disegnaRaggioUfo(ux, uy, w, ufoFrame_[0].height, kRapisce, ufoBersaglio_.presaX, ufoBersaglio_.presaY, ufoBersaglio_.scala);
     // 2 fotogrammi alternati ogni 8 frame a 50 Hz (0.16 s); in fuga piu' veloci,
     // e mentre rapisce le luci lampeggiano di corsa.
     const f32 passo = u.fuga ? 0.08f : (rapisce ? 0.05f : 0.16f);

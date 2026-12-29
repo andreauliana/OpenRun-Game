@@ -5643,11 +5643,13 @@ static i32 verificaCoerenzaShow() {
 }
 
 // UFO (19/12): 60 s di gas al centro strada; quanti frame con l'UFO disegnato.
+// L'UFO e' a sorpresa (29/12): qui lo si chiama, poi aspetta il pubblico da solo.
 static i32 corsaUfo(bool accesi, const std::string& outDir) {
     Game game(12345u);
     caricaSponsor(game); caricaRivali(game);
     game.init("lv_01_neon");
     game.impostaPersonaggiFumetti(accesi);
+    game.chiamaUfo();
     const i32 hz = game.frequenzaHz();
     i32 n = 0;
     bool salvato = false;

@@ -10,18 +10,21 @@
 #
 #   pubblico_<a|b>_<giu|su>.png             due file dietro la transenna, all'arrivo
 #   supporto_<a|b>_<relax|parla|esulta>.png capannelli alla partenza e agli incroci
+#   rapito_<fuma|su>.png                    lo spettatore che l'UFO si porta via (29/12)
 #
 # Andrea 28/12: "il pubblico ha troppi dettagli da semplificare". Modello: i suoi
 # ritocchi a pubblico_b. Via numeri, collane, tasche, fibbie, telefoni e occhiali;
 # restano facce, vestiti a tinta unita, sigaretta e chi parla.
 # La seconda fila e' ridotta a teste e spalle negli spazi liberi.
 #
-# ATTENZIONE: lanciare questo script riscrive i 10 PNG. Se li ritocchi a mano,
+# ATTENZIONE: lanciare questo script riscrive tutti i PNG (con un nome, per
+# esempio "rapito", solo quelli che cominciano cosi'). Se li ritocchi a mano,
 # usa solo:  python3 motore_nuovo/strumenti_py/png_a_raw.py
 # Se sposti la sigaretta nei "supporto", aggiorna BRACE_X/BRACE_Y in
 # motore_nuovo/src/game/citta_viva.cpp: da li' parte il fumo.
 import json
 import os
+import sys
 from PIL import Image
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -34,13 +37,13 @@ with open(os.path.join(OUT, "..", "..", "scenari", "comuni", "palette.json"), en
     C = {v["nome"]: tuple(v["rgb"]) for v in json.load(_f) if v["nome"] != "trasparente"}
 NOTTE, ARDESIA, GRIGIO, CHIARO, BIANCO = (
     C[n] for n in ("notte", "ardesia", "grigio_ombra", "grigio_chiaro", "bianco"))
-CREMA, CEMENTO, MATTONE, ROSSO, GIALLO, BLU, CIANO = (
-    C[n] for n in ("crema", "cemento", "mattone", "rosso", "giallo", "blu_insegna", "ciano"))
+CREMA, CEMENTO, MATTONE, ROSSO, GIALLO, BLU, CIANO, VERDE = (
+    C[n] for n in ("crema", "cemento", "mattone", "rosso", "giallo", "blu_insegna", "ciano", "verde_prato"))
 
 # Ogni colore pieno con la sua ombra, sempre dentro la palette.
 OMBRA = {CREMA: CEMENTO, MATTONE: ARDESIA, ROSSO: MATTONE, GIALLO: CEMENTO, BLU: ARDESIA,
          CIANO: BLU, BIANCO: CHIARO, CHIARO: GRIGIO, GRIGIO: ARDESIA, ARDESIA: NOTTE,
-         CEMENTO: GRIGIO, NOTTE: NOTTE}
+         CEMENTO: GRIGIO, NOTTE: NOTTE, VERDE: ARDESIA}
 
 # --- Teste 9x10: s pelle, S pelle in ombra, h capelli, H capelli in ombra,
 # d accessorio, D accessorio in ombra, k scuro, w bianco. La riga degli occhi e
@@ -64,6 +67,9 @@ TESTE = {
               ".ssssssS.", ".hsssshH.", ".hhhhhHH.", "...hHH..."],
     "coda": ["..hhhhh..", ".hhhhhhh.", ".hhssshHh", ".hssssSHh", ".sssssS.h",
              ".ssssssSH", ".ssssssS.", "..ssssS..", "...ssS..."],
+    # cappellino a strisce rosso/giallo/verde e treccine: solo per il rapito
+    "strisce": ["..rrrrr..", ".rrrrrrr.", ".ggggggg.", "vvvvvvvvv", "hsssssSSh",
+                "hsssssSSh", "hsssssSSh", "h.ssssS.h", "h..ssS..h"],
 }
 # --- Busti 9x10 (le braccia si aggiungono): m maglia, M ombra, d secondo colore,
 # D sua ombra, s pelle, k scuro. Tinta unita e un solo lato in ombra.
@@ -104,7 +110,7 @@ def tinta(p, parte):
     return {"s": p.pelle, "S": OMBRA[p.pelle], "h": p.capelli, "H": OMBRA[p.capelli],
             "m": p.maglia, "M": OMBRA[p.maglia], "d": due, "D": OMBRA[due],
             "p": p.pantaloni, "P": OMBRA[p.pantaloni], "c": p.scarpe,
-            "k": NOTTE, "w": BIANCO, "g": GIALLO}
+            "k": NOTTE, "w": BIANCO, "g": GIALLO, "r": ROSSO, "v": VERDE}
 
 
 class Foglio:
@@ -442,11 +448,28 @@ def supporto(nome, posa):
     return img
 
 
+RAPITO = Persona("strisce", MATTONE, NOTTE, "maglietta", VERDE, pantaloni=BLU, scarpe=BIANCO)
+
+
+def rapito(posa):
+    """Lo spettatore dell'UFO, 24x36, suole sull'ultima riga: fuma nel gruppo, poi vola via a braccia alzate."""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    if posa == "fuma":
+        persona(img, 30, 47, RAPITO, "bocca", "tasca", "chiusa", -1, extra=sigaretta(-1, None))
+    else:
+        persona(img, 30, 47, RAPITO, "su", "su", "aperta", 0)
+    return img.crop((22, 12, 46, 48))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     fogli = {f"pubblico_{n}_{p}": pubblico(n, p == "su") for n in "ab" for p in ("giu", "su")}
     fogli.update({f"supporto_{n}_{p}": supporto(n, p) for n in "ab" for p in ("relax", "parla", "esulta")})
+    fogli.update({f"rapito_{p}": rapito(p) for p in ("fuma", "su")})
+    solo = tuple(sys.argv[1:])
     for nome, img in fogli.items():
+        if solo and not nome.startswith(solo):
+            continue
         img.save(os.path.join(OUT, nome + ".png"))
         colori = {c[:3] for _, c in img.getcolors(9999) if c[3]}
         print(f"  [OK] {nome}.png {img.size} {len(colori)} colori")
