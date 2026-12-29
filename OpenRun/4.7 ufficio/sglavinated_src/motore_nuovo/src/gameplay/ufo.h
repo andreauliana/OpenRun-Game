@@ -95,6 +95,14 @@ public:
         dati_.yOffset = TW[(i32)(t / 0.04f) % 16];
     }
 
+    // UFO a sorpresa (Andrea 29/12): il passaggio lo fa partire chi chiama,
+    // senza calendario (cfg_.periodo = 0).
+    void parti(f32 tempoS) {
+        stato_ = Stato::Passaggio;
+        inizio_ = tempoS;
+        inizioPassaggio_ = tempoS;
+    }
+
     bool attivo() const { return stato_ != Stato::Off; }
     const DatiUfo& dati() const { return dati_; }
 

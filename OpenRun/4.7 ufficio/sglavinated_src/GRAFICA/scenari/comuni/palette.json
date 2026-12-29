@@ -96,6 +96,14 @@
     ]
   },
   {
+    "nome": "verde_prato",
+    "rgb": [
+      47,
+      174,
+      78
+    ]
+  },
+  {
     "nome": "trasparente",
     "rgb": [
       0,

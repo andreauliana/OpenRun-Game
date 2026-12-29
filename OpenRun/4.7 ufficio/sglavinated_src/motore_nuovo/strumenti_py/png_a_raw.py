@@ -43,7 +43,9 @@ TRAFFICO_FILES = [
 PUBBLICO_FILES = ["pubblico_a_giu", "pubblico_a_su", "pubblico_b_giu", "pubblico_b_su",
                   # gruppi di supporto alla partenza (Andrea 08/11)
                   "supporto_a_relax", "supporto_a_parla", "supporto_a_esulta",
-                  "supporto_b_relax", "supporto_b_parla", "supporto_b_esulta"]
+                  "supporto_b_relax", "supporto_b_parla", "supporto_b_esulta",
+                  # lo spettatore rapito dall'UFO (Andrea 29/12)
+                  "rapito_fuma", "rapito_su"]
 
 
 # Passate Adam7 (x0, y0, dx, dy): Sketch e altri programmi salvano PNG interlacciati.

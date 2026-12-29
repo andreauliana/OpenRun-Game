@@ -389,28 +389,44 @@ private:
     std::vector<u32> fotoShow_, fotoDopo_, stratoAuto_;
     std::vector<SpriteInstance> autoStrato_;
     void disegnaUfo();
-    void disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 k, i32 gx, i32 gy);
+    void disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 k, i32 gx, i32 gy, f32 scala);
     // Andrea 20/12: l'UFO rapisce uno del pubblico vero (gruppi agli incroci o
     // all'arrivo), non uno spettatore a caso. Il bersaglio si sceglie all'inizio
     // durante il passaggio; senza pubblico davanti il passaggio e' normale.
     struct BersaglioUfo {
         bool trovato = false, attivo = false, fatto = false, preso = false;
         f32 t0 = 0.0f;                       // ufoGaraS_ all'inizio del rapimento
-        f32 x = 0.0f, z = 0.0f, alto = 0.0f; // worldX, worldZ, altezza in unita' mondo
-        i32 presaX = 0, presaY = 0;          // punto a schermo dove viene preso
+        f32 x = 0.0f, z = 0.0f, unita = 0.0f; // worldX, worldZ, unita' mondo per pixel di sprite
+        bool transenna = false;              // gruppo dell'arrivo, dietro la transenna
+        i32 presaX = 0, presaY = 0;          // punto a schermo (a terra) dove viene preso
+        f32 scala = 1.0f;                    // pixel di schermo per pixel di sprite
     };
     BersaglioUfo ufoBersaglio_;
     bool cercaBersaglioUfo();
     bool pubblicoDavantiUfo() const;
-    i32 ufoPeriodoPassato_ = -1;   // periodo dell'ultimo passaggio partito (o saltato)
-    f32 ufoAttesaS_ = 0.0f;        // da quanto l'UFO aspetta pubblico davanti
-    static constexpr f32 UFO_ATTESA_MAX_S = 25.0f;
-    bool puntoBersaglioUfo(i32& gx, i32& gy) const;
+    // Andrea 29/12: imprevisto, non a orario. A ogni gruppo di pubblico in arrivo
+    // si sorteggia (1 su UFO_CASO_SU); 1 passaggio su UFO_VUOTO_SU non rapisce.
+    void aggiornaSorpresaUfo(f32 dt, bool showVisto);
+    f32 ufoPausaS_ = 0.0f;         // secondi prima che possa (ri)passare
+    bool ufoPubblicoPrima_ = false; // al frame prima c'era gia' pubblico in arrivo
+    bool ufoChiamato_ = false;     // prove: passa di sicuro al prossimo pubblico
+    bool ufoPassaEBasta_ = false;  // questo passaggio non rapisce nessuno
+    static constexpr f32 UFO_PAUSA_S = 30.0f;   // pausa minima fra due passaggi
+    static constexpr u32 UFO_CASO_SU = 2;
+    static constexpr u32 UFO_VUOTO_SU = 12;
+    static constexpr f32 UFO_V_MIN = 12000.0f;  // unita'/s: piu' piano di cosi' non parte
+    static constexpr f32 UFO_TIRO = 11000.0f;   // distanza a cui il raggio prende
+    bool puntoBersaglioUfo(i32& gx, i32& gy, f32& scala) const;
+    Sprite spriteRapito_[2];                    // l'omino: fuma, rapito (sprite_raw/pubblico/rapito_*)
+    static constexpr f32 RAPITO_POSTO_PX = 14.0f;  // posto libero a destra del centro del gruppo
+    static constexpr f32 TRANSENNA_PX = 13.0f;     // altezza della transenna nello sprite 80x52
+    static constexpr f32 RAPITO_SCALA_MAX = 1.0f;
+    static constexpr f32 RAPITO_SCALA_SU = 0.9f;   // quanto e' grande quando sale nel raggio
     bool ufoRapisce_ = false;         // chiave ufo_rapisce (19/12): raggio traente sul pubblico
     gameplay::Ufo ufoVisivo_;         // UFO da vedere: segue solo gli show disegnati
     f32 ufoGaraS_ = 0.0f;             // secondi di gara per l'UFO (da init)
     i32 ufoX_ = 0;                    // x dell'UFO nell'ultimo render (prove)
-    static constexpr f32 UFO_PRIMO_S = 12.0f;      // primo passaggio dopo il via
+    static constexpr f32 UFO_PRIMO_S = 8.0f;       // mai prima di 8 s dal via
     static constexpr i32 UFO_Y = 40;               // quota (px) del bordo alto
     static constexpr f32 UFO_FUGA_ACCEL = 2400.0f; // px/s^2 verso sinistra in fuga
     static constexpr f32 UFO_FUGA_SALITA = 60.0f;  // px/s verso l'alto in fuga
@@ -426,6 +442,7 @@ public:
     // Come la chiave "personaggi_fumetti", per i gate (dopo init()).
     void impostaPersonaggiFumetti(bool attivi);
     void impostaUfoRapisce(bool s) { ufoRapisce_ = s; } // chiave ufo_rapisce (prove)
+    void chiamaUfo() { ufoChiamato_ = true; }            // passa di sicuro al prossimo pubblico (prove)
     bool personaggiFumetti() const { return personaggiFumetti_; }
     // Per i gate: livello di escalation (0-3) e show in corso.
     i32 livelloEscalationShow() const { return showManager_.livelloEscalation(); }
