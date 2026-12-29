@@ -1,0 +1,130 @@
+[
+  {
+    "nome": "gomme",
+    "rgb": [
+      24,
+      20,
+      28
+    ]
+  },
+  {
+    "nome": "grigio_scuro",
+    "rgb": [
+      58,
+      47,
+      60
+    ]
+  },
+  {
+    "nome": "grigio_medio",
+    "rgb": [
+      146,
+      142,
+      143
+    ]
+  },
+  {
+    "nome": "grigio_chiaro",
+    "rgb": [
+      191,
+      191,
+      191
+    ]
+  },
+  {
+    "nome": "castano",
+    "rgb": [
+      85,
+      56,
+      41
+    ]
+  },
+  {
+    "nome": "biondo_ombra",
+    "rgb": [
+      168,
+      150,
+      74
+    ]
+  },
+  {
+    "nome": "biondo",
+    "rgb": [
+      246,
+      213,
+      72
+    ]
+  },
+  {
+    "nome": "fanale_luce",
+    "rgb": [
+      230,
+      172,
+      60
+    ]
+  },
+  {
+    "nome": "fanale",
+    "rgb": [
+      195,
+      123,
+      50
+    ]
+  },
+  {
+    "nome": "rosso_fondo",
+    "rgb": [
+      75,
+      21,
+      31
+    ]
+  },
+  {
+    "nome": "rosso_ombra",
+    "rgb": [
+      133,
+      4,
+      31
+    ]
+  },
+  {
+    "nome": "rosso_scuro",
+    "rgb": [
+      156,
+      18,
+      31
+    ]
+  },
+  {
+    "nome": "rosso",
+    "rgb": [
+      197,
+      10,
+      29
+    ]
+  },
+  {
+    "nome": "rosso_luce",
+    "rgb": [
+      227,
+      37,
+      49
+    ]
+  },
+  {
+    "nome": "rosso_riflesso",
+    "rgb": [
+      222,
+      93,
+      97
+    ]
+  },
+  {
+    "nome": "trasparente",
+    "rgb": [
+      0,
+      0,
+      0
+    ]
+  }
+]

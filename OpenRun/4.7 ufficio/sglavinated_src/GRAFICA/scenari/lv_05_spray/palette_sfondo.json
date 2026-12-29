@@ -1,0 +1,106 @@
+[
+  {
+    "nome": "antracite",
+    "rgb": [
+      43,
+      43,
+      51
+    ]
+  },
+  {
+    "nome": "grigio_nebbia",
+    "rgb": [
+      90,
+      90,
+      102
+    ]
+  },
+  {
+    "nome": "grigio_ombra",
+    "rgb": [
+      127,
+      132,
+      144
+    ]
+  },
+  {
+    "nome": "grigio_chiaro",
+    "rgb": [
+      189,
+      193,
+      202
+    ]
+  },
+  {
+    "nome": "bianco",
+    "rgb": [
+      244,
+      241,
+      255
+    ]
+  },
+  {
+    "nome": "terra",
+    "rgb": [
+      122,
+      106,
+      85
+    ]
+  },
+  {
+    "nome": "cemento",
+    "rgb": [
+      168,
+      157,
+      134
+    ]
+  },
+  {
+    "nome": "verde_prato",
+    "rgb": [
+      47,
+      174,
+      78
+    ]
+  },
+  {
+    "nome": "giallo",
+    "rgb": [
+      255,
+      207,
+      74
+    ]
+  },
+  {
+    "nome": "rosso",
+    "rgb": [
+      214,
+      41,
+      58
+    ]
+  },
+  {
+    "nome": "blu_insegna",
+    "rgb": [
+      47,
+      127,
+      198
+    ]
+  },
+  {
+    "nome": "magenta",
+    "rgb": [
+      217,
+      60,
+      184
+    ]
+  },
+  {
+    "nome": "trasparente",
+    "rgb": [
+      0,
+      0,
+      0
+    ]
+  }
+]

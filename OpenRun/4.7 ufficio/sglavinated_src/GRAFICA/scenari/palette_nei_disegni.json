@@ -2,12 +2,12 @@
  "comuni": {
   "notte": "000034",
   "ardesia": "343457",
-  "grigio_ombra": "747490",
+  "grigio_ombra": "7F8490",
   "grigio_chiaro": "BDC1CA",
   "bianco": "F4F1FF",
-  "crema": "FFFFCE",
+  "crema": "FBE8B0",
   "cemento": "A89D86",
-  "mattone": "905734",
+  "mattone": "93503A",
   "rosso": "CE3434",
   "giallo": "FFCE57",
   "blu_insegna": "3474CE",
@@ -26,35 +26,36 @@
   "rosso": "CE3434",
   "giallo": "FFCE57",
   "verde_neon": "57FFCE",
-  "verde_cespuglio": "005734"
+  "verde_cespuglio": "005734",
+  "ombra_palazzi": "26264A"
  },
  "lv_02_atomico": {
-  "prugna_scuro": "340000",
-  "marrone": "573434",
-  "rosa_tramonto": "905757",
-  "malva": "745774",
-  "arancio_tramonto": "AC5700",
-  "verde_bosco": "345734",
-  "verde_cactus": "579074",
-  "menta": "90CEAC",
-  "sabbia": "FFCE90",
-  "crema": "FFFFCE",
-  "arancio": "FF9034",
-  "corallo": "FF5774"
+  "prugna_scuro": "2E1C28",
+  "marrone": "5E4040",
+  "rosa_tramonto": "A06060",
+  "malva": "806080",
+  "arancio_tramonto": "A86428",
+  "verde_bosco": "24452E",
+  "verde_cactus": "4F9468",
+  "menta": "86D6C0",
+  "sabbia": "D9C38A",
+  "crema": "FBE8B0",
+  "arancio": "F79A52",
+  "corallo": "F0647C"
  },
  "lv_03_foglie": {
   "fondo_scuro": "0F0A19",
   "viola_notte": "2B1840",
-  "ardesia": "343457",
-  "grigio_ombra": "747490",
+  "ardesia": "3A4358",
+  "grigio_ombra": "7F8490",
   "bianco": "F4F1FF",
-  "viola": "9057FF",
-  "magenta": "CE34AC",
-  "verde_lime": "ACFF57",
-  "verde_siepe": "005757",
-  "mattone": "905734",
-  "arancio": "FF9034",
-  "rosso": "CE3434"
+  "viola": "8E5CC4",
+  "magenta": "D93CB8",
+  "verde_lime": "B2E85C",
+  "verde_siepe": "27583A",
+  "mattone": "93503A",
+  "arancio": "F79A52",
+  "rosso": "D6293A"
  },
  "lv_04_cromo": {
   "notte": "000034",
@@ -84,6 +85,20 @@
   "blu_insegna": "3474CE",
   "magenta": "CE34AC"
  },
+ "lv_05_spray/sfondo": {
+  "antracite": "2B2B33",
+  "grigio_nebbia": "5A5A66",
+  "grigio_ombra": "7F8490",
+  "grigio_chiaro": "BDC1CA",
+  "bianco": "F4F1FF",
+  "terra": "7A6A55",
+  "cemento": "A89D86",
+  "verde_prato": "2FAE4E",
+  "giallo": "FFCF4A",
+  "rosso": "D6293A",
+  "blu_insegna": "2F7FC6",
+  "magenta": "D93CB8"
+ },
  "lv_06_desktop": {
   "inchiostro": "003434",
   "blu_montagna": "345790",
@@ -97,5 +112,19 @@
   "lime_desktop": "90FF57",
   "rosa_shocking": "FF3490",
   "rosa_fiore": "FFACCE"
+ },
+ "lv_06_desktop/sfondo": {
+  "inchiostro": "122B30",
+  "blu_montagna": "406080",
+  "blu_cielo": "156ABE",
+  "azzurro": "3F95EA",
+  "grigio_ombra": "7F8490",
+  "grigio_chiaro": "BDC1CA",
+  "bianco": "F4F1FF",
+  "verde_scuro": "13754F",
+  "verde_prato": "2FAE4E",
+  "lime_desktop": "94EA3E",
+  "rosa_shocking": "EA3E94",
+  "rosa_fiore": "FFA0D3"
  }
 }

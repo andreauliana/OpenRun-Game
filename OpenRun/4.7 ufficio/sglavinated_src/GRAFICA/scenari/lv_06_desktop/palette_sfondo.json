@@ -1,0 +1,106 @@
+[
+  {
+    "nome": "inchiostro",
+    "rgb": [
+      18,
+      43,
+      48
+    ]
+  },
+  {
+    "nome": "blu_montagna",
+    "rgb": [
+      64,
+      96,
+      128
+    ]
+  },
+  {
+    "nome": "blu_cielo",
+    "rgb": [
+      21,
+      106,
+      190
+    ]
+  },
+  {
+    "nome": "azzurro",
+    "rgb": [
+      63,
+      149,
+      234
+    ]
+  },
+  {
+    "nome": "grigio_ombra",
+    "rgb": [
+      127,
+      132,
+      144
+    ]
+  },
+  {
+    "nome": "grigio_chiaro",
+    "rgb": [
+      189,
+      193,
+      202
+    ]
+  },
+  {
+    "nome": "bianco",
+    "rgb": [
+      244,
+      241,
+      255
+    ]
+  },
+  {
+    "nome": "verde_scuro",
+    "rgb": [
+      19,
+      117,
+      79
+    ]
+  },
+  {
+    "nome": "verde_prato",
+    "rgb": [
+      47,
+      174,
+      78
+    ]
+  },
+  {
+    "nome": "lime_desktop",
+    "rgb": [
+      148,
+      234,
+      62
+    ]
+  },
+  {
+    "nome": "rosa_shocking",
+    "rgb": [
+      234,
+      62,
+      148
+    ]
+  },
+  {
+    "nome": "rosa_fiore",
+    "rgb": [
+      255,
+      160,
+      211
+    ]
+  },
+  {
+    "nome": "trasparente",
+    "rgb": [
+      0,
+      0,
+      0
+    ]
+  }
+]

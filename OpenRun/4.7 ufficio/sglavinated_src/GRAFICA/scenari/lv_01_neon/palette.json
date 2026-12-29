@@ -96,6 +96,14 @@
     ]
   },
   {
+    "nome": "ombra_palazzi",
+    "rgb": [
+      38,
+      38,
+      74
+    ]
+  },
+  {
     "nome": "trasparente",
     "rgb": [
       0,
