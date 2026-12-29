@@ -2797,6 +2797,20 @@
    "flag": []
   },
   {
+   "percorso": "GRAFICA/ui/logo/logo_openrun_grande.png",
+   "categoria": "ui",
+   "tipo": "png",
+   "byte": 2566,
+   "licenza": "MIT",
+   "stato": "generato",
+   "originale": true,
+   "w": 227,
+   "h": 136,
+   "sha1": "0137758873dc5723d43e3f6c0f971ed1e89d4de3",
+   "mtime": 1796371825,
+   "flag": []
+  },
+  {
    "percorso": "GRAFICA/ui/logo/logo_openrun_originale.png",
    "categoria": "ui",
    "tipo": "png",

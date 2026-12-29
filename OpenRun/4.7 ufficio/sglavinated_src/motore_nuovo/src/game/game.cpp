@@ -646,6 +646,7 @@ Game::Game(u32 seed) : seed_(seed), rng_(seed_), fb_(), pal_(), ren_(fb_, pal_),
     for (const char* n : {"lato_berlina_gialla", "lato_berlina_verde", "lato_furgone_bianco", "lato_bus_rosso"})
         ren_.aggiungiIncrocioSprite(caricaSpriteRaw(percorsoDati(std::string("motore_nuovo/dati/sprite_raw/traffico_incrocio/") + n + ".sglraw")));
     ren_.impostaLogo(caricaSpriteRaw(percorsoDati("motore_nuovo/dati/sprite_raw/ui/logo_openrun.sglraw"))); // logo ufficiale di Andrea (04/12), menu e splash
+    ren_.impostaLogoGrande(caricaSpriteRaw(percorsoDati("motore_nuovo/dati/sprite_raw/ui/logo_openrun_grande.sglraw"))); // schermata iniziale (29/12)
 }
 
 // V50 (18/12, Andrea): distanza minima tra oggetti vicini. Gli oggetti mobili
@@ -3753,13 +3754,13 @@ void Game::aggiornaMenu(f32 dt) {
 void Game::render() {
     if (!scenaStrada()) {
         // Schermate di menu/risultati: niente strada, disegna la fase corrente.
-        fb_.clear(TONO_FONDO);
+        fondoRetinato(fb_, 0, 0, Framebuffer::WIDTH - 1, Framebuffer::HEIGHT - 1);
         // V49 menu_decorato: splash e menu sopra lo skyline della route.
         const FaseId fase = fasi_.attuale();
         // Andrea 14/12: splash e menu sul fondo semplice di sempre; lo skyline
         // della route solo su SINGLE RACE (routeMenu_ >= 0), come anteprima.
         if (menuDecorato() && fase == FaseId::Menu && routeMenu_ >= 0) {
-            const SfondoMenu::Pannello pan = {72, menuRadio() ? 104 : 108, 247, menuRadio() ? 210 : 200};
+            const SfondoMenu::Pannello pan = {72, menuRadio() ? 103 : 120, 247, menuRadio() ? 203 : 196};
             sfondoMenu_.disegna(ren_, fb_, routeMenu_, tempoGiocoS_, pan); // niente striscia in basso (14/12)
         }
         fasi_.disegna(ren_, fb_);
