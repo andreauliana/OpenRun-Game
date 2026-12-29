@@ -124,7 +124,10 @@ sistemati sulla mappa, il livello ha un `dati/livelli/<id>/ritocchi.json`: fra
 d'erba restano quelli del paesaggio). Voci `[z, x, larghezza]` in unita' mondo,
 cartelloni `[z, x]`; 1 segmento = 200, centro strada = 0.
 
-- Oggi: lv_01 segmenti 0-1515, lv_02 tutto, lv_03 segmenti 0-1572.
+- `"terra": true` (livelli 1, 4 e 6, quelli col ponte): valgono anche gli oggetti
+  sotto il ponte e le sue rampe, cioe' boe, barche, motoscafi, scogli, faro,
+  ombrelloni e il verde sul prato basso. Senza, li' sotto restano quelli a caso.
+  Gabbiani, pesci e ciuffi d'erba li mette sempre il motore.
 - In quei tratti `cartelloni_sponsor` e `paesaggio` di livello.json non contano.
 - `segmenti` e' la lunghezza della tappa: se il tracciato cambia, il gioco salta
   il file (lo scrive nel log) e torna alle posizioni a caso, finche' non si rifa'.
