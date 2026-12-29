@@ -190,7 +190,10 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
     else if (skylineSprite_.width > 0) drawSkyline(skylineSprite_);
     // V49 V6 cielo_musica: finestre accese sopra lo skyline appena disegnato.
     if (cieloMusicaAttivo_) cieloMusica_.disegnaFinestre(fb_, orizzonte_, tema_.cielo, tema_.rumbleAlt);
-    fb_.fillRect(0, orizzonte_, Framebuffer::WIDTH - 1, Framebuffer::HEIGHT - 1, tema_.erba);
+    // Sotto l'orizzonte, oltre l'ultimo segmento: con il checkpoint in vista e'
+    // gia' il terreno della tappa scelta (restava una riga di quello vecchio).
+    const bool fondoOltre = temaOltreAttivo_ && playerZ + projs_.back().worldZ > giro_;
+    fb_.fillRect(0, orizzonte_, Framebuffer::WIDTH - 1, Framebuffer::HEIGHT - 1, fondoOltre ? temaOltre_.erba : tema_.erba);
     // Telecamera in galleria (Claude 08/11): fra la telecamera e la prima
     // sezione disegnata ci sono ancora pareti e soffitto, niente cielo.
     clipGalleria_ = false;
@@ -2922,7 +2925,12 @@ void Renderer::drawRoadsideMarkers(f32 playerZ) {
             continue;
         // Al bivio i paletti apparirebbero su un solo ramo: niente paletti finche'
         // le carreggiate sono due (feedback Andrea 23/10).
-        if (p.carr.doppia) continue;
+        // Scelto il ramo tornano sul suo, da oltre quello che si vedeva al
+        // momento della scelta: entrano dall'orizzonte e al checkpoint ci sono
+        // gia' (Andrea 29/12, passaggi fra livelli).
+        const f32 zAss = playerZ + p.worldZ;
+        const bool soloMio = p.carr.doppia && temaOltreAttivo_ && roadCorr_ && zAss > roadCorr_->bivioPalettiZ();
+        if (p.carr.doppia && !soloMio) continue;
         // Ponte e rampe (Andrea 06/11): bordo aperto sul vuoto, niente paletti.
         // V49 uscita_ponte (Andrea 14/12): sulla discesa sopra spiaggia e prato si'.
         if (p.sospeso && !palettiUscita(p.index)) continue;
@@ -2933,23 +2941,27 @@ void Renderer::drawRoadsideMarkers(f32 playerZ) {
         // ogni lato, una volta per paletto abbattuto) dentro il corpo del loop.
         // Calcolato una volta qui, stessi operandi e stesso ordine in ogni uso:
         // stesso float, stessi paletti disegnati, resa e replay IDENTICI.
-        const f32 zAss = playerZ + p.worldZ;
+        // Oltre il checkpoint contano strada e numeri della tappa scelta.
+        const bool diLa = soloMio && zAss >= giro_;
+        const Road* const strada = diLa ? stradaOltre_ : roadCorr_;
+        if (diLa && !strada) continue;
+        const f32 zPalo = diLa ? zAss - giro_ : zAss;
         // V9 ∞ (24/11, lv_06_desktop giro 35): zAss >= 0 e
         // ROADSIDE_MARKER_SPACING > 0 -> std::fmod restituisce >= 0, guard
         // negativo morto (stesso schema lv_04/lv_05 giro 35).
-        f32 phase = std::fmod(zAss, ROADSIDE_MARKER_SPACING);
+        f32 phase = std::fmod(zPalo, ROADSIDE_MARKER_SPACING);
         if (phase >= 50.0f) continue;
         // Incroci (Andrea 08/11): niente paletti sulla strada perpendicolare.
-        if (roadCorr_ && std::fabs(roadCorr_->incrocioD(zAss)) < Road::INCROCIO_ZONA) continue;
+        if (strada && std::fabs(strada->incrocioD(zPalo)) < Road::INCROCIO_ZONA) continue;
         // V49 pali_variabili (Andrea 13/12): solo i posti con il paletto, la
         // stessa regola di Game::abbattiPali (road/paletti_variabili.h).
-        if (paliVariabili_ && roadCorr_ &&
-            !palettoPresente(*roadCorr_, (i32)std::floor(zAss / ROADSIDE_MARKER_SPACING))) continue;
+        if (paliVariabili_ && strada &&
+            !palettoPresente(*strada, (i32)std::floor(zPalo / ROADSIDE_MARKER_SPACING))) continue;
 
         const f32 pxUnita = p.scale * (Framebuffer::WIDTH / 2.0f);
         const f32 halfRoad = pxUnita * Road::ROAD_HALF_WORLD * p.carr.fattore;
-        const f32 sinistra = std::min(p.carr.centro[0], p.carr.centro[1]) * pxUnita;
-        const f32 destra = std::max(p.carr.centro[0], p.carr.centro[1]) * pxUnita;
+        const f32 sinistra = (soloMio ? p.carr.centro[0] : std::min(p.carr.centro[0], p.carr.centro[1])) * pxUnita;
+        const f32 destra = (soloMio ? p.carr.centro[0] : std::max(p.carr.centro[0], p.carr.centro[1])) * pxUnita;
         const i32 height = std::clamp((i32)(p.scale * 300.0f * (Framebuffer::HEIGHT / 2.0f)), 2, 28);
         const i32 width = std::clamp((i32)(p.scale * 35.0f * (Framebuffer::WIDTH / 2.0f)), 1, 4);
         // V48 W2: `width / 2` dipende solo da width (costante di segmento) ma
@@ -3256,6 +3268,38 @@ void Renderer::iniziaTransizioneTema(const TemaColori& da, const Sprite& daSkyli
     temaOltreAttivo_ = false; // il confine e' passato: da qui e' tutto tema nuovo
 }
 
+void Renderer::anticipaTransizioneTema(u32 cieloNuovo, Sprite skylineNuovo, f32 durataSecondi) {
+    dimenticaTabelleColori();
+    temaDa_ = tema_;
+    temaA_ = tema_; // il terreno non cambia fino al checkpoint
+    temaA_.cielo = cieloNuovo;
+    skylineDa_ = skylineSprite_;
+    skylineA_ = std::move(skylineNuovo);
+    transizioneDurataS_ = durataSecondi;
+    transizioneT_ = 0.0f;
+    if (durataSecondi <= 0.0f) skylineSprite_ = skylineA_;
+}
+
+void Renderer::proseguiTransizioneTema(const TemaColori& nuovo) {
+    dimenticaTabelleColori();
+    const u32 cielo = tema_.cielo;
+    temaA_ = nuovo;
+    tema_ = nuovo;
+    if (transizioneT_ < 1.0f) tema_.cielo = cielo;
+    temaOltreAttivo_ = false; // il confine e' passato
+}
+
+void Renderer::prendiTappa(Renderer& r) {
+    dimenticaTabelleColori();
+    oggettoSprites_ = std::move(r.oggettoSprites_);
+    impostaGalleriaSprites(r.galleriaParete_, r.galleriaLuce_);
+    sole_ = r.sole_;
+    meteColSx_ = r.meteColSx_;
+    meteColDx_ = r.meteColDx_;
+    lineaArrivo_ = r.lineaArrivo_;
+    stradaOltre_ = nullptr;
+}
+
 bool Renderer::aggiornaTransizioneTema(f32 dt) {
     if (transizioneT_ >= 1.0f || transizioneDurataS_ <= 0.0f) {
         transizioneT_ = 1.0f;
@@ -3264,7 +3308,11 @@ bool Renderer::aggiornaTransizioneTema(f32 dt) {
         return false;
     }
     transizioneT_ += dt / transizioneDurataS_;
-    if (transizioneT_ > 1.0f) transizioneT_ = 1.0f;
+    if (transizioneT_ >= 1.0f) { // gia' da questo frame lo skyline nuovo e' quello corrente
+        transizioneT_ = 1.0f;
+        skylineSprite_ = skylineA_;
+        dimenticaTabelleColori(); // stesso indirizzo, colori nuovi
+    }
     // Andrea 11/11: solo lo sfondo fa la dissolvenza (cielo e skyline, vedi
     // drawSkylineTransizione). Terreno, cordoli e acqua sono gia' quelli
     // nuovi: oltre il checkpoint si vedevano gia' coi colori della tappa

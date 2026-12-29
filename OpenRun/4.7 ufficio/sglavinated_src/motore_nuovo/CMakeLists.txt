@@ -58,6 +58,7 @@ add_library(sglavinated_core
     src/game/guado.cpp
     src/game/notte.cpp
     src/game/viale.cpp
+    src/game/passaggio_tappa.cpp
     src/game/ritocchi.cpp
     src/game/ingombri.cpp
     src/render/fondi_variabili.cpp

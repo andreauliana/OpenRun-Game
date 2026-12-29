@@ -168,7 +168,10 @@ void Game::preparaNotte(const std::string& livelloId) {
 
 void Game::aggiornaNotte(f32 dt) {
     if (viale_.attivo) aggiornaViale(); // isola della rotatoria (game/viale.cpp)
-    const f32 obiettivo = notte_.attiva ? 1.0f : 0.0f;
+    // Verso la tappa nuova la notte cambia insieme al cielo, prima del checkpoint.
+    const Notte& meta = sfondoAnticipato_ && prossima_ ? prossima_->notte_ : notte_;
+    const f32 obiettivo = meta.attiva ? 1.0f : 0.0f;
+    if (meta.attiva) fariNotte_ = meta.fari;
     const f32 passo = dt / NOTTE_TRANSIZIONE_S;
     if (notteForza_ < obiettivo) notteForza_ = std::min(obiettivo, notteForza_ + passo);
     else if (notteForza_ > obiettivo) notteForza_ = std::max(obiettivo, notteForza_ - passo);
@@ -199,7 +202,7 @@ Renderer::NotteFrame Game::fotogrammaNotte() const {
         n.testaY = LAMPIONE_TESTA_Y;
     }
     n.coloreLampioni = notte_.coloreLampioni;
-    n.fari = notte_.attiva && notte_.fari && !playerFlipping_ ? 1.0f : 0.0f;
+    n.fari = fariNotte_ && !playerFlipping_ ? 1.0f : 0.0f;
     n.fariX = autoSchermoX_;
     n.fariFugaX = autoSchermoX_;
     // Andrea 20/12 sera ("the lights react to the turning of the car"): i coni

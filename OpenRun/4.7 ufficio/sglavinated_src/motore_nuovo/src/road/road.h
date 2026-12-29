@@ -39,7 +39,9 @@ public:
     static constexpr i32 BIVIO_RACCORDO = 120;
     static constexpr f32 BIVIO_DIST = 1900.0f;     // centro di ogni ramo a bivio aperto (unita' mondo)
     static constexpr f32 SVOLTA_RAMPA_S = 1.5f;     // la curva via del ramo non scelto entra in 1.5 s (Andrea 18/11)
-    static constexpr f32 BIVIO_SVOLTA = 4.0e-4f;   // quanto il ramo non scelto si allontana (curva via). Aumentato (feedback Andrea 23/10, FORK1: prova runner Mac): i due rami del bivio divergono di piu' cosi' l'auto sul ramo scelto non tocca i bordi della parte centrale al bivio.
+    // Andrea 29/12 (passaggi fra livelli): 5.0e-5 invece di 4.0e-4, il ramo non
+    // scelto si vede allontanarsi invece di sparire in circa 0,4 secondi.
+    static constexpr f32 BIVIO_SVOLTA = 5.0e-5f;   // quanto il ramo non scelto si allontana (curva via). Aumentato (feedback Andrea 23/10, FORK1: prova runner Mac): i due rami del bivio divergono di piu' cosi' l'auto sul ramo scelto non tocca i bordi della parte centrale al bivio.
 
     Road();
     explicit Road(u32 seed);
@@ -228,6 +230,9 @@ public:
     void impostaBivioSeg(i32 seg) { bivioSeg_ = seg < BIVIO_SEG_MIN ? BIVIO_SEG_MIN : (seg > BIVIO_SEG ? BIVIO_SEG : seg); }
     i32 bivioSeg() const { return bivioSeg_; }
     f32 bivioInizioZ() const { return (f32)(totalLen_ - bivioSeg_ * SEG_LEN); }
+    // Da qui, scelto il ramo, i paletti ci sono anche nel bivio: oltre la vista
+    // che si aveva al blocco, cosi' nessuno compare gia' vicino (disegno e urti).
+    f32 bivioPalettiZ() const { return bivioBloccoZ() + (f32)((DRAW_DIST + 4) * SEG_LEN); }
     f32 bivioBloccoZ() const { return bivioInizioZ() + 0.6f * (f32)(bivioSeg_ * SEG_LEN); }
     // zAbs: distanza dall'inizio della tappa (anche oltre la fine). lato: 0 = scelta
     // aperta (rami a -D e +D), -1/+1 = ramo scelto, ricentrato a 0 (l'altro curva via).
