@@ -25,10 +25,24 @@ constexpr u8 BAYER[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7
 
 } // namespace
 
+void fondoRetinato(Framebuffer& fb, i32 x0, i32 y0, i32 x1, i32 y1) {
+    x0 = std::max(0, x0); y0 = std::max(0, y0);
+    x1 = std::min(Framebuffer::WIDTH - 1, x1); y1 = std::min(Framebuffer::HEIGHT - 1, y1);
+    for (i32 y = y0; y <= y1; ++y) {
+        const i32 soglia = (y - y0) * 17 / std::max(1, y1 - y0 + 1); // 0..16
+        u32 trama[4];
+        for (i32 k = 0; k < 4; ++k) trama[k] = BAYER[y & 3][k] < soglia ? TONO_SCURO : TONO_FONDO;
+        u32* riga = fb.data() + (size_t)y * Framebuffer::WIDTH;
+        for (i32 x = x0; x <= x1; ++x) riga[x] = trama[x & 3];
+    }
+}
+
 void finestraPiena(Framebuffer& fb, i32 x0, i32 y0, i32 x1, i32 y1) {
     fb.fillRect(x0, y0, x1, y1, TONO_SCURO);
-    fb.fillRect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, TONO_CHIARO);
-    fb.fillRect(x0 + 2, y0 + 2, x1 - 2, y1 - 2, TONO_FONDO);
+    fb.fillRect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, TONO_MEDIO);  // sotto e a destra in ombra
+    fb.fillRect(x0 + 1, y0 + 1, x1 - 1, y0 + 1, TONO_CHIARO); // sopra e a sinistra in luce
+    fb.fillRect(x0 + 1, y0 + 1, x0 + 1, y1 - 1, TONO_CHIARO);
+    fondoRetinato(fb, x0 + 2, y0 + 2, x1 - 2, y1 - 2);
 }
 
 void SfondoMenu::carica(const std::vector<std::string>& percorsi) {

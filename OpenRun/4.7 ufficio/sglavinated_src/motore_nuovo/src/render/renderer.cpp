@@ -5055,15 +5055,15 @@ void Renderer::drawHudDati(const HudDati& d) {
     // l'erba, il sobbalzo e le scintille.
 }
 
-void Renderer::drawLogo(i32 cx, i32 y) {
-    if (logo_.width <= 0 || logo_.palette.empty()) return;
+void Renderer::drawLogo(i32 cx, i32 y, bool grande) {
+    const Sprite& logo = grande && logoGrande_.width > 0 ? logoGrande_ : logo_;
+    if (logo.width <= 0 || logo.palette.empty()) return;
     // V48 W2 (Pi 400, output-identico): logo pixel-per-pixel. `idx % palN` su u8
     // e' invariante: LUT di 256 voci bit-identica; `fb_.put` rifaceva 4 controlli
     // di bounds per pixel su no-op fuori schermo: clamp dei limiti una volta +
     // scrittura diretta nella riga; ordine di scansione e pixel trasparente 0
     // invariati. Stessi pixel, resa e replay IDENTICI. Nessuna costante di
     // gameplay; drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
-    const Sprite& logo = logo_;
     const size_t palN = logo.palette.size();
     u32 colLut[256];
     for (i32 i = 0; i < 256; ++i) colLut[i] = logo.palette[(size_t)i % palN];

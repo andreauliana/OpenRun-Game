@@ -461,8 +461,9 @@ public:
     // Logo del menu (Andrea 08/11): sprite a schermo, centrato in cx, alto y.
     // Vuoto = il menu scrive solo il testo di riserva.
     void impostaLogo(Sprite s) { logo_ = std::move(s); }
+    void impostaLogoGrande(Sprite s) { logoGrande_ = std::move(s); } // schermata iniziale
     bool haLogo() const { return logo_.width > 0; }
-    void drawLogo(i32 cx, i32 y);
+    void drawLogo(i32 cx, i32 y, bool grande = false);
     void clearOggettoSprites() { oggettoSprites_.clear(); dimenticaTabelleColori(); galleriaParete_ = galleriaLuce_ = -1; texGalleriaOk_ = false; }
     // Imposta lo skyline della tappa in corso (DECO1 2b): sprite vuoto = cielo piatto.
     // Il Renderer conserva una copia (skylineSprite_ e skylineA_); va invocato in
@@ -888,6 +889,7 @@ private:
     Sprite giocatoreSprites_[POSA_GIOCATORE_COUNT]; // auto del giocatore per posa (P1 punto 4, RIV punto 3); vuoto = rettangolo sintetico
     Sprite ruotaSprites_[3];                        // componenti ruota_1..3 (AUTO1 A2)
     const Road* roadCorr_ = nullptr;               // strada del frame (incroci), impostata da drawRoad
+    Sprite logoGrande_;                             // lo stesso, per la schermata iniziale
     Sprite logo_;                                   // logo del menu (segnaposto OPEN RUN)
     Sprite luciStopSprite_;                         // componente luci_stop (AUTO1 A2)
     Sprite fumoSprites_[3];                         // componenti fumo_1..3 dello scarico (AUTO1 A2)

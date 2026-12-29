@@ -1588,7 +1588,16 @@
          "file": "GRAFICA/ui/logo/logo_openrun.png",
          "raw": "motore_nuovo/dati/sprite_raw/ui/logo_openrun.sglraw",
          "livelli": [],
-         "nota": "Andrea 04/12: logo UFFICIALE disegnato da Andrea (originale nero su trasparente in logo_openrun_originale.png, da non toccare). La versione in gioco (160x96, tratto chiaro per lo sfondo scuro del menu) la ricava GRAFICA/ui/logo/converti_logo.py: niente ridisegni a mano. Usato nel menu e nello splash."
+         "nota": "Andrea 04/12: logo UFFICIALE disegnato da Andrea (originale nero su trasparente in logo_openrun_originale.png, da non toccare). La versione in gioco (160x96, tratto chiaro per lo sfondo scuro del menu) la ricava GRAFICA/ui/logo/converti_logo.py: niente ridisegni a mano. Usato nel menu; la schermata iniziale usa logo_openrun_grande."
+      },
+      {
+         "id": "ui.logo.openrun_grande",
+         "tipo": "logo",
+         "stato": "approvato",
+         "file": "GRAFICA/ui/logo/logo_openrun_grande.png",
+         "raw": "motore_nuovo/dati/sprite_raw/ui/logo_openrun_grande.sglraw",
+         "livelli": [],
+         "nota": "Andrea 29/12: lo stesso logo UFFICIALE, piu' grande (227x136), per la schermata iniziale. Lo ricava GRAFICA/ui/logo/converti_logo.py da logo_openrun_originale.png: niente ridisegni a mano."
       },
       {
          "id": "auto.incrocio.lato_berlina_gialla",

@@ -20,18 +20,22 @@ namespace sgl {
 class Renderer;
 class Framebuffer;
 
-// Colori di menu e classifiche (Andrea 29/12): lo stesso blu in quattro toni,
-// tutti sui gradini Mega Drive delle palette dei livelli (0 52 87 116 144 172
-// 206 255). Passi simili per l'occhio, L* 2, 23, 38, 61 (Poynton, Color FAQ).
-constexpr u32 TONO_SCURO  = 0xFF000034u; // contorno delle finestre, caselle
-constexpr u32 TONO_FONDO  = 0xFF343457u; // fondo di menu e finestre
-constexpr u32 TONO_MEDIO  = 0xFF575774u; // riga in evidenza
-constexpr u32 TONO_CHIARO = 0xFF9090ACu; // bordi, linee, scritte spente
-constexpr u32 TONO_TESTO  = 0xFFCECEFFu; // scritte non scelte
+// Colori di menu e classifiche (Andrea 29/12): viola scuro, l'opposto del lime
+// sulla ruota dei colori, sui gradini Mega Drive delle palette dei livelli
+// (0 52 87 116 144 172 206 255). Bianco sul fondo: contrasto almeno 16 a 1.
+constexpr u32 TONO_SCURO  = 0xFF000034u; // contorni, caselle, fondo in basso
+constexpr u32 TONO_FONDO  = 0xFF340057u; // fondo in alto
+constexpr u32 TONO_MEDIO  = 0xFF573474u; // riga in evidenza, bordo in ombra
+constexpr u32 TONO_CHIARO = 0xFF9074ACu; // bordo in luce, linee, scritte spente
+constexpr u32 TONO_TESTO  = 0xFFCEACFFu; // scritte non scelte
 constexpr u32 TONO_LIME   = 0xFFACFF34u; // accento
 
-// Finestra dei menu e delle classifiche: filo scuro, bordo chiaro, fondo pieno
-// (x0..x1 / y0..y1 compresi; il contenuto parte da 2 px dentro).
+// Sfumatura retinata da TONO_FONDO (alto) a TONO_SCURO (basso), con la stessa
+// trama dei cieli: due colori soli, niente trasparenze.
+void fondoRetinato(Framebuffer& fb, i32 x0, i32 y0, i32 x1, i32 y1);
+
+// Finestra dei menu e delle classifiche: filo scuro, bordo in rilievo, fondo
+// retinato (x0..x1 / y0..y1 compresi; il contenuto parte da 2 px dentro).
 void finestraPiena(Framebuffer& fb, i32 x0, i32 y0, i32 x1, i32 y1);
 
 class SfondoMenu {
