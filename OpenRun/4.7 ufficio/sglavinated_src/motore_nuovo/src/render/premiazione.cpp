@@ -521,7 +521,7 @@ void coriandoli(Framebuffer& fb, const Auto& a, const ColoriPremio& p, f32 t, f3
     }
 }
 
-// Scritta della posizione: lettere che cadono una alla volta; per lo spray le
+// Scritta della posizione, senza sottotitolo (Andrea 29/12): lettere che cadono una alla volta; per lo spray le
 // scrive la bomboletta passando da sinistra a destra.
 void scritta(Framebuffer& fb, Renderer& ren, TemaPremio tema, const ColoriPremio& p, i32 lv, i32 pos, f32 t) {
     const f32 da = scrittaDa(tema);
@@ -530,18 +530,14 @@ void scritta(Framebuffer& fb, Renderer& ren, TemaPremio tema, const ColoriPremio
     static const char* const SUF[4] = {"TH", "ST", "ND", "RD"};
     char riga1[24];
     std::snprintf(riga1, sizeof(riga1), "%d%s PLACE", pos, SUF[(pos >= 1 && pos <= 3) ? pos : 0]);
-    // Livello 3 (Foglie): nessun sottotitolo per il primo posto (Andrea 27/12).
-    static const char* const MOTTO[6] = {
-        "NIGHT CHAMPION", "ATOMIC HERO", "", "CHROME KING", "KING OF THE STREET", "WINNER.EXE"};
-    const char* riga2 = lv == 2 ? MOTTO[(i32)tema] : (lv == 1 ? "PODIUM!" : "RACE COMPLETE");
     const i32 scala = 2;
     const i32 n = (i32)std::strlen(riga1);
     const i32 passo = 6 * scala;
     const i32 x0 = 160 - n * passo / 2, y0 = 70; // sotto il riquadro dell'HUD
-    // nastro scuro dietro le due righe, si apre dal centro: si legge su ogni sfondo
+    // nastro scuro dietro la scritta, si apre dal centro: si legge su ogni sfondo
     const f32 kn = std::min(1.0f, (t - da) / 0.15f);
     const i32 mezza = (i32)(kn * (f32)(n * passo / 2 + 18));
-    const i32 ySu = y0 - 6, yGiu = y0 + (riga2[0] ? 35 : 20);
+    const i32 ySu = y0 - 6, yGiu = y0 + 20;
     for (i32 y = ySu; y <= yGiu; ++y)
         for (i32 x = 160 - mezza; x <= 160 + mezza; ++x)
             if (y == ySu || y == yGiu) fb.put(x, y, p.c[lv == 2 ? 1 : 0]);
@@ -562,8 +558,6 @@ void scritta(Framebuffer& fb, Renderer& ren, TemaPremio tema, const ColoriPremio
         const i32 xb = x0 + (i32)((t - da - 0.15f) / perLettera * (f32)passo) + 10;
         if (t >= da + 0.15f && xb < 330) bomboletta(fb, p, xb, y0 + 5, p.c[1], t);
     }
-    if (t >= da + perLettera * (f32)n + 0.3f)
-        ren.drawTesto(160 - Renderer::larghezzaTesto(riga2, 1) / 2, y0 + 24, riga2, p.c[spray ? 3 : 1], 1, true);
 }
 
 } // namespace
