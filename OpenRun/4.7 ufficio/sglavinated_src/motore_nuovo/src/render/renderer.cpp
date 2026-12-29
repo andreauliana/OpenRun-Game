@@ -395,7 +395,7 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
         // V49 uscita_ponte: barriera all'esterno della curva della discesa,
         // sopra la sua fetta di strada e gli oggetti a terra della fetta.
         if (uscitaSeg_ && lontano.screenY < vicino.screenY && vicino.screenY <= copertura_[i - 1] + 1.0f)
-            drawBarrieraUscita(vicino, lontano, confine);
+            drawBarrieraUscita(vicino, lontano, confine, playerZ);
         if (!confine) continue;
         const i32 idxL = (i32)lontano.index;
         if (idxL != idxLontanoPrec) {
@@ -2902,7 +2902,10 @@ void Renderer::drawRoadsideMarkers(f32 playerZ) {
     // pali abbattuti il vecchio ciclo non iterava mai e abbattuto restava false.
     // Resa e replay IDENTICI.
     const bool haPaliAbbattuti = nPaliAbbattuti_ > 0;
-    for (const Road::ProjectedSeg& p : projs_) {
+    bool oltreVuoto = false; // da qui in la' c'e' di mezzo un tratto sospeso
+    for (size_t kSeg = 0; kSeg < projs_.size(); ++kSeg) {
+        const Road::ProjectedSeg& p = projs_[kSeg];
+        oltreVuoto = oltreVuoto || p.sospeso;
         // V9 ∞ (24/11, lv_04_cromo giro 34): i controlli invarianti sul segmento
         // (fuori schermo, bivio, ponte, galleria) non dipendono da `phase` e
         // scartano la maggior parte dei ~1200 segmenti proiettati. Prima il
@@ -2952,11 +2955,26 @@ void Renderer::drawRoadsideMarkers(f32 playerZ) {
         // Hoistato una volta per segmento; width >= 1 -> width/2 == (width)>>1
         // troncamento verso zero come prima; stesse x, resa e replay IDENTICI.
         const i32 halfWidth = width / 2;
-        const i32 bottom = (i32)p.screenY;
+        i32 bottom = (i32)p.screenY;
         // `bottom - height` dipende solo da bottom/height (costanti di segmento)
         // ma veniva ricalcolato a ogni uso (clip, linee, bordo, pixel-per-pixel).
         // Hoistato una volta per segmento; stessa aritmetica intera, resa/replay IDENTICI.
         const i32 top = bottom - height;
+        // Andrea 29/12 ("dopo il ponte c'e' una curva, si generava la parte
+        // sinistra prima di tutto di questi paletti grigi e poi pian pianino"):
+        // dove la strada e' nascosta dietro la cresta di una discesa i suoi
+        // paletti restavano sospesi sul prato. Ora seguono la strada: sulla
+        // discesa del ponte compaiono con lei, dietro un dosso spunta solo la punta.
+        // Vista attraverso un viadotto (vuoto ai lati) la cresta non copre il
+        // prato di fianco: li' il paletto c'e' solo se si vede la sua strada.
+        // (di taglio, meno di mezza riga in 8 segmenti, la strada non si disegna).
+        if (oltreVuoto && (p.screenY >= copertura_[kSeg] ||
+                           projs_[kSeg >= 16 ? kSeg - 16 : 0].screenY -
+                                   projs_[std::min(kSeg + 16, projs_.size() - 1)].screenY < 0.5f)) continue;
+        if (p.screenY > copertura_[kSeg] + 1.0f) {
+            bottom = std::min(bottom, (i32)copertura_[kSeg]);
+            if (bottom <= top) continue;
+        }
         // V9 ∞ (25/11, lv_04_cromo giro38b): `halfRoad + width * 2.0f` non
         // dipende dal lato: prima veniva ricalcolato due volte (una per lato).
         // Calcolato una volta per segmento, stessi operandi e stesso ordine ->
@@ -3351,13 +3369,14 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
         // Base verticale: screenY del primo segmento con worldZ >= zRel
         // (lo sprite appoggia sulla carreggiata al suo punto di profondita').
         while (segCursor > 0 && projs_[segCursor - 1].worldZ >= zRel) --segCursor;
-        f32 sy = (segCursor < projs_.size()) ? projs_[segCursor].screenY : -1.0f;
-        if (sy < 0.0f) continue; // oltre DRAW_DIST: fuori portata
+        if (segCursor >= projs_.size() || projs_[segCursor].screenY < 0.0f) continue; // oltre DRAW_DIST: fuori portata
+        f32 cx0, sy;
+        puntoStrada(segCursor, zRel, cx0, sy);
         // worldX e' laterale rispetto all'asse della strada: si parte dal centro strada
-        // proiettato a quella profondita' (projs_[segCursor].screenX, che include curve e
+        // proiettato a quella profondita' (puntoStrada, che include curve e
         // camera), cosi' cartelloni e oggetti seguono le curve invece di restare su una
         // retta.
-        f32 sx = projs_[segCursor].screenX + proj * s.worldX;
+        f32 sx = cx0 + proj * s.worldX;
         if (!s.sprite) {
             const i32 w = std::max(4, (i32)(26.0f * proj));
             const i32 h = std::max(3, (i32)(18.0f * proj));
@@ -3430,8 +3449,10 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
     const size_t j = primo(zF);
     if (j >= projs_.size()) return; // spigolo lontano oltre la vista
     const f32 proj = Road::DEPTH / zRel * (f32)Framebuffer::WIDTH * 0.5f;
-    const f32 sx = projs_[seg].screenX + proj * s.worldX;
-    const f32 sy = projs_[seg].screenY;
+    f32 cxN, sy, cxF, syF; // facciata e retro, stessi punti di drawSprites
+    puntoStrada(seg, zRel, cxN, sy);
+    puntoStrada(j, zF, cxF, syF);
+    const f32 sx = cxN + proj * s.worldX;
     const f32 scala = proj * SPRITE_WORLD_PX * s.scale;
     const f32 lato = s.worldX < 0.0f ? -1.0f : 1.0f;
     // Andrea 20/12 sera ("questa profondita' non e' buona, sembra troppo
@@ -3449,12 +3470,12 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
     const f32 xe = s.worldX - lato * metaMondo; // spigolo verso la strada (unita' mondo)
     const f32 projF = Road::DEPTH / zF * (f32)Framebuffer::WIDTH * 0.5f;
     const f32 xN = sx - lato * (0.5f * (f32)sp->width - (f32)margine) * scala;
-    const f32 xF = projs_[j].screenX + projF * xe;
+    const f32 xF = cxF + projF * xe;
     // La parete si vede solo se lo spigolo lontano sta piu' verso il centro.
     if (lato < 0.0f ? xF <= xN + 0.5f : xF >= xN - 0.5f) return;
     const f32 hN = (f32)sp->height * scala;
     const f32 hF = hN * zRel / zF;
-    const f32 baseN = sy, baseF = projs_[j].screenY;
+    const f32 baseN = sy, baseF = syF;
     if (baseF < 0.0f) return;
     const f32 invN = 1.0f / zRel, invF = 1.0f / zF;
     // Distanza laterale della parete dalla telecamera (unita' mondo), per la luce.

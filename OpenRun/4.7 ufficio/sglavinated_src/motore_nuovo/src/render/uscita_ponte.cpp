@@ -20,6 +20,7 @@ namespace {
 
 constexpr f32 BARRIERA_ALTA = 340.0f;     // filo alto della fascia sopra la strada (unita' mondo)
 constexpr f32 BARRIERA_BASSA = 200.0f;    // filo basso della fascia
+constexpr i32 BARRIERA_RAMPA = 8;         // segmenti per salire da terra ai due capi
 constexpr f32 BARRIERA_BORDO = 0.985f;    // sul bordo esterno del cordolo (frazione della mezza strada)
 constexpr u32 BARRIERA_FASCIA = 0xFFB8B8C6u;
 constexpr u32 BARRIERA_OMBRA = 0xFF5A5A68u;
@@ -35,15 +36,28 @@ i32 Renderer::latoBarriera(i32 idx) const {
     return (uscitaSeg_ && roadCorr_) ? latoBarrieraUscita(*roadCorr_, *uscitaSeg_, idx) : 0;
 }
 
-void Renderer::drawBarrieraUscita(const Road::ProjectedSeg& vicino, const Road::ProjectedSeg& lontano, bool confine) {
+void Renderer::drawBarrieraUscita(const Road::ProjectedSeg& vicino, const Road::ProjectedSeg& lontano, bool confine,
+                                  f32 playerZ) {
     const i32 lato = latoBarriera(vicino.index);
     if (lato == 0 || latoBarriera(lontano.index) != lato) return;
     if (vicino.screenY < (f32)orizzonte_ || lontano.worldZ <= 0.0f) return;
+    // Andrea 29/12: la barriera cominciava di colpo, una lastra grigia sospesa.
+    // Ora ai due capi sale da terra in BARRIERA_RAMPA segmenti, come quelle vere.
+    i32 prima = 0, dopo = 0;
+    while (prima < BARRIERA_RAMPA && latoBarriera(vicino.index - prima - 1) == lato) ++prima;
+    while (dopo < BARRIERA_RAMPA && latoBarriera(vicino.index + dopo + 1) == lato) ++dopo;
+    const f32 zDa = (f32)((vicino.index - prima) * Road::SEG_LEN), zA = (f32)((vicino.index + dopo + 1) * Road::SEG_LEN);
+    auto alzata = [&](f32 z) {
+        f32 h = 1.0f;
+        if (prima < BARRIERA_RAMPA) h = std::min(h, (z - zDa) / (f32)(BARRIERA_RAMPA * Road::SEG_LEN));
+        if (dopo < BARRIERA_RAMPA) h = std::min(h, (zA - z) / (f32)(BARRIERA_RAMPA * Road::SEG_LEN));
+        return std::clamp(h, 0.0f, 1.0f);
+    };
     struct Punto { f32 x, alto, basso, terra; };
     auto punto = [&](const Road::ProjectedSeg& p) {
         const f32 pxUnita = p.scale * (Framebuffer::WIDTH / 2.0f);
         const f32 hw = pxUnita * Road::ROAD_HALF_WORLD * p.carr.fattore;
-        const f32 pxY = p.scale * 112.0f;
+        const f32 pxY = p.scale * 112.0f * alzata(playerZ + p.worldZ);
         return Punto{p.screenX + (f32)lato * hw * BARRIERA_BORDO, p.screenY - BARRIERA_ALTA * pxY,
                      p.screenY - BARRIERA_BASSA * pxY, p.screenY};
     };
