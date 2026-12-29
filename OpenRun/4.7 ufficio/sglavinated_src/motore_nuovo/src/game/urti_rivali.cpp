@@ -87,13 +87,14 @@ void Game::urtoRivale(i32 fonte, f32 lato, bool tamponamento, f32 scala) {
 
     r.sbandataS = std::max(r.sbandataS, tamponamento ? TAMPONA_SBANDATA_S : FIANCO_SBANDATA_S);
     if (!tamponamento && r.carattere == RIV_CAR_VENDICATIVO) r.vendettaS = 8.0f;
-    if (r.urti >= MOLTO_DANNEGGIATO) return; // peggio di cosi' non va
-    ++r.urti;
+    if (r.urti >= MOLTO_DANNEGGIATO && !dannoATempo_) return; // peggio di cosi' non va
+    r.urti = std::min(r.urti + 1, MOLTO_DANNEGGIATO);
+    if (dannoATempo_) danneggiaRivale(r); // rallenta, poi si riprende
     if (r.urti == MOLTO_DANNEGGIATO) {
-        r.passoMax *= MOLTO_DANNEGGIATO_PUNTA;
+        if (!dannoATempo_) r.passoMax *= MOLTO_DANNEGGIATO_PUNTA;
         r.xObiettivo = r.x < 0.0f ? -BORDO_X : BORDO_X; // si fa da parte
     } else {
-        r.passoMax *= 1.0f - DANNO;
+        if (!dannoATempo_) r.passoMax *= 1.0f - DANNO;
         if (vola) {
             incidenteRivale(r);
             r.incidenteDaBotta = true;
