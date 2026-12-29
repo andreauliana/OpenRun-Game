@@ -13,6 +13,8 @@ class Renderer;
 // parte, Andrea 29/10). Cambia col tema della tappa d'arrivo e con la
 // posizione: 1 = tutto (trofeo, effetti pieni), 2-3 = medaglia, effetti
 // medi, 4+ = bandiera a scacchi, effetti leggeri.
+// Dal 29/12 i tre finali del percorso hanno un effetto solo ciascuno, a tempo
+// (v. "Ritmo dei tre finali" in premiazione.cpp).
 // Pixel art: pochi colori per tema, aloni a trama Bayer (niente sfumature),
 // tutto calcolato dal tempo: deterministico, nessuna allocazione.
 enum class TemaPremio : i32 { Neon, Atomico, Foglie, Cromo, Spray, Desktop };
