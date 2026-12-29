@@ -162,3 +162,18 @@ Progetti i livelli in motore_nuovo/dati/livelli/<id>/livello.json (+ riga in mot
 Ogni livello: tema (sci-fi lofi / foglie / ...), lunghezza, sequenza di segmenti (curve, colline) generata da seme, densita' traffico, difficolta' (piu' facili dell'originale, voluto da Andrea), punti degli show di Gianni/Gesu'/UFO, moduli fx abilitati (razzo, sollevamento), musica/radio, scenario richiesto (nome per @scenografo).
 Percorsi NUOVI da zero, mai copiati dal gioco Sega. Ritmo: respiro sui rettilinei, intensita' in curva. Niente elementi che distraggono senza scopo.
 Output sempre dati leggibili da Python 3 (JSON); nessun codice C++. Chiedi i grafici a @scenografo via SCAMBIO.md.
+
+## Sole e ombre degli edifici (29/12)
+
+`"sole": {"lato": "sinistra", "ombra": 0.24, "lunghezza": 1.0}` in `livello.json`:
+un solo sole per livello. Tutti gli edifici fanno ombra a terra dalla parte
+opposta e la parete verso la strada è chiara o scura secondo il lato.
+`ombra` va da 0 a 0.5 (quanto scurisce), `lunghezza` da 0.3 a 2. Senza il blocco
+(livelli 1 e 3, di notte) non cambia nulla.
+
+## Oggetti che si trapassano (29/12)
+
+Al caricamento `Game::separaIngombri` sposta di poco lungo la strada chi finisce
+dentro un edificio o addosso a un altro oggetto (al massimo 1500 unità); se non
+c'è posto l'oggetto si toglie, i cartelloni restano. Vale anche per le posizioni
+di `ritocchi.json`.

@@ -5,6 +5,7 @@
   "autore": "@livelli (disegno originale, nessun materiale Sega)",
   "tema": "strada atomica anni '50: razzi di latta, UFO di stagno e colori pastello",
   "stile": "sci-fi anni '50",
+  "sole": {"lato": "sinistra", "ombra": 0.24, "lunghezza": 1.0},
   "parte_di_albero": true,
   "variante_albero": "prova_B",
   "lunghezza": {

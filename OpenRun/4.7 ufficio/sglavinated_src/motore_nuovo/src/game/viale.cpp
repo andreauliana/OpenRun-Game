@@ -407,7 +407,7 @@ void Game::preparaVerdeBivio() {
             const f32 q = caso();
             if (ramo == latoCasa) {
                 const bool condominio = caso() < 0.5f;
-                metti(CESPUGLIO, ramo, z, 1900.0f, H_CESPUGLIO);
+                metti(CESPUGLIO, ramo, z - 80.0f, 1900.0f, H_CESPUGLIO); // davanti alla casa, non dentro (29/12)
                 metti(condominio ? CONDOMINIO : CASA, ramo, z, 2300.0f, condominio ? H_CONDOMINIO : H_CASA);
             } else if (q < 0.34f) metti(SIEPE, ramo, z, 700.0f + 500.0f * caso(), H_SIEPE * (0.7f + 0.4f * caso()));
             else if (q < 0.54f) metti(CESPUGLIO, ramo, z, 500.0f + 900.0f * caso(), H_CESPUGLIO * (0.9f + 0.5f * caso()));

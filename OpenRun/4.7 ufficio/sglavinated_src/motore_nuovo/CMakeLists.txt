@@ -57,10 +57,12 @@ add_library(sglavinated_core
     src/game/notte.cpp
     src/game/viale.cpp
     src/game/ritocchi.cpp
+    src/game/ingombri.cpp
     src/render/fondi_variabili.cpp
     src/render/ponti_cinema.cpp
     src/render/uscita_ponte.cpp
     src/render/notte.cpp
+    src/render/sole.cpp
     src/render/framebuffer.h
     src/render/framebuffer.cpp
     src/render/palette.h

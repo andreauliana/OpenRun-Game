@@ -633,6 +633,8 @@ private:
     f32 paesaggioDensitaAlberi_ = 1.0f;
     // Ritocchi di Andrea sulla mappa dei percorsi (29/12, game/ritocchi.cpp):
     // ritocchi.json del livello al posto delle posizioni a caso, solo nel suo tratto.
+    void leggiSole(const JsonValue* radice); // blocco "sole" di livello.json (game/notte.cpp)
+    void separaIngombri(); // niente oggetti dentro palazzi o altri oggetti (game/ingombri.cpp)
     void applicaRitocchi(const std::string& livelloId);
     const Sprite* spriteOggetto(const std::string& nome) const;
     const Sprite* spriteViale(const std::string& nome) const;   // game/viale.cpp

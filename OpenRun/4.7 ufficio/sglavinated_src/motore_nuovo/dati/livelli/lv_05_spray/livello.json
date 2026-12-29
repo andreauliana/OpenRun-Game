@@ -5,6 +5,7 @@
   "autore": "Claude (solo percorso; scenario da fare a cura del grafico)",
   "tema": "periferia industriale con muri a spray: incroci a 90 gradi, rettilinei corti, frenate",
   "stile": "punk",
+  "sole": {"lato": "sinistra", "ombra": 0.13, "lunghezza": 0.7},
   "parte_di_albero": true,
   "variante_albero": "prova_E",
   "lunghezza": {

@@ -5,6 +5,7 @@
   "autore": "Claude (solo percorso; scenario da fare a cura del grafico)",
   "tema": "prato verde e cielo con nuvole da sfondo del desktop: colline continue, saliscendi e curve medie",
   "stile": "Windows 95 vibe",
+  "sole": {"lato": "sinistra", "ombra": 0.22, "lunghezza": 0.8},
   "parte_di_albero": true,
   "variante_albero": "prova_F",
   "lunghezza": {

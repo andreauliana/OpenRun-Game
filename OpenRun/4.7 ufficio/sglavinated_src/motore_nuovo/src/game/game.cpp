@@ -726,6 +726,7 @@ void Game::caricaLivello(const std::string& livelloId) {
     const JsonValue* radiceLivello = livello.parse() ? &livello.valore() : nullptr;
     leggiTemaDaFile(radiceLivello); // colori di ambiente e stile dei cartelloni
     leggiNotte(radiceLivello);      // Andrea 20/12: blocco "notte" (game/notte.cpp)
+    leggiSole(radiceLivello);       // Andrea 29/12: blocco "sole" (render/sole.cpp)
     leggiViale(radiceLivello);      // Andrea 20/12: blocco "viale" (game/viale.cpp)
 
     std::vector<Road::SegmentDesc> descs;
@@ -917,6 +918,7 @@ void Game::caricaLivello(const std::string& livelloId) {
     }
     preparaViale(livelloId); // Andrea 20/12: via Monsignor Nogara (game/viale.cpp)
     applicaRitocchi(livelloId); // Andrea 29/12: oggetti sistemati sulla mappa (game/ritocchi.cpp)
+    separaIngombri(); // Andrea 29/12: niente oggetti dentro i palazzi (game/ingombri.cpp)
     ordinaSpriteFissi();
     // V8: riga di misura, ms da inizio a fine funzione (solo log, niente logica).
     const f32 msLivello = std::chrono::duration<f32, std::milli>(
@@ -3792,6 +3794,7 @@ void Game::render() {
     if (cittaViva_) aggiungiFumoIncroci();           // V49: fumo dai capannelli degli incroci
     if (effettiRivali_) aggiungiEffettiRivali();     // V49: scintille, fumo e polvere dei rivali
     if (carattereRivali_) aggiungiCarattereRivali(); // V49 V2: nuvoletta del rilassato
+    ren_.disegnaOmbreSole(oggettiStrada_, road_.playerZ); // Andrea 29/12: un solo sole per livello
     ren_.drawSprites(scenaSprites_, road_.playerZ, (f32)road_.totalLength());
     disegnaNotte(); // Andrea 20/12: notte del livello (prima dell'auto e dell'HUD)
     const bool steeringLeft = !arrivo_ && (input_.held & Pad::Left) != 0;
