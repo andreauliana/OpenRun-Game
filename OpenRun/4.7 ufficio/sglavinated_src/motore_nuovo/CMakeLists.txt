@@ -111,6 +111,7 @@ add_library(sglavinated_core
     src/game/curva_pulita.h
     src/game/curva_pulita.cpp
     src/game/guida_leggibile.h
+    src/game/curve_impegnative.h
     src/game/guida_leggibile.cpp
     src/game/scenografia.h
     src/game/scenografia.cpp

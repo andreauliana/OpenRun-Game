@@ -45,6 +45,7 @@
   "danno_giocatore_s": 30,
   "danno_rivali_s": 30,
   "fuori_strada_punta": 0.5,
+  "curve_impegnative": true,
   "cielo_musica": false,
   "palazzi_profondi": true,
   "lontananza_tenue": true,

@@ -262,3 +262,13 @@ rivali, urti o tempi controlla prima che il risultato resti coerente con questi 
 ## Aggiunto il 27/11 (stop accesi in gara)
 - **Stop accesi** (game.cpp, `player_.freno()`): col freno premuto (B o Giu') gli stop dell'auto si
   accendono anche in gara, non solo dopo il traguardo. Spenti durante l'incidente. Disegno invariato.
+
+## Aggiunto il 29/12 (curve impegnative)
+- **Curve che chiedono di alzare il piede** (Andrea 29/12: "e' difficile che il veicolo vada fuori
+  strada, basta schiacciare il tasto avanti", anche sul ponte). Chiave config `curve_impegnative`,
+  numeri in `game/curve_impegnative.h`; con `false` torna la guida di prima.
+  - Spinta della curva 1550 invece di 1200: le curve 0.5 si tengono giuste giuste alla punta, le
+    0.85 solo fino a circa il 78%, poi si va larghi.
+  - Strada larga: +50% di spinta dove e' doppia (prima quelle curve si facevano col solo gas).
+  - Rampa e discesa del ponte: +30%. L'impalcato e' dritto e resta com'e'.
+  - Sterzo, peso, sovrasterzo, incidenti, rivali e tempi non cambiano.

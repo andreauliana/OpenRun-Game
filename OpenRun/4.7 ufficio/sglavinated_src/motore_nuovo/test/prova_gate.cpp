@@ -5442,9 +5442,9 @@ struct CorsaRivaleFuori {
     i32 primoFuori = -1;
 };
 
-static CorsaRivaleFuori corsaRivaleFuori(bool acceso, f32 vMaxFrazione, i32 frames) {
+static CorsaRivaleFuori corsaRivaleFuori(bool acceso, f32 vMaxFrazione, i32 frames, u32 seme = 12345u) {
     CorsaRivaleFuori c;
-    Game game(12345u);
+    Game game(seme);
     caricaSponsor(game); caricaRivali(game);
     if (!game.avviaGara()) return c;
     game.impostaRivaleFuori(acceso); // dopo avviaGara, che rilegge config.json
@@ -5502,9 +5502,17 @@ static bool verificaRivaleFuori() {
     std::printf("rivale_fuori: alla punta contatti %d, fuori %d (primo al frame %d); al 40%% botte %d, fuori %d; "
                 "chiave spenta contatti %d, fuori %d\n",
                 a.contatti, a.fuori, a.primoFuori, lenta.botte, lenta.fuori, spenta.contatti, spenta.fuori);
+    // Mandarne fuori uno riesce in circa meta' delle gare (18 su 32 semi, misura del
+    // 29/12, uguale con e senza curve_impegnative): con un seme solo la prova dipendeva
+    // dal caso. Se il primo non ci riesce si provano altre gare, al massimo 5.
+    i32 fuoriAllaPunta = a.fuori;
+    for (u32 seme = 1u; seme <= 5u && fuoriAllaPunta < 1; ++seme) {
+        fuoriAllaPunta = corsaRivaleFuori(true, 1.0f, FRAMES, seme).fuori;
+        std::printf("rivale_fuori: alla punta, gara con seme %u: fuori %d\n", seme, fuoriAllaPunta);
+    }
     i32 errori = 0;
     auto viola = [&](const char* m) { std::printf("rivale_fuori: VIOLAZIONE %s\n", m); ++errori; };
-    if (a.fuori < 1) viola("alla punta nessun rivale mandato fuori");
+    if (fuoriAllaPunta < 1) viola("alla punta nessun rivale mandato fuori");
     if (a.hash != a2.hash) viola("replay non identico");
     if (lenta.botte < 1) viola("al 40% nessuna sportellata (la prova non dice nulla)");
     if (lenta.fuori != 0) viola("al 40% un rivale e' andato fuori");

@@ -3,6 +3,7 @@
 #include "render/premiazione.h" // festa all'arrivo (Andrea 07/11)
 #include "game/paesaggio.h"
 #include "road/paletti_variabili.h" // V49 pali_variabili: stessi paletti per disegno e urto
+#include "game/curve_impegnative.h" // Andrea 29/12: spinta delle curve
 #include "road/uscita_ponte.h"      // V49 uscita_ponte: paletti e barriera sulla discesa del ponte
 #include "render/scena_personaggi.h" // V49 personaggi_fumetti: personaggio e fumetto
 #include "render/font_hud.h"
@@ -1316,6 +1317,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("fondi_lastricato", fondiLastricato_);
         leggiSiNo("fondi_guado", fondiGuado_);
         leggiSiNo("uscita_ponte", uscitaPonte_);
+        leggiSiNo("curve_impegnative", curveImpegnative_);
         leggiSiNo("ponti_cinema", pontiCinema_);
         leggiSiNo("citta_viva", cittaViva_);
         leggiSiNo("coda_traffico", codaTraffico_);
@@ -3263,6 +3265,9 @@ void Game::aggiornaGuida(f32 dt) {
                                     : std::max(0.0f, assistenzaBivio_ - dt / ASSIST_USCITA_S);
         const f32 curvaQui = road_.curvaAt(player_.z);
         const f32 vRel = player_.speed / player_.maxSpeed();
+        // curve_impegnative (Andrea 29/12): 1 = spinta di prima (game/curve_impegnative.h).
+        const f32 spintaCurva = CURVA_SPINTA_V2 * (curveImpegnative_
+            ? fattoreCurveImpegnative(road_.larghezzaAt(player_.z), road_.sospesoAt(player_.z)) : 1.0f);
         // Sovrasterzo (Andrea 11/11): oltre il limite di aderenza, sterzando
         // forte dentro col gas, la coda parte; il controsterzo la riprende.
         {
@@ -3315,7 +3320,7 @@ void Game::aggiornaGuida(f32 dt) {
                 // tiene la linea. Piu' forte, anche a sterzo pieno l'auto scivola
                 // fuori: la spinta supera lo sterzo e la centrifuga si vede.
                 const f32 capacita = std::max(1.0f, player_.sterzoPieno());
-                const f32 spintaFuori = CURVA_SPINTA_V2 * std::abs(curvaQui) * vRel * vRel;
+                const f32 spintaFuori = spintaCurva * std::abs(curvaQui) * vRel * vRel;
                 const f32 pareggio = std::clamp((spintaFuori / capacita - 1.0f) / PAREGGIO_MARGINE, 0.0f, 1.0f);
                 const f32 obiettivo = libera && angolo < 0.05f ? std::max(oltre * (1.0f - tiene), pareggio) : 0.0f;
                 // Avviso (Andrea 18/11, proposta 4 del documento): a sterzo pieno
@@ -3358,7 +3363,7 @@ void Game::aggiornaGuida(f32 dt) {
             const GuidaLeggibileUscita gu = aggiornaGuidaLeggibile(guidaLeggibileStato_, gl, dt);
             sovrasterzo_ = std::clamp(sovrasterzo_, -gu.limiteAngolo, gu.limiteAngolo);
         }
-        const f32 spinta = CURVA_SPINTA_V2 * vRel * vRel * (player_.offroad ? CURVA_SPINTA_OFFROAD_FACTOR : 1.0f) *
+        const f32 spinta = spintaCurva * vRel * vRel * (player_.offroad ? CURVA_SPINTA_OFFROAD_FACTOR : 1.0f) *
                            (1.0f + CENTRIFUGA_EXTRA * centrifuga_);
         // Verso l'ESTERNO (Andrea 08/11): curva > 0 = curva a destra, spinge a
         // sinistra; si tiene la curva sterzando DENTRO (destra in curva a destra).
