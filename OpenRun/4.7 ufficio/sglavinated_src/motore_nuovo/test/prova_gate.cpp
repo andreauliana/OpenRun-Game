@@ -3754,10 +3754,13 @@ static bool verificaCiclo(const std::string& outDir) {
         if (game.avviaGara()) {
             game.mostraMenu();
             passoCiclo(game, 0, Pad::Start);  // Splash -> Menu
+            // Dal 29/12 il logo si spegne prima del menu (dissolvenza, fasi.cpp).
+            for (i32 k = 0; k < game.frequenzaHz() && game.faseCorrente() != FaseId::Menu; ++k)
+                passoCiclo(game, 0, 0);
             passoCiclo(game, 0, 0);
             passoCiclo(game, 0, Pad::Down);   // Menu: seconda voce (dall'11/11)
             passoCiclo(game, 0, Pad::Start);  // SINGLE RACE, livello solito
-            // V47 V4: il menu si scurisce per 0.25 s prima della gara.
+            // Il menu si spegne (0.35 s, fasi.cpp) prima della gara.
             for (i32 k = 0; k < game.frequenzaHz() && game.faseCorrente() != FaseId::Gara; ++k)
                 passoCiclo(game, 0, 0);
             const bool inGara = game.faseCorrente() == FaseId::Gara && game.corsaSingola();
@@ -3793,6 +3796,9 @@ static bool verificaCiclo(const std::string& outDir) {
         if (game.avviaGara()) {
             game.mostraMenu();
             passoCiclo(game, 0, Pad::Start);  // Splash -> Menu
+            // Dal 29/12 il logo si spegne prima del menu (dissolvenza, fasi.cpp).
+            for (i32 k = 0; k < game.frequenzaHz() && game.faseCorrente() != FaseId::Menu; ++k)
+                passoCiclo(game, 0, 0);
             passoCiclo(game, 0, Pad::Down);
             passoCiclo(game, 0, Pad::Down);
             // V49 menu_radio: OPENRUN RADIO prima di EXIT, che diventa la quarta voce.
