@@ -15,12 +15,27 @@ Gli agenti non sovrascrivono mai un tuo PNG.
 Ogni livello ha la sua palette in `scenari/<livello>/palette.json`: 12 colori con un nome e il valore `rgb`, piu' `trasparente`.
 E' il riferimento per disegnare o ritoccare la grafica di quel livello, per Andrea e per gli agenti: si parte da questi colori e per le sfumature si usa il dithering.
 
-- **Oggetti comuni:** gli oggetti di `scenari/comuni/oggetti/` (faro, barche, boa, scoglio, ombrellone, frecce di curva, guardrail, galleria) compaiono in tutti i livelli e hanno la loro `scenari/comuni/palette.json`. Quella palette non ha colori propri: ogni voce ha lo stesso nome e lo stesso `rgb` di una voce delle palette dei livelli. Se si cambia un colore in un livello, va cambiato anche li'.
-- **Pubblico:** la gente ai bordi (`sprite/pubblico/`) usa la stessa palette `comuni`: la legge `TOOLS/disegna_pubblico.py`, che ridisegna le persone.
+- **Oggetti comuni:** gli oggetti di `scenari/comuni/oggetti/` (faro, barche, boa, scoglio, ombrellone, frecce di curva, guardrail, galleria) compaiono in tutti i livelli e hanno la loro `scenari/comuni/palette.json`. Quella palette non ha colori propri: ogni voce ha lo stesso nome e lo stesso `rgb` di una voce delle palette dei livelli. Se si cambia un colore in un livello, il comando qui sotto lo cambia anche li'.
+- **Pubblico:** la gente ai bordi (`sprite/pubblico/`) usa la stessa palette `comuni`: la legge `TOOLS/disegna_pubblico.py`, che ridisegna le persone (per cambiare solo un colore non serve lanciarlo).
 - **Sfondo e oggetti insieme:** le palette partono dai colori dello `skyline.png` e ci accordano quelli degli oggetti. I neri sono tinti (blu, prugna, verde), mai 0,0,0, e gli accenti non sono mai saturi puri (255,0,255 ecc.).
 - **Pochi colori, usati ovunque:** sfondo e oggetti di un livello usano solo quei 12 colori, senza due toni quasi uguali (per esempio lime e giallo). Lo stesso nome ha lo stesso valore in tutti i livelli. Una sfumatura si fa a trama con due colori della palette, non con un colore nuovo.
 - **Si puo' cambiare:** per aggiustare un colore si modifica il suo `rgb`, per variare si sostituisce una voce. Restano 13 voci (12 colori), nomi diversi, `trasparente` per ultima.
-- **Non ricolora il gioco:** il gioco non legge questo file. Un colore cambiato qui si vede in gara solo dopo aver ritoccato e convertito i PNG. Erba, cielo e cordoli stanno in `motore_nuovo/dati/livelli/<livello>/livello.json`, voce `colori`, con valori della palette (solo `erba_alt`, la striscia scura del prato, e' la stessa erba piu' scura).
+- **Il gioco non legge questo file:** i colori cambiati arrivano in gara con il comando qui sotto. Erba, cielo e cordoli stanno in `motore_nuovo/dati/livelli/<livello>/livello.json`, voce `colori`, con valori della palette (solo `erba_alt`, la striscia scura del prato, e' la stessa erba piu' scura).
+
+### Cambiare un colore
+
+1. Apri `GRAFICA/scenari/<livello>/palette.json` e cambia il valore `rgb` del colore. Vanno bene i tre numeri (`[47, 220, 245]`) o il codice di Coolors tra virgolette (`"2FDCF5"`).
+2. Dalla cartella `sglavinated_src` lancia:
+
+       python3 "UFFICIO/Dipartimento Grafico/TOOLS/applica_palette.py"
+
+3. Ricompila e avvia il gioco.
+
+Il comando sostituisce il colore vecchio con quello nuovo in oggetti, sfondo, erba, cielo e cordoli, e nei colori dei finali. Non ridisegna niente: i ritocchi fatti a mano restano.
+Un colore con lo stesso nome cambia in tutti i livelli che lo usano, negli oggetti comuni, nel pubblico e negli sponsor. Per cambiarlo solo in quel livello aggiungi `--solo-qui`.
+Con `--prova` dice cosa cambierebbe, senza scrivere niente. Per tornare indietro rimetti il valore di prima e rilancia.
+`GRAFICA/scenari/palette_nei_disegni.json` lo aggiorna il comando: non va modificato a mano.
+Restano fuori auto, traffico, rivali, HUD e luci di notte, che non usano queste palette.
 
 Per vedere o variare una palette su Coolors (massimo 10 colori per pagina, quindi due link; poi si riporta il valore in `palette.json`):
 
