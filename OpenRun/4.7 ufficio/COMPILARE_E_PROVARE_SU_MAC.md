@@ -44,6 +44,19 @@ UFFICIO/Officina/build/sglavinated_runner
 
 Tasti: frecce o WASD per guidare, Z (o Ctrl) per accelerare, X (o Alt) per il razzo, R per il brano successivo, Esc per uscire.
 
+## 4. Convertire grafiche create in raw
+```
+cd ~/Documents/GitHub/OpenRun-Game/"OpenRun/4.7 ufficio/sglavinated_src"
+python3 "UFFICIO/Dipartimento Grafico/TOOLS/converti_oggetti_raw.py"
+```
+```
+python3 motore_nuovo/strumenti_py/png_a_raw.py
+```
+
+
+
+
+
 ## Se qualcosa non va
 - `SDL2 non trovata`: rilancia `brew install sdl2` e poi rifai il passo 2.
 - `SDL2_image non trovata` durante cmake: manca `sdl2_image` (`brew install sdl2_image`). Il gioco parte comunque, con i cartelloni presi dai file raw.
