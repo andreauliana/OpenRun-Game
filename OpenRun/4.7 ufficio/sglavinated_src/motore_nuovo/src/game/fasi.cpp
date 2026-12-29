@@ -103,12 +103,22 @@ void testoCentrato(Renderer& ren, i32 y, const char* testo, u32 colore) {
     ren.drawTestoStretto(160 - Renderer::larghezzaTestoStretto(testo) / 2, y, testo, colore);
 }
 // Riga dei diritti, sempre in basso a destra (Andrea 29/12): 8 px dai bordi.
-// Sopra lo skyline della route ha una targhetta piena. \xA9 = la C cerchiata.
-void copyright(Renderer& ren, Framebuffer& fb, bool targhetta) {
+// Sopra la route niente riquadro (Andrea 29/12: "togli box"): la scritta e'
+// scura sui fondi chiari e bianca su quelli scuri. \xA9 = la C cerchiata.
+void copyright(Renderer& ren, const Framebuffer& fb, bool suRoute) {
     const char* t = "\xA9 2026 AU DESIGN";
-    const i32 x = Framebuffer::WIDTH - 8 - Renderer::larghezzaTestoStretto(t);
-    if (targhetta) fb.fillRect(x - 6, 201, Framebuffer::WIDTH - 1, Framebuffer::HEIGHT - 1, TONO_SCURO);
-    ren.drawTestoStretto(x, 207, t, TONO_TESTO);
+    const i32 larg = Renderer::larghezzaTestoStretto(t), x = Framebuffer::WIDTH - 8 - larg;
+    u32 colore = TONO_TESTO;
+    if (suRoute) {
+        i32 somma = 0; // chiarezza media dei pixel dietro la scritta (pesi 2:5:1)
+        for (i32 r = 207; r < 216; ++r)
+            for (i32 k = x; k < x + larg; ++k) {
+                const u32 c = fb.get(k, r);
+                somma += (i32)(2u * (c >> 16 & 255u) + 5u * (c >> 8 & 255u) + (c & 255u)) / 8;
+            }
+        colore = somma > 118 * 9 * larg ? TONO_SCURO : BIANCO;
+    }
+    ren.drawTestoStretto(x, 207, t, colore);
 }
 
 // Logo di Andrea (GRAFICA/ui/logo/converti_logo.py) o, senza, la scritta.
