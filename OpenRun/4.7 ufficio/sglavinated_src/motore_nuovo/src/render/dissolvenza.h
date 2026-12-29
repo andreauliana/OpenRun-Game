@@ -11,7 +11,7 @@ namespace sgl {
 // le formule della Color FAQ di Poynton:
 //   luminanza   Y  = 0.2125 R + 0.7154 G + 0.0721 B   (luce lineare)
 //   chiarezza   L* = 116 Y^(1/3) - 16   (903.3 Y sotto 0.008856)
-//   segnale     V  = 1.099 x^0.45 - 0.099   (4.5 x sotto 0.018)
+//   segnale     V  = 1.099 x^0.45 - 0.099   (4.5 x sotto 0.018)  <- Rec. 709
 // I pesi valgono sulla luce, non sui valori dei pixel, che sono gia' corretti
 // in gamma: per questo si passa da L* a Y e poi al segnale. Cosi' il bianco
 // sale di chiarezza a passi uguali; il blu prende circa il 32% del tempo, il

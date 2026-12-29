@@ -12,7 +12,6 @@
 // gli sprite del frame (pochi) e la scritta e' un testo: nessuna
 // allocazione per frame, stesso costo della guida normale.
 #include "game/game.h"
-#include "render/dissolvenza.h"
 #include <algorithm>
 #include <cmath>
 
@@ -71,18 +70,12 @@ Pad Game::pilotaDemo() const {
 void Game::disegnaDemo() {
     // Sovrimpressione a parte (come il conto alla rovescia), l'HUD resta com'e'.
     if (pausa_) return;
-    // Solo un PRESS START al centro (Andrea 04/12: niente scritta DEMO). Dal
-    // 29/12 niente opacita' che respira, poco retro: si accende e si spegne
-    // un canale alla volta come le schermate, a colori pieni. Ciclo di 2 s:
-    // 0.35 si accende, 1 resta bianca, 0.35 si spegne, 0.3 vuoto.
-    constexpr f32 CAMBIO_S = 0.35f, FERMA_S = 1.0f, CICLO_S = 2.0f;
-    const f32 t = std::fmod(demoT_, CICLO_S);
-    const f32 luce = t < CAMBIO_S ? t / CAMBIO_S : 1.0f - (t - CAMBIO_S - FERMA_S) / CAMBIO_S;
-    if (luce <= 0.0f) return;
+    // Solo un PRESS START al centro (Andrea 04/12: niente scritta DEMO) che
+    // lampeggia secco da sala giochi (scelto da Andrea 29/12, al posto
+    // dell'opacita' che respirava): ogni secondo 0.6 acceso e 0.4 spento.
+    if (std::fmod(demoT_, 1.0f) >= 0.6f) return;
     const char* premi = "PRESS START";
-    const LivelliCanali k = livelliPercettivi(luce);
-    const u32 colore = 0xFF000000u | ((u32)(255 * k.r / 256) << 16) | ((u32)(255 * k.g / 256) << 8) | (u32)(255 * k.b / 256);
-    ren_.drawTesto(160 - ren_.larghezzaTesto(premi, 1) / 2, DEMO_Y, premi, luce >= 1.0f ? 0xFFFFFFFFu : colore, 1, true);
+    ren_.drawTesto(160 - ren_.larghezzaTesto(premi, 1) / 2, DEMO_Y, premi, 0xFFFFFFFFu, 1, true);
 }
 
 } // namespace sgl
