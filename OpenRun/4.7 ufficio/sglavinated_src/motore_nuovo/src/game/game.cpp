@@ -672,15 +672,21 @@ void sistemaDistanzaOggetti(std::vector<SpriteInstance>& mobili, const std::vect
     });
     std::vector<SpriteInstance> tenuti;
     tenuti.reserve(mobili.size());
+    // Gli oggetti gia' sistemati vanno in z crescente: quelli rimasti oltre la
+    // finestra non servono piu' (Andrea 29/12, caricamento piu' corto).
+    const size_t nFissi = libero.size();
+    size_t primo = nFissi;
     for (SpriteInstance m : mobili) {
         if (!m.sprite) continue;
+        while (primo < libero.size() && std::fabs(libero[primo].z - m.worldZ) >= FINESTRA_Z) ++primo;
         const f32 mezzo = mezzoDi(m);
         const f32 x0 = m.worldX;
         const f32 lato = x0 < 0.0f ? -1.0f : 1.0f;
         bool ok = false;
         for (i32 tentativo = 0; tentativo < 4 && !ok; ++tentativo) {
             ok = true;
-            for (const Ingombro& k : libero) {
+            for (size_t j = nFissi > 0 ? 0 : primo; j < libero.size(); j = j + 1 == nFissi ? primo : j + 1) {
+                const Ingombro& k = libero[j];
                 if (std::fabs(k.z - m.worldZ) >= FINESTRA_Z) continue;
                 if ((k.x < 0.0f) != (m.worldX < 0.0f)) continue; // lati opposti: non si toccano
                 // Lontano dalla strada (fuori dalla vista da vicino) basta non sovrapporsi:
@@ -711,11 +717,31 @@ void sistemaDistanzaOggetti(std::vector<SpriteInstance>& mobili, const std::vect
 } // namespace
 
 void Game::caricaLivello(const std::string& livelloId) {
-    // V8 (Caricamento): il corpo di questa funzione e' il caricamento del
-    // livello vero e proprio (JSON, tracciato, sprite, skyline); si misura a
-    // ogni chiamata (primo init e ogni cambio tappa) e si scrive una riga di
-    // log: il gate la cattura in UFFICIO/Officina/Test area/gate_t1.log.
+    for (i32 passo = 0; passo < PASSI_LIVELLO; ++passo) caricaLivelloPasso(livelloId, passo);
+}
+
+void Game::caricaLivelloPasso(const std::string& livelloId, i32 passo) {
+    // I passi del caricamento, in ordine. Separati perche' la tappa seguente si
+    // prepara un passo per fotogramma (game/passaggio_tappa.cpp, Andrea 29/12).
     const auto cronoInizio = std::chrono::steady_clock::now();
+    if (passo == 0) msLivello_ = 0.0f;
+    switch (passo) {
+    case 0: caricaTracciato(livelloId); break;
+    case 1: caricaOggettiStrada(livelloId); break; // DECO1 2c: sprite da tema_grafico.oggetti_bordo_strada
+    case 2: sistemaOggettiStrada(livelloId); break;
+    case 3: preparaViale(livelloId); break; // Andrea 20/12: via Monsignor Nogara (game/viale.cpp)
+    case 4:
+        applicaRitocchi(livelloId); // Andrea 29/12: oggetti sistemati sulla mappa (game/ritocchi.cpp)
+        separaIngombri(livelloId); // Andrea 29/12: niente oggetti dentro i palazzi (game/ingombri.cpp)
+        break;
+    default: ordinaSpriteFissi(); break;
+    }
+    // V8: riga di misura, ms di tutti i passi insieme (solo log, niente logica).
+    msLivello_ += std::chrono::duration<f32, std::milli>(std::chrono::steady_clock::now() - cronoInizio).count();
+    if (passo == PASSI_LIVELLO - 1) std::printf("CARICAMENTO livello %s %.1f ms\n", livelloId.c_str(), (double)msLivello_);
+}
+
+void Game::caricaTracciato(const std::string& livelloId) {
     // Tracciato da dati: legge il campo "segmenti" (array di {curva, collina,
     // lunghezza}) da motore_nuovo/dati/livelli/<livelloId>/livello.json.
     // Se il campo manca o il file e' illeggibile, usa il fallback deterministico
@@ -897,9 +923,9 @@ void Game::caricaLivello(const std::string& livelloId) {
     preparaNotte(livelloId); // Andrea 20/12: notte (lampioni; lo skyline notturno e' gia' nel PNG)
     if (skyline.width > 0) ren_.impostaSkyline(std::move(skyline));
     else ren_.impostaSkyline(Sprite{});
+}
 
-    // Oggetti bordo strada (DECO1 2c): sprite da tema_grafico.oggetti_bordo_strada.
-    caricaOggettiStrada(livelloId);
+void Game::sistemaOggettiStrada(const std::string& livelloId) {
     // Strada larga (piu' corsie): cartelloni e oggetti si spostano con il
     // bordo, cosi' restano fuori dalla carreggiata. Il cartello del bivio
     // (worldX 0) non si sposta; al bivio la larghezza e' sempre 1.
@@ -916,14 +942,6 @@ void Game::caricaLivello(const std::string& livelloId) {
         sistemaDistanzaOggetti(oggettiStrada_, cartelloni_, spostati, tolti);
         std::printf("distanza oggetti %s: %d spostati, %d tolti\n", livelloId.c_str(), spostati, tolti);
     }
-    preparaViale(livelloId); // Andrea 20/12: via Monsignor Nogara (game/viale.cpp)
-    applicaRitocchi(livelloId); // Andrea 29/12: oggetti sistemati sulla mappa (game/ritocchi.cpp)
-    separaIngombri(livelloId); // Andrea 29/12: niente oggetti dentro i palazzi (game/ingombri.cpp)
-    ordinaSpriteFissi();
-    // V8: riga di misura, ms da inizio a fine funzione (solo log, niente logica).
-    const f32 msLivello = std::chrono::duration<f32, std::milli>(
-        std::chrono::steady_clock::now() - cronoInizio).count();
-    std::printf("CARICAMENTO livello %s %.1f ms\n", livelloId.c_str(), (double)msLivello);
 }
 
 namespace {
@@ -1334,6 +1352,9 @@ void Game::init(const std::string& livelloId) {
     if (carattereRivali_) preparaCarattereRivali(NOMI_RIVALI, RIVALI); // V49 V2
 
     gara_ = false;
+    prossima_.reset(); // nessuna tappa preparata da una gara prima
+    sfondoAnticipato_ = false;
+    ren_.impostaStradaOltre(nullptr);
     road_.impostaBivio(false);
     latoBivio_ = 0;
     tempoScaduto_ = false;
@@ -1341,6 +1362,7 @@ void Game::init(const std::string& livelloId) {
     leggiHud();
     caricaLivello(livelloId);
     notteForza_ = notte_.attiva ? 1.0f : 0.0f; // Andrea 20/12: a inizio gara la notte c'e' gia'
+    fariNotte_ = notte_.fari;
 
     // P1 punto 4 + RIV punto 3: sprite vero dell'auto del giocatore in finto 3D
     // alla OutRun. Un fotogramma per posa dal catalogo auto.giocatore.* (stato
@@ -2050,7 +2072,6 @@ Sprite ricoloraCarrozzeria(const Sprite& base, u32 nuovo) {
 // saturo e di luminosita' media; si tengono i 3 piu' usati con tinte diverse
 // (almeno 40 gradi). Se il livello ne ha meno, restano i colori di riserva.
 void Game::coloraTrafficoDaLivello(const std::vector<const Sprite*>& pezzi) {
-    if (nVariantiTraffico_ <= 0) return;
     struct Voce { u32 c; i32 n; };
     std::vector<Voce> voci;
     for (const Sprite* sp : pezzi) {
@@ -2077,7 +2098,7 @@ void Game::coloraTrafficoDaLivello(const std::vector<const Sprite*>& pezzi) {
         }
     };
     std::sort(voci.begin(), voci.end(), [](const Voce& a, const Voce& b) { return a.n != b.n ? a.n > b.n : a.c < b.c; });
-    u32 scelti[VARIANTI_TRAFFICO];
+    u32* const scelti = coloriTraffico_;
     f32 tinte[VARIANTI_TRAFFICO];
     i32 n = 0;
     // Primo giro severo (colori vivi, tinte lontane), secondo piu' largo se
@@ -2100,6 +2121,14 @@ void Game::coloraTrafficoDaLivello(const std::vector<const Sprite*>& pezzi) {
             scelti[n++] = v.c;
         }
     }
+    nColoriTraffico_ = n;
+    applicaColoriTraffico();
+}
+
+void Game::applicaColoriTraffico() {
+    if (nVariantiTraffico_ <= 0) return;
+    const u32* const scelti = coloriTraffico_;
+    const i32 n = nColoriTraffico_;
     for (i32 i = 0; i < nSpriteTraffico_; ++i)
         for (i32 v = 0; v < VARIANTI_TRAFFICO; ++v) {
             const u32 colore = v < n ? scelti[(v + i) % n] : COLORI_CARROZZERIA[(i + 2 * v) % 6];
@@ -2739,17 +2768,9 @@ void Game::fineTappa(f32 avanzo) {
         }
         return;
     }
-    // Raccordo curva/collina con la tappa che finisce: il nuovo tracciato
-    // parte dalla quota/curvatura dell'ultimo segmento della tappa precedente
-    // (cambio tappa senza scatto di prospettiva).
-    const auto& segsFine = road_.segments();
-    if (!segsFine.empty()) {
-        const RoadSegment& last = segsFine.back();
-        road_.setCurvaInizioTappa(last.curve);
-        road_.setCollinaInizioTappa(last.hill);
-    }
-    const TemaColori temaPrima = ren_.tema(); // tema della tappa che finisce (ancora corrente)
-    const Sprite skylinePrima = ren_.skylineCorrente(); // skyline prima del cambio tappa (foto)
+    // La tappa scelta e' pronta da quando la scelta al bivio si e' bloccata
+    // (game/passaggio_tappa.cpp); se manca ancora un passo si finisce qui.
+    while (!tappaPronta(prossima)) preparaProssimaTappa(prossima);
     const f32 giroFinito = (f32)road_.totalLength();
     progressoTappePrecedenti_ += giroFinito;
     // Traffico: resta solo chi e' davanti sul ramo scelto (continua nella
@@ -2758,14 +2779,9 @@ void Game::fineTappa(f32 avanzo) {
         if (v.attivo && v.ramo == latoBivio_ && v.z > giroFinito) v.z -= giroFinito;
         else v.attivo = false;
     }
-    caricaLivello(prossima); // imposta subito il tema e lo skyline della tappa nuova (impostaTema)
-    // Transizione graduale verso il tema di arrivo (FORK1 punto 6): i colori di
-    // ambiente e lo skyline si interpolano in transizioneTemaS_ secondi, niente scatto visivo.
-    ren_.iniziaTransizioneTema(temaPrima, skylinePrima, transizioneTemaS_);
+    prendiProssimaTappa(); // tracciato, oggetti, tema e sfondo della tappa nuova
     tappaId_ = prossima;
     ++numeroTappa_;
-    sfoltisciIngressoTappa(); // oggetti del tema nuovo che entrano gradualmente
-    ordinaSpriteFissi();
     mixer_.suonaCheckpoint(); // passaggio sotto il CHECKPOINT
     if (!tempoScaduto_) {
         tempoBonusS_ = (i32)std::lround((f32)tempoLimiteTappaS_ * tempoExtraFattore_);
@@ -2773,8 +2789,6 @@ void Game::fineTappa(f32 avanzo) {
         tempoExtraS_ = TEMPO_EXTRA_AVVISO_S;
     }
     saltoQuotaPrec_ = -1e9f; // tracciato nuovo: la quota riparte
-    preparaBivio();
-    preparaArrivo();
     road_.playerZ = avanzo;
     player_.z = avanzo;
     road_.playerX = player_.x;
@@ -3221,6 +3235,7 @@ void Game::aggiornaGuida(f32 dt) {
             // Oltre il checkpoint il terreno ha gia' i colori della meta.
             ren_.impostaTemaOltre(temaMeta_[latoBivio_ < 0 ? 0 : 1]);
         }
+        if (latoBivio_ != 0 && !arrivo_) avvicinaProssimaTappa(dt); // Andrea 29/12 (game/passaggio_tappa.cpp)
         if (!sceltaFattaOra && latoBivio_ != 0) {
             secondiDaSceltaBivio_ += dt;
         }
@@ -3762,6 +3777,7 @@ void Game::render() {
     }
     ren_.drawRoad(road_, player_.x, road_.playerZ, latoBivio_);
     disegnaFondoViale(); // Andrea 20/12: spartitraffico e carreggiata opposta (viale)
+    if (prossimaInVista()) prossima_->disegnaFondoVialeOltre(ren_, road_); // bordi del viale gia' oltre il checkpoint
     // Merge traffico + cartelloni in un buffer riutilizzato (zero alloc a regime)
     // e disegna tutto in ordine di distanza (dietro prima).
     // Cartelloni e oggetti sono fissi e ordinati per worldZ: si prendono solo
@@ -4750,7 +4766,8 @@ void Game::abbattiPali(f32 zPrima) {
     const bool discesa = iUscita >= 0 && uscitaPonteA(uscitaSeg_, iUscita) == USCITA_TERRA;
     if (playerFlipping_ || arrivo_ || (road_.sospesoAt(z) && !discesa) || road_.galleriaAt(z) ||
         std::fabs(road_.incrocioD(z)) < Road::INCROCIO_ZONA ||
-        (road_.bivioAttivo() && z >= road_.bivioInizioZ())) return;
+        (road_.bivioAttivo() && z >= road_.bivioInizioZ() && (latoBivio_ == 0 || z < road_.bivioPalettiZ())) ||
+        (road_.bivioAttivo() && z >= (f32)road_.totalLength())) return;
     const f32 xRel = player_.x - player_.centroCorsia;
     if (std::abs(xRel) < PALO_X * std::max(1.0f, player_.larghezzaCorsia)) return;
     if (discesa && latoBarrieraUscita(road_, uscitaSeg_, iUscita) == (xRel > 0.0f ? 1 : -1)) return;

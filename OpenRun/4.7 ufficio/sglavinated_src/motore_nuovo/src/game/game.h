@@ -27,6 +27,7 @@
 #include "game/scenografia.h"         // V49 V9 scenografia: oggetti in piu' da livello.json (chiave)
 #include <array>
 #include <map>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -620,7 +621,12 @@ private:
     void aggiornaMenu(f32 dt);
 
     // Tracciato, cartelloni e tema di una tappa (senza toccare auto e show).
-    void caricaLivello(const std::string& livelloId);
+    void caricaLivello(const std::string& livelloId); // tutti i passi, di seguito
+    static constexpr i32 PASSI_LIVELLO = 6;
+    void caricaLivelloPasso(const std::string& livelloId, i32 passo);
+    void caricaTracciato(const std::string& livelloId); // livello.json, strada, cartelloni, skyline
+    void sistemaOggettiStrada(const std::string& livelloId); // larghezza strada, distanze
+    f32 msLivello_ = 0.0f; // ms di caricamento sommati fra i passi (log)
     void leggiTemaDaFile(const JsonValue* radice);
     void leggiHud(); // dati/ui/hud.json -> Renderer (una volta)
     void caricaOggettiStrada(const std::string& livelloId); // DECO1 2c: carica sprite oggetti bordo strada
@@ -822,6 +828,9 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     i32 nVariantiTraffico_ = 0;    // varianti pronte per ogni sprite di traffico (0 o VARIANTI_TRAFFICO)
     static constexpr i32 VARIANTI_TRAFFICO = 3;
     void coloraTrafficoDaLivello(const std::vector<const Sprite*>& pezzi); // traffico_colori
+    void applicaColoriTraffico();
+    u32 coloriTraffico_[VARIANTI_TRAFFICO] = {};
+    i32 nColoriTraffico_ = -1; // -1 = il livello non li ha scelti
     // V49 V9 scenografia (chiave config, spenta di serie): oggetti di scenario
     // in piu' dal campo "scenografia" di livello.json. Chiave spenta = oggi.
     bool scenografia_ = false;
@@ -848,6 +857,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     };
     Notte notte_;
     f32 notteForza_ = 0.0f;
+    bool fariNotte_ = true; // fari dell'ultima notte vista: si spengono con lei, non di colpo
     std::vector<SpriteInstance> lampioni_;  // lampioni e oggetti del viale, ordinati per worldZ
     std::vector<f32> lampioniZ_;            // z dei lampioni (pozze e aloni)
     Sprite spriteLampione_[2];              // 0 = a destra (braccio verso sinistra), 1 = a sinistra
@@ -884,6 +894,8 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     f32 isolaBordoDestro() const; // bordo destro dell'isola toccata, -1e9 se nessuna
     void aggiornaViale();
     void disegnaFondoViale();                // dopo la strada, prima degli sprite
+    Renderer::VialeFrame fotogrammaViale(f32 playerZ) const;
+    void disegnaFondoVialeOltre(Renderer& ren, const Road& ora) const; // visto prima del checkpoint
     const Tappa* trovaTappa(const std::string& id) const;
     i32 indiceTappa(const std::string& id) const;
     // Lunghezza del tracciato di una tappa (somma dei segmenti di livello.json,
@@ -906,6 +918,19 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     void inizializzaRivali();
     void aggiornaRivali();
     void fineTappa(f32 avanzo);
+    // Passaggio fra due tappe (Andrea 29/12, game/passaggio_tappa.cpp): scelto
+    // il ramo, la tappa seguente si carica a parte in pochi fotogrammi, si vede
+    // oltre il checkpoint e al checkpoint si prende gia' fatta.
+    std::unique_ptr<Game> prossima_;
+    i32 passoProssima_ = 0;           // passi di caricamento fatti (PASSI_PROSSIMA = pronta)
+    bool sfondoAnticipato_ = false;   // cielo, skyline e notte stanno gia' cambiando
+    static constexpr i32 PASSI_PROSSIMA = PASSI_LIVELLO + 2;
+    bool tappaPronta(const std::string& id) const;
+    bool prossimaInVista() const { return prossima_ && passoProssima_ >= PASSI_PROSSIMA; }
+    void preparaProssimaTappa(const std::string& id); // un passo
+    void mostraProssimaTappa();
+    void avvicinaProssimaTappa(f32 dt);
+    void prendiProssimaTappa();
     i32 posizioneGiocatore() const;
     void aggiornaStatoGara();
     std::vector<Tappa> tappe_;

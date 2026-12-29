@@ -105,21 +105,23 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
     // V51 U3 (21/12): costanti del frame, invarianti per riga (stessi valori).
     const f32 ro = v.isolaR + v.anello;
     const bool haIsole = v.nIsole > 0;
+    const Road* const strada = v.stradaOltre ? v.stradaOltre : roadCorr_;
     for (i32 y = orizzonte_; y < H; ++y) {
-        if (rs.z[y] < 0.0f || rs.salta[y]) continue;
+        if (rs.z[y] < 0.0f || (rs.salta[y] && !v.stradaOltre)) continue;
         // V51 U3 (21/12): playerZ + z relativa e' gia' in [0, giro) quasi sempre
         // (giro chiuso): fmod restituisce l'argomento esattamente, quindi il ramo
         // rapido da' lo stesso zAss senza la chiamata a fmod. Fuori range si usa
         // fmod come prima. Stesso float, stessi pixel, frameHash invariato.
         const f32 zAssRaw = v.playerZ + rs.z[y];
+        if (v.stradaOltre && zAssRaw < 0.0f) continue; // di qua dal checkpoint: tappa di prima
         f32 zAss = (zAssRaw >= 0.0f && zAssRaw < giro) ? zAssRaw : std::fmod(zAssRaw, giro);
         if (zAss < 0.0f) zAss += giro;
         if (zAss >= v.zFine) continue;
-        if (roadCorr_ && std::fabs(roadCorr_->incrocioD(zAss)) < Road::INCROCIO_ZONA) continue;
+        if (strada && std::fabs(strada->incrocioD(zAss)) < Road::INCROCIO_ZONA) continue;
         const f32 pu = rs.scala[y] * (W / 2.0f);
         const f32 puMax = std::max(pu, 1e-4f); // V51 U3 (21/12): una volta per riga (stessa espressione)
         const f32 c = rs.centro[y];
-        const f32 extra = roadCorr_ ? (roadCorr_->larghezzaAt(zAss) - 1.0f) * meta : 0.0f;
+        const f32 extra = strada ? (strada->larghezzaAt(zAss) - 1.0f) * meta : 0.0f;
         const f32 bordo = -(meta + extra);
         u32* riga = px + (size_t)y * W;
         auto fascia = [&](f32 xa, f32 xb, u32 col) { // xa < xb, unita' mondo dal centro
@@ -309,7 +311,9 @@ void Renderer::applicaNotte(const NotteFrame& n) {
 
     // Piccola cache colore -> colore di notte (la pixel art ha pochi colori).
     // Il cordolo del tema non e' una luce: si spegne come il resto.
+    // Lo stesso per quello della tappa scelta, gia' in vista oltre il checkpoint.
     const u32 cordolo = tema_.rumbleAlt | 0xFF000000u;
+    const u32 cordoloOltre = temaOltreAttivo_ ? temaOltre_.rumbleAlt | 0xFF000000u : cordolo;
     constexpr u32 CACHE = 512;
     u32 chiave[CACHE], valore[CACHE];
     for (u32 i = 0; i < CACHE; ++i) chiave[i] = 0;
@@ -317,7 +321,7 @@ void Renderer::applicaNotte(const NotteFrame& n) {
         const u32 h = ((c * 2654435761u) >> 23) & (CACHE - 1);
         if (chiave[h] == (c | 1u) && c != 0) return valore[h];
         u32 v;
-        if ((c | 0xFF000000u) == cordolo) {
+        if ((c | 0xFF000000u) == cordolo || (c | 0xFF000000u) == cordoloOltre) {
             const i32 r = canR(c), g = canG(c), b = canB(c);
             v = rgb(14 + r * 40 / 100, 16 + g * 36 / 100, 32 + b * 36 / 100);
         } else {

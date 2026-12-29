@@ -173,6 +173,9 @@ public:
     // confine sulla strada, non una dissolvenza su tutto lo schermo.
     void impostaTemaOltre(const TemaColori& t) { temaOltre_ = t; temaOltreAttivo_ = true; }
     void togliTemaOltre() { temaOltreAttivo_ = false; }
+    // Strada della tappa scelta gia' caricata (nullptr = non ancora): i paletti
+    // oltre il checkpoint sono gia' i suoi, uguali prima e dopo la linea.
+    void impostaStradaOltre(const Road* r) { stradaOltre_ = r; }
     void impostaTema(const TemaColori& t) { tema_ = t; temaA_ = t; transizioneT_ = 1.0f; }
     const TemaColori& tema() const { return tema_; }
     // Avvia la transizione graduale del tema: da `da` (tema della tappa che
@@ -280,6 +283,7 @@ public:
     // assegnare a SpriteInstance::sprite per disegnarlo come oggetto bordo strada.
     i32 aggiungiSponsorSprite(Sprite sprite);
     const Sprite* sponsorSprite(i32 indice) const {
+        if (sponsorDi_) return sponsorDi_->sponsorSprite(indice);
         return indice >= 0 && indice < (i32)sponsorSprites_.size() ? &sponsorSprites_[indice] : nullptr;
     }
     // Resetta i cartelloni sponsor: va invocato prima di una nuova registrazione
@@ -530,6 +534,9 @@ public:
         // strada larga sempre uguale che arriva da sinistra in curva, si mette
         // parallela alla nostra in RAMPA unita' e in fondo se ne va allo stesso modo.
         f32 pienoDa = 0.0f, pienoFino = 1e9f;
+        // Viale della tappa seguente visto prima del checkpoint: la sua strada
+        // (playerZ negativo, solo le righe oltre la linea).
+        const Road* stradaOltre = nullptr;
         static constexpr f32 RAMPA = 20000.0f;  // lunghezza della curva (~0,7 s alla punta)
         static constexpr f32 SVASO = 14000.0f;  // quanto si allontana di lato
         static constexpr f32 LONTANO = 1.0e6f;  // bordo esterno dove la strada corre di traverso
@@ -563,6 +570,17 @@ public:
     // tappa nuova), sincronizzato con l'interpolazione di tema_, cosi' non c'e'
     // scatto visibile al cambio tappa.
     void iniziaTransizioneTema(const TemaColori& da, const Sprite& daSkyline, f32 durataSecondi);
+    // La stessa transizione cominciata prima del checkpoint (Andrea 29/12):
+    // cambiano solo cielo e skyline, il terreno resta della tappa che finisce.
+    void anticipaTransizioneTema(u32 cieloNuovo, Sprite skylineNuovo, f32 durataSecondi);
+    // Al checkpoint: terreno, cordoli e acqua della tappa nuova; cielo e
+    // skyline continuano da dove sono arrivati.
+    void proseguiTransizioneTema(const TemaColori& nuovo);
+    // Sprite, sole e galleria della tappa preparata a parte (game/passaggio_tappa.cpp).
+    // Gli sprite cambiano proprietario ma non indirizzo.
+    void prendiTappa(Renderer& r);
+    // Tappa preparata a parte: gli sprite sponsor sono quelli del Renderer del gioco.
+    void usaSponsorDi(const Renderer* r) { sponsorDi_ = r; }
 
 private:
     Framebuffer& fb_;
@@ -890,6 +908,8 @@ private:
     f32 lastPlayerX_ = 0.0f;                // playerX dell'ultima drawRoad (per drawSprites)
     bool lineaArrivo_ = false;              // scacchi sul traguardo (fine del tracciato)
     u32 meteColSx_ = 0xFFFFFFFFu, meteColDx_ = 0xFFFFFFFFu; // colori dei rami sui cartelli del bivio
+    const Road* stradaOltre_ = nullptr;
+    const Renderer* sponsorDi_ = nullptr;
     TemaColori temaOltre_;                  // colori oltre il checkpoint (tappa scelta)
     bool temaOltreAttivo_ = false;
     f32 giro_ = 0.0f;                       // lunghezza del tracciato dell'ultima drawRoad

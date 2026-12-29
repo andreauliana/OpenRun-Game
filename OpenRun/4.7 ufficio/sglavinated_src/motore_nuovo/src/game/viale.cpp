@@ -490,9 +490,21 @@ void Game::aggiornaViale() {
 }
 
 void Game::disegnaFondoViale() {
+    if (viale_.attivo) ren_.disegnaFondoViale(fotogrammaViale(road_.playerZ));
+}
+
+void Game::disegnaFondoVialeOltre(Renderer& ren, const Road& ora) const {
+    // Questa e' la tappa seguente: la telecamera e' ancora su `ora`, prima del
+    // checkpoint. Stessi bordi che si vedranno un attimo dopo (Andrea 29/12).
     if (!viale_.attivo) return;
+    Renderer::VialeFrame v = fotogrammaViale(ora.playerZ - (f32)ora.totalLength());
+    v.stradaOltre = &road_;
+    ren.disegnaFondoViale(v);
+}
+
+Renderer::VialeFrame Game::fotogrammaViale(f32 playerZ) const {
     Renderer::VialeFrame v;
-    v.playerZ = road_.playerZ;
+    v.playerZ = playerZ;
     v.spartitraffico = viale_.spartitraffico;
     v.opposta = viale_.opposta;
     v.isoleZ = isoleZ_.data();
@@ -503,7 +515,7 @@ void Game::disegnaFondoViale() {
     v.anello = ANELLO;
     v.pienoDa = vialePienoDa_;
     v.pienoFino = vialePienoFino_;
-    ren_.disegnaFondoViale(v);
+    return v;
 }
 
 } // namespace sgl
