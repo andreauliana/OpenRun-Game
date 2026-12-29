@@ -11,6 +11,11 @@
 #   pubblico_<a|b>_<giu|su>.png             due file dietro la transenna, all'arrivo
 #   supporto_<a|b>_<relax|parla|esulta>.png capannelli alla partenza e agli incroci
 #
+# Andrea 28/12: "il pubblico ha troppi dettagli da semplificare". Modello: i suoi
+# ritocchi a pubblico_b. Via numeri, collane, tasche, fibbie, telefoni e occhiali;
+# restano facce, vestiti a tinta unita, sigaretta e chi parla.
+# La seconda fila e' ridotta a teste e spalle negli spazi liberi.
+#
 # ATTENZIONE: lanciare questo script riscrive i 10 PNG. Se li ritocchi a mano,
 # usa solo:  python3 motore_nuovo/strumenti_py/png_a_raw.py
 # Se sposti la sigaretta nei "supporto", aggiorna BRACE_X/BRACE_Y in
@@ -41,64 +46,56 @@ OMBRA = {CREMA: CEMENTO, MATTONE: ARDESIA, ROSSO: MATTONE, GIALLO: CEMENTO, BLU:
 # d accessorio, D accessorio in ombra, k scuro, w bianco. La riga degli occhi e
 # quella della bocca le mette faccia(). Il viso sta nelle colonne 1-7.
 TESTE = {
-    "corti": ["..hhhhh..", ".hhhhhhh.", ".hhhssHH.", ".hsssssS.", ".sssssSS.",
-              ".sssssSS.", ".sssssSS.", "..ssssS..", "...sSS..."],
-    "lunghi": ["..hhhhh..", ".hhhhhhh.", "hhhssshhH", "hhsssssHH", "hhssssSHH",
-               "hhssssSHH", "hhssssSHH", "hhhsssHHH", "hh.sSS.HH", "h.......H"],
-    "berretto": ["..ddddd..", ".dddwddD.", ".dddwddDD", "DDDDDDDDD", ".hssssSH.",
-                 ".sssssSS.", ".sssssSS.", "..ssssS..", "...sSS..."],
-    "afro": [".hhhhhhh.", "hhhhhhhhh", "hhhhhhhhH", "hhsssssHH", "hhssssSHH",
-             "hsssssSSH", ".sssssSS.", "..ssssS..", "...sSS..."],
-    "cresta": ["....hh...", "...hhH...", "...hhH...", ".ssshHsS.", ".sssssSS.",
-               ".sssssSS.", ".sssssSS.", "..ssssS..", "...sSS..."],
-    "cuffia": ["..kkkkk..", ".khhhhhk.", ".khhssHk.", "ddsssssdD", "ddssssSdD",
-               "ddssssSdD", ".sssssSS.", "..ssssS..", "...sSS..."],
-    "berretta": ["...ddd...", "..ddddD..", ".wwwwwww.", ".kkkkkkk.", ".sssssSS.",
-                 "hsssssSSh", "hsssssSSh", "h.ssssS.h", "h..sSS..h", "h.......h"],
-    "turbante": ["..dddDd..", ".ddDddDd.", "dDddDdddD", ".kDDdDDk.", ".sssssSS.",
-                 ".sssssSS.", ".hsssshH.", "..hhhhH..", "...hHH..."],
-    "barba": ["..hhhhh..", ".hhhhhhH.", ".hhsssHH.", ".hsssssS.", ".sssssSS.",
-              ".sssssSS.", ".hsssshH.", ".hhhhhHH.", "...hHH..."],
+    "corti": ["..hhhhh..", ".hhhhhhh.", ".hhhssHH.", ".hsssssS.", ".ssssssS.",
+              ".ssssssS.", ".ssssssS.", "..ssssS..", "...ssS..."],
+    "lunghi": ["..hhhhh..", ".hhhhhhh.", "hhhssshhH", "hhssssshH", "hhssssShH",
+               "hhssssShH", "hhssssShH", "hhhssshhH", "hh.ssS.hH", "h.......H"],
+    "berretto": ["..ddddd..", ".ddddddD.", ".ddddddD.", "DDDDDDDdD", ".hssssSH.",
+                 ".ssssssS.", ".ssssssS.", "..ssssS..", "...ssS..."],
+    "afro": [".hhhhhhh.", "hhhhhhhhh", "hhhhhhhhH", "hhssssshH", "hhssssShH",
+             "hssssssSH", ".ssssssS.", "..ssssS..", "...ssS..."],
+    "cresta": ["....hh...", "...hhH...", "...hhH...", ".ssshHsS.", ".ssssssS.",
+               ".ssssssS.", ".ssssssS.", "..ssssS..", "...ssS..."],
+    "berretta": ["...ddd...", "..ddddD..", ".wwwwwww.", ".kkkkkkk.", ".ssssssS.",
+                 "hsssssSSh", "hsssssSSh", "h.ssssS.h", "h..ssS..h", "h.......h"],
+    "turbante": ["..ddddD..", ".ddddDdD.", "ddddDDddD", ".dDDdddD.", ".ssssssS.",
+                 ".ssssssS.", ".hsssshH.", "..hhhhH..", "...hHH..."],
+    "barba": ["..hhhhh..", ".hhhhhhH.", ".hhsssHH.", ".hsssssS.", ".ssssssS.",
+              ".ssssssS.", ".hsssshH.", ".hhhhhHH.", "...hHH..."],
     "coda": ["..hhhhh..", ".hhhhhhh.", ".hhssshHh", ".hssssSHh", ".sssssS.h",
-             ".sssssSSH", ".sssssSS.", "..ssssS..", "...sSS..."],
+             ".ssssssSH", ".ssssssS.", "..ssssS..", "...ssS..."],
 }
 # --- Busti 9x10 (le braccia si aggiungono): m maglia, M ombra, d secondo colore,
-# D sua ombra, s pelle, k scuro, w bianco, g giallo.
+# D sua ombra, s pelle, k scuro. Tinta unita e un solo lato in ombra.
 BUSTI = {
     "maglietta": ["..msssM..", ".mmmsmmM.", ".mmmmmmM.", ".mmmmmmM.", ".mmmmmmM.",
-                  ".mmmmmmM.", ".mmmmmMM.", ".mmmmmMM.", ".MMMMMMM."],
+                  ".mmmmmmM.", ".mmmmmmM.", ".mmmmmmM.", ".mmmmmmM."],
     "righe": ["..msssM..", ".mmmsmmM.", ".dddddDD.", ".mmmmmmM.", ".dddddDD.",
-              ".mmmmmmM.", ".dddddDD.", ".mmmmmMM.", ".MMMMMMM."],
-    "giacca": ["..mdsdM..", ".mmdddMM.", ".mmdddMM.", ".mmddDMM.", ".mmddDMM.",
-               ".mkddDkM.", ".mmddDMM.", ".mmddDMM.", ".MM.D.MM."],
-    "felpa": [".mmmmmMM.", ".mMkkkMM.", ".mmwmwmM.", ".mmwmwmM.", ".mmmmmmM.",
-              ".mMMMMMM.", ".mMmmmMM.", ".mMmmmMM.", ".MMMMMMM."],
-    "catena": ["..msssM..", ".mgmsmgM.", ".mmgmgmM.", ".mmmgmmM.", ".mmmgmmM.",
-               ".mmmmmmM.", ".mmmmmMM.", ".mmmmmMM.", ".MMMMMMM."],
-    "numero": ["..msssM..", ".mmmsmmM.", ".mmwwwmM.", ".mmmmwmM.", ".mmmwmmM.",
-               ".mmmwmmM.", ".mmmmmMM.", ".dddddDD.", ".MMMMMMM."],
-    "salopette": ["..msssM..", ".mdmsmdM.", ".mdmmmdM.", ".mdddDDM.", ".mdwwDDM.",
-                  ".mdddDDM.", ".ddddDDD.", ".ddddDDD.", ".ddddDDD."],
-    "canotta": ["..s.s.S..", ".smsssmS.", ".smmmmMS.", "..mmmmM..", "..dddDD..",
-                "..mmmmM..", "..mmmmM..", "..sssSS..", "..kkgkk.."],
+              ".mmmmmmM.", ".dddddDD.", ".mmmmmmM.", ".mmmmmmM."],
+    "giacca": ["..mdsdM..", ".mmdddMM.", ".mmdddMM.", ".mmdddMM.", ".mmdddMM.",
+               ".mmdddMM.", ".mmdddMM.", ".mmdddMM.", ".mmdddMM."],
+    "salopette": ["..msssM..", ".mdmsmdM.", ".mdmmmdM.", ".mddddDM.", ".mddddDM.",
+                  ".mddddDM.", ".dddddDD.", ".dddddDD.", ".dddddDD."],
+    "canotta": ["..s.s.S..", ".smsssmS.", ".smmmmMS.", "..mmmmM..", "..mmmmM..",
+                "..mmmmM..", "..mmmmM..", "..mmmmM..", "..kkkkk.."],
 }
 # --- Gambe 9x10: p pantaloni, P ombra, d gonna, s pelle, k scuro, c scarpe, w suola.
 GAMBE = {
-    "lunghe": [".pppppPP.", ".pppPpPP.", ".ppp.pPP.", ".ppp.pPP.", ".ppp.pPP.",
-               ".ppP.pPP.", ".ppp.pPP.", ".ppp.pPP.", ".ccc.ccc.", "wwww.wwww"],
-    "corte": [".pppppPP.", ".pppPpPP.", ".ppp.pPP.", ".PPP.PPP.", ".ss..sS..",
+    "lunghe": [".pppppPP.", ".pppppPP.", ".ppp.pPP.", ".ppp.pPP.", ".ppp.pPP.",
+               ".ppp.pPP.", ".ppp.pPP.", ".ppp.pPP.", ".ccc.ccc.", "wwww.wwww"],
+    "corte": [".pppppPP.", ".pppppPP.", ".ppp.pPP.", ".PPP.PPP.", ".ss..sS..",
               ".ss..sS..", ".ss..sS..", ".ww..ww..", ".ccc.ccc.", "wwww.wwww"],
-    "gonna": [".pppppPP.", ".pppppPP.", "ppPppPpPP", "ppPppPpPP", "..ss.sS..",
+    "gonna": [".pppppPP.", ".pppppPP.", "ppppppPPP", "ppppppPPP", "..ss.sS..",
               "..ss.sS..", "..ss.sS..", "..ss.sS..", "..cc.cc..", "..ccc.cc."],
 }
 
 
 class Persona:
     def __init__(self, testa, pelle, capelli, busto, maglia, gambe="lunghe", pantaloni=ARDESIA,
-                 due=BIANCO, accessorio=ROSSO, scarpe=ROSSO, occhiali=False, corte=False, labbra=None):
+                 due=BIANCO, accessorio=ROSSO, scarpe=ROSSO, corte=False, labbra=None):
         self.testa, self.pelle, self.capelli, self.busto, self.maglia = testa, pelle, capelli, busto, maglia
         self.gambe, self.pantaloni, self.due, self.accessorio = gambe, pantaloni, due, accessorio
-        self.scarpe, self.occhiali, self.corte = scarpe, occhiali, corte
+        self.scarpe, self.corte = scarpe, corte
         self.labbra = labbra or (MATTONE if pelle == CREMA else NOTTE)
 
 
@@ -151,16 +148,8 @@ def incolla(img, f, contorno=True):
 def faccia(f, p, x, y, bocca, verso):
     """Occhi e bocca sul viso (y = prima riga della testa). verso -1/0/1 = dove guarda."""
     ox = x + 4 + verso
-    if p.occhiali:
-        for i in range(-2, 3):
-            f.punto(ox + i, y + 4, NOTTE)
-        f.punto(ox - 2, y + 5, NOTTE)
-        f.punto(ox + 2, y + 5, NOTTE)
-        f.punto(ox - 1, y + 4, CIANO)
-    else:
-        f.punto(ox - 1, y + 4, NOTTE)
-        f.punto(ox + 1, y + 4, NOTTE)
-    f.punto(ox, y + 5, OMBRA[p.pelle])  # naso
+    f.punto(ox - 1, y + 4, NOTTE)
+    f.punto(ox + 1, y + 4, NOTTE)
     if bocca == "aperta":  # parla o urla
         for i in (-1, 0, 1):
             f.punto(ox + i, y + 6, NOTTE)
@@ -168,7 +157,6 @@ def faccia(f, p, x, y, bocca, verso):
     elif bocca == "sorriso":
         for i in (-1, 0, 1):
             f.punto(ox + i, y + 6, BIANCO)
-            f.punto(ox + i, y + 7, OMBRA[p.pelle])
     else:
         f.punto(ox, y + 6, p.labbra)
         f.punto(ox + (verso or 1), y + 6, p.labbra)
@@ -221,31 +209,32 @@ def persona(img, x, piedi, p, sx="giu", dx="giu", bocca="chiusa", verso=0, sedut
     return t
 
 
+def fila_dietro(img, x, t, p, bocca, maglia):
+    """Seconda fila: solo testa e spalle a tinta unita, negli spazi fra quelli
+    davanti. Niente braccia ne' gambe: da lontano erano macchie (Andrea 28/12)."""
+    f = Foglio()
+    for y in range(t + 9, 39):
+        for i in range(9):
+            if y > t + 9 or 1 <= i <= 7:
+                f.punto(x + i, y, maglia)
+    f.stampa(TESTE[p.testa], x, t, tinta(p, "testa"))
+    faccia(f, p, x, t, bocca, 0)
+    incolla(img, f)
+
+
 # --- Oggetti in mano --------------------------------------------------------
 def sigaretta(lato, filo=0):
-    """Sigaretta in bocca con la brace. lato -1/1; filo 0/1 = due disegni del fumo."""
+    """Sigaretta in bocca con la brace. lato -1/1; filo 0/1 = due disegni del fumo, None = senza."""
     def e(f, x, t, b):
         bx = x + 4 + lato
         for i in (1, 2):
             f.punto(bx + lato * i, t + 6, BIANCO)
         f.punto(bx + lato * 3, t + 6, ROSSO)
+        if filo is None:  # in mezzo alla folla il fumo e' solo rumore
+            return
         for i, j in (((3, 4), (4, 3), (4, 2), (3, 0)), ((3, 3), (3, 2), (4, 0), (5, -1)))[filo]:
             f.punto(bx + lato * i, t + j, CHIARO)
     return e
-
-
-def telefono(f, x, t, b):
-    """Telefono tenuto davanti al petto, con lo schermo acceso."""
-    f.stampa(["kkkk", "kbbk", "kbbk", "kkkk"], x + 3, b + 2, {"k": NOTTE, "b": CIANO})
-
-
-def telefono_alto(f, x, t, b):
-    """Filma l'arrivo: telefono sopra la testa."""
-    f.stampa(["kkkkkk", "kbbbwk", "kbbbbk", "kkkkkk"], x + 7, b - 9, {"k": NOTTE, "b": CIANO, "w": BIANCO})
-
-
-def lattina(f, x, t, b):
-    f.stampa(["wW", "rR", "wW"], x + 8, b + 6, {"w": BIANCO, "W": CHIARO, "r": ROSSO, "R": MATTONE})
 
 
 def bandiera(f, x, t, b):
@@ -350,27 +339,27 @@ def transenna(img):
 
 # --- Le persone -------------------------------------------------------------
 A = {
-    "rapper": Persona("berretto", MATTONE, NOTTE, "catena", ROSSO, pantaloni=BLU, accessorio=ROSSO, scarpe=BIANCO),
+    "rapper": Persona("berretto", MATTONE, NOTTE, "maglietta", ROSSO, pantaloni=BLU, accessorio=ROSSO, scarpe=BIANCO),
     "bionda": Persona("lunghi", CREMA, GIALLO, "righe", BIANCO, "gonna", ROSSO, due=BLU, scarpe=NOTTE, corte=True, labbra=ROSSO),
     "turbante": Persona("turbante", MATTONE, NOTTE, "giacca", BIANCO, due=ROSSO, accessorio=GIALLO, scarpe=NOTTE),
     "chiacchiera": Persona("corti", CREMA, MATTONE, "giacca", BLU, pantaloni=ARDESIA, due=BIANCO, scarpe=ROSSO),
-    "fumatore": Persona("barba", CREMA, NOTTE, "giacca", MATTONE, pantaloni=BLU, due=BIANCO, scarpe=NOTTE, occhiali=True),
-    "afro": Persona("afro", MATTONE, NOTTE, "maglietta", GIALLO, "corte", BLU, scarpe=ROSSO, corte=True, occhiali=True),
+    "fumatore": Persona("barba", CREMA, NOTTE, "giacca", MATTONE, pantaloni=BLU, due=BIANCO, scarpe=NOTTE),
+    "afro": Persona("afro", MATTONE, NOTTE, "maglietta", GIALLO, "corte", BLU, scarpe=ROSSO, corte=True),
 }
 B = {
-    "cuffie": Persona("cuffia", CREMA, MATTONE, "felpa", GIALLO, pantaloni=BLU, accessorio=ROSSO, scarpe=BIANCO),
+    "cuffie": Persona("corti", CREMA, MATTONE, "maglietta", GIALLO, pantaloni=BLU, scarpe=BIANCO),
     "chiacchiera": Persona("afro", MATTONE, NOTTE, "righe", ROSSO, "gonna", ARDESIA, due=GIALLO, scarpe=BIANCO, corte=True),
-    "tifoso": Persona("berretto", CREMA, MATTONE, "numero", BLU, "corte", CEMENTO, due=BIANCO, accessorio=BLU, scarpe=ROSSO, corte=True),
+    "tifoso": Persona("berretto", CREMA, MATTONE, "maglietta", BLU, "corte", CEMENTO, due=BIANCO, accessorio=BLU, scarpe=ROSSO, corte=True),
     "punk": Persona("cresta", CREMA, CIANO, "canotta", BIANCO, pantaloni=NOTTE, due=ROSSO, scarpe=ROSSO, labbra=ROSSO),
     "nonno": Persona("barba", CREMA, CHIARO, "salopette", ROSSO, pantaloni=BLU, due=BLU, scarpe=MATTONE),
-    "berretta": Persona("berretta", MATTONE, NOTTE, "felpa", CIANO, pantaloni=ARDESIA, accessorio=ROSSO, scarpe=BIANCO),
+    "berretta": Persona("berretta", MATTONE, NOTTE, "maglietta", CIANO, pantaloni=ARDESIA, accessorio=ROSSO, scarpe=BIANCO),
 }
 EXTRA = {
     "rossa": Persona("coda", CREMA, ROSSO, "maglietta", CIANO, corte=True, labbra=ROSSO),
     "meccanico": Persona("berretto", MATTONE, NOTTE, "salopette", BIANCO, due=BLU, accessorio=GIALLO),
-    "bruna": Persona("lunghi", MATTONE, NOTTE, "maglietta", CREMA, corte=True, occhiali=True),
-    "signore": Persona("corti", CREMA, GRIGIO, "giacca", CEMENTO, due=BIANCO),
-    "ragazzo": Persona("corti", MATTONE, NOTTE, "numero", ROSSO, due=BIANCO, corte=True),
+    "bruna": Persona("lunghi", MATTONE, NOTTE, "maglietta", CREMA, corte=True),
+    "signore": Persona("corti", CREMA, GRIGIO, "giacca", BLU, due=BIANCO),
+    "baffi": Persona("corti", CREMA, NOTTE, "maglietta", CIANO, corte=True),
 }
 
 
@@ -378,47 +367,33 @@ def pubblico(nome, su):
     """Arrivo: due file dietro la transenna. (persona, braccia giu', braccia su, extra)"""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     if nome == "a":
-        dietro = [EXTRA["signore"], A["turbante"], EXTRA["rossa"], EXTRA["meccanico"], EXTRA["bruna"]]
-        davanti = [A["rapper"], A["bionda"], A["afro"], A["fumatore"], A["chiacchiera"], EXTRA["ragazzo"]]
-        chi = {"cartello": 2, "fuma": 3, "filma": 4, "bandiera": 0}
+        dietro = [EXTRA["signore"], A["turbante"], EXTRA["rossa"], EXTRA["meccanico"]]
+        davanti = [A["rapper"], A["bionda"], A["fumatore"], A["afro"], A["chiacchiera"]]
+        bandiera_i, cartello_i, fuma_i = 0, 3, 2
     else:
-        dietro = [EXTRA["bruna"], EXTRA["ragazzo"], B["berretta"], EXTRA["signore"], EXTRA["rossa"]]
-        davanti = [B["tifoso"], B["punk"], B["chiacchiera"], B["cuffie"], B["nonno"], A["bionda"]]
-        chi = {"cartello": 0, "fuma": 4, "filma": 3, "bandiera": 1}
+        dietro = [EXTRA["bruna"], B["berretta"], EXTRA["signore"], EXTRA["baffi"]]
+        davanti = [B["tifoso"], B["punk"], B["chiacchiera"], B["cuffie"], B["nonno"]]
+        bandiera_i, cartello_i, fuma_i = 3, 0, 4
     for i, p in enumerate(dietro):
-        x = 9 + i * 13
-        alza = su and i % 2 == 0
-        persona(img, x, 36, p, "su" if alza else "giu", "su" if alza else "giu",
-                "aperta" if alza else ("sorriso" if su or i % 2 else "chiusa"), (1, -1, 0, 1, -1)[i])
+        fila_dietro(img, 11 + i * 15, 12, p, "sorriso" if su else "chiusa",
+                    ((BLU, ARDESIA, GRIGIO, ARDESIA) if nome == "a" else (GRIGIO, ARDESIA, BLU, ARDESIA))[i])  # tinte spente: resta in secondo piano
     in_alto = []  # cose alzate: si disegnano per ultime, sopra le teste
     for i, p in enumerate(davanti):
-        x = 3 + i * 13
+        x = 4 + i * 15
         sx = dx = "giu"
-        bocca, verso, extra = ("sorriso" if su else "chiusa"), 0, None
-        sopra = None
-        if i == chi["cartello"] and su:
+        bocca, verso, extra = ("aperta" if su else ("sorriso" if i % 2 else "chiusa")), 0, None
+        if i == cartello_i and su:
             sx = dx = "su"
-            bocca, sopra = "aperta", cartello
-        elif i == chi["bandiera"]:
-            dx, sopra = ("su", bandiera) if su else ("gesto", None)
-            bocca = "aperta" if su else "sorriso"
-        elif i == chi["fuma"]:
-            extra, verso, bocca = sigaretta(-1, int(su)), -1, "chiusa"
-            sx = "gesto" if su else "bocca"
-        elif i == chi["filma"]:
-            dx, sopra, extra = ("su", telefono_alto, None) if su else ("petto", None, telefono)
-            sx = "giu" if su else "petto"
-        elif (nome == "a" and i == 5) or (nome == "b" and i == 2):  # si gira a parlare col vicino
-            verso, bocca, sx = -1, "aperta", ("su" if su else "gesto")
-        elif su:
-            sx = "su"
-            bocca = "aperta"
-        t = persona(img, x, 46, p, sx, dx, bocca, verso, extra=extra)
-        if sopra:
-            in_alto.append((sopra, x, t))
-    for sopra, x, t in in_alto:
+            in_alto.append((cartello, x))
+        elif i == bandiera_i and su:
+            dx = "su"
+            in_alto.append((bandiera, x))
+        elif i == fuma_i:
+            extra, verso, bocca = sigaretta(-1, None), -1, "chiusa"
+        persona(img, x, 46, p, sx, dx, bocca, verso, extra=extra)
+    for sopra, x in in_alto:
         f = Foglio()
-        sopra(f, x, t, t + 9)
+        sopra(f, x, 19, 28)
         incolla(img, f)
     transenna(img)
     return img
@@ -430,7 +405,7 @@ def supporto(nome, posa):
     su, parla = posa == "esulta", posa == "parla"
     t0 = 47  # suole
     if nome == "a":
-        persona(img, 14, t0 - 3, A["turbante"], "su" if su else "tasca", "su" if su else "tasca",
+        persona(img, 14, t0 - 3, A["turbante"], "tasca", "tasca",
                 "sorriso" if su else "chiusa", 1)
         persona(img, 4, t0, A["bionda"], "su" if su else "fianco", "su" if su else "giu",
                 "aperta" if su else "sorriso", 1)
@@ -450,12 +425,12 @@ def supporto(nome, posa):
         ombra(img, 37, 78, t0 + 1)
     else:
         cassa(img, 4, t0 - 9)
-        persona(img, 7, t0 - (10 if su else 6), B["cuffie"], "su" if su else "giu", "su" if su else "petto",
-                "aperta" if su else "sorriso", 1, seduto=not su, extra=None if su else telefono)
+        persona(img, 7, t0 - (10 if su else 6), B["cuffie"], "su" if su else "giu", "su" if su else "giu",
+                "aperta" if su else "sorriso", 1, seduto=not su)
         persona(img, 24, t0, B["chiacchiera"], "su" if su else "fianco", "su" if su else ("gesto" if parla else "giu"),
                 "aperta" if parla or su else "sorriso", 1)
         persona(img, 39, t0, B["tifoso"], "su" if su else "tasca", "su" if su else "giu",
-                "aperta" if su or posa == "relax" else "sorriso", -1, extra=None if su else lattina)
+                "aperta" if su or posa == "relax" else "sorriso", -1)
         persona(img, 62, t0, B["punk"], "bocca" if posa == "relax" else "fianco", "su" if su else "tasca",
                 "chiusa", -1, extra=sigaretta(-1, int(parla)))
         if parla:

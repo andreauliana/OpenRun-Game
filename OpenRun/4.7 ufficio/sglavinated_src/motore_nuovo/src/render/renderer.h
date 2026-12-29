@@ -271,7 +271,7 @@ public:
     // Resetta i cartelloni sponsor: va invocato prima di una nuova registrazione
     // (es. test ripetuti nello stesso processo) per non accumulare sprite e non
     // lasciare puntatori appesi dopo riallocazioni del vettore.
-    void clearSponsorSprites() { sponsorSprites_.clear(); }
+    void clearSponsorSprites() { sponsorSprites_.clear(); dimenticaTabelleColori(); }
     // Sprite delle auto rivali (RIV punto b): caricati una volta (runner o test),
     // proprietario il Renderer; indice valido dopo la chiusura della carica.
     i32 aggiungiRivaleSprite(Sprite sprite) {
@@ -281,7 +281,7 @@ public:
     const Sprite* rivaleSprite(i32 indice) const {
         return indice >= 0 && indice < (i32)rivaleSprites_.size() ? &rivaleSprites_[indice] : nullptr;
     }
-    void clearRivaliSprites() { rivaleSprites_.clear(); }
+    void clearRivaliSprites() { rivaleSprites_.clear(); dimenticaTabelleColori(); }
     // Traffico comune (Andrea 27/10): veicoli civili, caricati una volta.
     i32 aggiungiTrafficoSprite(Sprite sprite) {
         trafficoSprites_.push_back(std::move(sprite));
@@ -290,9 +290,10 @@ public:
     const Sprite* trafficoSprite(i32 indice) const {
         return indice >= 0 && indice < (i32)trafficoSprites_.size() ? &trafficoSprites_[indice] : nullptr;
     }
-    void clearTrafficoSprites() { trafficoSprites_.clear(); }
+    void clearTrafficoSprites() { trafficoSprites_.clear(); dimenticaTabelleColori(); }
     // traffico_colori (Andrea 20/12): le varianti si rifanno a ogni livello.
     void sostituisciTrafficoSprite(i32 indice, Sprite sprite) {
+        dimenticaTabelleColori();
         if (indice >= 0 && indice < (i32)trafficoSprites_.size()) trafficoSprites_[indice] = std::move(sprite);
     }
     // Auto viste di lato per gli incroci (muso a destra); la copia specchiata
@@ -438,7 +439,7 @@ public:
     void impostaLogo(Sprite s) { logo_ = std::move(s); }
     bool haLogo() const { return logo_.width > 0; }
     void drawLogo(i32 cx, i32 y);
-    void clearOggettoSprites() { oggettoSprites_.clear(); galleriaParete_ = galleriaLuce_ = -1; texGalleriaOk_ = false; }
+    void clearOggettoSprites() { oggettoSprites_.clear(); dimenticaTabelleColori(); galleriaParete_ = galleriaLuce_ = -1; texGalleriaOk_ = false; }
     // Imposta lo skyline della tappa in corso (DECO1 2b): sprite vuoto = cielo piatto.
     // Il Renderer conserva una copia (skylineSprite_ e skylineA_); va invocato in
     // init()/fineTappa(), mai nel ciclo di gioco.
@@ -788,6 +789,12 @@ private:
     u32 lucePalLut_[256]{};
     const u32* lucePalLutPal_ = nullptr;
     i32 lucePalLutNPal_ = -1;
+    // Le tre tabelle qui sopra riconoscono la palette dal puntatore e dal numero
+    // di colori. Cambiando livello la memoria si riusa: una palette nuova puo'
+    // trovarsi allo stesso indirizzo di quella vecchia, con lo stesso numero di
+    // colori, e la tabella vecchia restava in uso (Andrea 29/12: cielo sbagliato
+    // alla seconda corsa). Va chiamata ogni volta che si cambiano gli sprite.
+    void dimenticaTabelleColori() { colLutNPal_ = skylineLutNPal_ = lucePalLutNPal_ = -1; }
     void drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32 scale);
     void drawFiancoPalazzo(const SpriteInstance& s, f32 zRel);
     void drawSkyline(const Sprite& s, f32 visibile = 1.0f); // visibile < 1: sfuma nel cielo
