@@ -140,7 +140,19 @@ void Game::aggiungiEffettiRivali() {
             }
         }
         // Fumo dal cofano: grigio dalla 2a botta, nero nel KO.
-        if (r.koS > 0.0f || r.urti >= 2) {
+        // urti_rivali (Andrea 28-29/12): tre stati e basta, un solo pennacchio.
+        // 1a botta 2 sbuffi grigi, 2a 4 sbuffi grigi, 3a (molto
+        // danneggiato, fino all'arrivo) 4 sbuffi neri. Mai piu' sprite di prima.
+        if (urtiRivali_) {
+            const bool nero = moltoDanneggiato(r);
+            const i32 sbuffi = r.urti >= 2 ? 4 : r.urti == 1 ? 2 : 0;
+            for (i32 p = 0; p < sbuffi; ++p) {
+                const f32 a = frazione(t * 0.8f + (f32)p / (f32)sbuffi + 0.13f * (f32)i);
+                const f32 deriva = (p & 1 ? 0.25f : -0.25f) * mezza * a;
+                aggiungi(fumo(nero ? 1 : 0, (i32)(a * 3.6f)), deriva, alta * (0.5f + a), 4.0f + (f32)p, false, nero ? 2.0f : 1.6f);
+            }
+        }
+        else if (r.koS > 0.0f || r.urti >= 2) {
             const i32 tinta = r.koS > 0.0f ? 1 : 0;
             const i32 sbuffi = 4;
             for (i32 p = 0; p < sbuffi; ++p) {

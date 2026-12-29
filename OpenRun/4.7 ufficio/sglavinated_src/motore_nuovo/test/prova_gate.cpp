@@ -5430,6 +5430,7 @@ bool verificaSegnalePersonaggi() {
 struct CorsaRivaleFuori {
     std::vector<u32> hash;
     i32 contatti = 0;
+    i32 botte = 0; // botte vere date ai rivali (28/12: le auto si staccano subito e a fine frame non sono piu' a contatto)
     i32 fuori = 0;
     i32 primoFuori = -1;
 };
@@ -5479,6 +5480,7 @@ static CorsaRivaleFuori corsaRivaleFuori(bool acceso, f32 vMaxFrazione, i32 fram
         inContatto = contatto;
         if (game.rivaliMandatiFuori() > c.fuori && c.primoFuori < 0) c.primoFuori = f;
         c.fuori = game.rivaliMandatiFuori();
+        c.botte = std::max(c.botte, game.botteAiRivali());
         c.hash.push_back(game.frameHash());
     }
     return c;
@@ -5490,14 +5492,14 @@ static bool verificaRivaleFuori() {
     const CorsaRivaleFuori a2 = corsaRivaleFuori(true, 1.0f, FRAMES);
     const CorsaRivaleFuori lenta = corsaRivaleFuori(true, 0.40f, FRAMES);
     const CorsaRivaleFuori spenta = corsaRivaleFuori(false, 1.0f, FRAMES);
-    std::printf("rivale_fuori: alla punta contatti %d, fuori %d (primo al frame %d); al 40%% contatti %d, fuori %d; "
+    std::printf("rivale_fuori: alla punta contatti %d, fuori %d (primo al frame %d); al 40%% botte %d, fuori %d; "
                 "chiave spenta contatti %d, fuori %d\n",
-                a.contatti, a.fuori, a.primoFuori, lenta.contatti, lenta.fuori, spenta.contatti, spenta.fuori);
+                a.contatti, a.fuori, a.primoFuori, lenta.botte, lenta.fuori, spenta.contatti, spenta.fuori);
     i32 errori = 0;
     auto viola = [&](const char* m) { std::printf("rivale_fuori: VIOLAZIONE %s\n", m); ++errori; };
     if (a.fuori < 1) viola("alla punta nessun rivale mandato fuori");
     if (a.hash != a2.hash) viola("replay non identico");
-    if (lenta.contatti < 1) viola("al 40% nessuna sportellata (la prova non dice nulla)");
+    if (lenta.botte < 1) viola("al 40% nessuna sportellata (la prova non dice nulla)");
     if (lenta.fuori != 0) viola("al 40% un rivale e' andato fuori");
     if (spenta.fuori != 0) viola("chiave spenta ma rivale mandato fuori");
     return errori == 0;
