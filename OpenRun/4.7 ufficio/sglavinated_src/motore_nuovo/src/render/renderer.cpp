@@ -110,6 +110,7 @@ Renderer::Renderer(Framebuffer& fb, const Palette& pal) : fb_(fb), pal_(pal) {
     // V47 V7/V9: buffer per-frame di drawRoad/drawSprites con capienza piena
     // per evitare riallocazioni nel ciclo (oggetti terra/scena variano per livello).
     terraOrdine_.reserve(2048);
+    luciNotte_.reserve(256);   // lampade e fari in vista di notte
     spriteOrd_.reserve(2048);  // scena completa: rivali + traffico + incroci + fissi visibili
     // V47 V9 (18/11, lv_05 turno18): sprite di sponsor/oggetti caricati una
     // volta per livello; reserve evita riallocazioni del vettore in carica.
@@ -3352,6 +3353,7 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
     const u32 palRuota = pal_[14];
     for (i32 k = 0; k < nVis; ++k) {
         const auto& o = spriteOrd_[k];
+        if (luciViste_ < luciNotte_.size()) fotografaLuci(o.first);
         if (o.second < 0) { // parete laterale di un palazzo (palazzi_profondi)
             drawFiancoPalazzo(sprites[-1 - o.second], o.first - profonditaPalazzo(sprites[-1 - o.second]));
             continue;
@@ -3421,6 +3423,7 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
                                         dentroGalleria_ ? zRel - (f32)Road::SEG_LEN : 1e30f};
         }
     }
+    if (!luciNotte_.empty()) chiudiLuci();
     for (i32 i = 0; i < nSegnalini; ++i) drawSegnalino(segnalini_[i]);
 }
 

@@ -504,6 +504,9 @@ public:
         f32 xControMano = -3500.0f;
     };
     void applicaNotte(const NotteFrame& n);
+    // Lampade e fari opposti del frame: dopo drawRoad e prima di drawSprites,
+    // che segna quelli coperti da oggetti piu' vicini. applicaNotte li disegna.
+    void raccogliLuciNotte(const NotteFrame& n);
     static bool coloreAcceso(u32 c);
     static u32 coloreNotte(u32 c);
     // Viale (Andrea 20/12, via Monsignor Nogara, render/notte.cpp): cordoli
@@ -873,6 +876,19 @@ private:
     Sole sole_;
     bool palazziProfondi_ = false; // chiave palazzi_profondi (Andrea 20/12)
     bool cieloMusicaAttivo_ = false;
+    struct LuceNotte {
+        i32 x, y, r;
+        i32 riflesso;   // 0 = lampione, > 0 = faro con la sua scia
+        f32 z;          // distanza dalla telecamera
+        u32 sotto[3];   // pixel a sinistra, al centro e a destra prima degli sprite piu' vicini
+        bool coperta;
+    };
+    static constexpr f32 LUCE_MARGINE_Z = 250.0f; // il lampione stesso non copre la sua luce
+    static constexpr u32 MARCA_LUCE = 0x01000000u; // un passo di alfa
+    void fotografaLuci(f32 zSprite);
+    void chiudiLuci();
+    std::vector<LuceNotte> luciNotte_; // dalla piu' lontana
+    size_t luciViste_ = 0;
     f32 lastPlayerX_ = 0.0f;                // playerX dell'ultima drawRoad (per drawSprites)
     bool lineaArrivo_ = false;              // scacchi sul traguardo (fine del tracciato)
     u32 meteColSx_ = 0xFFFFFFFFu, meteColDx_ = 0xFFFFFFFFu; // colori dei rami sui cartelli del bivio
