@@ -27,6 +27,11 @@ public:
     f32 giri() const;
 
     f32 maxSpeed() const { return MAX_SPEED; }
+    // danno_a_tempo: parte della punta che resta con l'auto danneggiata (1 = sana, scritto da Game).
+    f32 statoMotore = 1.0f;
+    // config fuori_strada_punta (Andrea 29/12: "fuori strada puo' andare al 50%"):
+    // una sola punta in tutta l'erba, scritta da Game. 0 = i due tetti ERBA_TETTO_*.
+    f32 erbaPunta = 0.0f;
     // Comando di sterzo corrente -1 (sinistra) .. +1 (destra), con rampa
     // (player.cpp). Serve alla scelta del fotogramma dell'auto (RIV punto 3);
     // sola lettura, non cambia la fisica.
@@ -88,6 +93,7 @@ private:
     // Tutti i valori sono "al secondo": moltiplicati per dt (secondi) in update().
     // speed e' di fatto unita' al secondo (già cosi' prima: speed*dt dava unità/frame).
     static constexpr f32 MAX_SPEED = 250.0f; // 250 unita'/secondo
+    static constexpr f32 DANNO_CALO = 10.0f; // unita'/s perse al secondo sopra la punta dell'auto danneggiata
     // Spinta iniziale piu' forte, che cala con la velocita': resta progressiva
     // e si avvicina a MAX_SPEED in circa 10 s.
     static constexpr f32 ACCEL_BASE = 56.0f;   // 56 unita'/secondo^2 (tarato per 60 Hz: distanza >= 12000 entro il frame 59)

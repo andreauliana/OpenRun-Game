@@ -42,6 +42,10 @@
   "urti_leggibili": false,
   "urti_a_schermo": false,
   "urti_tra_rivali": true,
+  "danno_a_tempo": true,
+  "danno_giocatore_s": 30,
+  "danno_rivali_s": 30,
+  "fuori_strada_punta": 0.5,
   "cielo_musica": false,
   "palazzi_profondi": true,
   "traffico_colori": true

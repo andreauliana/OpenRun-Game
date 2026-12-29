@@ -170,9 +170,17 @@ sembra richiederlo, l'agente si ferma e lo scrive in PER_CLAUDE.md. Solo Andrea
   l'incidente.
 - **Incidente:** l'auto sale fino a 30 px girando in aria, atterra, scivola al
   centro della corsia e riparte da ferma nello stesso punto della pista.
-- **Rivali con memoria dei danni:** ogni botta del giocatore -3% di punta (fino
-  a 3), alla 4a KO per 4 s (si fa da parte quasi fermo, poi riparte). Il
-  triangolo si accende a ogni botta.
+- **Danni a tempo (Andrea 29/12, `game/danno_a_tempo.cpp`, chiave
+  `danno_a_tempo`, sostituisce il KO alla 4a botta):** orologio interno, mai a
+  schermo, che riparte a ogni botta.
+  - Giocatore: -2% di punta per ogni botta con un'auto (al massimo -6%), dura
+    `danno_giocatore_s` 30 s e negli ultimi 10 torna piano a tutta. Fumo solo
+    dalla 2a botta e solo per 6 s, mai tutta la corsa. Le ammaccature restano.
+  - Rivali: tre stadi, punta al 92%, 85% e 77%, fumo per `danno_rivali_s` 30 s
+    (nero al 3o), senza rincorsa; poi tornano veloci. Nessun KO. Il conto delle
+    botte resta. Il triangolo si accende a ogni botta.
+  - Con l'auto danneggiata il sollevamento alla punta si misura sulla punta di
+    quel momento: se no resta a terra e prende le auto agli incroci.
 - **Oggetti:** i paletti del bordo si abbattono passandoci sopra (oltre
   `PALO_X = 860` dal centro corsia): volano via girando, -3% di velocita',
   piccolo sobbalzo. Cartelloni: sopra meta' punta incidente, sotto botta secca
@@ -201,6 +209,9 @@ sembra richiederlo, l'agente si ferma e lo scrive in PER_CLAUDE.md. Solo Andrea
   dentro, stridio leggero d'avviso (`PAREGGIO_AVVISO`, `PAREGGIO_STRIDIO`); oltre,
   centrifuga anche a sterzo pieno (piena al +30%, `PAREGGIO_MARGINE`). Col gas il
   sovrasterzo resta come prima.
+- **Fuori strada al 50%** (Andrea 29/12, `fuori_strada_punta` 0.5 in config.json):
+  in tutta l'erba la velocita' scende a meta' della punta e li' si puo' guidare;
+  l'incidente dopo 2 s vale solo sopra il 55%. Con 0 tornano le due zone qui sotto.
 - **Fuori strada a due zone** (proposta 5, player.h `ERBA_*`): nell'erba vicino al
   bordo la velocita' scende verso il 72% della punta (~210 km/h) a 100
   unita'/s^2; oltre 100 unita' piu' in fuori verso il 30% (~88 km/h) a 150; sotto
@@ -229,7 +240,7 @@ rivali, urti o tempi controlla prima che il risultato resti coerente con questi 
 - **Volante**: pressione rapida, ritorno al centro piu' lento; tocchi brevi correggono poco, sterzo
   pieno deciso. Gia' nel gioco (0.06 / 0.12 s, `STEER_MORBIDO`).
 - **Presa**: sopra circa il 40% della punta la presa laterale non cala, nemmeno alla punta.
-- **Fuori strada a due zone** con tetti di velocita' (circa 72% e 30% della punta). Gia' nel gioco.
+- **Fuori strada** con tetti di velocita' (nel riferimento circa 72% e 30% della punta; nel gioco 50%, Andrea 29/12).
 - **Stridio** solo come avviso vicino al limite, non come freno.
 - **Urti col traffico** (non ancora applicato, solo se Andrea lo chiede): l'auto rallenta e sbanda,
   e la sbandata si chiude col controsterzo. **Oggetti a bordo strada** per velocita': piano ci si

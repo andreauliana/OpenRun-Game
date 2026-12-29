@@ -1265,6 +1265,9 @@ void Game::init(const std::string& livelloId) {
         leggi("ciglio_memoria_s", ciglioMemoriaDurataS_, 0.0f, 60.0f);
         leggi("ciglio_crash_velocita", ciglioCrashVelocita_, 0.0f, 2.0f); // > 1 = mai incidente
         leggi("tempo_extra_fattore", tempoExtraFattore_, 0.1f, 2.0f);
+        leggi("fuori_strada_punta", player_.erbaPunta, 0.0f, 1.0f); // Andrea 29/12
+        leggi("danno_giocatore_s", dannoGiocatoreS_, 1.0f, 600.0f);
+        leggi("danno_rivali_s", dannoRivaliS_, 1.0f, 600.0f);
         // V49 (Andrea 13/12): chiavi vero/falso; assenti o non bool = spente.
         auto leggiSiNo = [&cfg](const char* chiave, bool& dove) {
             JsonValue vc;
@@ -1303,6 +1306,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("urti_leggibili", urtiLeggibili_); // V51 U4a
         leggiSiNo("urti_a_schermo", urtiASchermo_);  // V51 U4b
         leggiSiNo("urti_tra_rivali", urtiTraRivali_); // V52 S1
+        leggiSiNo("danno_a_tempo", dannoATempo_); // Andrea 29/12
         leggiSiNo("cielo_musica", cieloMusica_); // V49 V6
         leggiSiNo("palazzi_profondi", palazziProfondi_); // Andrea 20/12
         leggiSiNo("traffico_colori", trafficoColori_);   // Andrea 20/12
@@ -1437,6 +1441,7 @@ void Game::init(const std::string& livelloId) {
     playerBumpSpintaX_ = 0.0f;
     urtiGara_ = 0;
     toccateCiglio_ = 0;
+    azzeraDannoGiocatore();
     dallUrtoS_ = -1.0f;
     latoUrto_ = 0;
     offroadPrec_ = false;
@@ -1907,6 +1912,8 @@ void Game::inizializzaRivali() {
         r.urti = 0;
         r.spintaX = 0.0f;
         r.bottaS = 0.0f;
+        r.dannoS = 0.0f;
+        r.dannoFattore = 1.0f;
         r.koS = 0.0f;
         r.sbandataS = 0.0f;
         r.carattere = caratteri[i];
@@ -2315,6 +2322,7 @@ void Game::aggiornaRivali() {
         Rivale& r = rivali_[i];
         if (urtiTraRivali_ && r.bottaS > 0.0f) r.bottaS = std::max(0.0f, r.bottaS - dt);
         if (urtiRivali_ || urtiTraRivali_) aggiornaBottaRivale(r, dt);
+        aggiornaDannoRivale(r, dt);
         if (r.tempoArrivoS >= 0.0f) {
             // Gia' al traguardo: fuori dalla corsa. Finche' il giocatore non
             // arriva, chi ha appena passato la linea davanti a lui prosegue al
@@ -2406,7 +2414,7 @@ void Game::aggiornaRivali() {
             elastico = 1.0f - 0.15f * std::min(1.0f, (distaccoS - RIVALE_LIBERO_S) / RIVALE_ELASTICO_RAMPA_S);
         else if (distaccoS < -RIVALE_LIBERO_S)
             elastico = 1.0f + RIVALE_RINCORSA * std::min(1.0f, (-distaccoS - RIVALE_LIBERO_S) / RIVALE_ELASTICO_RAMPA_S);
-        if (moltoDanneggiato(r)) elastico = std::min(elastico, 1.0f); // niente rincorsa
+        if (moltoDanneggiato(r) || r.dannoS > 0.0f) elastico = std::min(elastico, 1.0f); // niente rincorsa finche' e' danneggiato
         r.ritmoFase += r.ritmoVel * dt;
         const f32 ritmo = 1.0f + RIVALE_RITMO * std::sin(r.ritmoFase);
         if (lancioRivale) r.passo = std::min(r.passoMax * elastico * ritmo * lentaCurva, passoLancio);
@@ -3353,7 +3361,7 @@ void Game::aggiornaGuida(f32 dt) {
 
         // All'arrivo l'auto torna giu' e resta a terra (Andrea 06/11).
         const bool allaPunta = sollevamentoAttivo_ && !player_.offroad && !arrivo_ && !playerFlipping_ &&
-            player_.speed >= SOLLEVAMENTO_SOGLIA_V * player_.maxSpeed() &&
+            player_.speed >= SOLLEVAMENTO_SOGLIA_V * player_.maxSpeed() * player_.statoMotore && // danneggiata: conta la sua punta, se no resta a terra e prende le auto agli incroci
             std::abs(curvaQui) <= SOLLEVAMENTO_CURVA_MAX;
         razzoAttesaS_ = allaPunta ? razzoAttesaS_ + dt : 0.0f;
         const bool inVolo = allaPunta && razzoAttesaS_ >= RAZZO_ATTESA_S;
@@ -3386,6 +3394,7 @@ void Game::aggiornaGuida(f32 dt) {
         if (atterraggioS_ >= 0.0f) atterraggioS_ = atterraggioS_ + dt > 1.0f ? -1.0f : atterraggioS_ + dt;
         aggiornaSalto(dt);
         if (tempoExtraS_ > 0.0f) tempoExtraS_ -= dt;
+        aggiornaDannoGiocatore(dt);
         if (urtoEffettoS_ > 0.0f) urtoEffettoS_ = std::max(0.0f, urtoEffettoS_ - dt);
         if (dallUrtoS_ >= 0.0f) dallUrtoS_ = dallUrtoS_ + dt > 5.0f ? -1.0f : dallUrtoS_ + dt;
         // Il tocco del ciglio si dimentica solo guidando in strada.
@@ -3406,7 +3415,7 @@ void Game::aggiornaGuida(f32 dt) {
 
         // Fuori strada a lungo e ancora forte: incidente. Piano nell'erba
         // l'auto rallenta e basta (Andrea 06/11 sera), il conteggio riparte.
-        if (player_.offroad && assistenzaBivio_ <= 0.0f && player_.speed >= OFFROAD_INCIDENTE_V * player_.maxSpeed())
+        if (player_.offroad && assistenzaBivio_ <= 0.0f && player_.speed >= std::max(OFFROAD_INCIDENTE_V, player_.erbaPunta + 0.05f) * player_.maxSpeed())
             ++offroadFrames_;
         else if (!player_.offroad || assistenzaBivio_ > 0.0f) offroadFrames_ = 0;
         else if (offroadFrames_ > 0) --offroadFrames_; // botta nell'erba (cartellone): il conto cala, non riparte da zero (11/11)
@@ -3444,7 +3453,7 @@ void Game::aggiornaGuida(f32 dt) {
                 sciaS_ = inScia ? sciaS_ + dt : std::max(0.0f, sciaS_ - dt * 2.0f);
                 if (sciaVisibile_) segnaScia(); // V49: soffio all'entrata in scia
                 if (sciaS_ >= 1.0f && !player_.offroad) {
-                    player_.speed = std::min(player_.maxSpeed() * 1.02f, player_.speed + 50.0f * dt);
+                    player_.speed = std::max(player_.speed, std::min(player_.maxSpeed() * 1.02f * player_.statoMotore, player_.speed + 50.0f * dt));
                 }
             } else {
                 sciaS_ = 0.0f;
@@ -3888,7 +3897,7 @@ void Game::render() {
     danni.segni = std::min(urtiGara_ + toccateCiglio_, DanniAuto::DANNI_MAX);
     danni.dallUrtoS = dallUrtoS_;
     danni.lato = latoUrto_;
-    danni.fumo = urtiGara_ + toccateCiglio_ >= DANNI_FUMO && !playerFlipping_;
+    danni.fumo = (dannoATempo_ ? fumaGiocatore() : urtiGara_ + toccateCiglio_ >= DANNI_FUMO) && !playerFlipping_;
     danni.tempoS = tempoGiocoS_;
     // RIV punto 3: fotogramma dell'auto in finto 3D alla OutRun. Priorita' allo
     // sterzo (leggero/forte a sinistra e destra); senza sterzo la salita o la
@@ -4698,6 +4707,7 @@ void Game::urto(i32 fonte, f32 dx, bool tamponamento) {
         if (rivaleFuori_ && !tamponamento) provaRivaleFuori(fonte, lato);               // V49: spinto fuori = incidente
     }
     ++urtiGara_;
+    danneggiaGiocatore();
     segnaBotta(tamponamento ? 0 : -(i32)lato); // lato e' la spinta: la botta arriva dall'altra parte
     urtoTraffico_ = traffico;
     urtoEffettoDurataS_ = traffico ? URTO_EFFETTO_TRAFFICO_S : URTO_EFFETTO_RIVALE_S;
@@ -5262,6 +5272,7 @@ void Game::urtoIncrocio(AutoIncrocio& a) {
     playerBumpSpintaX_ = lato * URTO_SPINTA_TRAFFICO;
     player_.speed = std::max(0.1f * player_.maxSpeed(), player_.speed * 0.5f);
     ++urtiGara_;
+    danneggiaGiocatore();
     segnaBotta(-(i32)lato);
     urtoTraffico_ = true;
     urtoEffettoDurataS_ = URTO_EFFETTO_TRAFFICO_S;
