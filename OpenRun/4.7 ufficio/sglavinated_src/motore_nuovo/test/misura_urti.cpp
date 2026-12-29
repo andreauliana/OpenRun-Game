@@ -18,10 +18,17 @@
 //              modello vecchio e quanto pesa quello nuovo
 // Solo misura: nessun test ctest collegato, il gioco non cambia.
 //
-// Uso (dalla radice sglavinated_src): misura_urti [gare] [dettaglio] [urti_leggibili] [urti_a_schermo]
+// Uso (dalla radice sglavinated_src): misura_urti [gare] [dettaglio] [urti_leggibili] [urti_a_schermo] [rivali] [urti_tra_rivali]
 //   gare       numero di semi, ognuno sui 4 percorsi (default 10 = 40 gare)
 //   dettaglio  1 = una riga per urto, oltre al riepilogo
 //   urti_leggibili / urti_a_schermo  1 = chiave V51 U4a/U4b accesa (default 0)
+//   rivali     quinto argomento, 1 = guarda solo le coppie di rivali fra loro (Andrea 29/12),
+//              non gli urti del giocatore. Esempio: misura_urti 10 0 0 0 1
+//                auto una dentro l'altra  coppie con |dz| < 400 e |dx| < 200 (episodi e frame)
+//                contatti di fianco       coppie che si affiancano (|dz| < 750, |dx| < 250)
+//                salti indietro           frame in cui un rivale arretra sulla strada
+//              "in vista" = tutti e due fra 300 e 20000 unita' davanti al giocatore
+//   urti_tra_rivali  sesto argomento, 1 = chiave V52 S1 accesa (default 0)
 // Exit code: 0 misura fatta | 1 gara non avviata (cwd errata o dati mancanti).
 #include <algorithm>
 #include <array>
@@ -201,6 +208,77 @@ bool correGara(u32 seme, const char* scelte, bool dettaglio, bool urtiLeggibili,
     return true;
 }
 
+// Coppie di rivali fra loro, in posizione di strada (progressoTappa, la stessa del disegno).
+struct ContoRivali {
+    i32 dentro = 0, dentroVista = 0, frameDentro = 0;    // auto sovrapposte
+    i32 affianca = 0, affiancaVista = 0;                 // contatti di fianco
+    i32 salti = 0, saltiVista = 0;                       // arretramenti sulla strada
+    f32 saltoMax = 0.0f;
+    i32 incidenti = 0, incidentiVista = 0;
+    i32 dentroDopoVia = 0, saltiDopoVia = 0;             // come sopra, dopo i primi 10 s
+};
+
+bool correRivali(u32 seme, const char* scelte, bool dettaglio, bool urtiTraRivali, ContoRivali& c) {
+    Game g(seme);
+    caricaAuto(g);
+    if (!g.avviaGara()) return false;
+    g.impostaUrtiTraRivali(urtiTraRivali); // V52 S1: dopo avviaGara(), come le altre chiavi
+    constexpr i32 N = Game::RIVALI;
+    bool dentro[N][N] = {}, affianca[N][N] = {}, incidente[N] = {};
+    i32 nScelta = 0, tappa = 1;
+    for (i32 f = 0; f < 60 * 400 && !g.state().arrivo && !g.state().tempoScaduto; ++f) {
+        if (g.state().tappa != tappa) { tappa = g.state().tappa; ++nScelta; }
+        f32 zPrima[N];
+        i32 passoPrima[N];
+        for (i32 i = 0; i < N; ++i) {
+            zPrima[i] = g.rivali_[i].progressoTappa;
+            passoPrima[i] = g.rivali_[i].passoPercorso;
+        }
+        guida(g, f, seme, scelte, nScelta);
+        g.update();
+        const i32 qui = g.indiceTappa(g.tappaId_);
+        const auto inTappa = [&](i32 i) {
+            const Game::Rivale& r = g.rivali_[i];
+            return r.tempoArrivoS < 0.0f && r.passoPercorso < r.nPercorso && r.percorso[r.passoPercorso] == qui;
+        };
+        const auto inVista = [&](i32 i) {
+            const f32 dz = g.rivali_[i].progressoTappa - g.player_.z;
+            return dz > 300.0f && dz < 20000.0f;
+        };
+        for (i32 i = 0; i < N; ++i) {
+            const Game::Rivale& r = g.rivali_[i];
+            const bool inc = r.incidenteS > 0.0f;
+            if (inc && !incidente[i]) { ++c.incidenti; if (inTappa(i) && inVista(i)) ++c.incidentiVista; }
+            incidente[i] = inc;
+            const f32 indietro = zPrima[i] - r.progressoTappa;
+            if (inTappa(i) && passoPrima[i] == r.passoPercorso && indietro > 1.0f) {
+                ++c.salti;
+                c.saltiVista += inVista(i);
+                c.saltiDopoVia += f > 600;
+                c.saltoMax = std::max(c.saltoMax, indietro);
+                if (dettaglio) std::printf("SALTO seme %u %s f%d rivale %d indietro %.0f vista %d\n", seme, scelte, f, i, indietro, (i32)inVista(i));
+            }
+            for (i32 j = 0; j < i; ++j) {
+                const Game::Rivale& q = g.rivali_[j];
+                const f32 dz = std::abs(r.progressoTappa - q.progressoTappa), dx = std::abs(r.x - q.x);
+                const bool insieme = inTappa(i) && inTappa(j), vista = insieme && inVista(i) && inVista(j);
+                const bool d = insieme && dz < 400.0f && dx < 200.0f, a = insieme && dz < 750.0f && dx < 250.0f;
+                c.frameDentro += d;
+                if (d && !dentro[i][j]) {
+                    ++c.dentro;
+                    c.dentroVista += vista;
+                    c.dentroDopoVia += f > 600;
+                    if (dettaglio) std::printf("DENTRO seme %u %s f%d rivali %d-%d dz %.0f dx %.0f vista %d\n", seme, scelte, f, i, j, dz, dx, (i32)vista);
+                }
+                if (a && !affianca[i][j]) { ++c.affianca; c.affiancaVista += vista; }
+                dentro[i][j] = d;
+                affianca[i][j] = a;
+            }
+        }
+    }
+    return true;
+}
+
 f32 mediana(std::vector<f32> v) {
     if (v.empty()) return 0.0f;
     std::sort(v.begin(), v.end());
@@ -214,6 +292,22 @@ int main(int argc, char** argv) {
     const bool dettaglio = argc > 2 && std::atoi(argv[2]) != 0;
     const bool urtiLeggibili = argc > 3 && std::atoi(argv[3]) != 0; // V51 U4a: 1=chiave on
     const bool urtiASchermo = argc > 4 && std::atoi(argv[4]) != 0;  // V51 U4b: 1=chiave on
+    const bool urtiTraRivali = argc > 6 && std::atoi(argv[6]) != 0; // V52 S1: 1=chiave on
+    if (argc > 5 && std::atoi(argv[5]) != 0) { // solo rivali fra loro
+        ContoRivali c;
+        for (i32 s = 1; s <= semi; ++s)
+            for (const char* scelte : {"SS", "SD", "DS", "DD"})
+                if (!correRivali((u32)s, scelte, dettaglio, urtiTraRivali, c)) {
+                    std::printf("misura_urti: FALLITO, gara non avviata (lanciare dalla radice sglavinated_src)\n");
+                    return 1;
+                }
+        std::printf("\nmisura_urti rivali: %d gare (urti_tra_rivali=%s)\n", semi * 4, urtiTraRivali ? "ON" : "OFF");
+        std::printf("auto una dentro l'altra  %d episodi (%d in vista, %d dopo i primi 10 s), %d frame\n", c.dentro, c.dentroVista, c.dentroDopoVia, c.frameDentro);
+        std::printf("contatti di fianco       %d (%d in vista)\n", c.affianca, c.affiancaVista);
+        std::printf("salti indietro           %d frame (%d in vista, %d dopo i primi 10 s), il piu' lungo %.0f unita'\n", c.salti, c.saltiVista, c.saltiDopoVia, c.saltoMax);
+        std::printf("incidenti dei rivali     %d (%d in vista)\n", c.incidenti, c.incidentiVista);
+        return 0;
+    }
     std::map<std::string, Conto> conti;
     for (i32 s = 1; s <= semi; ++s)
         for (const char* scelte : {"SS", "SD", "DS", "DD"})

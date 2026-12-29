@@ -470,6 +470,7 @@ public:
     void impostaCarattereRivali(bool c); // V51 U6: come la chiave, senza toccare config.json
     void impostaUrtiLeggibili(bool c) { urtiLeggibili_ = c; } // V51 U4a: come la chiave
     void impostaUrtiASchermo(bool c) { urtiASchermo_ = c; }   // V51 U4b: come la chiave
+    void impostaUrtiTraRivali(bool c) { urtiTraRivali_ = c; } // V52 S1: come la chiave
     void impostaCieloMusica(bool c) { cieloMusica_ = c; ren_.impostaCieloMusica(c); } // V49 V6: come la chiave
     // Andrea 20/12 (video OutRun "finto 3D"): come le chiavi di config.
     void impostaPalazziProfondi(bool c) { palazziProfondi_ = c; ren_.impostaPalazziProfondi(c); }
@@ -774,6 +775,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // centrifuga e testacoda non suonano come urto con un'auto e non scuotono.
     bool urtiLeggibili_ = false;
     bool urtiASchermo_ = false;
+    bool urtiTraRivali_ = false; // V52 S1: chiave pronta, il comportamento lo scrive S1
     bool silenziaRibalta_ = false;
     // V49 V6 cielo_musica (chiave config, spenta di serie): finestre e fascia
     // di cielo che seguono la musica. Solo disegno: la guida non cambia.

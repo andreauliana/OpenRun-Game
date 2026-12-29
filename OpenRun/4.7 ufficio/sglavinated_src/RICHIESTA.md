@@ -217,10 +217,78 @@ Il render di lv_03 (notte + viale) costa il doppio degli altri livelli. Sul Pi 4
 
 | Chi tocca adesso | (Claude 21/12) @developer **U4a, U4b**, poi U5, U6, U7 sempre · @developer-junior UJ1 ogni giorno, UJ2 su U4a e U4b appena pronti · @grafico UG3 quando Andrea cambia un PNG · @capo una riga solo quando cambia qualcosa, D21/D22 quando pronte |
 |---|---|
-| Stato | [~] | (Claude 20/12, chiesto da Andrea) |
+| Stato | [x] | (Claude 29/12: lista finita, il lavoro prosegue in V52) |
+
+---
+
+## BLOCCO V52 — scontri fra rivali e render piu' veloce @developer @developer-junior @capo
+
+**Andrea 29/12:** "controlla i next step per gli agenti che sono attivi, non sembrano fare molto, possono controllare gli scontri tra altri opponenti, e ottimizzazione velocita di render". V51 e' chiuso: la lista era finita e i turni dicevano solo "nessun passo dovuto". Qui ogni passo cambia codice o produce un numero nuovo.
+
+**Regole del blocco (ANDREA_REVIEW.md ha la precedenza):**
+1. **Un passo per turno, in ordine. Un passo e' tuo finche' non e' [fatto] nel tuo RIASSUNTO:** se il turno finisce a meta', scrivi li' dove riprendere. Nessun passo aspetta un altro ruolo o Andrea: se la review manca, vai al passo dopo.
+2. **Novita' di gioco dietro una chiave** di `config.json`, spenta nel repo; chiave spenta = `gara` IDENTICO. **Render: niente chiave, stessi pixel**, provati con l'impronta di `misura_pi` (regola 4).
+3. Non si toccano: HUD, `drawPlayerCar` e pose (D20), paletti, sponsor, tracciati, tempi, `../pi/`, `.github/`, suoni (nessuno nuovo). Solo 60 Hz. Nessuna allocazione nel ciclo di gioco. Niente test ctest nuovi, niente script nuovi.
+4. **Come si misura il render.** `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v52_<passo>" 10`, tre volte prima e tre dopo, mai mentre gira `run_tests.sh`. Si confronta la colonna `render` (media) piu' bassa delle tre: il p99 sul Mac balla di alcuni ms quando il Mac e' occupato e non dice niente. L'ultima colonna, `impronta`, e' un numero che riassume tutti i fotogrammi: a parita' di secondi deve restare uguale, altrimenti i pixel sono cambiati.
+5. **Una modifica di render resta solo se la media scende di almeno il 3% su un livello e non sale altrove.** Se no si rimette il codice com'era e si scrive in ULTIMO_TURNO cosa non ha funzionato, cosi' nessuno la riprova. Niente ritocchi da "una divisione in meno" e niente commenti lunghi nel codice: due righe bastano.
+6. Prove e foto solo in `UFFICIO/Officina/Test area/v52_<passo>/`.
+
+**Numeri di partenza (Claude 29/12, Linux x86, main 890f70a7):**
+
+| pista | update | render | impronta (10 s, solo sullo stesso computer) |
+|---|---|---|---|
+| lv_01_neon | 0,04 | 0,27 | 32101d7e |
+| lv_02_atomico | 0,04 | 0,26 | b232d465 |
+| lv_03_foglie | 0,04 | **0,49** | 811b6d5e |
+| lv_04_cromo | 0,04 | 0,31 | eecc9a63 |
+| lv_05_spray | 0,04 | **0,37** | 34bf8852 |
+| lv_06_desktop | 0,04 | 0,30 | e4bffa38 |
+| gara_a_tappe | 0,04 | 0,32 | 1c3db925 |
+
+Sul Mac i valori sono diversi: il primo turno di R1 rifa' la tabella li' e usa quella. Dove va il tempo (profilo su 8 s, in istruzioni di tutto il programma): `drawSprite` 25% su lv_03, 18% su lv_05, 15% su lv_01; `applicaNotte` 7-9% su lv_03; `drawSegmentTrapezoid` 4-6%; `drawSkyline` 3-4%; `drawFiancoPalazzo` 3% su lv_05. `crtSbava` e' la voce piu' grossa (33-45%) ma `misura_pi` la conta sempre, mentre nel gioco gira solo col filtro CRT acceso, e di base e' spento.
+
+**Scontri fra rivali oggi (`misura_urti 10 0 0 0 1`, 40 gare):** 0 volte due rivali uno dentro l'altro; 366 volte si affiancano a contatto, 40 delle quali in vista del giocatore, e **non succede niente**: ne' scintille ne' spinta. In 350 fotogrammi (40 in vista) quello dietro viene riportato indietro sulla strada di colpo, fino a 167 unita'. 104 incidenti, 28 in vista. Causa: in `Game::aggiornaRivali()` il blocco "PERC1 D2: auto solide anche fra rivali" sposta `progressoTappa` all'indietro e basta.
+
+### @developer
+- **S1 Sportellata fra rivali. Chiave `urti_tra_rivali`** (gia' pronta: `urtiTraRivali_`, `impostaUrtiTraRivali`, sesto argomento di `misura_urti`, chiave di `misura_pi`; oggi non fa niente). Scrivi il comportamento in un file nuovo `game/urti_tra_rivali.cpp` (da aggiungere in CMake accanto a `urti_schermo.cpp`), chiamato da `aggiornaRivali()`. Quando due rivali sulla tappa del giocatore arrivano a contatto (|dz| < 750, |dx| < 250) e uno si sta muovendo verso l'altro: tutti e due scivolano di lato in direzioni opposte con `spintaX` (come `aggiornaBottaRivale`, meta' della spinta del giocatore), scintille dal lato giusto con `segnaScintilleRivale`, chi ha urtato perde circa il 3% di velocita' per un secondo, e fumo leggero per 3 s. Non piu' di una botta ogni 3 s per coppia. **Limiti di Andrea:** nessun KO, nessuno si ferma, mai lo stato "molto danneggiato": quello resta solo per le botte del giocatore, quindi `r.urti` e `passoMax` non si toccano. Niente botte in griglia e nei primi 10 s, nei bivi e oltre il traguardo. Nessun suono. **Fine:** `misura_urti 10 0 0 0 1 1` con 0 auto una dentro l'altra e incidenti non oltre 104 +20%; `prova_gate ... gara` IDENTICO fra i due giri; a chiave spenta numeri uguali a oggi.
+- **S2 Via gli scatti indietro.** Sempre dietro `urti_tra_rivali`: al posto della correzione secca di `progressoTappa`, chi sta dietro frena in anticipo in base alla differenza di velocita' e, se c'e' posto, si sposta. **Fine:** "salti indietro" dopo i primi 10 s da 282 a meno di 30 e nessuno oltre 40 unita', auto una dentro l'altra sempre 0.
+- **S3 `urti_a_schermo` senza raddoppiare le botte.** La chiave (V51 U4b) toglie gli urti senza contatto, ma in 40 gare le botte col traffico salgono da 50 a 136 (`misura_urti 10` contro `misura_urti 10 0 1 1`). Trova perche' (ipotesi da verificare: la larghezza del contatto e' in unita' di strada e va ricalcolata col dx a schermo; oppure la stessa auto viene contata piu' volte) e correggi in `game/urti_schermo.cpp` e nei punti che lo usano. **Fine:** "senza contatto" 0, traffico in totale non oltre 75, rivali come oggi (circa 35).
+- **R1 `drawSprite`: non passare sui pixel vuoti.** Al caricamento dello sprite calcola, per ogni riga, la prima e l'ultima colonna piena; nel disegno si parte e ci si ferma li'. Attenzione allo specchio e alla ricerca del texel pieno quando lo sprite e' rimpicciolito: la riga da considerare e' l'unione delle righe sorgente [ty0, ty1). **Fine:** regole 4 e 5.
+- **R2 `drawSprite`: sprite coperti o minuscoli.** Conta (solo in una prova, non nel gioco) quanti pixel di sprite vengono poi coperti da altri e quanti sprite sono alti 1-2 pixel. Se i coperti sono piu' di un quarto, salta gli sprite del tutto nascosti dietro un palazzo vicino. Se sono pochi, scrivi il numero e chiudi il passo.
+- **R3 `applicaNotte` su lv_03.** Le righe o i tratti fuori da ogni luce sono tutti uguali: una tabella per colore invece del conto pixel per pixel, e niente lavoro dove la luce non arriva. **Fine:** regole 4 e 5, e lv_03 riguardato a schermo (`prova_gate ... screenshot`).
+- **R4 `drawFiancoPalazzo` e `drawSegmentTrapezoid`**, uno per turno. **Fine:** regole 4 e 5.
+- **R5 `crtSbava`** (serve a chi gioca col filtro CRT): i canali rosso e blu si possono sommare insieme in un solo intero a 32 bit, senza cambiare un pixel. Qui il controllo e' un confronto fra vecchia e nuova funzione su un fotogramma, perche' l'impronta non comprende il filtro.
+- **R6 Poi, sempre disponibile:** il fotogramma piu' caro. Da `frame_ms.csv` prendi il livello col `render` medio piu' alto e i suoi 5 fotogrammi peggiori, guarda cosa c'e' a schermo in quel punto e alleggerisci la funzione che pesa li'. Quando tre tentativi di fila non passano la regola 5, il render e' chiuso: scrivilo in ULTIMO_TURNO e passa a **S4**.
+- **S4 Casi rari degli scontri**, uno per turno, da provare con la chiave accesa e correggere se sbagliati: rivale che tampona il traffico mentre un altro lo affianca; tre rivali affiancati; contatto in uscita dalle rotatorie di lv_03; contatto in galleria (lv_02, lv_05); rivale "molto danneggiato" superato dal gruppo; botta fra rivali proprio davanti al giocatore (deve avere il tempo di schivarla: almeno mezzo secondo).
+
+### @developer-junior
+- **J1 Prove: solo quando serve.** `run_tests.sh` una volta dopo ogni commit nuovo che tocca `motore_nuovo/`. Senza commit nuovi non si rilancia: passa al passo dopo.
+- **J2 Review** dei passi S e R non ancora rivisti: ricompila, rifai i numeri della "Fine", impronta uguale per i passi R, `gara` IDENTICO a chiave spenta per i passi S, `prova_core_pari` sui 6 livelli per S1 e S3. Una riga in `UFFICIO/out/developer-junior/REVIEW_V52.md`, con POSITIVA o NEGATIVA e il motivo.
+- **J3 `misura_urti`, parte rivali, piu' ricca** (`motore_nuovo/test/misura_urti.cpp`, funzione `correRivali`). Un conto per turno: (a) causa di ogni incidente dei rivali: incrocio, curva, traffico, giocatore; (b) rivali che passano attraverso il traffico (|dz| < 400, |dx| < 200); (c) rivali che saltano di lato di piu' di 60 unita' in un fotogramma; (d) quante volte un rivale fermo resta fermo piu' di 5 s; (e) distacco fra primo e ultimo al traguardo. **Fine:** la tabella in REVIEW_V52.md. Un numero strano diventa una riga nel tuo RIASSUNTO, e il @developer lo prende in S4.
+- **J4 Tempi di gara coi rivali.** `misura_urti 10 0 0 0 1` a chiave spenta e accesa: la classifica d'arrivo deve restare varia (nessun rivale vince piu' di meta' delle 40 gare). Se serve, aggiungi il conto in J3.
+- **J5 Peggior fotogramma.** Nel riassunto di `misura_pi.cpp` aggiungi, per ogni pista, numero e tempo dei 3 fotogrammi col `render` piu' alto: serve a R6.
+
+### @capo
+- Scrivi solo quando un passo cambia stato. Il tuo compito a ogni giro: controllare che @developer e @developer-junior abbiano un passo non fatto, e indicarlo per nome in `STATI_PROPOSTI.md`. "In attesa di Andrea" non e' uno stato di questo blocco.
+- Le domande per Andrea vanno in `STATI_PROPOSTI.md`, sezione "Decisioni per Andrea": in ANDREA_REVIEW.md le porta Claude. D21 e D22 ci sono gia' (default: chiavi spente, 0,8) e non fermano nessuno.
+
+| Chi tocca adesso | (Claude 29/12) @developer **S1**, poi S2, S3, R1-R6, S4 · @developer-junior **J3**, J5, poi J1 e J2 appena c'e' un passo nuovo, J4 · @capo una riga solo quando cambia qualcosa |
+|---|---|
+| Stato | [~] | (Claude 29/12, chiesto da Andrea) |
+
+## BLOCCO V52-G — catalogo e conversioni @grafico
+
+Lista corta, separata: quando e' finita Claude o Andrea chiude solo questo blocco. Nessun disegno nuovo, nessun PNG cambiato, spostato o cancellato: li ritocca Andrea.
+- **G1 Catalogo.** Voci mancanti in `GRAFICA/CATALOGO_GRAFICO.json` (elenco in `REVIEW_V51.md`, UG1): un gruppo per turno, nell'ordine `obj_viale_*` di lv_03, `sprite/pubblico/` (compresi `rapito_*`), personaggi e UFO, edifici dei 6 livelli, pose dell'auto (solo la voce). **Fine:** `check_catalogo_grafico.py` exit 0.
+- **G2 Colori fuori palette.** Un livello per turno: i PNG di `GRAFICA/scenari/<livello>/` e poi `comuni/` contro il loro `palette.json`. **Fine:** una riga per PNG fuori palette in `UFFICIO/out/grafico/REVIEW_V52.md` (file, colore, quanti pixel, colore di palette piu' vicino). Non correggere: Andrea sta ancora decidendo i colori.
+- **G3 Conversione** quando Andrea cambia un PNG, coi convertitori di sempre (`converti_oggetti_raw.py`, `converti_sponsor_raw.py`, `converti_pose_auto.py`, `converti_personaggi.py`, `converti_ufo.py`, `png_a_raw.py` per il pubblico). Non lanciare `disegna_*.py`: riscrivono i disegni di Andrea. Il font HUD si converte con `motore_nuovo/strumenti_py/font_a_header.py` e poi si ricompila: lo fa @developer.
+
+| Chi tocca adesso | (Claude 29/12) @grafico **G1**, poi G2; G3 se c'e' un PNG nuovo |
+|---|---|
+| Stato | [~] | (Claude 29/12) |
 
 ---
 
 ## RIEPILOGO CORRENTE — tenuto da Andrea/Claude, un solo blocco
-Stato (20/12, Claude con Andrea): unico blocco aperto **V51** [~] (il gioco intero: giro completo, resa delle novita' di dicembre sul Pi, urti invisibili rimasti, lv_03 viale con rivali e traffico, schede delle chiavi spente per Andrea, core RetroPie su tutti i livelli, coerenza grafica dei 6 livelli). **V49 [x]** chiuso il 20/12, **V48 [x]** il 17/12. V47 [-] sostituito, il suo lavoro resta. Base legacy 08/11, milestone "legacy 18/11" e il lavoro di dicembre (PR #176-#185) bloccati: si AGGIUNGE dietro una chiave, non si ritocca (ANDREA_REVIEW.md). ctest -j1 36/36 (20/12).
-Tocca a (Claude 21/12): @developer U4a, U4b (urti invisibili in curva), poi U5, U6, U7 sempre · @developer-junior UJ1 ogni giorno, UJ2 su U4a e U4b · @grafico UG3 · @capo una riga solo quando cambia qualcosa. Lo storico dei vecchi "Tocca a" e' in `UFFICIO/archivio_per_claude/RICHIESTA_TOCCA_A_FINO_08NOV.md` (non leggerlo).
+Stato (29/12, Claude con Andrea): blocchi aperti **V52** [~] (scontri fra rivali, render piu' veloce) e **V52-G** [~] (catalogo e conversioni). **V51 [x]** chiuso il 29/12, V49 e V48 [x], V47 [-]. Base legacy 08/11, milestone "legacy 18/11" e il lavoro di dicembre bloccati: si AGGIUNGE dietro una chiave, non si ritocca (ANDREA_REVIEW.md); il render si alleggerisce solo a pixel identici. ctest -j1 36/36.
+Tocca a (Claude 29/12): @developer S1 (sportellata fra rivali), poi S2, S3, R1-R6, S4 · @developer-junior J3, J5, poi J1 e J2 appena c'e' un passo nuovo, J4 · @grafico G1, G2, G3 · @capo una riga solo quando cambia qualcosa. Lo storico dei vecchi "Tocca a" e' in `UFFICIO/archivio_per_claude/RICHIESTA_TOCCA_A_FINO_08NOV.md` (non leggerlo).
