@@ -3178,12 +3178,17 @@ void Renderer::drawSkyline(const Sprite& s, f32 visibile) {
     // il `fmod` per le colonne fuori range): ora si ricostruisce solo quando
     // uno dei due operandi cambia. Stessa tabella, stessi tx, resa e replay
     // IDENTICI; drawPlayerCar/pose/REGOLA BLOCCATA/D20 intoccate.
-    if (!skylineTxValida_ || skylineTxScroll_ != skylineScrollX_ || skylineTxLarghezza_ != s.width) {
+    // Andrea 29/12: spostamento a pixel interi. Con le frazioni le colonne
+    // raddoppiate (256 -> 320) cambiavano posto e le finestre tremolavano.
+    // Riportato in 0..319: la giuntura dello sfondo resta pulita.
+    const f32 giro = (f32)Framebuffer::WIDTH;
+    const f32 scroll = std::round(skylineScrollX_ - giro * std::floor(skylineScrollX_ / giro));
+    if (!skylineTxValida_ || skylineTxScroll_ != scroll || skylineTxLarghezza_ != s.width) {
         skylineTxValida_ = true;
-        skylineTxScroll_ = skylineScrollX_;
+        skylineTxScroll_ = scroll;
         skylineTxLarghezza_ = s.width;
         for (i32 x = 0; x < Framebuffer::WIDTH; ++x) {
-            const f32 txf = ((f32)x + skylineScrollX_) / (f32)Framebuffer::WIDTH * larghezzaSkyline;
+            const f32 txf = ((f32)x + scroll) / (f32)Framebuffer::WIDTH * larghezzaSkyline;
             i32 tx = (txf >= 0.0f && txf < larghezzaSkyline) ? (i32)txf : (i32)std::fmod(txf, larghezzaSkyline);
             if (tx < 0) tx += (i32)s.width;
             skylineTx_[x] = tx;
