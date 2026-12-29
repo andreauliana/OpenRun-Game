@@ -10,7 +10,7 @@ sglavinated_src/
 │   ├── scenari/<livello>/           # skyline.png + oggetti/obj_*.png; scenari/comuni/oggetti/
 │   ├── sprite/  sponsor/  ui/  font/
 │   └── CATALOGO_GRAFICO.json
-├── UFFICIO/                         # coordinamento del Capo
+├── UFFICIO/                         # coordinamento del @capo
 │   ├── Dipartimento Grafico/        # Area di lavoro per @grafico
 │   │   ├── TOOLS/                   # strumenti creativi @grafico
 │   │   └── INVENTARIO_ASSET.md      # cosa usa il gioco (riferimento legacy 16/11)
@@ -19,7 +19,7 @@ sglavinated_src/
 │       ├── ENGINE COMPILER/         # destinazione dei sorgenti di prodotto
 │       ├── build/                   # output generato, mai modificato a mano
 │       └── Test area/               # test, log e prove
-└── UFFICIO/Checkpoint Revision/     # revisioni aggregate, scrittura del Capo
+└── UFFICIO/Checkpoint Revision/     # revisioni aggregate, scrittura del @capo
 ```
 
 `4.7 ufficio/` e i suoi `comandi/` restano l'area di Claude e revisione 'esterna' AI, fuori dal perimetro operativo degli agenti OpenCode.
@@ -28,7 +28,7 @@ sglavinated_src/
 
 La struttura 4.7 è attiva per ruoli, review, checkpoint e output di build/test. CMake e gli strumenti esistenti usano `motore_nuovo/` e `GRAFICA/`; gli script di build/test (`gate_t1.sh`, `run_tests.sh`, `check_sdl_init.sh`) stanno in `UFFICIO/Officina/TOOL/`. 
 **Cartelle:** si scrive solo dentro `UFFICIO/` (la tua bacheca `UFFICIO/bacheche/<ruolo>/`, le tue uscite `UFFICIO/out/<ruolo>/`, Officina, Dipartimento Grafico) e in `motore_nuovo/` quando il blocco lo chiede. Vietato creare cartelle nuove o file alla radice di `sglavinated_src/`; niente file .md in `motore_nuovo/test/`.
-**Grafica (legacy):** `GRAFICA/` contiene solo gli originali che il gioco usa (elenco: `UFFICIO/Dipartimento Grafico/INVENTARIO_ASSET.md`). Ogni PNG usato ha il suo `.sglraw` in `motore_nuovo/dati/sprite_raw/` e una voce aggiornata in `CATALOGO_GRAFICO.json`, se ci sono nuove proposte grafiche alternative allora tenere organizzate. Vietato rimettere varianti, anteprime o bozze non caricate dal gioco. La musica sta in `motore_nuovo/dati/audio/musica/*.xm` e la tocca solo Andrea, c'e solo un effetto sonoro al momento di 'jingle vocale'.
+**Grafica (legacy):** `GRAFICA/` contiene solo gli originali che il gioco usa (elenco: `UFFICIO/Dipartimento Grafico/INVENTARIO_ASSET.md`). Ogni PNG usato ha il suo `.sglraw` in `motore_nuovo/dati/sprite_raw/` e una voce aggiornata in `CATALOGO_GRAFICO.json`, se ci sono nuove proposte grafiche alternative, tenere organizzate. La musica sta in `motore_nuovo/dati/audio/musica/*.xm` e la tocca solo Andrea, c'e solo un effetto sonoro al momento di 'jingle vocale'.
 
 **Chi scrive dove (Andrea 08/11, permessi in `.opencode/agents/`):**
 | Ruolo | Scrive | Legge |

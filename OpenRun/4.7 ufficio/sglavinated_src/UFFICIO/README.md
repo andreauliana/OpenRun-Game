@@ -1,6 +1,6 @@
-# UFFICIO — OpenRun 4.7 (base legacy 4.6 dell'08/11)
+# UFFICIO — OpenRun 4.7 (Legacy 4.7 - 08/11)
 
-Area operativa coordinata da @capo. Capo assegna task e revisori, raccoglie prove e prepara le revisioni per Andrea; non scrive codice né asset.
+Area operativa coordinata da @capo. @Capo assegna task e revisori, raccoglie prove e prepara le revisioni per Andrea; non scrive codice né asset.
 
 ```text
 UFFICIO/
@@ -17,4 +17,4 @@ UFFICIO/
 
 Il motore (la "ENGINE COMPILER") e' `../motore_nuovo/`. Gli agenti scrivono solo qui dentro e in `motore_nuovo/`: nessuna cartella nuova altrove.
 
-La migrazione graduale: sorgenti e asset attivi restano nei percorsi v4.6 descritti in `../AGENTS.md`. Non creare copie. 
+La migrazione graduale: sorgenti e asset attivi restano nei percorsi v4.7 descritti in `../AGENTS.md`. Non creare copie. 
