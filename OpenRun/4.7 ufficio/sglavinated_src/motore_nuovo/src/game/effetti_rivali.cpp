@@ -145,7 +145,7 @@ void Game::aggiungiEffettiRivali() {
         // danneggiato, fino all'arrivo) 4 sbuffi neri. Mai piu' sprite di prima.
         if (urtiRivali_) {
             const bool nero = moltoDanneggiato(r);
-            const i32 sbuffi = r.urti >= 2 ? 4 : r.urti == 1 ? 2 : 0;
+            const i32 sbuffi = r.urti >= 2 ? 4 : r.urti == 1 || fumaPerBotta(r) ? 2 : 0;
             for (i32 p = 0; p < sbuffi; ++p) {
                 const f32 a = frazione(t * 0.8f + (f32)p / (f32)sbuffi + 0.13f * (f32)i);
                 const f32 deriva = (p & 1 ? 0.25f : -0.25f) * mezza * a;
