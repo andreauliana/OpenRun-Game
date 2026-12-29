@@ -3216,10 +3216,14 @@ void Game::aggiornaGuida(f32 dt) {
         road_.advance(passoGiocatore_);
         if (gara_ && road_.playerZ < zPrima) fineTappa(road_.playerZ); // fine del tracciato
         player_.z = road_.playerZ;
-        // DECO1 2e: parallasse leggero in curva dello skyline, opposto alla curva
-        // e proporzionale allo scorrere avanti della strada (zero alloc, deterministico).
+        // DECO1 2e: parallasse in curva dello skyline, proporzionale allo scorrere
+        // avanti della strada. Andrea 29/12: "lo sfondo, durante lo sterzo, alle
+        // volte mi sembra esagerato". Era -0.10: fino a 2500 px al secondo, e verso
+        // l'interno della curva, contro alberi e cartelli. Ora va dalla loro stessa
+        // parte (verso l'esterno) e resta lento: circa 150 px al secondo al massimo.
+        constexpr f32 SKYLINE_PX_PER_UNITA = 0.006f;
         const f32 curva = road_.curvaAt(player_.z);
-        ren_.scorrereSkyline(-curva * passoGiocatore_ * 0.10f);
+        ren_.scorrereSkyline(curva * passoGiocatore_ * SKYLINE_PX_PER_UNITA);
         // Bivio: oltre il punto di blocco la scelta e' fatta; l'auto viene
         // ricentrata sul ramo scelto (stessa immagine, nessuno scatto).
         bool sceltaFattaOra = false;
