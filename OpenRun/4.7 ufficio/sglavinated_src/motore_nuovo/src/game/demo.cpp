@@ -80,8 +80,9 @@ void Game::disegnaDemo() {
     const f32 luce = t < CAMBIO_S ? t / CAMBIO_S : 1.0f - (t - CAMBIO_S - FERMA_S) / CAMBIO_S;
     if (luce <= 0.0f) return;
     const char* premi = "PRESS START";
-    ren_.drawTesto(160 - ren_.larghezzaTesto(premi, 1) / 2, DEMO_Y, premi,
-                   coloreACanali(0xFF000000u, 0xFFFFFFFFu, luce), 1, true);
+    const LivelliCanali k = livelliPercettivi(luce);
+    const u32 colore = 0xFF000000u | ((u32)(255 * k.r / 256) << 16) | ((u32)(255 * k.g / 256) << 8) | (u32)(255 * k.b / 256);
+    ren_.drawTesto(160 - ren_.larghezzaTesto(premi, 1) / 2, DEMO_Y, premi, luce >= 1.0f ? 0xFFFFFFFFu : colore, 1, true);
 }
 
 } // namespace sgl
