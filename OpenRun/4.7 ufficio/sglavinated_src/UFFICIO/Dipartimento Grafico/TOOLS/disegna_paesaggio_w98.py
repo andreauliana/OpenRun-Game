@@ -8,7 +8,7 @@
 # materiale di terzi.
 #
 # Misure finali uguali ai segnaposto (il motore ricava la taglia dall'altezza):
-#   albero, albero_pino, albero_fiori 48x96; cespuglio, cespuglio_fiori 40x24;
+#   albero, albero_pino, albero_fiori 48x96; cespuglio 40x24;
 #   ciuffo 24x12.
 # Non sovrascrive i PNG esistenti salvo --forza (i disegni di Andrea restano).
 # Lanciare da sglavinated_src/:
@@ -111,16 +111,6 @@ def cespuglio():
     return grande(t)
 
 
-def cespuglio_fiori():
-    t = piccola(40, 24)
-    chioma(t, ((6, 8, 5), (14, 8, 5), (10, 5, 4)), VERDE_S, VERDE, VERDE_L, luce=False)
-    for x, y, col in ((5, 5, ROSSO), (10, 3, GIALLO), (15, 6, ROSSO), (8, 9, GIALLO), (13, 9, BIANCO), (3, 8, BIANCO)):
-        t.p(x, y, col)
-    t.rett(1, 11, 19, 12, VERDE_S)
-    t.contorno(NERO)
-    return grande(t)
-
-
 def ciuffo():
     t = piccola(24, 12)
     for x, h in ((1, 3), (3, 5), (5, 4), (7, 2), (9, 4), (10, 5)):
@@ -134,7 +124,7 @@ def main():
     forza = "--forza" in sys.argv
     base = SCENARI / LIVELLO / CARTELLA[LIVELLO] / "oggetti"
     for nome, fn in (("albero", albero), ("albero_pino", albero_pino), ("albero_fiori", albero_fiori),
-                     ("cespuglio", cespuglio), ("cespuglio_fiori", cespuglio_fiori), ("ciuffo", ciuffo)):
+                     ("cespuglio", cespuglio), ("ciuffo", ciuffo)):
         salva(fn(), base / f"obj_{nome}.png", RAW / LIVELLO / f"{nome}.sglraw", forza)
 
 

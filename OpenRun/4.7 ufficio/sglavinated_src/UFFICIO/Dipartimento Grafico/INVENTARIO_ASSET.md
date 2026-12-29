@@ -54,7 +54,7 @@ rifatti danno raw identici a prima.
 | `scenari/lv_03_foglie/` | 9 | skyline, albero, cespuglio, ciuffo, edificio_alto/medio/basso, foglia_gigante, fungo_psico |
 | `scenari/lv_04_cromo/` | 11 | skyline, albero, cespuglio, ciuffo, edificio_alto/medio/basso, guard_rail_cromo, lampione_lama, pilone_cromo, robot_servizio |
 | `scenari/lv_05_spray/` | 11 | skyline, albero, cespuglio, ciuffo, edificio_alto/medio/basso, bidone, cassonetto, serranda_spray, transenna |
-| `scenari/lv_06_desktop/` | 14 | skyline, albero, albero_fiori, albero_pino, cespuglio, cespuglio_fiori, ciuffo, edificio_alto/medio/basso, case_computer, delfino_cartone, icona_cartella, pali_cavi |
+| `scenari/lv_06_desktop/` | 13 | skyline, albero, albero_fiori, albero_pino, cespuglio, ciuffo, edificio_alto/medio/basso, case_computer, delfino_cartone, icona_cartella, pali_cavi |
 
 Pose che il gioco cerca ma non ci sono ancora (facoltative): `auto_dx1..4` (si usa lo specchio),
 `auto_salita`, `auto_discesa` e i loro `auto_stop_*`.
