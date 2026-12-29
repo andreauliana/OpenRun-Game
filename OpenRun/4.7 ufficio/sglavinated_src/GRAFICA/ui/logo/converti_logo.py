@@ -20,7 +20,7 @@ ORIGINALE = QUI / "logo_openrun_originale.png"
 PNG = QUI / "logo_openrun.png"
 RAW = RADICE / "motore_nuovo" / "dati" / "sprite_raw" / "ui" / "logo_openrun.sglraw"
 
-ALTEZZA = 78                    # px a schermo: menu da y=12 a y=90, le voci partono da 98
+ALTEZZA = 96                    # px a schermo (Andrea 29/12: piu' presente): menu da y=10 a y=105, le voci da 116
 CHIARO = (240, 240, 248, 255)   # stesso bianco delle scritte del menu
 NERO = (0, 0, 0, 255)
 

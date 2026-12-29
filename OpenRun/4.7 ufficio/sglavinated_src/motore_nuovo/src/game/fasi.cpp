@@ -104,7 +104,7 @@ void testoCentrato(Renderer& ren, i32 y, const char* testo, u32 colore) {
 }
 // Riga dei diritti in fondo a logo e menu, come nei giochi di una volta
 // (Andrea 29/12). \xA9 = la C cerchiata di drawTestoStretto.
-void copyright(Renderer& ren) { testoCentrato(ren, 204, "\xA9 2026 AU DESIGN", TONO_TESTO); }
+void copyright(Renderer& ren) { testoCentrato(ren, 207, "\xA9 2026 AU DESIGN", TONO_TESTO); }
 
 // Logo di Andrea (GRAFICA/ui/logo/converti_logo.py) o, senza, la scritta.
 void logoOTitolo(Renderer& ren, i32 yLogo, i32 yTitolo) {
@@ -126,9 +126,9 @@ public:
     }
     void disegna(Renderer& ren, Framebuffer& fb) const override {
         (void)fb;
-        logoOTitolo(ren, 46, 83);
+        logoOTitolo(ren, 64, 98); // logo di 96 px a meta' schermo in verticale (Andrea 29/12)
         // Lampeggio secco come nella demo (scelto da Andrea 29/12).
-        if (std::fmod(timerS_, 1.0f) < 0.6f) testoCentrato(ren, 144, "PRESS START", BIANCO);
+        if (std::fmod(timerS_, 1.0f) < 0.6f) testoCentrato(ren, 178, "PRESS START", BIANCO);
         copyright(ren);
     }
     void esci(Game&) override {}
@@ -224,12 +224,12 @@ public:
     }
     void disegna(Renderer& ren, Framebuffer& fb) const override {
         (void)fb;
-        // Logo da y=12 a y=90, poi le voci. Con la radio (V49 menu_radio) le
+        // Logo da y=10 a y=105, tanta aria sopra quanta sotto, poi le voci. Con la radio (V49 menu_radio) le
         // voci sono quattro e un po' piu' strette. Il riquadro dietro, quando
         // si vede la route, lo disegna Game::render (SfondoMenu).
-        logoOTitolo(ren, radio_ ? 10 : 12, radio_ ? 48 : 52);
+        logoOTitolo(ren, radio_ ? 7 : 10, 50);
         static const char* VOCI[4] = { "START RACE", "SINGLE RACE", "OPENRUN RADIO", "EXIT" };
-        static constexpr i32 Y3[3] = { 100, 116, 143 }, Y4[4] = { 99, 114, 140, 166 };
+        static constexpr i32 Y3[3] = { 115, 131, 158 }, Y4[4] = { 110, 125, 151, 177 };
         const i32 n = radio_ ? 4 : 3;
         for (i32 i = 0; i < n; ++i) {
             const char* voce = VOCI[!radio_ && i == 2 ? 3 : i];
@@ -245,14 +245,14 @@ public:
             // Solo "ROUTE n" (Andrea 11/11 sera): i nomi interni dei livelli
             // restano segreti per chi gioca.
             std::snprintf(buf, sizeof(buf), sel_ == 1 ? "< ROUTE %d >" : "ROUTE %d", liv_ + 1);
-            testoCentrato(ren, radio_ ? 129 : 131, buf, sel_ == 1 ? LIME : SPENTO);
+            testoCentrato(ren, radio_ ? 140 : 146, buf, sel_ == 1 ? LIME : SPENTO);
         }
         const bool suRadio = radio_ && sel_ == VOCE_RADIO;
         if (radio_) {
             std::snprintf(buf, sizeof(buf), suRadio ? "< %s >" : "%s", titoloRadio_ ? titoloRadio_ : "");
-            testoCentrato(ren, 155, buf, suRadio ? LIME : SPENTO);
+            testoCentrato(ren, 166, buf, suRadio ? LIME : SPENTO);
         }
-        testoCentrato(ren, radio_ ? 184 : 168,
+        testoCentrato(ren, radio_ ? 193 : 183,
                       sel_ == 1 ? "LEFT/RIGHT: ROUTE   START: OK"
                       : suRadio ? "LEFT/RIGHT: CHANGE STATION"
                                 : "UP/DOWN: CHOOSE   START: OK", TONO_TESTO);

@@ -3759,7 +3759,7 @@ void Game::render() {
         // Andrea 14/12: splash e menu sul fondo semplice di sempre; lo skyline
         // della route solo su SINGLE RACE (routeMenu_ >= 0), come anteprima.
         if (menuDecorato() && fase == FaseId::Menu && routeMenu_ >= 0) {
-            const SfondoMenu::Pannello pan = {72, 92, 247, menuRadio() ? 202 : 186};
+            const SfondoMenu::Pannello pan = {72, menuRadio() ? 104 : 108, 247, menuRadio() ? 210 : 200};
             sfondoMenu_.disegna(ren_, fb_, routeMenu_, tempoGiocoS_, pan); // niente striscia in basso (14/12)
         }
         fasi_.disegna(ren_, fb_);
