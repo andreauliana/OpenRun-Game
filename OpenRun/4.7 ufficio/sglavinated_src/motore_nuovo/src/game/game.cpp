@@ -3217,13 +3217,17 @@ void Game::aggiornaGuida(f32 dt) {
         if (gara_ && road_.playerZ < zPrima) fineTappa(road_.playerZ); // fine del tracciato
         player_.z = road_.playerZ;
         // DECO1 2e: parallasse in curva dello skyline, proporzionale allo scorrere
-        // avanti della strada. Andrea 29/12: "lo sfondo, durante lo sterzo, alle
-        // volte mi sembra esagerato". Era -0.10: fino a 2500 px al secondo, e verso
-        // l'interno della curva, contro alberi e cartelli. Ora va dalla loro stessa
-        // parte (verso l'esterno) e resta lento: circa 150 px al secondo al massimo.
-        constexpr f32 SKYLINE_PX_PER_UNITA = 0.006f;
+        // avanti della strada. Andrea 29/12: prima era "esagerato" (-0.10: fino a
+        // 2500 px al secondo e verso l'interno della curva, contro alberi e
+        // cartelli), poi "una via di mezzo, in base anche alla velocita' del
+        // veicolo". Va verso l'esterno come il resto del paesaggio; piano resta
+        // calmo, alla punta arriva a circa 500 px al secondo (la prospettiva
+        // esatta sarebbe 0.04 px per unita').
+        constexpr f32 SKYLINE_PX_PIANO = 0.006f, SKYLINE_PX_PUNTA = 0.020f;
+        const f32 vSkyline = std::clamp(player_.speed / player_.maxSpeed(), 0.0f, 1.0f);
+        const f32 pxPerUnita = SKYLINE_PX_PIANO + (SKYLINE_PX_PUNTA - SKYLINE_PX_PIANO) * vSkyline;
         const f32 curva = road_.curvaAt(player_.z);
-        ren_.scorrereSkyline(curva * passoGiocatore_ * SKYLINE_PX_PER_UNITA);
+        ren_.scorrereSkyline(curva * passoGiocatore_ * pxPerUnita);
         // Bivio: oltre il punto di blocco la scelta e' fatta; l'auto viene
         // ricentrata sul ramo scelto (stessa immagine, nessuno scatto).
         bool sceltaFattaOra = false;
