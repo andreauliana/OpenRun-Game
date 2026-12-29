@@ -66,6 +66,8 @@ add_library(sglavinated_core
     src/render/uscita_ponte.cpp
     src/render/notte.cpp
     src/render/sole.cpp
+    src/render/toni.h
+    src/render/toni.cpp
     src/render/framebuffer.h
     src/render/framebuffer.cpp
     src/render/palette.h

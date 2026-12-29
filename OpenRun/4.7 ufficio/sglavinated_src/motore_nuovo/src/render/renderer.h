@@ -46,6 +46,7 @@ struct SpriteInstance {
     // il retro. Con fiancoPiatto la linea del tetto del fianco resta all'altezza
     // della gronda (lo spigolo verso la strada), come un muro vero.
     bool fiancoPiatto = false;
+    bool scena = false; // oggetto del paesaggio: in lontananza prende i toni dell'orizzonte
 };
 
 // Memoria degli urti sull'auto del giocatore (Andrea 29/10): ammaccature che
@@ -843,7 +844,13 @@ private:
     // trovarsi allo stesso indirizzo di quella vecchia, con lo stesso numero di
     // colori, e la tabella vecchia restava in uso (Andrea 29/12: cielo sbagliato
     // alla seconda corsa). Va chiamata ogni volta che si cambiano gli sprite.
-    void dimenticaTabelleColori() { colLutNPal_ = skylineLutNPal_ = lucePalLutNPal_ = -1; }
+    void dimenticaTabelleColori() { foschiaOk_ = false; colLutNPal_ = skylineLutNPal_ = lucePalLutNPal_ = -1; }
+    // Toni di lontananza (toni.h): gradino dello sprite in disegno, quello della
+    // tabella colori, e colore dell'orizzonte (si rifa' quando cambia lo sfondo).
+    i32 lontano_ = 0, colLutLontano_ = 0;
+    u32 foschia_ = 0;
+    bool foschiaOk_ = false;
+    u32 coloreOrizzonte();
     void drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32 scale);
     void drawFiancoPalazzo(const SpriteInstance& s, f32 zRel);
     void drawSkyline(const Sprite& s, f32 visibile = 1.0f); // visibile < 1: sfuma nel cielo

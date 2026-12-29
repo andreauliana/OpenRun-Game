@@ -510,6 +510,7 @@ private:
     void ordinaSpriteFissi();
     // Aggiunge a scenaSprites_ gli sprite fissi nel tratto visibile davanti all'auto.
     void aggiungiVisibili(const std::vector<SpriteInstance>& fissi);
+    i32 idxFrecce_[4] = {-1, -1, -1, -1}; // cartelli delle curve: sempre a colori pieni
     std::vector<SpriteInstance> scenaSprites_; // riutilizzato per merge traffico + cartelloni
     std::vector<SpriteInstance> oggettiStrada_; // oggetti bordo strada (DECO1 2c), posizioni fisse
     std::vector<SpriteInstance> oggettiTerra_;  // sul terreno basso del ponte (Andrea 07/11), li disegna drawRoad

@@ -949,6 +949,7 @@ std::string nomeOggettoDaId(const std::string& id);
 }
 
 void Game::caricaOggettiStrada(const std::string& livelloId) {
+    std::fill(std::begin(idxFrecce_), std::end(idxFrecce_), -1);
     // DECO1 2c: carica gli sprite raw degli oggetti bordo strada dichiarati in
     // tema_grafico.oggetti_bordo_strada e ne fissa le posizioni a bordo strada
     // (seme fisso, zero alloc nel ciclo di gioco).
@@ -999,6 +1000,8 @@ void Game::caricaOggettiStrada(const std::string& livelloId) {
         // PERC1 D3: frecce con segno del dosso per curve cieche (dune > 0), se presenti.
         const i32 idxCrestaDx = carica("comuni", "freccia_cresta_dx");
         const i32 idxCrestaSx = carica("comuni", "freccia_cresta_sx");
+        const i32 frecce[4] = {idxDx, idxSx, idxCrestaDx, idxCrestaSx};
+        std::copy(frecce, frecce + 4, idxFrecce_);
         // Pezzi comuni del ponte: registrati prima di prendere i puntatori.
         const char* kPonte[6] = {"boa", "barca", "scoglio", "faro", "ombrellone", "motoscafo"};
         i32 idxPonte[6];
@@ -4955,6 +4958,13 @@ void Game::ordinaSpriteFissi() {
         };
         cartelloni_.erase(std::remove_if(cartelloni_.begin(), cartelloni_.end(), sulCartello), cartelloni_.end());
         oggettiStrada_.erase(std::remove_if(oggettiStrada_.begin(), oggettiStrada_.end(), sulCartello), oggettiStrada_.end());
+    }
+    // Toni di lontananza (render/toni.h, Andrea 29/12): tutto il paesaggio tranne i
+    // cartelli delle curve, da leggere presto. Di notte no: spegnerebbero le finestre.
+    for (SpriteInstance& o : oggettiStrada_) {
+        o.scena = !notte_.attiva;
+        for (const i32 k : idxFrecce_)
+            if (k >= 0 && o.sprite == ren_.oggettoSprite(k)) o.scena = false;
     }
     auto perZ = [](const SpriteInstance& a, const SpriteInstance& b) { return a.worldZ < b.worldZ; };
     std::stable_sort(cartelloni_.begin(), cartelloni_.end(), perZ);
