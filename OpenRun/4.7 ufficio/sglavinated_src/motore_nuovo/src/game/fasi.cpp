@@ -867,14 +867,15 @@ void GestoreFasi::cambia(FaseId id, Game& gioco) {
         fasePendente_ = id;
         return;
     }
-    // Dissolvenza a canali (Andrea 29/12, vedi dissolvenza()) fra logo, menu,
-    // gara e classifica. Nella prima meta' la fase vecchia resta (e attuale()
+    // Dissolvenza (Andrea 29/12, vedi dissolvenza()) all'inizio della gara e
+    // verso la classifica. Nella prima meta' la fase vecchia resta (e attuale()
     // non cambia, cosi' Game disegna ancora la sua scena) e si spegne; poi si
     // cambia fase e la nuova si accende. In corsa mai: Gara -> FineTempo e'
     // la stessa strada e resta un cambio secco.
+    // Logo e menu non sfumano mai (Andrea 29/12: "l'occhio fa un po' un
+    // effetto strano"): fra loro lo stacco e' netto, dal menu la gara si
+    // rivela subito dal nero, e verso il menu la strada va al nero e basta.
     const bool sfuma =
-        (attuale_ == FaseId::Splash && id == FaseId::Menu) ||
-        (attuale_ == FaseId::Menu && id == FaseId::Gara) ||
         (attuale_ == FaseId::FineTempo && id == FaseId::Risultati) ||
         (attuale_ == FaseId::Risultati && (id == FaseId::Menu || id == FaseId::Gara)) || // menu o rigioca (11/11)
         (attuale_ == FaseId::Gara && id == FaseId::Menu) || // V49 V1 pausa_menu
@@ -890,20 +891,19 @@ void GestoreFasi::cambia(FaseId id, Game& gioco) {
         faseProssimaFade_ = id;
         return;
     }
-    fadeSt_ = FadeState::None;
+    fadeSt_ = attuale_ == FaseId::Menu && id == FaseId::Gara ? FadeState::In : FadeState::None;
     fadeT_ = 0.0f;
     if (fase_) fase_->esci(gioco);
     fase_ = crea(id);
     attuale_ = id;
     if (fase_) fase_->entra(gioco);
-    if (id == FaseId::Splash) fadeSt_ = FadeState::In; // all'avvio il logo emerge dal nero
 }
 
 void GestoreFasi::aggiorna(Game& gioco, f32 dt) {
     if (fadeSt_ == FadeState::Out) {
         fadeT_ += dt;
         if (fadeT_ >= DISSOLVENZA_S) {
-            fadeSt_ = FadeState::In;
+            fadeSt_ = faseProssimaFade_ == FaseId::Menu ? FadeState::None : FadeState::In;
             fadeT_ = 0.0f;
             if (fase_) fase_->esci(gioco);
             fase_ = crea(faseProssimaFade_);
@@ -956,6 +956,11 @@ void GestoreFasi::dissolvenza(Framebuffer& fb) const {
             const i32 r1 = std::min(r, passo - b1 - g1);
             d[i] = 0xFF000000u | ((u32)r1 << 16) | ((u32)g1 << 8) | (u32)b1;
         }
+    } else if (faseProssimaFade_ == FaseId::Menu) {
+        const u32 luce = (u32)(PIENO - passo) * 256u / (u32)PIENO; // al nero, i tre canali insieme
+        for (i32 i = 0; i < N; ++i)
+            d[i] = 0xFF000000u | ((((d[i] >> 16) & 0xFFu) * luce >> 8) << 16) |
+                   ((((d[i] >> 8) & 0xFFu) * luce >> 8) << 8) | ((d[i] & 0xFFu) * luce >> 8);
     } else {
         for (i32 i = 0; i < N; ++i) {
             const i32 r = (i32)((d[i] >> 16) & 0xFFu), g = (i32)((d[i] >> 8) & 0xFFu), b = (i32)(d[i] & 0xFFu);
