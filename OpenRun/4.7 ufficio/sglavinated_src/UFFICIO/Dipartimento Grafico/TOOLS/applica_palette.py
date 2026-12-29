@@ -13,6 +13,10 @@
 # alle altre palette (con --solo-qui no). Aggiorna: oggetti e skyline dei livelli,
 # "colori" di livello.json, le animazioni dei finali (tabella COLORI di premiazione.cpp)
 # e con la palette comuni anche pubblico e sponsor; poi i raw.
+#
+# Un livello puo' avere lo sfondo con valori suoi (Andrea 29/12: livelli 5 e 6): allora
+# GRAFICA/scenari/<livello>/palette_sfondo.json vale per skyline.png e per il cielo, e
+# palette.json per tutto il resto. Nello script e nello stato si chiama "<livello>/sfondo".
 import json
 import re
 import subprocess
@@ -49,24 +53,33 @@ def leggi_rgb(valore, dove):
     sys.exit(f"{dove}: colore non valido {valore!r}. Scrivi tre numeri da 0 a 255 o un codice come \"2FDCF5\".")
 
 
+def file_palette(livello):
+    nome, _, sfondo = livello.partition("/")
+    return SCENARI / nome / ("palette_sfondo.json" if sfondo else "palette.json")
+
+
+def ha_sfondo(livello):
+    return file_palette(livello + "/sfondo").exists()
+
+
 def leggi_palette(livello):
     """{nome: rgb} nell'ordine del file, senza 'trasparente'."""
-    percorso = SCENARI / livello / "palette.json"
+    percorso = file_palette(livello)
     try:
         voci = json.loads(percorso.read_text(encoding="utf-8"))
         nomi = [v["nome"] for v in voci]
         valori = [v["rgb"] for v in voci]
     except (ValueError, KeyError, TypeError) as e:
-        sys.exit(f"{livello}/palette.json non si legge ({e}): controlla virgole e parentesi.")
+        sys.exit(f"{percorso} non si legge ({e}): controlla virgole e parentesi.")
     if len(set(nomi)) != len(nomi):
-        sys.exit(f"{livello}/palette.json: due voci hanno lo stesso nome.")
+        sys.exit(f"{percorso}: due voci hanno lo stesso nome.")
     return {n: leggi_rgb(v, f"{livello}, {n}") for n, v in zip(nomi, valori) if n != "trasparente"}
 
 
 def scrivi_palette(livello, palette):
     voci = [{"nome": n, "rgb": list(c)} for n, c in palette.items()]
     voci.append({"nome": "trasparente", "rgb": [0, 0, 0]})
-    (SCENARI / livello / "palette.json").write_text(
+    file_palette(livello).write_text(
         json.dumps(voci, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
@@ -129,11 +142,15 @@ def controlla(prima, dopo):
 
 
 def disegni(livello):
+    nome, _, sfondo = livello.partition("/")
+    if sfondo:
+        yield SCENARI / nome / "skyline.png"
+        return
     yield from sorted((SCENARI / livello).glob("oggetti/*.png"))
     if livello == "comuni":
         yield from sorted((RADICE / "GRAFICA/sprite/pubblico").glob("*.png"))
         yield from sorted((RADICE / "GRAFICA/sponsor").glob("*/cartellone.png"))
-    else:
+    elif not ha_sfondo(livello):
         yield SCENARI / livello / "skyline.png"
 
 
@@ -151,12 +168,16 @@ def ricolora(png, cambi):
     return Image.frombytes("RGBA", rgba.size, bytes(dati)) if toccato else None
 
 
-def ricolora_livello(testo, cambi):
-    """Cielo, erba e cordoli di livello.json. erba_alt e' l'erba piu' scura: segue l'erba."""
+def ricolora_livello(testo, cambi, livello):
+    """Cielo, erba e cordoli di livello.json. Il cielo segue lo sfondo. erba_alt e' l'erba piu' scura: segue l'erba."""
     blocco = re.search(r'"colori"\s*:\s*\{[^}]*\}', testo)
     if not blocco:
         return testo
     colori = {k: da_esa(v) for k, v in re.findall(r'"(\w+)"\s*:\s*"#([0-9A-Fa-f]{6})"', blocco[0])}
+    if livello.endswith("/sfondo"):
+        colori = {k: c for k, c in colori.items() if k == "cielo"}
+    elif ha_sfondo(livello):
+        colori.pop("cielo", None)
     nuovi = {k: cambi.get(c, c) for k, c in colori.items()}
     erba, alt = colori.get("erba"), colori.get("erba_alt")
     if erba and alt and nuovi["erba"] != erba and nuovi["erba_alt"] == alt:
@@ -227,15 +248,15 @@ def main():
                 immagini[png] = nuova
                 toccati += 1
         print(f"  disegni da aggiornare: {toccati}")
-        dati = LIVELLI / livello / "livello.json"
+        dati = LIVELLI / livello.partition("/")[0] / "livello.json"
         if dati.exists():
-            vecchio = dati.read_text(encoding="utf-8")
-            nuovo = ricolora_livello(vecchio, mappa)
+            vecchio = testi.get(dati) or dati.read_text(encoding="utf-8")
+            nuovo = ricolora_livello(vecchio, mappa, livello)
             if nuovo != vecchio:
                 testi[dati] = nuovo
                 print("  cambiano anche cielo, erba o cordoli")
     vecchio = FINALI.read_text(encoding="utf-8")
-    nuovo = ricolora_finali(vecchio, cambi)
+    nuovo = ricolora_finali(vecchio, {n: m for n, m in cambi.items() if "/" not in n})
     if nuovo != vecchio:
         testi[FINALI] = nuovo
         print("Cambiano anche le animazioni dei finali: il gioco va ricompilato.")

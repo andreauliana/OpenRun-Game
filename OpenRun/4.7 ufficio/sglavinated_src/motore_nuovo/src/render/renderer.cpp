@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "render/renderer.h"
+#include "render/dissolvenza.h"
 #include "road/fondi_variabili.h" // V49 fondi_variabili
 #include "render/font_hud.h"
 #include "render/font_mini.h"
@@ -3194,6 +3195,13 @@ void Renderer::drawSkyline(const Sprite& s, f32 visibile) {
     // che veniva rifatto a ogni pixel di entrambi i loop (~320*h pixel/frame,
     // skyline presente in tutti e 6 i livelli). Rimosso il confronto ridondante:
     // stessi texel trascurati, stessi pixel scritti, resa e replay IDENTICI.
+    // Cambio tappa (Andrea 29/12): lo sfondo si rivela dal cielo un canale alla
+    // volta (render/dissolvenza.h). Si calcolano i colori della palette, non i
+    // pixel: costa quanto lo skyline normale.
+    u32 lutCanali[256];
+    if (!skylinePieno)
+        for (i32 idx = 0; idx < 256; ++idx)
+            lutCanali[idx] = colLut[idx] ? coloreACanali(tema_.cielo, colLut[idx], visibile) : 0u;
     for (i32 sy = 0; sy < h; ++sy) {
         const i32 ty = (i32)((f32)sy / (f32)h * (f32)s.height);
         const u8* src = s.pixels.data() + (size_t)ty * (size_t)s.width;
@@ -3216,11 +3224,8 @@ void Renderer::drawSkyline(const Sprite& s, f32 visibile) {
             }
         } else {
             for (i32 x = 0; x < Framebuffer::WIDTH; ++x) {
-                const i32 tx = skylineTx_[x];
-                const u8 idx = src[tx];
-                const u32 col = colLut[idx];
-                if (col == 0) continue; // trasparente (idx==0 o alpha nullo)
-                dst[x] = lerpColore(dst[x], col, visibile); // dissolvenza nel cielo
+                const u32 col = lutCanali[src[skylineTx_[x]]];
+                dst[x] = col ? col : dst[x];
             }
         }
     }
@@ -3266,7 +3271,7 @@ bool Renderer::aggiornaTransizioneTema(f32 dt) {
     // scelta, quindi qui non si mischiano piu' con i vecchi.
     const TemaColori cieloDa = temaDa_;
     tema_ = temaA_;
-    tema_.cielo = lerpColore(cieloDa.cielo, temaA_.cielo, transizioneT_);
+    tema_.cielo = coloreACanali(cieloDa.cielo, temaA_.cielo, transizioneT_);
     return transizioneT_ < 1.0f;
 }
 

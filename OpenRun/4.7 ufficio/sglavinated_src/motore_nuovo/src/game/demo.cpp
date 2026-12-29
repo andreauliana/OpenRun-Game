@@ -70,33 +70,12 @@ Pad Game::pilotaDemo() const {
 void Game::disegnaDemo() {
     // Sovrimpressione a parte (come il conto alla rovescia), l'HUD resta com'e'.
     if (pausa_) return;
-    // Solo un PRESS START leggero al centro (Andrea 04/12: niente scritta
-    // DEMO), che respira piano: l'opacita' sale e scende fra 35% e 90% in 2 s.
-    // Si salva il riquadro sotto la scritta (circa 50x14 px), si disegna il
-    // testo e si mescola col fondo salvato: poche centinaia di pixel a frame.
+    // Solo un PRESS START al centro (Andrea 04/12: niente scritta DEMO) che
+    // lampeggia secco da sala giochi (scelto da Andrea 29/12, al posto
+    // dell'opacita' che respirava): ogni secondo 0.6 acceso e 0.4 spento.
+    if (std::fmod(demoT_, 1.0f) >= 0.6f) return;
     const char* premi = "PRESS START";
-    const i32 w = ren_.larghezzaTesto(premi, 1);
-    const i32 x0 = std::max(0, 160 - w / 2 - 1), y0 = std::max(0, DEMO_Y - 2);
-    const i32 x1 = std::min(Framebuffer::WIDTH, x0 + w + 4), y1 = std::min(Framebuffer::HEIGHT, y0 + 14);
-    const i32 bw = x1 - x0, bh = y1 - y0;
-    if (bw <= 0 || bh <= 0 || bw * bh > 4096) return;
-    u32 fondo[4096];
-    u32* px = fb_.data();
-    for (i32 y = 0; y < bh; ++y)
-        for (i32 x = 0; x < bw; ++x) fondo[y * bw + x] = px[(y0 + y) * Framebuffer::WIDTH + x0 + x];
-    ren_.drawTesto(160 - w / 2, DEMO_Y, premi, 0xFFFFFFFFu, 1, true);
-    const f32 onda = 0.5f - 0.5f * std::cos(demoT_ * 3.14159265f); // 0..1..0 ogni 2 s
-    const u32 a = (u32)((0.35f + 0.55f * onda) * 256.0f);           // opacita' 0..256
-    for (i32 y = 0; y < bh; ++y)
-        for (i32 x = 0; x < bw; ++x) {
-            u32& d = px[(y0 + y) * Framebuffer::WIDTH + x0 + x];
-            const u32 f = fondo[y * bw + x];
-            if (d == f) continue;
-            const u32 r = (((d >> 16) & 0xFFu) * a + ((f >> 16) & 0xFFu) * (256u - a)) >> 8;
-            const u32 g = (((d >> 8) & 0xFFu) * a + ((f >> 8) & 0xFFu) * (256u - a)) >> 8;
-            const u32 bl = ((d & 0xFFu) * a + (f & 0xFFu) * (256u - a)) >> 8;
-            d = 0xFF000000u | (r << 16) | (g << 8) | bl;
-        }
+    ren_.drawTesto(160 - ren_.larghezzaTesto(premi, 1) / 2, DEMO_Y, premi, 0xFFFFFFFFu, 1, true);
 }
 
 } // namespace sgl
