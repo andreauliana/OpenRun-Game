@@ -1312,7 +1312,6 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("fondi_variabili", fondiVariabili_);
         leggiSiNo("fondi_lastricato", fondiLastricato_);
         leggiSiNo("fondi_guado", fondiGuado_);
-        leggiSiNo("schermata_caricamento", schermataCaricamento_);
         leggiSiNo("uscita_ponte", uscitaPonte_);
         leggiSiNo("ponti_cinema", pontiCinema_);
         leggiSiNo("citta_viva", cittaViva_);
@@ -3754,13 +3753,13 @@ void Game::aggiornaMenu(f32 dt) {
 void Game::render() {
     if (!scenaStrada()) {
         // Schermate di menu/risultati: niente strada, disegna la fase corrente.
-        fb_.clear(pal_[7]);
+        fb_.clear(TONO_FONDO);
         // V49 menu_decorato: splash e menu sopra lo skyline della route.
         const FaseId fase = fasi_.attuale();
         // Andrea 14/12: splash e menu sul fondo semplice di sempre; lo skyline
         // della route solo su SINGLE RACE (routeMenu_ >= 0), come anteprima.
         if (menuDecorato() && fase == FaseId::Menu && routeMenu_ >= 0) {
-            const SfondoMenu::Pannello pan = {72, 90, 247, menuRadio() ? 189 : 176};
+            const SfondoMenu::Pannello pan = {72, 92, 247, menuRadio() ? 202 : 186};
             sfondoMenu_.disegna(ren_, fb_, routeMenu_, tempoGiocoS_, pan); // niente striscia in basso (14/12)
         }
         fasi_.disegna(ren_, fb_);

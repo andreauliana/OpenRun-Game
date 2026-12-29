@@ -12,6 +12,7 @@
 // gli sprite del frame (pochi) e la scritta e' un testo: nessuna
 // allocazione per frame, stesso costo della guida normale.
 #include "game/game.h"
+#include "render/menu_decorato.h" // TONO_SCURO
 #include <algorithm>
 #include <cmath>
 
@@ -75,7 +76,7 @@ void Game::disegnaDemo() {
     // dell'opacita' che respirava): ogni secondo 0.6 acceso e 0.4 spento.
     if (std::fmod(demoT_, 1.0f) >= 0.6f) return;
     const char* premi = "PRESS START";
-    ren_.drawTesto(160 - ren_.larghezzaTesto(premi, 1) / 2, DEMO_Y, premi, 0xFFFFFFFFu, 1, true);
+    ren_.drawTestoStretto(160 - Renderer::larghezzaTestoStretto(premi) / 2, DEMO_Y, premi, 0xFFFFFFFFu, TONO_SCURO);
 }
 
 } // namespace sgl

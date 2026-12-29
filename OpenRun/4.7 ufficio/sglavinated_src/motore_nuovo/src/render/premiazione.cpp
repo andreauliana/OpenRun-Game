@@ -533,11 +533,11 @@ void scritta(Framebuffer& fb, Renderer& ren, TemaPremio tema, const ColoriPremio
     const i32 scala = 2;
     const i32 n = (i32)std::strlen(riga1);
     const i32 passo = 6 * scala;
-    const i32 x0 = 160 - n * passo / 2, y0 = 70; // sotto il riquadro dell'HUD
+    const i32 x0 = 159 - n * passo / 2, y0 = 70; // sotto il riquadro dell'HUD
     // nastro scuro dietro la scritta, si apre dal centro: si legge su ogni sfondo
     const f32 kn = std::min(1.0f, (t - da) / 0.15f);
     const i32 mezza = (i32)(kn * (f32)(n * passo / 2 + 18));
-    const i32 ySu = y0 - 6, yGiu = y0 + 20;
+    const i32 ySu = y0 - 6, yGiu = y0 + 23; // lettere da y0+2 a y0+15: 7 px d'aria sopra e sotto
     for (i32 y = ySu; y <= yGiu; ++y)
         for (i32 x = 160 - mezza; x <= 160 + mezza; ++x)
             if (y == ySu || y == yGiu) fb.put(x, y, p.c[lv == 2 ? 1 : 0]);

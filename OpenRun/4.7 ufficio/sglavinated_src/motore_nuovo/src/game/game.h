@@ -183,15 +183,6 @@ public:
     // Apre lo Splash (poi Menu): il runner lo chiama all'avvio, dopo avviaGara().
     // Senza questa chiamata init()/avviaGara() partono subito in Gara (gate, --subito).
     void mostraMenu() { fasi_.cambia(FaseId::Splash, *this); }
-    // V49 schermata_caricamento (Andrea 14/12: lo splash "dovrebbe essere dopo
-    // il 'loading time'"): al primo Splash, prima di logo e PRESS START, la
-    // schermata LOADING con la barra (game/fasi.cpp). Una volta per partita.
-    bool iniziaCaricamento() {
-        if (!schermataCaricamento_ || caricamentoMostrato_) return false;
-        caricamentoMostrato_ = inCaricamento_ = true;
-        return true;
-    }
-    void fineCaricamento() { inCaricamento_ = false; }
     // Voce ESCI del menu: il runner legge il flag e chiude la finestra.
     void richiediUscita() { uscitaRichiesta_ = true; }
     bool uscitaRichiesta() const { return uscitaRichiesta_; }
@@ -839,7 +830,6 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // V49 fondi_variabili (game/guado.cpp; fondi disegnati da render/fondi_variabili.cpp)
     bool fondiVariabili_ = false, nelGuado_ = false;
     bool fondiLastricato_ = false, fondiGuado_ = false; // sotto-chiavi di fondi_variabili (Andrea 14/12)
-    bool schermataCaricamento_ = false, caricamentoMostrato_ = false, inCaricamento_ = false; // V49 schermata_caricamento
     bool uscitaPonte_ = false; // V49 uscita_ponte (game/paesaggio.cpp disponiUscitaPonte), dal prossimo caricaLivello
     std::vector<u8> uscitaSeg_; // V49 uscita_ponte: discesa dopo il ponte per segmento (road/uscita_ponte.h)
     bool pontiCinema_ = false; // V49 ponti_cinema (render/ponti_cinema.cpp)
