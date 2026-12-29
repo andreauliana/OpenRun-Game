@@ -19,8 +19,9 @@ E' il riferimento per disegnare o ritoccare la grafica di quel livello, per Andr
 - **Pubblico:** la gente ai bordi (`sprite/pubblico/`) usa la stessa palette `comuni`: la legge `TOOLS/disegna_pubblico.py`, che ridisegna le persone (per cambiare solo un colore non serve lanciarlo).
 - **Sfondo e oggetti insieme:** le palette partono dai colori dello `skyline.png` e ci accordano quelli degli oggetti. I neri sono tinti (blu, prugna, verde), mai 0,0,0, e gli accenti non sono mai saturi puri (255,0,255 ecc.).
 - **Pochi colori, usati ovunque:** sfondo e oggetti di un livello usano solo quei 12 colori, senza due toni quasi uguali (per esempio lime e giallo). I livelli 1, 4, 5 e 6 hanno valori vicini a quelli del Mega Drive, i livelli 2 e 3 e gli sfondi di 5 e 6 quelli di prima (Andrea 29/12): lo stesso nome puo' quindi avere due valori. Una sfumatura si fa a trama con due colori della palette, non con un colore nuovo.
+- **Livello 1, un tono in piu':** `ombra_palazzi` sta solo nello `skyline.png`, sul lato in ombra dei palazzi, a meta' fra il blu del cielo e il grigio dei muri (Andrea 29/12).
 - **Livelli 5 e 6, sfondo a parte:** `skyline.png` e cielo usano `palette_sfondo.json`, nella stessa cartella; oggetti, erba e cordoli usano `palette.json`. Si cambiano allo stesso modo.
-- **Si puo' cambiare:** per aggiustare un colore si modifica il suo `rgb`, per variare si sostituisce una voce. Restano 13 voci (12 colori; `comuni` ne ha 13), nomi diversi, `trasparente` per ultima.
+- **Si puo' cambiare:** per aggiustare un colore si modifica il suo `rgb`, per variare si sostituisce una voce. Restano 13 voci (12 colori; `lv_01_neon` e `comuni` ne hanno 13), nomi diversi, `trasparente` per ultima.
 - **Il gioco non legge questo file:** i colori cambiati arrivano in gara con il comando qui sotto. Erba, cielo e cordoli stanno in `motore_nuovo/dati/livelli/<livello>/livello.json`, voce `colori`, con valori della palette (solo `erba_alt`, la striscia scura del prato, e' la stessa erba piu' scura).
 
 ### Cambiare un colore
@@ -42,7 +43,7 @@ Per vedere o variare una palette su Coolors (massimo 10 colori per pagina, quind
 
 | Palette | | |
 |---|---|---|
-| `lv_01_neon` | [colori 1-6](https://coolors.co/000034-17173f-343474-3c3c50-b3b4de-f4f1ff) | [colori 7-12](https://coolors.co/34ceff-ce34ac-ce3434-ffce57-57ffce-005734) |
+| `lv_01_neon` | [colori 1-6](https://coolors.co/000034-17173f-343474-3c3c50-b3b4de-f4f1ff) | [colori 7-13](https://coolors.co/34ceff-ce34ac-ce3434-ffce57-57ffce-005734-26264a) |
 | `lv_02_atomico` | [colori 1-6](https://coolors.co/2e1c28-5e4040-a06060-806080-a86428-24452e) | [colori 7-12](https://coolors.co/4f9468-86d6c0-d9c38a-fbe8b0-f79a52-f0647c) |
 | `lv_03_foglie` | [colori 1-6](https://coolors.co/0f0a19-2b1840-3a4358-7f8490-f4f1ff-8e5cc4) | [colori 7-12](https://coolors.co/d93cb8-b2e85c-27583a-93503a-f79a52-d6293a) |
 | `lv_04_cromo` | [colori 1-6](https://coolors.co/000034-343474-343457-340057-5734ac-7457ff) | [colori 7-12](https://coolors.co/005774-00acce-34ceff-7f8490-b3b4de-f4f1ff) |
