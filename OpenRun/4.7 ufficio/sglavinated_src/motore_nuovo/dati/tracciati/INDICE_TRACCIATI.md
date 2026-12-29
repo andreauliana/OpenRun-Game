@@ -68,7 +68,7 @@ strada atomica anni '50: razzi di latta, UFO di stagno e colori pastello. Tempo 
 
 ## lv_03_foglie
 
-Udine by Night: viale alberato di notte alla periferia di Udine, lampioni, rotatorie e palazzi dai colori neon. Tempo limite 59 s, 18 tratti, 5240 segmenti per giro della sequenza.
+Udine by Night: viale alberato di notte alla periferia di Udine, lampioni, rotatorie e palazzi dai colori neon. Tempo limite 56 s, 17 tratti, 4900 segmenti per giro della sequenza. Andrea 28/12: finale piu' corto (tolto un rettilineo_corto, bivio di 860 segmenti); fino al bivio, segmento 4040, il tracciato e' quello di prima.
 
 | # | tratto | curva | collina | segmenti |
 |---|---|---|---|---|
@@ -86,10 +86,9 @@ Udine by Night: viale alberato di notte alla periferia di Udine, lampioni, rotat
 | 12 | curva_larga_dx | 0.45 | 0.0 | 300 |
 | 13 | rettilineo_corto | 0.0 | 0.0 | 340 |
 | 14 | curva_stretta_sx | -0.85 | 0.0 | 230 |
-| 15 | rettilineo_corto | 0.0 | 0.0 | 340 |
-| 16 | curva_cieca_dx | 0.6 | ? | 220 |
-| 17 | curva_cieca_sx | -0.6 | ? | 220 |
-| 18 | saliscendi | ? | ? | 300 |
+| 15 | curva_cieca_dx | 0.6 | ? | 220 |
+| 16 | curva_cieca_sx | -0.6 | ? | 220 |
+| 17 | saliscendi | ? | ? | 300 |
 
 ## lv_04_cromo
 

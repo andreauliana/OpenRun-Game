@@ -12,7 +12,8 @@
     "durata_stimata_s": 42
   },
   "incroci": {"nota": "Andrea 11/11: incrocio a 90 gradi anche qui, nella citta' del livello (zona citta del paesaggio). Toglierlo = cancellare questo campo.", "rettilineo_corto#1": 1},
-  "tracciato": ["rettilineo_lungo", "curva_dolce_dx", "valle", "chicane_dx", "chicane_sx", "dune", "curva_dolce_sx", "rettilineo_corto", "curva_stretta_dx", "rettilineo_largo", "curva_larga_sx", "curva_larga_dx", "rettilineo_corto", "curva_stretta_sx", "rettilineo_corto", "curva_cieca_dx", "curva_cieca_sx", "saliscendi"],
+  "tracciato": ["rettilineo_lungo", "curva_dolce_dx", "valle", "chicane_dx", "chicane_sx", "dune", "curva_dolce_sx", "rettilineo_corto", "curva_stretta_dx", "rettilineo_largo", "curva_larga_sx", "curva_larga_dx", "rettilineo_corto", "curva_stretta_sx", "curva_cieca_dx", "curva_cieca_sx", "saliscendi"],
+  "bivio_segmenti": 860,
   "segmenti": [
     {"curva": 0.0, "collina": 0.0, "lunghezza": 800},
     {"curva": 0.6, "collina": 0.0, "lunghezza": 350},
@@ -32,7 +33,7 @@
     {"collina": 0.0, "dune": 0.09, "onde": 3, "lunghezza": 300, "tipo": "saliscendi"}
   ],
   "seme": 2098,
-  "tempo_limite_s": 59,
+  "tempo_limite_s": 56,
   "checkpoint_ogni_segmenti": 325,
   "difficolta": "facile",
   "note_difficolta": "curve piu' frequenti ma dolci, qualche collina, traffico moderato; show piu' frequenti (escalation rapida da testare)",
@@ -128,7 +129,7 @@
   },
   "colori": {"cielo": "#0F0A19", "erba": "#27583A", "erba_alt": "#1F472E", "rumble": "#F4F1FF"},
   "notte": {"nota": "Andrea 20/12: viale di notte come a Udine (viale Monsignor Nogara): lampioni al sodio, fari delle auto. Togliere questo blocco = il livello torna di giorno.", "lampioni_ogni": 8000, "colore_lampioni": "#FFA040", "fari": true},
-  "viale": {"nota": "Andrea 20/12 (foto di via Monsignor Nogara): doppia carreggiata, spartitraffico con alberi misti e lampioni a Y, siepi, case, rotatorie. Togliere questo blocco = paesaggio di prima.", "spartitraffico_largo": 1400, "carreggiata_opposta": 2400, "alberi_ogni": 2400, "lampioni_ogni": 8000, "rotatorie": [0.29, 0.32, 0.64]},
+  "viale": {"nota": "Andrea 20/12 (foto di via Monsignor Nogara): doppia carreggiata, spartitraffico con alberi misti e lampioni a Y, siepi, case, rotatorie. Togliere questo blocco = paesaggio di prima.", "spartitraffico_largo": 1400, "carreggiata_opposta": 2400, "alberi_ogni": 2400, "lampioni_ogni": 8000, "rotatorie": [0.3102, 0.3422, 0.6845]},
   "tema_grafico": {
     "skyline": "scenario.lv_03_foglie.skyline",
     "oggetti_bordo_strada": [

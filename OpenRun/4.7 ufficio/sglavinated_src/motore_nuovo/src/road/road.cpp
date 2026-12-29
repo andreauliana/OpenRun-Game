@@ -122,7 +122,7 @@ void Road::build(const std::vector<SegmentDesc>& descs, u32 seed) {
     // sono larghi 1 e i LARGHEZZA_RACCORDO prima tornano a 1 con dolcezza.
     {
         const i32 n = (i32)segs_.size();
-        const i32 fine = std::max(0, n - BIVIO_SEG);
+        const i32 fine = std::max(0, n - bivioSeg_);
         const i32 inizio = std::max(0, fine - LARGHEZZA_RACCORDO);
         const f32 da = inizio < n ? segs_[inizio].larghezza : 1.0f;
         for (i32 i = inizio; i < n; ++i) {
@@ -162,8 +162,8 @@ void Road::build(const std::vector<SegmentDesc>& descs, u32 seed) {
     // (curve, colline e dune spente con un raccordo). Il resto della tappa e
     // la fine (cambio tappa, giro in tondo) restano come da livello.json.
     const i32 nSeg = (i32)segs_.size();
-    const i32 aDritto = nSeg - BIVIO_SEG - BIVIO_RETTILINEO_PRIMA;
-    const i32 bDritto = nSeg - BIVIO_SEG + (i32)(0.6f * (f32)BIVIO_SEG) + BIVIO_RETTILINEO_DOPO;
+    const i32 aDritto = nSeg - bivioSeg_ - BIVIO_RETTILINEO_PRIMA;
+    const i32 bDritto = nSeg - bivioSeg_ + (i32)(0.6f * (f32)bivioSeg_) + BIVIO_RETTILINEO_DOPO;
     const bool conRettilineo = aDritto - BIVIO_RACCORDO > 0 && bDritto + BIVIO_RACCORDO < nSeg;
     auto pesoDritto = [&](i32 i) -> f32 {
         if (!conRettilineo || i < aDritto - BIVIO_RACCORDO || i > bDritto + BIVIO_RACCORDO) return 0.0f;
@@ -235,7 +235,7 @@ void Road::build(const std::vector<SegmentDesc>& descs, u32 seed) {
     }
     // Incroci: niente vicino al bivio e al cambio tappa (strada che si apre).
     {
-        const f32 limite = (f32)(nSeg - BIVIO_SEG - BIVIO_RETTILINEO_PRIMA) * (f32)SEG_LEN;
+        const f32 limite = (f32)(nSeg - bivioSeg_ - BIVIO_RETTILINEO_PRIMA) * (f32)SEG_LEN;
         std::vector<f32> tenuti;
         for (f32 z : incrociZ_) if (z + INCROCIO_ZONA < limite && z > INCROCIO_ZONA) tenuti.push_back(z);
         incrociZ_.swap(tenuti);
@@ -350,7 +350,7 @@ void Road::calcolaDintorni() {
         else if (!qui && at(i - 1).galleria) segs_[(size_t)i].portale = 4;
     }
     // Prima del bivio (solo in gara): le luci annunciano la scelta.
-    if (bivio_) {        const i32 inizio = n - BIVIO_SEG;
+    if (bivio_) {        const i32 inizio = n - bivioSeg_;
         for (i32 d = 1; d <= LUCI_BIVIO_SEG && inizio - d >= 0; ++d) {
             RoadSegment& s = segs_[(size_t)(inizio - d)];
             if (s.sospeso) break;

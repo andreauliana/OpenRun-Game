@@ -731,8 +731,12 @@ void Game::caricaLivello(const std::string& livelloId) {
     std::vector<Road::SegmentDesc> descs;
     std::vector<std::string> nomiTratti; // per il paesaggio a zone
     bool daFile = false;
+    road_.impostaBivioSeg(Road::BIVIO_SEG);
     if (radiceLivello && jsonIsObject(*radiceLivello)) {
         const JsonObject& rootLivello = jsonAsObject(*radiceLivello);
+        JsonValue campoBivio;
+        if (jsonGet(rootLivello, "bivio_segmenti", campoBivio) && jsonIsNumber(campoBivio))
+            road_.impostaBivioSeg((i32)jsonAsNumber(campoBivio));
         JsonValue campoTracciato;
         if (jsonGet(rootLivello, "tracciato", campoTracciato) && jsonIsArray(campoTracciato)) {
             daFile = leggiTracciato(campoTracciato, descs, &nomiTratti) && !descs.empty();
@@ -807,7 +811,7 @@ void Game::caricaLivello(const std::string& livelloId) {
         // dall'autostrada, arco di luci entrando e uscendo dalla citta'.
         // Mai nella zona del bivio (due carreggiate) ne' sul ponte.
         const i32 nZ = (i32)zonaSeg_.size();
-        const i32 limite = nZ - Road::BIVIO_SEG - Road::BIVIO_RETTILINEO_PRIMA;
+        const i32 limite = nZ - road_.bivioSeg() - Road::BIVIO_RETTILINEO_PRIMA;
         for (i32 i = 1; i < nZ && i < limite; ++i) {
             const Zona prima = (Zona)zonaSeg_[(size_t)(i - 1)], ora = (Zona)zonaSeg_[(size_t)i];
             if (prima == ora || road_.segments()[(size_t)i].sospeso) continue;
@@ -1829,6 +1833,7 @@ void Game::preparaBivio() {
         tenuti.push_back(b);
     }
     cartelloni_ = std::move(tenuti);
+    if (viale_.attivo) preparaVerdeBivio(); // Andrea 28/12: finale del viale (game/viale.cpp)
     ordinaSpriteFissi();
 }
 
@@ -3744,6 +3749,7 @@ void Game::render() {
     aggiungiVisibili(cartelloni_);
     aggiungiVisibili(oggettiStrada_);
     if (!lampioni_.empty()) aggiungiVisibili(lampioni_); // Andrea 20/12: notte
+    aggiungiVerdeBivio(); // Andrea 28/12: finale del viale (game/viale.cpp)
     aggiungiSpriteIncroci();
     // Pubblico all'arrivo: compare quando il traguardo entra nella vista.
     // Ognuno esulta col suo ritmo, piu' forte dopo che il giocatore e' arrivato.
@@ -4876,7 +4882,7 @@ void Game::ordinaSpriteFissi() {
     preparaPubblicoIncroci(); // V49 pubblico_incroci (game/pubblico_incroci.cpp); chiave spenta = vuoto
     preparaCittaViva();       // V49 citta_viva (game/citta_viva.cpp); chiave spenta = vuoto
     scenaSprites_.reserve(RIVALI + TRAFFICO + AUTO_INCROCIO + 8 + cartelloni_.size() + oggettiStrada_.size()
-                          + pubblicoIncrocio_.size() + (effettiRivali_ ? RIVALI * 12 : 0)); // zero alloc per frame
+                          + pubblicoIncrocio_.size() + lampioni_.size() + verdeBivio_.size() + (effettiRivali_ ? RIVALI * 12 : 0)); // zero alloc per frame
 }
 
 void Game::aggiungiVisibili(const std::vector<SpriteInstance>& fissi) {

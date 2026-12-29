@@ -7,6 +7,7 @@
 #include "render/cielo_musica.h" // V49 V6 cielo_musica (fascia e finestre sulla musica)
 #include "road/road.h"
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include <utility>
 #include <vector>
@@ -495,17 +496,32 @@ public:
         // Strada di traverso che entra da destra ed esce a sinistra della
         // rotonda (Andrea 20/12 sera): mezza larghezza in unita' mondo.
         static constexpr f32 TRAVERSA_META = 950.0f;
-        // Andrea 20/12 sera ("intro and outro gradually as the other levels,
-        // the road simple at the end with no extra splits"): il viale c'e'
-        // pieno solo fra pienoDa e pienoFino; prima e dopo una rampa RAMPA in
-        // cui spartitraffico e carreggiata opposta si aprono/chiudono; fuori,
-        // strada singola come negli altri livelli.
+        // Il viale c'e' pieno solo fra pienoDa e pienoFino; fuori, strada
+        // singola come negli altri livelli (Andrea 20/12). Andrea 28/12 ("come
+        // si apre la doppia corsia mi sembra un po' strano"): la carreggiata
+        // opposta non si allarga piu' da zero contro il nostro bordo. E' una
+        // strada larga sempre uguale che arriva da sinistra in curva, si mette
+        // parallela alla nostra in RAMPA unita' e in fondo se ne va allo stesso modo.
         f32 pienoDa = 0.0f, pienoFino = 1e9f;
-        static constexpr f32 RAMPA = 20000.0f; // Andrea 21/12: apertura graduale (~0,7 s alla punta)
-        f32 presenza(f32 z) const {
-            f32 t = std::min((z - (pienoDa - RAMPA)) / RAMPA, ((pienoFino + RAMPA) - z) / RAMPA);
-            t = std::clamp(t, 0.0f, 1.0f);
-            return t * t * (3.0f - 2.0f * t);
+        static constexpr f32 RAMPA = 20000.0f;  // lunghezza della curva (~0,7 s alla punta)
+        static constexpr f32 SVASO = 14000.0f;  // quanto si allontana di lato
+        static constexpr f32 LONTANO = 1.0e6f;  // bordo esterno dove la strada corre di traverso
+        // Distanza dal tratto pieno: 0 dentro, > RAMPA dove il viale non c'e'.
+        f32 fuoriPieno(f32 z) const { return std::max(0.0f, std::max(pienoDa - z, z - pienoFino)); }
+        // Quarto di ellisse: 0 (parallela) .. a (di traverso) per d in 0..r.
+        static f32 curvaVia(f32 d, f32 r, f32 a) {
+            const f32 u = std::min(1.0f, d / r);
+            return a * (1.0f - std::sqrt(1.0f - u * u));
+        }
+        // Bordi della carreggiata opposta a z, come distanza a sinistra del
+        // nostro bordo sinistro; false dove non c'e'.
+        bool bordiOpposta(f32 z, f32& vicino, f32& lontano) const {
+            const f32 d = fuoriPieno(z);
+            if (opposta <= 0.0f || d >= RAMPA) return false;
+            const f32 r = RAMPA - opposta;
+            vicino = spartitraffico + curvaVia(d, RAMPA, SVASO);
+            lontano = d < r ? spartitraffico + opposta + curvaVia(d, r, SVASO - opposta) : LONTANO;
+            return true;
         }
     };
     void disegnaFondoViale(const VialeFrame& v);

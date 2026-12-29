@@ -2263,7 +2263,7 @@ static bool verificaCorsie() {
         for (i32 i = 0; i < n; ++i) {
             massima = std::max(massima, segs[i].larghezza);
             if (i > 0) saltoMax = std::max(saltoMax, std::abs(segs[i].larghezza - segs[i - 1].larghezza));
-            if (i >= n - Road::BIVIO_SEG) bivioMax = std::max(bivioMax, segs[i].larghezza);
+            if (i >= n - game.road().bivioSeg()) bivioMax = std::max(bivioMax, segs[i].larghezza);
         }
         const bool esito = n > 0 && massima >= 1.99f && saltoMax <= 0.02f && bivioMax <= 1.0f &&
                            segs.front().larghezza <= 1.0f;
