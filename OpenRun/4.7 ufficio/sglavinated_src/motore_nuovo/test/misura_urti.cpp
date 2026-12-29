@@ -28,7 +28,7 @@
 //                contatti di fianco       coppie che si affiancano (|dz| < 750, |dx| < 250)
 //                salti indietro           frame in cui un rivale arretra sulla strada
 //              "in vista" = tutti e due fra 300 e 20000 unita' davanti al giocatore
-//   urti_tra_rivali  sesto argomento, 1 = chiave V52 S1 accesa (default 0)
+//   urti_tra_rivali  sesto argomento, 1 = chiave V52 S1 accesa (default 0; nel gioco e' accesa)
 // Exit code: 0 misura fatta | 1 gara non avviata (cwd errata o dati mancanti).
 #include <algorithm>
 #include <array>
@@ -216,6 +216,7 @@ struct ContoRivali {
     f32 saltoMax = 0.0f;
     i32 incidenti = 0, incidentiVista = 0;
     i32 dentroDopoVia = 0, saltiDopoVia = 0;             // come sopra, dopo i primi 10 s
+    i32 botte = 0, botteVista = 0;                       // auto coinvolte in una botta (urti_tra_rivali)
 };
 
 bool correRivali(u32 seme, const char* scelte, bool dettaglio, bool urtiTraRivali, ContoRivali& c) {
@@ -225,6 +226,7 @@ bool correRivali(u32 seme, const char* scelte, bool dettaglio, bool urtiTraRival
     g.impostaUrtiTraRivali(urtiTraRivali); // V52 S1: dopo avviaGara(), come le altre chiavi
     constexpr i32 N = Game::RIVALI;
     bool dentro[N][N] = {}, affianca[N][N] = {}, incidente[N] = {};
+    f32 botta[N] = {};
     i32 nScelta = 0, tappa = 1;
     for (i32 f = 0; f < 60 * 400 && !g.state().arrivo && !g.state().tempoScaduto; ++f) {
         if (g.state().tappa != tappa) { tappa = g.state().tappa; ++nScelta; }
@@ -250,6 +252,8 @@ bool correRivali(u32 seme, const char* scelte, bool dettaglio, bool urtiTraRival
             const bool inc = r.incidenteS > 0.0f;
             if (inc && !incidente[i]) { ++c.incidenti; if (inTappa(i) && inVista(i)) ++c.incidentiVista; }
             incidente[i] = inc;
+            if (r.bottaS > botta[i]) { ++c.botte; if (inTappa(i) && inVista(i)) ++c.botteVista; }
+            botta[i] = r.bottaS;
             const f32 indietro = zPrima[i] - r.progressoTappa;
             if (inTappa(i) && passoPrima[i] == r.passoPercorso && indietro > 1.0f) {
                 ++c.salti;
@@ -260,7 +264,7 @@ bool correRivali(u32 seme, const char* scelte, bool dettaglio, bool urtiTraRival
             }
             for (i32 j = 0; j < i; ++j) {
                 const Game::Rivale& q = g.rivali_[j];
-                const f32 dz = std::abs(r.progressoTappa - q.progressoTappa), dx = std::abs(r.x - q.x);
+                const f32 dz = std::abs(r.progressoTappa - q.progressoTappa), dx = std::abs(g.scartoX(r, q)); // come si disegnano, rami del bivio compresi
                 const bool insieme = inTappa(i) && inTappa(j), vista = insieme && inVista(i) && inVista(j);
                 const bool d = insieme && dz < 400.0f && dx < 200.0f, a = insieme && dz < 750.0f && dx < 250.0f;
                 c.frameDentro += d;
@@ -304,6 +308,7 @@ int main(int argc, char** argv) {
         std::printf("\nmisura_urti rivali: %d gare (urti_tra_rivali=%s)\n", semi * 4, urtiTraRivali ? "ON" : "OFF");
         std::printf("auto una dentro l'altra  %d episodi (%d in vista, %d dopo i primi 10 s), %d frame\n", c.dentro, c.dentroVista, c.dentroDopoVia, c.frameDentro);
         std::printf("contatti di fianco       %d (%d in vista)\n", c.affianca, c.affiancaVista);
+        std::printf("auto prese a botte       %d (%d in vista)\n", c.botte, c.botteVista);
         std::printf("salti indietro           %d frame (%d in vista, %d dopo i primi 10 s), il piu' lungo %.0f unita'\n", c.salti, c.saltiVista, c.saltiDopoVia, c.saltoMax);
         std::printf("incidenti dei rivali     %d (%d in vista)\n", c.incidenti, c.incidentiVista);
         return 0;

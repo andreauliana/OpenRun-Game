@@ -736,6 +736,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
         // urti_rivali (Andrea 28/12, game/urti_rivali.cpp)
         f32 spintaX = 0.0f;       // spinta laterale ancora da scaricare
         bool incidenteDaBotta = false; // l'incidente in corso l'ha causato il giocatore
+        f32 bottaS = 0.0f;        // urti_tra_rivali: secondi rimasti dopo una botta con un altro rivale
     };
     static constexpr i32 RIVALI = 7;
     // V49 effetti_rivali (game/effetti_rivali.cpp): scintille dell'ultima
@@ -786,7 +787,17 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // centrifuga e testacoda non suonano come urto con un'auto e non scuotono.
     bool urtiLeggibili_ = false;
     bool urtiASchermo_ = false;
-    bool urtiTraRivali_ = false; // V52 S1: chiave pronta, il comportamento lo scrive S1
+    // urti_tra_rivali (Andrea 29/12, game/urti_tra_rivali.cpp): rivali solidi fra loro.
+    bool urtiTraRivali_ = false;
+    f32 scartoX(const Rivale& r, const Rivale& q) const;
+    bool stessaStrada(const Rivale& r, const Rivale& q) const;
+    void tieniFila(i32 i);
+    f32 davantiDi(i32 i, i32 j, bool mosso) const;
+    void spostaRivale(i32 i, f32 xNuovo, f32 dt, bool mosso);
+    void cercaContatto(i32 i);
+    void bottaTraRivali(i32 chi, i32 altro, bool dietro);
+    bool vuoleToccare(const Rivale& r, const Rivale& q) const;
+    static bool fumaPerBotta(const Rivale& r) { return r.bottaS > 5.0f; } // 3 s di fumo su 8
     bool silenziaRibalta_ = false;
     // V49 V6 cielo_musica (chiave config, spenta di serie): finestre e fascia
     // di cielo che seguono la musica. Solo disegno: la guida non cambia.

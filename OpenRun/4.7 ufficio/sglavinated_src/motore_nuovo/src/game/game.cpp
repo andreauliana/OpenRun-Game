@@ -1906,6 +1906,7 @@ void Game::inizializzaRivali() {
         // finito).
         r.urti = 0;
         r.spintaX = 0.0f;
+        r.bottaS = 0.0f;
         r.koS = 0.0f;
         r.sbandataS = 0.0f;
         r.carattere = caratteri[i];
@@ -2312,7 +2313,8 @@ void Game::aggiornaRivali() {
             tappaDopo = indiceTappa(latoBivio_ < 0 ? t->sinistra : t->destra);
     for (i32 i = 0; i < RIVALI; ++i) {
         Rivale& r = rivali_[i];
-        if (urtiRivali_) aggiornaBottaRivale(r, dt);
+        if (urtiTraRivali_ && r.bottaS > 0.0f) r.bottaS = std::max(0.0f, r.bottaS - dt);
+        if (urtiRivali_ || urtiTraRivali_) aggiornaBottaRivale(r, dt);
         if (r.tempoArrivoS >= 0.0f) {
             // Gia' al traguardo: fuori dalla corsa. Finche' il giocatore non
             // arriva, chi ha appena passato la linea davanti a lui prosegue al
@@ -2359,6 +2361,11 @@ void Game::aggiornaRivali() {
             const f32 ritmo = 1.0f + RIVALE_RITMO * std::sin(r.ritmoFase);
             if (lancioRivale) r.passo = std::min(r.passoMax * ritmo, passoLancio);
             else r.passo += (r.passoMax * ritmo - r.passo) * avvicina;
+            if (urtiTraRivali_) { // oltre la check line, finche' si vedono, restano in fila
+                bool ramoMio = false;
+                i32 ramoVisto = 0;
+                if (zOltreCheckLine(r, tappaGiocatore, tappaDopo, ramoMio, ramoVisto) >= 0.0f) tieniFila(i);
+            }
             if (fermi) r.passo = 0.0f;
             const f32 distanza = r.passo * dt;
             r.progresso += distanza;
@@ -2457,7 +2464,8 @@ void Game::aggiornaRivali() {
             if (q.tempoArrivoS >= 0.0f || q.passoPercorso >= q.nPercorso ||
                 q.percorso[q.passoPercorso] != tappaGiocatore) continue;
             const f32 dz = q.progressoTappa - r.progressoTappa;
-            if (dz > 0.0f && dz < RIVALE_DISTANZA_MIN && std::abs(r.x - q.x) < RIVALE_LATERALE_MIN) {
+            if (dz > 0.0f && dz < RIVALE_DISTANZA_MIN && std::abs(r.x - q.x) < RIVALE_LATERALE_MIN &&
+                (!urtiTraRivali_ || (std::abs(scartoX(r, q)) < RIVALE_LATERALE_MIN && !vuoleToccare(r, q)))) {
                 // Andrea 19/12 ("all'incrocio, se mi blocco per un incidente,
                 // TUTTI si fermano misteriosamente e mi aspettano"): davanti
                 // c'e' un rivale fermo per un incidente o un KO. Prima chi
@@ -2486,7 +2494,9 @@ void Game::aggiornaRivali() {
         // tappe gia' percorse, che per due rivali possono valere lunghezze
         // diverse e quindi nascondere una coppia affiancata. Chi sta dietro
         // resta almeno a meta' distanza minima.
-        for (i32 j = 0; j < RIVALI; ++j) {
+        // V52 S2: con urti_tra_rivali alza il piede, senza tornare indietro.
+        if (urtiTraRivali_) tieniFila(i);
+        for (i32 j = 0; j < RIVALI && !urtiTraRivali_; ++j) {
             if (j == i) continue;
             const Rivale& q = rivali_[j];
             // Chi ha gia' tagliato il traguardo non fa da muro sulla linea
@@ -2566,6 +2576,7 @@ void Game::aggiornaRivali() {
                 r.passo *= 0.97f;
             }
         }
+        if (urtiTraRivali_ && !schiva && !fuoriGioco) cercaContatto(i);
         // Errori in curva (Andrea 18/11), deterministici: dado dal seme, dal
         // rivale e da dove comincia la curva.
         {
@@ -2623,8 +2634,9 @@ void Game::aggiornaRivali() {
         // 10% di velocita' e partiva da sola prima dello START.
         if (fermi) r.xObiettivo = r.x;
         const f32 laterale = (schiva ? RIVALE_SCHIVA_PER_S : RIVALE_LATERALE_PER_S) * dt;
-        if (r.x < r.xObiettivo) r.x = std::min(r.xObiettivo, r.x + laterale);
-        if (r.x > r.xObiettivo) r.x = std::max(r.xObiettivo, r.x - laterale);
+        if (urtiTraRivali_ && !fermi) spostaRivale(i, r.x + std::clamp(r.xObiettivo - r.x, -laterale, laterale), dt, true); // V52 S1
+        else if (r.x < r.xObiettivo) r.x = std::min(r.xObiettivo, r.x + laterale);
+        else if (r.x > r.xObiettivo) r.x = std::max(r.xObiettivo, r.x - laterale);
 
         const f32 zRel = zLocale - road_.playerZ;
         // Triangolo: si accende quando il rivale entra nella fascia vicina.

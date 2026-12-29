@@ -65,7 +65,7 @@ void Game::urtoRivale(i32 fonte, f32 lato, bool tamponamento, f32 scala) {
     if (tamponamento) {
         const f32 mio = player_.speed * scala;
         const f32 differenza = std::max(0.0f, mio - r.passo);
-        vola = differenza >= TAMPONA_VOLA * punta * scala;
+        vola = rivaleFuori_ && differenza >= TAMPONA_VOLA * punta * scala;
         if (!giaFuori) r.passo = std::max(r.passo, std::min(r.passoMax, r.passo + TAMPONA_PASSA * differenza));
         player_.speed = std::min(player_.speed, r.passo / scala * TAMPONA_DOPO);
     } else {
@@ -106,7 +106,8 @@ void Game::aggiornaBottaRivale(Rivale& r, f32 dt) {
     // Una volta per frame, prima del passo del rivale.
     if (r.spintaX != 0.0f) {
         const f32 passo = r.spintaX * std::min(1.0f, SCIVOLA_PER_S * dt);
-        r.x = std::clamp(r.x + passo, -BORDO_X, BORDO_X);
+        if (urtiTraRivali_) spostaRivale((i32)(&r - &rivali_[0]), r.x + passo, dt, false); // non dentro un altro rivale
+        else r.x = std::clamp(r.x + passo, -BORDO_X, BORDO_X);
         r.spintaX = std::abs(r.spintaX) < 2.0f ? 0.0f : r.spintaX - passo;
     }
 }
