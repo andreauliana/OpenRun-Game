@@ -19,16 +19,16 @@ constexpr f32 PI = 3.14159265f;
 // 27/12: niente valori nuovi). 0 principale, 1 secondo, 2 accento, 3 luce, 4 scuro.
 struct ColoriPremio { u32 c[5]; };
 constexpr ColoriPremio COLORI[6] = {
-    {{0xFFD93CB8u, 0xFF2FDCF5u, 0xFFFFCF4Au, 0xFFF4F1FFu, 0xFF0B0D21u}}, // neon: magenta, ciano, giallo, bianco, notte
+    {{0xFFCE34ACu, 0xFF34CEFFu, 0xFFFFCE57u, 0xFFF4F1FFu, 0xFF000034u}}, // neon: magenta, ciano, giallo, bianco, notte
     {{0xFF86D6C0u, 0xFFF0647Cu, 0xFFF79A52u, 0xFFFBE8B0u, 0xFF2E1C28u}}, // atomico: menta, corallo, arancio, crema, prugna
     {{0xFFB2E85Cu, 0xFFF79A52u, 0xFF8E5CC4u, 0xFFF4F1FFu, 0xFF0F0A19u}}, // foglie: lime, arancio, viola, bianco, fondo
-    {{0xFFB3B4DEu, 0xFF2FDCF5u, 0xFF8462E6u, 0xFFF4F1FFu, 0xFF0B0D21u}}, // cromo: lavanda, ciano, viola luce, bianco, notte
-    {{0xFF2F7FC6u, 0xFFFFCF4Au, 0xFFD6293Au, 0xFFF4F1FFu, 0xFF2B2B33u}}, // spray: blu, giallo, rosso, bianco, antracite
-    {{0xFFEA3E94u, 0xFF94EA3Eu, 0xFF3F95EAu, 0xFFF4F1FFu, 0xFF122B30u}}, // desktop: rosa, lime, azzurro, bianco, inchiostro
+    {{0xFFB3B4DEu, 0xFF34CEFFu, 0xFF7457FFu, 0xFFF4F1FFu, 0xFF000034u}}, // cromo: lavanda, ciano, viola luce, bianco, notte
+    {{0xFF3474CEu, 0xFFFFCE57u, 0xFFCE3434u, 0xFFF4F1FFu, 0xFF2B2B33u}}, // spray: blu, giallo, rosso, bianco, antracite
+    {{0xFFFF3490u, 0xFF90FF57u, 0xFF3490FFu, 0xFFF4F1FFu, 0xFF003434u}}, // desktop: rosa, lime, azzurro, bianco, inchiostro
 };
 // Trofeo, medaglie, bandiera, finestra: palette comune (arancio da lv_02/lv_03).
-constexpr u32 ORO = 0xFFFFCF4Au, ORO_LUCE = 0xFFFBE8B0u, BRONZO = 0xFFF79A52u, MATTONE = 0xFF93503Au;
-constexpr u32 GRIGIO = 0xFFBDC1CAu, GRIGIO_OMBRA = 0xFF7F8490u, BLU_CIELO = 0xFF156ABEu, BIANCO = 0xFFF4F1FFu, NOTTE = 0xFF0B0D21u;
+constexpr u32 ORO = 0xFFFFCE57u, ORO_LUCE = 0xFFFBE8B0u, BRONZO = 0xFFF79A52u, MATTONE = 0xFF93503Au;
+constexpr u32 GRIGIO = 0xFFBDC1CAu, GRIGIO_OMBRA = 0xFF7F8490u, BLU_CIELO = 0xFF0074CEu, BIANCO = 0xFFF4F1FFu, NOTTE = 0xFF000034u;
 
 // Ritmo dei tre finali del percorso (Andrea 29/12: gli effetti sembravano messi
 // a caso). Un'idea sola per tema, tutto simmetrico rispetto all'auto e a

@@ -122,7 +122,7 @@
     ],
     "note_per_scenografo": "DA FARE: scenario non ancora disegnato; max 16 colori per sprite; nessun elemento Sega"
   },
-  "colori": {"cielo": "#0B0D21", "erba": "#3A4358", "erba_alt": "#303849", "rumble": "#2FDCF5"},
+  "colori": {"cielo": "#000034", "erba": "#343457", "erba_alt": "#2B2B48", "rumble": "#34CEFF"},
   "tema_grafico": {
     "skyline": "skyline.futurista",
     "oggetti_bordo_strada": [

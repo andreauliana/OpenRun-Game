@@ -15,10 +15,11 @@ Gli agenti non sovrascrivono mai un tuo PNG.
 Ogni livello ha la sua palette in `scenari/<livello>/palette.json`: 12 colori con un nome e il valore `rgb`, piu' `trasparente`.
 E' il riferimento per disegnare o ritoccare la grafica di quel livello, per Andrea e per gli agenti: si parte da questi colori e per le sfumature si usa il dithering.
 
-- **Oggetti comuni:** gli oggetti di `scenari/comuni/oggetti/` (faro, barche, boa, scoglio, ombrellone, frecce di curva, guardrail, galleria) compaiono in tutti i livelli e hanno la loro `scenari/comuni/palette.json`. Quella palette non ha colori propri: ogni voce ha lo stesso nome e lo stesso `rgb` di una voce delle palette dei livelli. Se si cambia un colore in un livello, il comando qui sotto lo cambia anche li'.
+- **Oggetti comuni:** gli oggetti di `scenari/comuni/oggetti/` (faro, barche, boa, scoglio, ombrellone, frecce di curva, guardrail, galleria) compaiono in tutti i livelli e hanno la loro `scenari/comuni/palette.json`. Quella palette non ha colori propri: ogni voce ha lo stesso nome e lo stesso `rgb` di una voce delle palette dei livelli o dei loro sfondi. Se si cambia un colore in un livello, il comando qui sotto lo cambia anche li'.
 - **Pubblico:** la gente ai bordi (`sprite/pubblico/`) usa la stessa palette `comuni`: la legge `TOOLS/disegna_pubblico.py`, che ridisegna le persone (per cambiare solo un colore non serve lanciarlo).
 - **Sfondo e oggetti insieme:** le palette partono dai colori dello `skyline.png` e ci accordano quelli degli oggetti. I neri sono tinti (blu, prugna, verde), mai 0,0,0, e gli accenti non sono mai saturi puri (255,0,255 ecc.).
-- **Pochi colori, usati ovunque:** sfondo e oggetti di un livello usano solo quei 12 colori, senza due toni quasi uguali (per esempio lime e giallo). Lo stesso nome ha lo stesso valore in tutti i livelli. Una sfumatura si fa a trama con due colori della palette, non con un colore nuovo.
+- **Pochi colori, usati ovunque:** sfondo e oggetti di un livello usano solo quei 12 colori, senza due toni quasi uguali (per esempio lime e giallo). I livelli 1, 4, 5 e 6 hanno valori vicini a quelli del Mega Drive, i livelli 2 e 3 e gli sfondi di 5 e 6 quelli di prima (Andrea 29/12): lo stesso nome puo' quindi avere due valori. Una sfumatura si fa a trama con due colori della palette, non con un colore nuovo.
+- **Livelli 5 e 6, sfondo a parte:** `skyline.png` e cielo usano `palette_sfondo.json`, nella stessa cartella; oggetti, erba e cordoli usano `palette.json`. Si cambiano allo stesso modo.
 - **Si puo' cambiare:** per aggiustare un colore si modifica il suo `rgb`, per variare si sostituisce una voce. Restano 13 voci (12 colori; `comuni` ne ha 13), nomi diversi, `trasparente` per ultima.
 - **Il gioco non legge questo file:** i colori cambiati arrivano in gara con il comando qui sotto. Erba, cielo e cordoli stanno in `motore_nuovo/dati/livelli/<livello>/livello.json`, voce `colori`, con valori della palette (solo `erba_alt`, la striscia scura del prato, e' la stessa erba piu' scura).
 
@@ -32,7 +33,7 @@ E' il riferimento per disegnare o ritoccare la grafica di quel livello, per Andr
 3. Ricompila e avvia il gioco.
 
 Il comando sostituisce il colore vecchio con quello nuovo in oggetti, sfondo, erba, cielo e cordoli, e nei colori dei finali. Non ridisegna niente: i ritocchi fatti a mano restano.
-Un colore con lo stesso nome cambia in tutti i livelli che lo usano, negli oggetti comuni, nel pubblico e negli sponsor. Per cambiarlo solo in quel livello aggiungi `--solo-qui`.
+Un colore con lo stesso nome e lo stesso valore cambia in tutti i livelli che lo usano, negli oggetti comuni, nel pubblico e negli sponsor. Per cambiarlo solo in quel livello aggiungi `--solo-qui`.
 Con `--prova` dice cosa cambierebbe, senza scrivere niente. Per tornare indietro rimetti il valore di prima e rilancia.
 `GRAFICA/scenari/palette_nei_disegni.json` lo aggiorna il comando: non va modificato a mano.
 Restano fuori auto, traffico, rivali, HUD e luci di notte, che non usano queste palette.
@@ -41,13 +42,15 @@ Per vedere o variare una palette su Coolors (massimo 10 colori per pagina, quind
 
 | Palette | | |
 |---|---|---|
-| `lv_01_neon` | [colori 1-6](https://coolors.co/0b0d21-17173f-2d2a6e-3c3c50-b3b4de-f4f1ff) | [colori 7-12](https://coolors.co/2fdcf5-d93cb8-d6293a-ffcf4a-6df2a0-0e5c4a) |
+| `lv_01_neon` | [colori 1-6](https://coolors.co/000034-17173f-343474-3c3c50-b3b4de-f4f1ff) | [colori 7-12](https://coolors.co/34ceff-ce34ac-ce3434-ffce57-57ffce-005734) |
 | `lv_02_atomico` | [colori 1-6](https://coolors.co/2e1c28-5e4040-a06060-806080-a86428-24452e) | [colori 7-12](https://coolors.co/4f9468-86d6c0-d9c38a-fbe8b0-f79a52-f0647c) |
 | `lv_03_foglie` | [colori 1-6](https://coolors.co/0f0a19-2b1840-3a4358-7f8490-f4f1ff-8e5cc4) | [colori 7-12](https://coolors.co/d93cb8-b2e85c-27583a-93503a-f79a52-d6293a) |
-| `lv_04_cromo` | [colori 1-6](https://coolors.co/0b0d21-2d2a6e-3a4358-402040-6040a0-8462e6) | [colori 7-12](https://coolors.co/1f5a70-1aa6c9-2fdcf5-7f8490-b3b4de-f4f1ff) |
-| `lv_05_spray` | [colori 1-6](https://coolors.co/2b2b33-5a5a66-7f8490-bdc1ca-f4f1ff-7a6a55) | [colori 7-12](https://coolors.co/a89d86-2fae4e-ffcf4a-d6293a-2f7fc6-d93cb8) |
-| `lv_06_desktop` | [colori 1-6](https://coolors.co/122b30-406080-156abe-3f95ea-7f8490-bdc1ca) | [colori 7-12](https://coolors.co/f4f1ff-13754f-2fae4e-94ea3e-ea3e94-ffa0d3) |
-| `comuni` | [colori 1-7](https://coolors.co/0b0d21-3a4358-7f8490-bdc1ca-f4f1ff-fbe8b0-a89d86) | [colori 8-13](https://coolors.co/93503a-d6293a-ffcf4a-2f7fc6-2fdcf5-2fae4e) |
+| `lv_04_cromo` | [colori 1-6](https://coolors.co/000034-343474-343457-340057-5734ac-7457ff) | [colori 7-12](https://coolors.co/005774-00acce-34ceff-7f8490-b3b4de-f4f1ff) |
+| `lv_05_spray` | [colori 1-6](https://coolors.co/2b2b33-575774-7f8490-bdc1ca-f4f1ff-907457) | [colori 7-12](https://coolors.co/ac9074-34ac57-ffce57-ce3434-3474ce-ce34ac) |
+| `lv_05_spray/sfondo` | [colori 1-6](https://coolors.co/2b2b33-5a5a66-7f8490-bdc1ca-f4f1ff-7a6a55) | [colori 7-12](https://coolors.co/a89d86-2fae4e-ffcf4a-d6293a-2f7fc6-d93cb8) |
+| `lv_06_desktop` | [colori 1-6](https://coolors.co/003434-345790-0074ce-3490ff-7f8490-bdc1ca) | [colori 7-12](https://coolors.co/f4f1ff-007457-34ac57-90ff57-ff3490-ffacce) |
+| `lv_06_desktop/sfondo` | [colori 1-6](https://coolors.co/122b30-406080-156abe-3f95ea-7f8490-bdc1ca) | [colori 7-12](https://coolors.co/f4f1ff-13754f-2fae4e-94ea3e-ea3e94-ffa0d3) |
+| `comuni` | [colori 1-7](https://coolors.co/000034-343457-7f8490-bdc1ca-f4f1ff-fbe8b0-a89d86) | [colori 8-13](https://coolors.co/93503a-ce3434-ffce57-3474ce-34ceff-34ac57) |
 
 ## 1. Auto del giocatore (pose disegnate da Andrea, decisione 06/11)
 
