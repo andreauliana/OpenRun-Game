@@ -190,7 +190,7 @@ constexpr f32 SCALA_AUTO = 1.4f;
 constexpr f32 SCALA_TRAFFICO = 1.9f;
 // Cartello di pericolo prima di ogni incrocio (Andrea 11/11): a destra, a
 // ~0.5 s dal centro a tutta velocita' (in vista da ~2.5 s prima).
-constexpr f32 CARTELLO_INCROCIO_PRIMA = 14000.0f;
+constexpr f32 CARTELLO_INCROCIO_PRIMA = Game::CARTELLO_INCROCIO_PRIMA;
 constexpr f32 CARTELLO_INCROCIO_SCALA = 3.4f;  // come i semafori
 // Rivali (Andrea 29/10, "piu' evidenti"): un'auto e un colore per rivale
 // (sprite 48x24, appena piu' grandi del traffico) e una freccia dello stesso
@@ -918,7 +918,7 @@ void Game::caricaLivello(const std::string& livelloId) {
     }
     preparaViale(livelloId); // Andrea 20/12: via Monsignor Nogara (game/viale.cpp)
     applicaRitocchi(livelloId); // Andrea 29/12: oggetti sistemati sulla mappa (game/ritocchi.cpp)
-    separaIngombri(); // Andrea 29/12: niente oggetti dentro i palazzi (game/ingombri.cpp)
+    separaIngombri(livelloId); // Andrea 29/12: niente oggetti dentro i palazzi (game/ingombri.cpp)
     ordinaSpriteFissi();
     // V8: riga di misura, ms da inizio a fine funzione (solo log, niente logica).
     const f32 msLivello = std::chrono::duration<f32, std::milli>(
