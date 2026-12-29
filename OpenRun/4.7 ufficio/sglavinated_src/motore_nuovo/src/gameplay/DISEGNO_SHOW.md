@@ -35,6 +35,11 @@ di sicurezza sullo schermo.
 | `idFrase`, `righe`, `linea1`, `linea2` | testo: id in `dati/frasi.json` + i caratteri gi' letti (nullptr se `TestiFrasi` non caricato: resta solo la scatola) |
 | `ufoVisibile`, `ufoX`, `ufoY` | UFO: passaggio da destra a sinistra con ondulazione verticale, **mai una frase** |
 
+Una scena alla volta (Andrea 29/12): UFO, Gesu' e Gianni non stanno mai a
+schermo insieme. Con l'UFO che passa gli show visibili aspettano; per un
+incidente l'UFO scappa e Gesu' entra appena il cielo e' libero
+(`ShowManager::impostaScenaOccupata`).
+
 Ordine di disegno (dopo `drawPlayerCar`): **1) UFO, 2) personaggio, 3)
 fumetto** (scatola poi testo). Il personaggio sta sopra la strada e sotto il
 fumetto. Con uno show a schermo l'UFO non viene disegnato (e' in fuga):

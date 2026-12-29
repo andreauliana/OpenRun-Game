@@ -3623,6 +3623,7 @@ void Game::aggiornaGuida(f32 dt) {
     gi.inGara = true;      // no menu/demo in questo prototipo
     gi.inputAttivo = (input_.held != 0ull);
     gi.offRoad = player_.offroad;
+    showManager_.impostaScenaOccupata(ufoVisivo_.attivo()); // Andrea 29/12: UFO, Gesu' e Gianni uno alla volta
     showManager_.aggiorna(gi); // risultato letto da showDati() / disegnoShow_
     disegnoShow_.aggiorna(tempoGiocoS_, showManager_); // stesso tempo (secondi)!
     // V49 personaggi_fumetti: uno show periodico si disegna solo se e' partito
@@ -3634,13 +3635,14 @@ void Game::aggiornaGuida(f32 dt) {
             periodicoDisegnabile_ = ds.origine == gameplay::OrigineShow::Periodico &&
                                     showManager_.livelloEscalation() >= gameplay::ShowManager::LIVELLO_PERIODICO_VISTO;
         }
-        // UFO da vedere (19/12): scappa quando Gianni o Gesu' arrivano davvero.
+        // UFO da vedere: scappa se Gesu' aspetta di entrare per un incidente;
+        // gli altri show aspettano loro che sia passato (show.h, scenaOccupata).
         const bool showVisto = ds.attivo &&
             (ds.origine != gameplay::OrigineShow::Periodico || periodicoDisegnabile_);
         ufoGaraS_ += dt;
         const bool ufoPassava = ufoVisivo_.attivo();
         // Un rapimento cominciato si finisce, poi scappa: prima l'omino spariva a mezz'aria.
-        ufoVisivo_.aggiorna(ufoGaraS_, showVisto && !ufoBersaglio_.attivo);
+        ufoVisivo_.aggiorna(ufoGaraS_, (showVisto || showManager_.gesuInAttesa()) && !ufoBersaglio_.attivo);
         aggiornaSorpresaUfo(dt, showVisto);
         // Passaggio finito (anche in fuga): il prossimo Gianni ne parla.
         if (ufoPassava && !ufoVisivo_.attivo() && ufoFrame_[0].width > 0 && !demo_)
