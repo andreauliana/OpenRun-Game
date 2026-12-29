@@ -735,16 +735,60 @@ void Renderer::applicaNotte(const NotteFrame& n) {
             }
     };
 
-    // Aloni delle lampade: una fila di luci arancioni che si perde in fondo
-    // al viale. Luce, quindi sopra a tutto (come un bagliore), dal fondo.
+    // Aloni delle lampade (una fila di luci arancioni che si perde in fondo al
+    // viale) e fari delle auto opposte: punti raccolti da raccogliLuciNotte
+    // prima degli sprite. Quelli coperti da qualcosa di piu' vicino non si
+    // disegnano (Andrea 29/12, citta' percorsa piano: le luci si vedevano
+    // attraverso alberi e palazzi).
+    for (const LuceNotte& l : luciNotte_) {
+        if (l.coperta) continue;
+        const i32 cx = l.x, cy = l.y, r = l.r;
+        if (l.riflesso == 0) {
+            // Andrea 20/12 sera ("ci dovrebbe essere una cupola superiore
+            // grigia, e la luce neon da sotto, non sopra"): calotta grigia
+            // piena sopra la lampada, la luce scende solo verso il basso.
+            alone(cx, cy, r, sodio, 190, true);
+            const i32 hc = std::max(1, (r + 1) / 2);
+            for (i32 d = 0; d < hc; ++d) {
+                const i32 yy = cy - 1 - d;
+                if (yy < 0 || yy >= H) continue;
+                const i32 mezza = std::max(0, r - d * r / hc - 1);
+                for (i32 xx = std::max(0, cx - mezza); xx <= std::min(W - 1, cx + mezza); ++xx)
+                    px[(size_t)yy * W + xx] = (xx == cx - mezza || xx == cx + mezza || d == hc - 1) ? 0xFF3A3C44u : 0xFF7A7E88u;
+            }
+            continue;
+        }
+        alone(cx, cy, r, 0xFFFFF6E0u, 230);
+        // Riflesso: una scia corta e sbiadita sotto il faro.
+        for (i32 d = 1; d <= l.riflesso && cy + r + d < H; ++d) {
+            if (cx < 0 || cx >= W || (d & 1)) continue;
+            u32& q = px[(size_t)(cy + r + d) * W + cx];
+            const i32 k = (120 - 100 * d / l.riflesso) * forza >> 8;
+            q = rgb(canR(q) + k, canG(q) + k, canB(q) + k * 9 / 10);
+        }
+    }
+    luciNotte_.clear();
+}
+
+void Renderer::raccogliLuciNotte(const NotteFrame& n) {
+    luciNotte_.clear();
+    luciViste_ = 0;
+    if (n.forza <= 0.0f || projs_.empty()) return;
+    constexpr i32 W = Framebuffer::WIDTH, H = Framebuffer::HEIGHT;
+    const f32 giro = giro_ > 0.0f ? giro_ : 1.0f;
     if (n.nLampioni > 0) {
+        const f32* fine = n.lampioniZ + n.nLampioni;
         for (size_t i = projs_.size(); i-- > 0;) {
             const Road::ProjectedSeg& p = projs_[i];
             if (p.galleria || p.carr.doppia) continue;
-            const f32 zNorm = normalizzaZ(n.playerZ + p.worldZ);
-            if (distanzaLampione(zNorm) >= (f32)Road::SEG_LEN * 0.5f) continue;
+            f32 z = std::fmod(n.playerZ + p.worldZ, giro);
+            if (z < 0.0f) z += giro;
+            const f32* it = std::lower_bound(n.lampioniZ, fine, z);
+            const f32 dopo = it != fine ? *it - z : n.lampioniZ[0] + giro - z;
+            const f32 prima = it != n.lampioniZ ? z - *(it - 1) : z + giro - fine[-1];
+            if (std::min(dopo, prima) >= (f32)Road::SEG_LEN * 0.5f) continue;
             const f32 pu = p.scale * (W / 2.0f);
-            const f32 extra = roadCorr_ ? (roadCorr_->larghezzaAt(zNorm) - 1.0f) * meta : 0.0f;
+            const f32 extra = roadCorr_ ? (roadCorr_->larghezzaAt(z) - 1.0f) * Road::ROAD_HALF_WORLD : 0.0f;
             const i32 cy = (i32)(p.screenY - pu * n.testaY);
             // Alone piccolo e attaccato alla lampada (Andrea 20/12 sera).
             const i32 r = std::clamp((i32)(pu * 150.0f), 1, 5);
@@ -752,35 +796,23 @@ void Renderer::applicaNotte(const NotteFrame& n) {
                 const f32 tx = n.teste[q] + (n.teste[q] > 0.0f ? extra : -extra);
                 const i32 cx = (i32)(p.screenX + tx * pu);
                 if (cx < -r || cx > W + r || cy < -r || cy >= H + r) continue;
-                // Andrea 20/12 sera ("ci dovrebbe essere una cupola superiore
-                // grigia, e la luce neon da sotto, non sopra"): calotta grigia
-                // piena sopra la lampada, la luce scende solo verso il basso.
-                alone(cx, cy, r, sodio, 190, true);
-                const i32 hc = std::max(1, (r + 1) / 2);
-                for (i32 d = 0; d < hc; ++d) {
-                    const i32 yy = cy - 1 - d;
-                    if (yy < 0 || yy >= H) continue;
-                    const i32 mezza = std::max(0, r - d * r / hc - 1);
-                    for (i32 xx = std::max(0, cx - mezza); xx <= std::min(W - 1, cx + mezza); ++xx)
-                        px[(size_t)yy * W + xx] = (xx == cx - mezza || xx == cx + mezza || d == hc - 1) ? 0xFF3A3C44u : 0xFF7A7E88u;
-                }
+                luciNotte_.push_back({cx, cy, r, 0, p.worldZ, {0u, 0u, 0u}, false});
             }
         }
     }
-
     // Viale: auto in senso opposto, due fari bianchi e il riflesso
     // sull'asfalto bagnato (Andrea 20/12: luci delle auto).
     if (n.controMano) {
+        if (!righeStradaOk_) mappaRigheStrada();
+        const RigheStrada& rs = righeStrada_;
         constexpr i32 AUTO = 3;
         constexpr f32 CICLO = 62000.0f, V_OPPOSTA = 9000.0f;
         for (i32 k = 0; k < AUTO; ++k) {
             f32 rel = std::fmod((f32)k * 21500.0f - n.tempo * V_OPPOSTA - n.playerZ, CICLO);
             if (rel < 0.0f) rel += CICLO;
             if (rel < 700.0f || rel > 58000.0f) continue;
-            {
-                const f32 za = std::fmod(n.playerZ + rel, giro);
-                if (za < n.controManoDa || za > n.controManoFino) continue; // strada singola: niente opposte
-            }
+            const f32 za = std::fmod(n.playerZ + rel, giro);
+            if (za < n.controManoDa || za > n.controManoFino) continue; // strada singola: niente opposte
             i32 yb = -1;
             for (i32 y = H - 1; y >= orizzonte_; --y)
                 if (rs.z[y] >= 0.0f && rs.z[y] >= rel) { yb = y; break; }
@@ -790,20 +822,54 @@ void Renderer::applicaNotte(const NotteFrame& n) {
             const i32 sep = std::max(1, (i32)(170.0f * pu));
             const i32 cy = yb - std::max(1, (i32)(260.0f * pu));
             const i32 r = std::clamp((i32)(pu * 110.0f), 1, 6);
+            const i32 lung = std::min(14, std::max(2, (i32)(900.0f * pu)));
             for (i32 lato : {-1, 1}) {
                 const i32 x = cx + lato * sep;
                 if (x < -r || x > W + r) continue;
-                alone(x, cy, r, 0xFFFFF6E0u, 230);
-                // Riflesso: una scia corta e sbiadita sotto il faro.
-                const i32 lung = std::min(14, std::max(2, (i32)(900.0f * pu)));
-                for (i32 d = 1; d <= lung && cy + r + d < H; ++d) {
-                    if (x < 0 || x >= W || (d & 1)) continue;
-                    u32& q = px[(size_t)(cy + r + d) * W + x];
-                    const i32 l = (120 - 100 * d / lung) * forza >> 8;
-                    q = rgb(canR(q) + l, canG(q) + l, canB(q) + l * 9 / 10);
-                }
+                luciNotte_.push_back({x, cy, r, lung, rel, {0u, 0u, 0u}, false});
             }
         }
+    }
+    std::stable_sort(luciNotte_.begin(), luciNotte_.end(),
+                     [](const LuceNotte& a, const LuceNotte& b) { return a.z > b.z; });
+}
+
+// Gli sprite si disegnano dal piu' lontano: quando si arriva davanti a una
+// luce (oltre il suo lampione) si marcano tre pixel dove sta, abbassando di uno
+// il canale alfa (i colori non cambiano, e gli sprite scrivono sempre alfa
+// pieno). Alla fine una marca sparita = li' c'e' qualcosa di piu' vicino.
+void Renderer::fotografaLuci(f32 zSprite) {
+    constexpr i32 W = Framebuffer::WIDTH, H = Framebuffer::HEIGHT;
+    for (; luciViste_ < luciNotte_.size() && luciNotte_[luciViste_].z - LUCE_MARGINE_Z > zSprite; ++luciViste_) {
+        LuceNotte& l = luciNotte_[luciViste_];
+        if (l.y < 0 || l.y >= H) continue;
+        for (i32 q = 0; q < 3; ++q) {
+            const i32 x = l.x + (q - 1) * l.r;
+            if (x < 0 || x >= W) continue;
+            u32& p = fb_.data()[(size_t)l.y * W + x];
+            l.sotto[q] = p;
+            p -= MARCA_LUCE;
+        }
+    }
+}
+
+void Renderer::chiudiLuci() {
+    constexpr i32 W = Framebuffer::WIDTH, H = Framebuffer::HEIGHT;
+    // Dalla piu' vicina: due luci sullo stesso pixel si smontano in ordine inverso.
+    for (size_t i = luciViste_; i-- > 0;) {
+        LuceNotte& l = luciNotte_[i];
+        if (l.y < 0 || l.y >= H) continue;
+        // Coperta solo se lo e' tutta: un ramo sottile non spegne la lampada.
+        bool libera = false;
+        for (i32 q = 3; q-- > 0;) {
+            const i32 x = l.x + (q - 1) * l.r;
+            if (x < 0 || x >= W) continue;
+            u32& p = fb_.data()[(size_t)l.y * W + x];
+            if (p != l.sotto[q] - MARCA_LUCE) continue;
+            p = l.sotto[q];
+            libera = true;
+        }
+        l.coperta = !libera;
     }
 }
 

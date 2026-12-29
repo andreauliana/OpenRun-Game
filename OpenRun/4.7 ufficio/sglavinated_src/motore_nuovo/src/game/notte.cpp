@@ -174,8 +174,7 @@ void Game::aggiornaNotte(f32 dt) {
     else if (notteForza_ > obiettivo) notteForza_ = std::max(obiettivo, notteForza_ - passo);
 }
 
-void Game::disegnaNotte() {
-    if (notteForza_ <= 0.0f) return;
+Renderer::NotteFrame Game::fotogrammaNotte() const {
     Renderer::NotteFrame n;
     n.forza = notteForza_;
     n.playerZ = road_.playerZ;
@@ -207,7 +206,15 @@ void Game::disegnaNotte() {
     // seguono la posa mostrata dell'auto (-4..4) e la coda in derapata.
     n.fariSterzo = std::clamp(posaLivello_ / 4.0f + sovrasterzo_ * 0.5f, -1.0f, 1.0f);
     n.tempo = tempoGiocoS_;
-    ren_.applicaNotte(n);
+    return n;
+}
+
+void Game::raccogliLuciNotte() {
+    if (notteForza_ > 0.0f) ren_.raccogliLuciNotte(fotogrammaNotte());
+}
+
+void Game::disegnaNotte() {
+    if (notteForza_ > 0.0f) ren_.applicaNotte(fotogrammaNotte());
 }
 
 } // namespace sgl

@@ -3808,6 +3808,7 @@ void Game::render() {
     if (effettiRivali_) aggiungiEffettiRivali();     // V49: scintille, fumo e polvere dei rivali
     if (carattereRivali_) aggiungiCarattereRivali(); // V49 V2: nuvoletta del rilassato
     ren_.disegnaOmbreSole(oggettiStrada_, road_.playerZ); // Andrea 29/12: un solo sole per livello
+    raccogliLuciNotte(); // Andrea 29/12: niente luci attraverso alberi e palazzi
     ren_.drawSprites(scenaSprites_, road_.playerZ, (f32)road_.totalLength());
     disegnaNotte(); // Andrea 20/12: notte del livello (prima dell'auto e dell'HUD)
     const bool steeringLeft = !arrivo_ && (input_.held & Pad::Left) != 0;

@@ -206,9 +206,25 @@ public:
                                          [](const Road::ProjectedSeg& p, f32 v) { return p.worldZ < v; });
         if (it == projs_.end() || it->screenY < 0.0f) return false;
         proj = Road::DEPTH / zRel * (f32)Framebuffer::WIDTH * 0.5f;
-        sx = it->screenX + proj * worldX;
-        sy = it->screenY;
+        f32 cx;
+        puntoStrada((size_t)(it - projs_.begin()), zRel, cx, sy);
+        sx = cx + proj * worldX;
         return true;
+    }
+    // Centro strada e base a zRel, dove k e' il primo campione con
+    // worldZ >= zRel. Andrea 29/12 (gioco che "sta in piedi" anche piano): i
+    // campioni sono ogni 50 unita' e agganciarsi al piu' vicino faceva tremare
+    // di qualche pixel le auto che ci corrono accanto. Fra due campioni si
+    // interpola in 1/z, cioe' in linea retta sullo schermo.
+    void puntoStrada(size_t k, f32 zRel, f32& cx, f32& sy) const {
+        const Road::ProjectedSeg& b = projs_[k];
+        cx = b.screenX;
+        sy = b.screenY;
+        if (k == 0) return;
+        const Road::ProjectedSeg& a = projs_[k - 1];
+        const f32 t = (b.worldZ - zRel) * a.worldZ / ((b.worldZ - a.worldZ) * zRel); // 0 = b, 1 = a
+        cx += (a.screenX - b.screenX) * t;
+        sy += (a.screenY - b.screenY) * t;
     }
     bool cieloVisibile(i32 x, i32 y) const {
         if (!dentroGalleria_) return true;
@@ -486,6 +502,9 @@ public:
         f32 xControMano = -3500.0f;
     };
     void applicaNotte(const NotteFrame& n);
+    // Lampade e fari opposti del frame: dopo drawRoad e prima di drawSprites,
+    // che segna quelli coperti da oggetti piu' vicini. applicaNotte li disegna.
+    void raccogliLuciNotte(const NotteFrame& n);
     static bool coloreAcceso(u32 c);
     static u32 coloreNotte(u32 c);
     // Viale (Andrea 20/12, via Monsignor Nogara, render/notte.cpp): cordoli
@@ -707,7 +726,7 @@ private:
     const std::vector<u8>* uscitaSeg_ = nullptr; // V49 chiave "uscita_ponte"
     bool palettiUscita(i32 idx) const;           // paletti sulla discesa del ponte (sopra la terra)
     i32 latoBarriera(i32 idx) const;             // lato della barriera sulla discesa, 0 nessuna
-    void drawBarrieraUscita(const Road::ProjectedSeg& vicino, const Road::ProjectedSeg& lontano, bool confine);
+    void drawBarrieraUscita(const Road::ProjectedSeg& vicino, const Road::ProjectedSeg& lontano, bool confine, f32 playerZ);
     i32 cordoli_ = 0;            // V49 chiave "cordoli": 0 bianchi, 1 tema, 2 pieni
     bool fondiVariabili_ = false; // V49 chiave "fondi_variabili"
     bool fondiLastricato_ = false, fondiGuado_ = false; // V49 chiavi "fondi_lastricato", "fondi_guado"
@@ -855,6 +874,19 @@ private:
     Sole sole_;
     bool palazziProfondi_ = false; // chiave palazzi_profondi (Andrea 20/12)
     bool cieloMusicaAttivo_ = false;
+    struct LuceNotte {
+        i32 x, y, r;
+        i32 riflesso;   // 0 = lampione, > 0 = faro con la sua scia
+        f32 z;          // distanza dalla telecamera
+        u32 sotto[3];   // pixel a sinistra, al centro e a destra prima degli sprite piu' vicini
+        bool coperta;
+    };
+    static constexpr f32 LUCE_MARGINE_Z = 250.0f; // il lampione stesso non copre la sua luce
+    static constexpr u32 MARCA_LUCE = 0x01000000u; // un passo di alfa
+    void fotografaLuci(f32 zSprite);
+    void chiudiLuci();
+    std::vector<LuceNotte> luciNotte_; // dalla piu' lontana
+    size_t luciViste_ = 0;
     f32 lastPlayerX_ = 0.0f;                // playerX dell'ultima drawRoad (per drawSprites)
     bool lineaArrivo_ = false;              // scacchi sul traguardo (fine del tracciato)
     u32 meteColSx_ = 0xFFFFFFFFu, meteColDx_ = 0xFFFFFFFFu; // colori dei rami sui cartelli del bivio

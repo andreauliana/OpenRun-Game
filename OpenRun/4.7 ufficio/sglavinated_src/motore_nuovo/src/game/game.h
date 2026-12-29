@@ -840,6 +840,8 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     void leggiNotte(const JsonValue* radice);
     void preparaNotte(const std::string& livelloId); // in caricaLivello: lampioni (lo skyline notturno e' gia' nel PNG)
     void aggiornaNotte(f32 dt);
+    Renderer::NotteFrame fotogrammaNotte() const; // luci e lampioni del frame (game/notte.cpp)
+    void raccogliLuciNotte();
     void disegnaNotte();
     // Viale (Andrea 20/12, via Monsignor Nogara, livello.json "viale",
     // game/viale.cpp): doppia carreggiata, spartitraffico alberato, siepi,
