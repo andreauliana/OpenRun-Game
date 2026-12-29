@@ -5,6 +5,7 @@
   "autore": "Claude (solo percorso; scenario da fare a cura del grafico)",
   "tema": "tangenziale sopraelevata tra megastrutture cromate: curvoni lunghi e veloci, una grande discesa",
   "stile": "futurista",
+  "sole": {"lato": "sinistra", "ombra": 0.18, "lunghezza": 0.9},
   "parte_di_albero": true,
   "variante_albero": "prova_D",
   "lunghezza": {

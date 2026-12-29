@@ -459,6 +459,15 @@ public:
     // la facciata del palazzo dopo (disegnata da Andrea) si vede ancora.
     static constexpr f32 PROFONDITA_PALAZZO = 450.0f;
     static f32 profonditaPalazzo(const SpriteInstance& s) { return s.profondita > 0.0f ? s.profondita : PROFONDITA_PALAZZO; }
+    // Sole del livello (Andrea 29/12, livello.json "sole", render/sole.cpp).
+    struct Sole {
+        i32 lato = 0;          // -1 sole a sinistra, +1 a destra, 0 = nessun sole (notte)
+        f32 ombra = 0.0f;      // quanto scurisce l'ombra a terra (0..1)
+        f32 lunghezza = 1.0f;  // moltiplica la lunghezza dell'ombra
+    };
+    void impostaSole(const Sole& s) { sole_ = s; }
+    // Ombre dei palazzi a terra: dopo la strada, prima degli sprite. fissi ordinato per worldZ.
+    void disegnaOmbreSole(const std::vector<SpriteInstance>& fissi, f32 playerZ);
     void aggiornaCieloMusica(const InfoMusica& m, f32 dt) { cieloMusica_.aggiorna(m, dt); }
     // Notte (Andrea 20/12, livello.json "notte", render/notte.cpp): passata
     // sul framebuffer dopo strada e sprite, prima dell'auto e dell'HUD.
@@ -845,6 +854,7 @@ private:
     f32 skylineScrollX_ = 0.0f;             // scorrere orizzontale skyline, parallasse in curva (DECO1 2e)
     // V49 V6 cielo_musica (chiave config): fascia e finestre dietro/sopra lo skyline.
     CieloMusica cieloMusica_;
+    Sole sole_;
     bool palazziProfondi_ = false; // chiave palazzi_profondi (Andrea 20/12)
     bool cieloMusicaAttivo_ = false;
     f32 lastPlayerX_ = 0.0f;                // playerX dell'ultima drawRoad (per drawSprites)

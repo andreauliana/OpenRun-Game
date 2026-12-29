@@ -3538,6 +3538,10 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
         // cos = distanza laterale / distanza dal punto della parete.
         const f32 cosV = latoMondo / std::sqrt(latoMondo * latoMondo + z * z);
         u32 luce = (u32)std::clamp(100.0f + 156.0f * cosV, 100.0f, 256.0f);
+        // Andrea 29/12: con il sole del livello la parete e' in luce o in ombra
+        // secondo il lato; l'angolo di vista conta ancora, ma meno.
+        if (sole_.lato != 0 && !s.fiancoPiatto)
+            luce = (u32)(lato == (f32)sole_.lato ? 128.0f + 60.0f * cosV : 214.0f + 42.0f * cosV);
         if (std::abs((f32)x + 0.5f - xN) < 1.0f) luce = luce * 3 / 4; // spigolo
         if (luce > 256u) luce = 256u;
         // Viale (fiancoPiatto): il fianco resta sempre un piano diverso dalla
