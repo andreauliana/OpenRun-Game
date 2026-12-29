@@ -3397,7 +3397,7 @@ void Game::aggiornaGuida(f32 dt) {
 
         // All'arrivo l'auto torna giu' e resta a terra (Andrea 06/11).
         const bool allaPunta = sollevamentoAttivo_ && !player_.offroad && !arrivo_ && !playerFlipping_ &&
-            player_.speed >= SOLLEVAMENTO_SOGLIA_V * player_.maxSpeed() * player_.statoMotore && // danneggiata: conta la sua punta, se no resta a terra e prende le auto agli incroci
+            player_.speed >= (curveImpegnative_ ? CURVE_IMP_SOLLEVAMENTO_V : SOLLEVAMENTO_SOGLIA_V) * player_.maxSpeed() * player_.statoMotore && // danneggiata: conta la sua punta, se no resta a terra e prende le auto agli incroci
             std::abs(curvaQui) <= SOLLEVAMENTO_CURVA_MAX;
         razzoAttesaS_ = allaPunta ? razzoAttesaS_ + dt : 0.0f;
         const bool inVolo = allaPunta && razzoAttesaS_ >= RAZZO_ATTESA_S;

@@ -271,4 +271,6 @@ rivali, urti o tempi controlla prima che il risultato resti coerente con questi 
     0.85 solo fino a circa il 78%, poi si va larghi.
   - Strada larga: +50% di spinta dove e' doppia (prima quelle curve si facevano col solo gas).
   - Rampa e discesa del ponte: +30%. L'impalcato e' dritto e resta com'e'.
+  - Sollevamento alla punta dal 96% invece del 98%: se no, alzando il piede in curva, l'auto resta
+    a terra e prende piu' spesso quelle che attraversano gli incroci.
   - Sterzo, peso, sovrasterzo, incidenti, rivali e tempi non cambiano.

@@ -458,6 +458,7 @@ public:
     void impostaRivaleFuori(bool si) { rivaleFuori_ = si; }
     void impostaUrtiRivali(bool si) { urtiRivali_ = si; }
     void impostaSciaVisibile(bool v) { sciaVisibile_ = v; }
+    bool curveImpegnative() const { return curveImpegnative_; } // per i piloti dei test
     void impostaCurvaPulita(bool c) { curvaPulita_ = c; } // V49 V4: chiave accesa senza toccare config.json
     void impostaGuidaLeggibile(bool c) { guidaLeggibile_ = c; } // V49 V5: come la chiave
     void impostaCarattereRivali(bool c); // V51 U6: come la chiave, senza toccare config.json
