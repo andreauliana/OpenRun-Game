@@ -47,5 +47,6 @@
   "fuori_strada_punta": 0.5,
   "cielo_musica": false,
   "palazzi_profondi": true,
+  "lontananza_tenue": true,
   "traffico_colori": true
 }

@@ -7,7 +7,7 @@
 #   3. pixel pieno dove la copertura e' almeno meta' (niente sfumature);
 #   4. colora il tratto: chiaro di default, perche' lo sfondo del menu e' blu
 #      notte e il nero non si vedrebbe. --nero tiene il nero dell'originale.
-# Scrive logo_openrun.png (in gioco, stesso nome di prima) e il .sglraw.
+# Scrive logo_openrun (menu) e logo_openrun_grande (schermata iniziale), .png e .sglraw.
 # Se Andrea ridisegna il logo: sostituisce logo_openrun_originale.png e rilancia.
 # Uso (da sglavinated_src): python3 "GRAFICA/ui/logo/converti_logo.py" [--nero]
 import struct, sys
@@ -17,26 +17,28 @@ from PIL import Image
 QUI = Path(__file__).resolve().parent
 RADICE = QUI.parents[2]  # sglavinated_src
 ORIGINALE = QUI / "logo_openrun_originale.png"
-PNG = QUI / "logo_openrun.png"
-RAW = RADICE / "motore_nuovo" / "dati" / "sprite_raw" / "ui" / "logo_openrun.sglraw"
+RAW_UI = RADICE / "motore_nuovo" / "dati" / "sprite_raw" / "ui"
 
-ALTEZZA = 96                    # px a schermo (Andrea 29/12: piu' presente): menu da y=10 a y=105, le voci da 116
+ALTEZZA = 96                    # px a schermo (Andrea 29/12: piu' presente): menu
+ALTEZZA_GRANDE = 136            # schermata iniziale: logo_openrun_grande
 CHIARO = (240, 240, 248, 255)   # stesso bianco delle scritte del menu
 NERO = (0, 0, 0, 255)
 
-def converti(colore):
+def converti(colore, nome, altezza):
     alfa = Image.open(ORIGINALE).convert("RGBA").getchannel("A")
     alfa = alfa.crop(alfa.point(lambda v: 255 if v >= 128 else 0).getbbox())
-    larg = round(alfa.width * ALTEZZA / alfa.height)
-    maschera = alfa.resize((larg, ALTEZZA), Image.BOX).point(lambda v: 255 if v >= 128 else 0)
-    img = Image.new("RGBA", (larg, ALTEZZA), (0, 0, 0, 0))
+    larg = round(alfa.width * altezza / alfa.height)
+    maschera = alfa.resize((larg, altezza), Image.BOX).point(lambda v: 255 if v >= 128 else 0)
+    img = Image.new("RGBA", (larg, altezza), (0, 0, 0, 0))
     img.paste(Image.new("RGBA", img.size, colore), (0, 0), maschera)
-    img.save(PNG)
-    RAW.parent.mkdir(parents=True, exist_ok=True)
-    with open(RAW, "wb") as f:
+    img.save(QUI / (nome + ".png"))
+    RAW_UI.mkdir(parents=True, exist_ok=True)
+    with open(RAW_UI / (nome + ".sglraw"), "wb") as f:
         f.write(b"SGLR" + struct.pack("<II", img.width, img.height) + img.tobytes())
     return img.size
 
 if __name__ == "__main__":
-    w, h = converti(NERO if "--nero" in sys.argv else CHIARO)
-    print(f"{ORIGINALE.name} -> {PNG.name} ({w}x{h}) -> {RAW}")
+    colore = NERO if "--nero" in sys.argv else CHIARO
+    for nome, altezza in (("logo_openrun", ALTEZZA), ("logo_openrun_grande", ALTEZZA_GRANDE)):
+        w, h = converti(colore, nome, altezza)
+        print(f"{ORIGINALE.name} -> {nome}.png ({w}x{h}) + .sglraw")

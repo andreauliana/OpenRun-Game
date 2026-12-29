@@ -102,9 +102,24 @@ void scriviTitolo(Renderer& ren, i32 x, i32 y, const char* t, u32 colore, i32 sc
 void testoCentrato(Renderer& ren, i32 y, const char* testo, u32 colore) {
     ren.drawTestoStretto(160 - Renderer::larghezzaTestoStretto(testo) / 2, y, testo, colore);
 }
-// Riga dei diritti in fondo a logo e menu, come nei giochi di una volta
-// (Andrea 29/12). \xA9 = la C cerchiata di drawTestoStretto.
-void copyright(Renderer& ren) { testoCentrato(ren, 207, "\xA9 2026 AU DESIGN", TONO_TESTO); }
+// Riga dei diritti, sempre in basso a destra (Andrea 29/12): 8 px dai bordi.
+// Sopra la route niente riquadro (Andrea 29/12: "togli box"): la scritta e'
+// scura sui fondi chiari e bianca su quelli scuri. \xA9 = la C cerchiata.
+void copyright(Renderer& ren, const Framebuffer& fb, bool suRoute) {
+    const char* t = "\xA9 2026 AU DESIGN";
+    const i32 larg = Renderer::larghezzaTestoStretto(t), x = Framebuffer::WIDTH - 8 - larg;
+    u32 colore = TONO_TESTO;
+    if (suRoute) {
+        i32 somma = 0; // chiarezza media dei pixel dietro la scritta (pesi 2:5:1)
+        for (i32 r = 207; r < 216; ++r)
+            for (i32 k = x; k < x + larg; ++k) {
+                const u32 c = fb.get(k, r);
+                somma += (i32)(2u * (c >> 16 & 255u) + 5u * (c >> 8 & 255u) + (c & 255u)) / 8;
+            }
+        colore = somma > 118 * 9 * larg ? TONO_SCURO : BIANCO;
+    }
+    ren.drawTestoStretto(x, 207, t, colore);
+}
 
 // Logo di Andrea (GRAFICA/ui/logo/converti_logo.py) o, senza, la scritta.
 void logoOTitolo(Renderer& ren, i32 yLogo, i32 yTitolo) {
@@ -125,11 +140,11 @@ public:
         if (gioco.input().pressed != 0ull || timerS_ >= SPLASH_DURATA_S) finita_ = true;
     }
     void disegna(Renderer& ren, Framebuffer& fb) const override {
-        (void)fb;
-        logoOTitolo(ren, 64, 98); // logo di 96 px a meta' schermo in verticale (Andrea 29/12)
+        if (ren.haLogo()) ren.drawLogo(160, 28, true); // grande e centrato con PRESS START (Andrea 29/12)
+        else logoOTitolo(ren, 0, 98);
         // Lampeggio secco come nella demo (scelto da Andrea 29/12).
-        if (std::fmod(timerS_, 1.0f) < 0.6f) testoCentrato(ren, 178, "PRESS START", BIANCO);
-        copyright(ren);
+        if (std::fmod(timerS_, 1.0f) < 0.6f) testoCentrato(ren, 180, "PRESS START", BIANCO);
+        copyright(ren, fb, false);
     }
     void esci(Game&) override {}
     FaseId prossima() const override { return FaseId::Menu; }
@@ -223,13 +238,12 @@ public:
         }
     }
     void disegna(Renderer& ren, Framebuffer& fb) const override {
-        (void)fb;
-        // Logo da y=10 a y=105, tanta aria sopra quanta sotto, poi le voci. Con la radio (V49 menu_radio) le
+        // Logo da y=12 a y=107 con 12 px d'aria sopra e sotto, poi le voci. Con la radio (V49 menu_radio) le
         // voci sono quattro e un po' piu' strette. Il riquadro dietro, quando
         // si vede la route, lo disegna Game::render (SfondoMenu).
-        logoOTitolo(ren, radio_ ? 7 : 10, 50);
+        logoOTitolo(ren, radio_ ? 4 : 12, 50);
         static const char* VOCI[4] = { "START RACE", "SINGLE RACE", "OPENRUN RADIO", "EXIT" };
-        static constexpr i32 Y3[3] = { 115, 131, 158 }, Y4[4] = { 110, 125, 151, 177 };
+        static constexpr i32 Y3[3] = { 127, 141, 165 }, Y4[4] = { 110, 124, 148, 172 };
         const i32 n = radio_ ? 4 : 3;
         for (i32 i = 0; i < n; ++i) {
             const char* voce = VOCI[!radio_ && i == 2 ? 3 : i];
@@ -245,18 +259,18 @@ public:
             // Solo "ROUTE n" (Andrea 11/11 sera): i nomi interni dei livelli
             // restano segreti per chi gioca.
             std::snprintf(buf, sizeof(buf), sel_ == 1 ? "< ROUTE %d >" : "ROUTE %d", liv_ + 1);
-            testoCentrato(ren, radio_ ? 140 : 146, buf, sel_ == 1 ? LIME : SPENTO);
+            testoCentrato(ren, radio_ ? 137 : 154, buf, sel_ == 1 ? LIME : SPENTO);
         }
         const bool suRadio = radio_ && sel_ == VOCE_RADIO;
         if (radio_) {
             std::snprintf(buf, sizeof(buf), suRadio ? "< %s >" : "%s", titoloRadio_ ? titoloRadio_ : "");
-            testoCentrato(ren, 166, buf, suRadio ? LIME : SPENTO);
+            testoCentrato(ren, 161, buf, suRadio ? LIME : SPENTO);
         }
-        testoCentrato(ren, radio_ ? 193 : 183,
+        testoCentrato(ren, radio_ ? 188 : 181,
                       sel_ == 1 ? "LEFT/RIGHT: ROUTE   START: OK"
                       : suRadio ? "LEFT/RIGHT: CHANGE STATION"
                                 : "UP/DOWN: CHOOSE   START: OK", TONO_TESTO);
-        if (sel_ != 1) copyright(ren); // con la route in vista li' ci sono i palazzi
+        copyright(ren, fb, sel_ == 1);
     }
     void esci(Game&) override {}
     FaseId prossima() const override { return prossima_; }
@@ -360,9 +374,10 @@ i32 indiceLettera(char c) {
 
 // Pannello di classifiche e nome: la stessa finestra piena del menu (Andrea
 // 29/12: niente trasparenza, linee nette). Largo 224 px, da x=48 a x=271; il
-// contenuto sta fra x=56 e x=263 e a 7 px dal bordo sopra e sotto.
-constexpr i32 PAN_SU = 4, PAN_GIU = 162;       // classifica d'arrivo e nome: sotto resta l'auto in festa
-constexpr i32 TITOLO_Y = 12;                   // il grassetto ha una riga vuota in testa
+// contenuto sta fra x=56 e x=263, con almeno 9 px d'aria sopra e sotto.
+constexpr i32 PAN_SU = 4, PAN_GIU = 172;       // classifica d'arrivo: sotto resta l'auto in festa
+constexpr i32 NOME_SU = 14, NOME_GIU = 138;    // nome: basso, 12 px d'aria
+constexpr i32 TITOLO_Y = 14;                   // il grassetto ha una riga vuota in testa
 void pannello(Framebuffer& fb, i32 y0, i32 y1) { finestraPiena(fb, 48, y0, 271, y1); }
 
 // Riga o casella in evidenza: un tono pieno (Andrea 29/12: niente trasparenze).
@@ -589,10 +604,10 @@ private:
     // Passo 2: sei caselle col font dei titoli; quella in uso
     // lampeggia, con le freccine su/giu' (la lettera cambia con SU/GIU').
     void disegnaNome(Renderer& ren, Framebuffer& fb) const {
-        pannello(fb, PAN_SU, PAN_GIU);
+        pannello(fb, NOME_SU, NOME_GIU);
         const char* titolo = "Enter your name"; // frase: minuscole col grassetto (Andrea 11/11 sera)
-        titoloSpaziato(ren, 160, TITOLO_Y, titolo, BIANCO, 1, 1);
-        constexpr i32 CASELLA = 26, PASSO = 30, Y = 61;
+        titoloSpaziato(ren, 160, 27, titolo, BIANCO, 1, 1);
+        constexpr i32 CASELLA = 26, PASSO = 30, Y = 59;
         const i32 x0 = 160 - (PASSO * (NOME_LETTERE - 1) + CASELLA) / 2;
         const bool acceso = std::fmod(passoS_, 0.5f) < 0.3f;
         for (i32 i = 0; i < NOME_LETTERE; ++i) {
@@ -610,23 +625,22 @@ private:
                 freccia(fb, x + CASELLA / 2, Y + CASELLA + 5, false, BIANCO);
             }
         }
-        testoCentrato(ren, 124, "UP/DOWN: LETTER", TONO_TESTO);
-        testoCentrato(ren, 135, "A: NEXT   B: BACK", TONO_TESTO);
-        testoCentrato(ren, 146, "START: OK", TONO_TESTO);
+        testoCentrato(ren, 106, "UP/DOWN: LETTER   START: OK", TONO_TESTO);
+        testoCentrato(ren, 117, "A: NEXT   B: BACK", TONO_TESTO);
     }
 
     // Passo 3: tabella HIGH SCORES (la nostra riga evidenziata) e sotto le
     // stesse voci del menu principale, la corsa appena fatta gia' scelta.
     void disegnaScelta(Renderer& ren, Framebuffer& fb) const {
-        pannello(fb, PAN_SU, 214);
+        pannello(fb, PAN_SU, 211);
         const char* titolo = "HIGH SCORES";
         titoloSpaziato(ren, 160, TITOLO_Y, titolo, BIANCO, 1, 2);
         const char* quale = singola_ ? "SINGLE RACE" : "MAIN RACE";
-        scriviTesto(ren, 160 - ren.larghezzaTesto(quale, 0) / 2, 27, quale, TONO_TESTO, 0);
+        scriviTesto(ren, 160 - ren.larghezzaTesto(quale, 0) / 2, 31, quale, TONO_TESTO, 0);
         char buf[32];
         for (size_t i = 0; i < tabella_.size(); ++i) {
             const PunteggioEntry& e = tabella_[i];
-            const i32 y = 36 + (i32)i * 11;
+            const i32 y = 42 + (i32)i * 11;
             const i32 pos = e.nostro ? posizione_ : (i32)i + 1;
             if (e.nostro) evidenza(fb, 56, y - 1, 263, y + 9);
             const u32 col = e.nostro ? (std::fmod(passoS_, 0.5f) < 0.3f ? ACCENTO : BIANCO) : TONO_TESTO;
@@ -641,13 +655,13 @@ private:
                 fb.fillRect(x, y + 6, x, y + 6, e.nostro ? BIANCO : TONO_CHIARO); // come le linee della classifica
             scriviTesto(ren, xPunti, y, buf, col);
         }
-        fb.fillRect(56, 150, 263, 150, TONO_CHIARO);
+        fb.fillRect(56, 155, 263, 155, TONO_CHIARO);
         static const char* voci[3] = { "START RACE", "SINGLE RACE", "MAIN MENU" };
         for (i32 i = 0; i < 3; ++i) {
             const i32 wi = ren.larghezzaTitolo(voci[i], 1);
             const u32 colore = (i == sel_) ? BIANCO : TONO_TESTO;
-            scriviTitolo(ren, 160 - wi / 2, 157 + i * 19, voci[i], colore);
-            if (i == sel_) scriviTitolo(ren, 160 - wi / 2 - 12, 157 + i * 19, ">", BIANCO);
+            scriviTitolo(ren, 160 - wi / 2, 162 + i * 14, voci[i], colore);
+            if (i == sel_) scriviTitolo(ren, 160 - wi / 2 - 12, 162 + i * 14, ">", BIANCO);
         }
     }
 public:
@@ -667,10 +681,10 @@ public:
         const char* titolo = consulto ? "FINAL CHECK" : (singola_ ? "RACE RESULTS" : "TOURNAMENT RESULTS");
         if (!consulto || std::fmod(timerS_, 0.5f) < 0.35f)
             titoloSpaziato(ren, 160, TITOLO_Y, titolo, BIANCO, 1, 1); // 11/11 sera: piu' piccolo, con aria
-        scriviTesto(ren, 64, 27, "POS", TONO_TESTO, 0);
-        scriviTesto(ren, 97, 27, "DRIVER", TONO_TESTO, 0);
-        scriviTesto(ren, 171, 27, "TIME", TONO_TESTO, 0);
-        scriviTesto(ren, 260 - ren.larghezzaTesto("GAP", 0), 27, "GAP", TONO_TESTO, 0);
+        scriviTesto(ren, 64, 33, "POS", TONO_TESTO, 0);
+        scriviTesto(ren, 97, 33, "DRIVER", TONO_TESTO, 0);
+        scriviTesto(ren, 171, 33, "TIME", TONO_TESTO, 0);
+        scriviTesto(ren, 260 - ren.larghezzaTesto("GAP", 0), 33, "GAP", TONO_TESTO, 0);
         char buf[32], tempo[24];
         // Durante il consulto tutte le righe ci sono, coi tempi che girano;
         // poi si fermano una alla volta dall'alto.
@@ -678,7 +692,7 @@ public:
         for (size_t i = 0; i < arrivo_.size(); ++i) {
             const Game::Classificato& c = arrivo_[i];
             const bool ferma = i < ferme;
-            const i32 y = 35 + (i32)i * 12;
+            const i32 y = 41 + (i32)i * 12;
             if (c.giocatore && ferma) evidenza(fb, 56, y - 1, 263, y + 9);
             const u32 col = c.giocatore ? BIANCO : TONO_TESTO;
             if (ferma) {
@@ -712,7 +726,7 @@ public:
         }
         if (consulto) {
             const char* attesa = "HOLD ON..."; // Andrea 09/11
-            scriviTesto(ren, 160 - ren.larghezzaTesto(attesa, 1) / 2, 139, attesa, TONO_TESTO);
+            scriviTesto(ren, 160 - ren.larghezzaTesto(attesa, 1) / 2, 147, attesa, TONO_TESTO);
             return;
         }
         if (ferme < arrivo_.size()) return;
@@ -726,15 +740,15 @@ public:
             const char* v = "WINNER!";
             const i32 w = ren.larghezzaTitolo(v, 2);
             const u32 c = std::fmod(dalVerdetto, 0.4f) < 0.2f ? ACCENTO : BIANCO;
-            // Fra l'ultima riga e il bordo restano 7 px sopra e 7 sotto la scritta.
-            scriviTitolo(ren, 160 - w / 2, 132, v, c, 2);
-            trofeo(fb, 160 - w / 2 - 18, 138);
-            trofeo(fb, 160 + w / 2 + 8, 138);
+            // Fra l'ultima riga e il bordo restano 9 px sopra e 9 sotto la scritta.
+            scriviTitolo(ren, 160 - w / 2, 140, v, c, 2);
+            trofeo(fb, 160 - w / 2 - 18, 146);
+            trofeo(fb, 160 + w / 2 + 8, 146);
         } else if (pos > 0) {
             static const char* SUFF[4] = {"th", "st", "nd", "rd"};
             const char* suff = (pos % 100 >= 11 && pos % 100 <= 13) || pos % 10 > 3 ? SUFF[0] : SUFF[pos % 10];
             std::snprintf(buf, sizeof(buf), "You finished %d%s", pos, suff);
-            scriviTitolo(ren, 160 - ren.larghezzaTitolo(buf, 1) / 2, 138, buf, pos <= 3 ? ACCENTO : BIANCO);
+            scriviTitolo(ren, 160 - ren.larghezzaTitolo(buf, 1) / 2, 146, buf, pos <= 3 ? ACCENTO : BIANCO);
         }
         // Niente POINTS (Andrea 11/11 sera: non si riferiscono a niente).
         // URTI / CIGLIO tolti dalla classifica (Andrea 06/11).

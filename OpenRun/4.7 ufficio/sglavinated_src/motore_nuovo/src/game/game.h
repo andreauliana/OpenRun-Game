@@ -510,6 +510,7 @@ private:
     void ordinaSpriteFissi();
     // Aggiunge a scenaSprites_ gli sprite fissi nel tratto visibile davanti all'auto.
     void aggiungiVisibili(const std::vector<SpriteInstance>& fissi);
+    i32 idxFrecce_[4] = {-1, -1, -1, -1}; // cartelli delle curve: sempre a colori pieni
     std::vector<SpriteInstance> scenaSprites_; // riutilizzato per merge traffico + cartelloni
     std::vector<SpriteInstance> oggettiStrada_; // oggetti bordo strada (DECO1 2c), posizioni fisse
     std::vector<SpriteInstance> oggettiTerra_;  // sul terreno basso del ponte (Andrea 07/11), li disegna drawRoad
@@ -826,6 +827,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // di cielo che seguono la musica. Solo disegno: la guida non cambia.
     bool cieloMusica_ = false;
     bool palazziProfondi_ = false; // Andrea 20/12: parete laterale dei palazzi
+    bool lontananzaTenue_ = false; // Andrea 29/12: toni piu' tenui per gli oggetti lontani
     bool trafficoColori_ = false;  // Andrea 20/12: carrozzerie ricolorate (palette swap)
     i32 nVariantiTraffico_ = 0;    // varianti pronte per ogni sprite di traffico (0 o VARIANTI_TRAFFICO)
     static constexpr i32 VARIANTI_TRAFFICO = 3;

@@ -46,6 +46,7 @@ struct SpriteInstance {
     // il retro. Con fiancoPiatto la linea del tetto del fianco resta all'altezza
     // della gronda (lo spigolo verso la strada), come un muro vero.
     bool fiancoPiatto = false;
+    bool scena = false; // oggetto del paesaggio: in lontananza prende i toni dell'orizzonte
 };
 
 // Memoria degli urti sull'auto del giocatore (Andrea 29/10): ammaccature che
@@ -460,8 +461,9 @@ public:
     // Logo del menu (Andrea 08/11): sprite a schermo, centrato in cx, alto y.
     // Vuoto = il menu scrive solo il testo di riserva.
     void impostaLogo(Sprite s) { logo_ = std::move(s); }
+    void impostaLogoGrande(Sprite s) { logoGrande_ = std::move(s); } // schermata iniziale
     bool haLogo() const { return logo_.width > 0; }
-    void drawLogo(i32 cx, i32 y);
+    void drawLogo(i32 cx, i32 y, bool grande = false);
     void clearOggettoSprites() { oggettoSprites_.clear(); dimenticaTabelleColori(); galleriaParete_ = galleriaLuce_ = -1; texGalleriaOk_ = false; }
     // Imposta lo skyline della tappa in corso (DECO1 2b): sprite vuoto = cielo piatto.
     // Il Renderer conserva una copia (skylineSprite_ e skylineA_); va invocato in
@@ -477,6 +479,7 @@ public:
     void impostaCieloMusica(bool attivo) { cieloMusicaAttivo_ = attivo; }
     // Palazzi con profondita' (Andrea 20/12): parete laterale finta 3D.
     void impostaPalazziProfondi(bool attivo) { palazziProfondi_ = attivo; }
+    void impostaLontananzaTenue(bool attivo) { lontananzaTenue_ = attivo; }
     // Profondita' della parete (unita' mondo): ben meno del passo fra due
     // palazzi in fila (800), cosi' fra un palazzo e l'altro resta un vicolo e
     // la facciata del palazzo dopo (disegnata da Andrea) si vede ancora.
@@ -843,7 +846,13 @@ private:
     // trovarsi allo stesso indirizzo di quella vecchia, con lo stesso numero di
     // colori, e la tabella vecchia restava in uso (Andrea 29/12: cielo sbagliato
     // alla seconda corsa). Va chiamata ogni volta che si cambiano gli sprite.
-    void dimenticaTabelleColori() { colLutNPal_ = skylineLutNPal_ = lucePalLutNPal_ = -1; }
+    void dimenticaTabelleColori() { foschiaOk_ = false; colLutNPal_ = skylineLutNPal_ = lucePalLutNPal_ = -1; }
+    // Toni di lontananza (toni.h): gradino dello sprite in disegno, quello della
+    // tabella colori, e colore dell'orizzonte (si rifa' quando cambia lo sfondo).
+    i32 lontano_ = 0, colLutLontano_ = 0;
+    u32 foschia_ = 0;
+    bool foschiaOk_ = false;
+    u32 coloreOrizzonte();
     void drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32 scale);
     void drawFiancoPalazzo(const SpriteInstance& s, f32 zRel);
     void drawSkyline(const Sprite& s, f32 visibile = 1.0f); // visibile < 1: sfuma nel cielo
@@ -880,6 +889,7 @@ private:
     Sprite giocatoreSprites_[POSA_GIOCATORE_COUNT]; // auto del giocatore per posa (P1 punto 4, RIV punto 3); vuoto = rettangolo sintetico
     Sprite ruotaSprites_[3];                        // componenti ruota_1..3 (AUTO1 A2)
     const Road* roadCorr_ = nullptr;               // strada del frame (incroci), impostata da drawRoad
+    Sprite logoGrande_;                             // lo stesso, per la schermata iniziale
     Sprite logo_;                                   // logo del menu (segnaposto OPEN RUN)
     Sprite luciStopSprite_;                         // componente luci_stop (AUTO1 A2)
     Sprite fumoSprites_[3];                         // componenti fumo_1..3 dello scarico (AUTO1 A2)
@@ -896,6 +906,7 @@ private:
     CieloMusica cieloMusica_;
     Sole sole_;
     bool palazziProfondi_ = false; // chiave palazzi_profondi (Andrea 20/12)
+    bool lontananzaTenue_ = false; // chiave lontananza_tenue (Andrea 29/12)
     bool cieloMusicaAttivo_ = false;
     struct LuceNotte {
         i32 x, y, r;

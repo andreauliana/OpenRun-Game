@@ -645,6 +645,7 @@ Game::Game(u32 seed) : seed_(seed), rng_(seed_), fb_(), pal_(), ren_(fb_, pal_),
     for (const char* n : {"lato_berlina_gialla", "lato_berlina_verde", "lato_furgone_bianco", "lato_bus_rosso"})
         ren_.aggiungiIncrocioSprite(caricaSpriteRaw(percorsoDati(std::string("motore_nuovo/dati/sprite_raw/traffico_incrocio/") + n + ".sglraw")));
     ren_.impostaLogo(caricaSpriteRaw(percorsoDati("motore_nuovo/dati/sprite_raw/ui/logo_openrun.sglraw"))); // logo ufficiale di Andrea (04/12), menu e splash
+    ren_.impostaLogoGrande(caricaSpriteRaw(percorsoDati("motore_nuovo/dati/sprite_raw/ui/logo_openrun_grande.sglraw"))); // schermata iniziale (29/12)
 }
 
 // V50 (18/12, Andrea): distanza minima tra oggetti vicini. Gli oggetti mobili
@@ -948,6 +949,7 @@ std::string nomeOggettoDaId(const std::string& id);
 }
 
 void Game::caricaOggettiStrada(const std::string& livelloId) {
+    std::fill(std::begin(idxFrecce_), std::end(idxFrecce_), -1);
     // DECO1 2c: carica gli sprite raw degli oggetti bordo strada dichiarati in
     // tema_grafico.oggetti_bordo_strada e ne fissa le posizioni a bordo strada
     // (seme fisso, zero alloc nel ciclo di gioco).
@@ -998,6 +1000,8 @@ void Game::caricaOggettiStrada(const std::string& livelloId) {
         // PERC1 D3: frecce con segno del dosso per curve cieche (dune > 0), se presenti.
         const i32 idxCrestaDx = carica("comuni", "freccia_cresta_dx");
         const i32 idxCrestaSx = carica("comuni", "freccia_cresta_sx");
+        const i32 frecce[4] = {idxDx, idxSx, idxCrestaDx, idxCrestaSx};
+        std::copy(frecce, frecce + 4, idxFrecce_);
         // Pezzi comuni del ponte: registrati prima di prendere i puntatori.
         const char* kPonte[6] = {"boa", "barca", "scoglio", "faro", "ombrellone", "motoscafo"};
         i32 idxPonte[6];
@@ -1325,6 +1329,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("danno_a_tempo", dannoATempo_); // Andrea 29/12
         leggiSiNo("cielo_musica", cieloMusica_); // V49 V6
         leggiSiNo("palazzi_profondi", palazziProfondi_); // Andrea 20/12
+        leggiSiNo("lontananza_tenue", lontananzaTenue_); // Andrea 29/12
         leggiSiNo("traffico_colori", trafficoColori_);   // Andrea 20/12
         if (!scenografiaForzata_) leggiSiNo("scenografia", scenografia_); // V49 V9
         // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
@@ -1343,6 +1348,7 @@ void Game::init(const std::string& livelloId) {
     ren_.impostaPontiCinema(pontiCinema_);       // V49 ponti_cinema
     ren_.impostaCieloMusica(cieloMusica_);       // V49 V6 cielo_musica
     ren_.impostaPalazziProfondi(palazziProfondi_); // Andrea 20/12 palazzi_profondi
+    ren_.impostaLontananzaTenue(lontananzaTenue_); // Andrea 29/12 lontananza_tenue
     showManager_.impostaCoerente(personaggiFumetti_); // V49: show coerenti coi personaggi
     if (menuDecorato_) preparaSfondoMenu();
     road_.impostaCameraMobile(cameraMobile_); // V49 camera_mobile
@@ -3215,10 +3221,18 @@ void Game::aggiornaGuida(f32 dt) {
         road_.advance(passoGiocatore_);
         if (gara_ && road_.playerZ < zPrima) fineTappa(road_.playerZ); // fine del tracciato
         player_.z = road_.playerZ;
-        // DECO1 2e: parallasse leggero in curva dello skyline, opposto alla curva
-        // e proporzionale allo scorrere avanti della strada (zero alloc, deterministico).
+        // DECO1 2e: parallasse in curva dello skyline, proporzionale allo scorrere
+        // avanti della strada. Andrea 29/12: prima era "esagerato" (-0.10: fino a
+        // 2500 px al secondo e verso l'interno della curva, contro alberi e
+        // cartelli), poi "una via di mezzo, in base anche alla velocita' del
+        // veicolo". Va verso l'esterno come il resto del paesaggio; piano resta
+        // calmo, alla punta arriva a circa 500 px al secondo (la prospettiva
+        // esatta sarebbe 0.04 px per unita').
+        constexpr f32 SKYLINE_PX_PIANO = 0.006f, SKYLINE_PX_PUNTA = 0.020f;
+        const f32 vSkyline = std::clamp(player_.speed / player_.maxSpeed(), 0.0f, 1.0f);
+        const f32 pxPerUnita = SKYLINE_PX_PIANO + (SKYLINE_PX_PUNTA - SKYLINE_PX_PIANO) * vSkyline;
         const f32 curva = road_.curvaAt(player_.z);
-        ren_.scorrereSkyline(-curva * passoGiocatore_ * 0.10f);
+        ren_.scorrereSkyline(curva * passoGiocatore_ * pxPerUnita);
         // Bivio: oltre il punto di blocco la scelta e' fatta; l'auto viene
         // ricentrata sul ramo scelto (stessa immagine, nessuno scatto).
         bool sceltaFattaOra = false;
@@ -3748,13 +3762,13 @@ void Game::aggiornaMenu(f32 dt) {
 void Game::render() {
     if (!scenaStrada()) {
         // Schermate di menu/risultati: niente strada, disegna la fase corrente.
-        fb_.clear(TONO_FONDO);
+        fondoRetinato(fb_, 0, 0, Framebuffer::WIDTH - 1, Framebuffer::HEIGHT - 1);
         // V49 menu_decorato: splash e menu sopra lo skyline della route.
         const FaseId fase = fasi_.attuale();
         // Andrea 14/12: splash e menu sul fondo semplice di sempre; lo skyline
         // della route solo su SINGLE RACE (routeMenu_ >= 0), come anteprima.
         if (menuDecorato() && fase == FaseId::Menu && routeMenu_ >= 0) {
-            const SfondoMenu::Pannello pan = {72, menuRadio() ? 104 : 108, 247, menuRadio() ? 210 : 200};
+            const SfondoMenu::Pannello pan = {72, menuRadio() ? 103 : 120, 247, menuRadio() ? 203 : 196};
             sfondoMenu_.disegna(ren_, fb_, routeMenu_, tempoGiocoS_, pan); // niente striscia in basso (14/12)
         }
         fasi_.disegna(ren_, fb_);
@@ -4940,6 +4954,13 @@ void Game::ordinaSpriteFissi() {
         };
         cartelloni_.erase(std::remove_if(cartelloni_.begin(), cartelloni_.end(), sulCartello), cartelloni_.end());
         oggettiStrada_.erase(std::remove_if(oggettiStrada_.begin(), oggettiStrada_.end(), sulCartello), oggettiStrada_.end());
+    }
+    // Toni di lontananza (render/toni.h, Andrea 29/12): tutto il paesaggio tranne i
+    // cartelli delle curve, da leggere presto. Di notte no: spegnerebbero le finestre.
+    for (SpriteInstance& o : oggettiStrada_) {
+        o.scena = !notte_.attiva;
+        for (const i32 k : idxFrecce_)
+            if (k >= 0 && o.sprite == ren_.oggettoSprite(k)) o.scena = false;
     }
     auto perZ = [](const SpriteInstance& a, const SpriteInstance& b) { return a.worldZ < b.worldZ; };
     std::stable_sort(cartelloni_.begin(), cartelloni_.end(), perZ);
