@@ -149,6 +149,7 @@ void Renderer::impostaSkyline(Sprite sprite) {
     // bersaglio di una eventuale transizione di tema (FORK1 punto 6).
     skylineA_ = std::move(sprite);
     skylineSprite_ = skylineA_;
+    dimenticaTabelleColori(); // stesso indirizzo, colori nuovi
 }
 
 void Renderer::scorrereSkyline(f32 dx) {
@@ -3218,6 +3219,7 @@ void Renderer::drawSkylineTransizione(const Sprite& da, const Sprite& a, f32 t) 
 
 void Renderer::iniziaTransizioneTema(const TemaColori& da, const Sprite& daSkyline, f32 durataSecondi) {
     temaDa_ = da;                       // tema della tappa che finisce
+    dimenticaTabelleColori();
     skylineDa_ = daSkyline;             // skyline della tappa che finisce (foto prima del cambio)
     // temaA_ e' il tema di destinazione (impostato da impostaTema) e resta fisso:
     // aggiornaTransizioneTema porta tema_ da temaDa_ a temaA_. Prima si
