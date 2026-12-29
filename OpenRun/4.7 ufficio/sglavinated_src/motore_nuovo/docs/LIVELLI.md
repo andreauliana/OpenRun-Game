@@ -116,6 +116,20 @@ perche' il motore aggiunge e toglie oggetti al caricamento. Si rigenera e si
 rilegge con `strumenti_py/mappa_percorsi.py`: i comandi sono in cima al file.
 Il livello 3 e' il massimo di elementi: gli altri non devono superarlo.
 
+## Ritocchi a mano: ritocchi.json (Andrea 29/12)
+
+Oggetti e cartelloni nascono a caso dal seme della partita. Dove Andrea li ha
+sistemati sulla mappa, il livello ha un `dati/livelli/<id>/ritocchi.json`: fra
+`da_segmento` e `a_segmento` il gioco usa solo le posizioni scritte li' (i ciuffi
+d'erba restano quelli del paesaggio). Voci `[z, x, larghezza]` in unita' mondo,
+cartelloni `[z, x]`; 1 segmento = 200, centro strada = 0.
+
+- Oggi: lv_01 segmenti 0-1515, lv_02 tutto, lv_03 segmenti 0-1572.
+- In quei tratti `cartelloni_sponsor` e `paesaggio` di livello.json non contano.
+- `segmenti` e' la lunghezza della tappa: se il tracciato cambia, il gioco salta
+  il file (lo scrive nel log) e torna alle posizioni a caso, finche' non si rifa'.
+- Codice: `src/game/ritocchi.cpp`.
+
 ## Note di conformita
 
 - Regola 16: i 3 livelli usano 3 stili diversi (synthwave/C-wave, sci-fi anni '50, psichedelico/cannabinoidi); tutte le varianti dell'albero di tappe vanno considerate, ciascuna con stile diverso (l'albero completo, default 5 tappe/bivi, e' definito nel blocco FED/D3; questi 3 sono i livelli di prova).

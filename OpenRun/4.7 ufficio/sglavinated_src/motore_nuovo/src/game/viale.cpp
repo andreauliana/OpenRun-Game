@@ -57,6 +57,11 @@ constexpr f32 INIZIO_LIBERO_Z = 3000.0f; // griglia di partenza
 constexpr f32 VIALE_PIENO_DA = 90000.0f;    // viale tutto aperto da qui (la rampa finisce qui)
 constexpr f32 VIALE_FINE_LIBERA = 80000.0f; // e comincia a richiudersi qui, prima del bivio
 
+const char* const NOMI[] = {
+    "albero_spoglio_a", "albero_spoglio_b", "albero_foglie", "sempreverde", "cespuglio_rosso",
+    "lampione_y", "siepe", "casa_colonica", "condominio", "capannone", "cartello_rotatoria",
+    "triangolo_rotatoria", "cartello_udine", "isola_rotatoria", "freccia_blu", "pannello", "distributore"};
+
 f32 numero(const JsonObject& o, const char* k, f32 def) {
     JsonValue v;
     return jsonGet(o, k, v) && jsonIsNumber(v) ? (f32)jsonAsNumber(v) : def;
@@ -87,19 +92,26 @@ void Game::leggiViale(const JsonValue* radice) {
                 viale_.rotatorie.push_back((f32)jsonAsNumber(v));
 }
 
+const Sprite* Game::spriteViale(const std::string& nome) const {
+    static_assert(sizeof(NOMI) / sizeof(NOMI[0]) == VIALE_SPRITE);
+    for (i32 i = 0; i < VIALE_SPRITE; ++i)
+        if (nome == NOMI[i]) return &spriteViale_[i];
+    return nullptr;
+}
+
+bool Game::vialeCasa(const std::string& nome) {
+    return nome == "casa_colonica" || nome == "condominio" || nome == "capannone";
+}
+
 void Game::preparaViale(const std::string& livelloId) {
     isoleZ_.clear();
     verdeBivio_.clear();
     verdeBivioRamo_.clear();
     road_.impostaSpostamenti({}, 0.0f, 0.0f, 0.0f);
     if (!viale_.attivo) return;
-    const char* nomi[VIALE_SPRITE] = {
-        "albero_spoglio_a", "albero_spoglio_b", "albero_foglie", "sempreverde", "cespuglio_rosso",
-        "lampione_y", "siepe", "casa_colonica", "condominio", "capannone", "cartello_rotatoria",
-        "triangolo_rotatoria", "cartello_udine", "isola_rotatoria", "freccia_blu", "pannello", "distributore"};
     for (i32 i = 0; i < VIALE_SPRITE; ++i)
         spriteViale_[i] = caricaSpriteRaw(percorsoDati("motore_nuovo/dati/sprite_raw/scenari/" + livelloId +
-                                                       "/viale_" + nomi[i] + ".sglraw"));
+                                                       "/viale_" + NOMI[i] + ".sglraw"));
     enum { A_SPOGLIO, A_SPOGLIO_B, A_FOGLIE, SEMPREVERDE, CESPUGLIO, LAMPIONE, SIEPE, CASA, CONDOMINIO,
            CAPANNONE, CART_ROT, TRIANGOLO, UDINE, ISOLA, FRECCIA, PANNELLO, DISTRIBUTORE };
 

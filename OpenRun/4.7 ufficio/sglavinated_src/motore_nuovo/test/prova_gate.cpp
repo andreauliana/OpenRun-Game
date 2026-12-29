@@ -3302,7 +3302,10 @@ static bool verificaDecorazioni(const std::string& outDir) {
             const f32 bordo = Road::ROAD_WIDTH * 0.5f * game.road().larghezzaAt(o.worldZ); // strada larga: bordo piu' in fuori
             if (std::abs(o.worldX) - meta < bordo + 200.0f) ++sulTracciato;
         }
-        const bool esito = densita >= 0.05f && densita <= 0.15f && sulTracciato == 0 && !game.oggettiStrada().empty();
+        // Dove Andrea ha sistemato i cartelloni a mano sulla mappa (29/12,
+        // ritocchi.json: lv_02 da 8.2% a 4.2%) il minimo e' piu' basso.
+        const bool ritoccato = std::filesystem::exists(std::string("motore_nuovo/dati/livelli/") + livello + "/ritocchi.json");
+        const bool esito = densita >= (ritoccato ? 0.03f : 0.05f) && densita <= 0.15f && sulTracciato == 0 && !game.oggettiStrada().empty();
         std::printf("decorazioni %s: cartelloni %.1f%% dei segmenti, oggetti %zu, sul tracciato %d | %s\n",
                     livello, densita * 100.0f, game.oggettiStrada().size(), sulTracciato, esito ? "OK" : "FALLITO");
         ok = ok && esito;

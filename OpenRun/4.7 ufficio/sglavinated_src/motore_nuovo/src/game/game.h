@@ -631,6 +631,15 @@ private:
     std::map<std::string, Zona> paesaggioTratti_;        // "tratto" o "tratto#n" -> zona
     std::array<std::vector<std::string>, 4> paesaggioPezzi_; // id: ciuffi, cespugli, alberi, edifici
     f32 paesaggioDensitaAlberi_ = 1.0f;
+    // Ritocchi di Andrea sulla mappa dei percorsi (29/12, game/ritocchi.cpp):
+    // ritocchi.json del livello al posto delle posizioni a caso, solo nel suo tratto.
+    void applicaRitocchi(const std::string& livelloId);
+    const Sprite* spriteOggetto(const std::string& nome) const;
+    const Sprite* spriteViale(const std::string& nome) const;   // game/viale.cpp
+    static bool vialeCasa(const std::string& nome);             // casa, condominio o capannone
+    std::vector<std::string> pezziPerRuolo(size_t ruolo) const; // nomi in paesaggioPezzi_
+    std::map<std::string, i32> oggettoPerNome_;                 // sprite del livello registrati nel Renderer
+    f32 ritocchiDa_ = 0.0f, ritocchiA_ = 0.0f;                  // tratto coperto (z), vuoto senza file
     std::vector<u8> zonaSeg_;                              // zona di ogni segmento della Road
     i32 tempoLimiteTappaS_ = 60; // tempo_limite_s della tappa caricata
     // Tempo extra entrando in una tappa nuova = tempo_limite_s della tappa *
