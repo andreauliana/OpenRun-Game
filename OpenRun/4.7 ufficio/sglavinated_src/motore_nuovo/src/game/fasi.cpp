@@ -19,6 +19,9 @@ namespace sgl {
 namespace {
 // Durate in secondi (frequenza indipendente, decisione Andrea 19 ott).
 constexpr f32 SPLASH_DURATA_S = 2.0f;   // logo, poi menu da solo o con un tasto
+// Una meta' della dissolvenza (spegnersi o accendersi): 21 fotogrammi a 60 Hz,
+// uno per passo di colore del Mega Drive (7 per canale, tre canali in fila).
+constexpr f32 DISSOLVENZA_S = 0.35f;
 constexpr f32 CARICAMENTO_S = 1.2f;     // V49 schermata_caricamento: la barra si riempie in questo tempo
 constexpr i32 CARICAMENTO_LARGA = 96;   // barra sottile sotto LOADING, dove poi va PRESS START
 constexpr f32 FINE_TEMPO_DURATA_S = 4.0f; // "TEMPO SCADUTO" visibile prima dei risultati
@@ -864,39 +867,42 @@ void GestoreFasi::cambia(FaseId id, Game& gioco) {
         fasePendente_ = id;
         return;
     }
-    // V47 V4: dissolvenza di 0.5 s fra risultati, menu e partenza. Nella
-    // prima meta' la fase vecchia resta (e attuale() non cambia, cosi' Game
-    // disegna ancora la sua scena) e si scurisce; a meta' si cambia fase e
-    // la nuova schiarisce.
-    if (fadeSt_ == FadeState::None) {
-        const bool daRisultatiAMenu = (attuale_ == FaseId::Risultati && id == FaseId::Menu);
-        const bool daMenuAGara = (attuale_ == FaseId::Menu && id == FaseId::Gara);
-        const bool daRisultatiAGara = (attuale_ == FaseId::Risultati && id == FaseId::Gara); // rigioca (11/11)
-        // Demo dal menu (Andrea 04/12): l'uscita dalla demo torna al menu sfumando.
-        const bool daDemoAMenu = gioco.inDemo() && id == FaseId::Menu;
-        // V49 V1 pausa_menu: uscita dalla gara al menu con la stessa dissolvenza.
-        const bool daGaraAMenu = (attuale_ == FaseId::Gara && id == FaseId::Menu);
-        if (daRisultatiAMenu || daMenuAGara || daRisultatiAGara || daDemoAMenu || daGaraAMenu) {
-            fadeSt_ = FadeState::Out;
-            fadeT_ = 0.0f;
-            faseProssimaFade_ = id;
-            return;
-        }
-    } else {
-        faseProssimaFade_ = id; // cambio chiesto a dissolvenza in corso: vince l'ultimo
-        if (fadeSt_ == FadeState::Out) return;
-        fadeSt_ = FadeState::None; // gia' in schiarita: cambio secco
+    // Dissolvenza a canali (Andrea 29/12, vedi dissolvenza()) fra logo, menu,
+    // gara e classifica. Nella prima meta' la fase vecchia resta (e attuale()
+    // non cambia, cosi' Game disegna ancora la sua scena) e si spegne; poi si
+    // cambia fase e la nuova si accende. In corsa mai: Gara -> FineTempo e'
+    // la stessa strada e resta un cambio secco.
+    const bool sfuma =
+        (attuale_ == FaseId::Splash && id == FaseId::Menu) ||
+        (attuale_ == FaseId::Menu && id == FaseId::Gara) ||
+        (attuale_ == FaseId::FineTempo && id == FaseId::Risultati) ||
+        (attuale_ == FaseId::Risultati && (id == FaseId::Menu || id == FaseId::Gara)) || // menu o rigioca (11/11)
+        (attuale_ == FaseId::Gara && id == FaseId::Menu) || // V49 V1 pausa_menu
+        (gioco.inDemo() && id == FaseId::Menu);             // uscita dalla demo (Andrea 04/12)
+    if (fadeSt_ == FadeState::Out) {
+        faseProssimaFade_ = id; // cambio chiesto mentre si spegne: vince l'ultimo
+        return;
     }
+    if (sfuma) {
+        // Se si stava ancora accendendo si spegne dalla luce raggiunta, senza salti.
+        fadeT_ = fadeSt_ == FadeState::In ? std::max(0.0f, DISSOLVENZA_S - fadeT_) : 0.0f;
+        fadeSt_ = FadeState::Out;
+        faseProssimaFade_ = id;
+        return;
+    }
+    fadeSt_ = FadeState::None;
+    fadeT_ = 0.0f;
     if (fase_) fase_->esci(gioco);
     fase_ = crea(id);
     attuale_ = id;
     if (fase_) fase_->entra(gioco);
+    if (id == FaseId::Splash) fadeSt_ = FadeState::In; // all'avvio il logo emerge dal nero
 }
 
 void GestoreFasi::aggiorna(Game& gioco, f32 dt) {
     if (fadeSt_ == FadeState::Out) {
         fadeT_ += dt;
-        if (fadeT_ >= fadeDur_ * 0.5f) {
+        if (fadeT_ >= DISSOLVENZA_S) {
             fadeSt_ = FadeState::In;
             fadeT_ = 0.0f;
             if (fase_) fase_->esci(gioco);
@@ -908,7 +914,7 @@ void GestoreFasi::aggiorna(Game& gioco, f32 dt) {
     }
     if (fadeSt_ == FadeState::In) {
         fadeT_ += dt;
-        if (fadeT_ >= fadeDur_ * 0.5f) {
+        if (fadeT_ >= DISSOLVENZA_S) {
             fadeSt_ = FadeState::None;
             fadeT_ = 0.0f;
         }
@@ -929,23 +935,38 @@ void GestoreFasi::aggiorna(Game& gioco, f32 dt) {
     }
 }
 
+// Dissolvenza come su Mega Drive (Andrea 29/12, video di Bofner). L'occhio
+// pesa i colori in modo diverso (Y = 0.21 R + 0.72 G + 0.07 B): accendendo un
+// canale alla volta, blu poi verde poi rosso, i passaggi sono il triplo e la
+// luce sale piano. L'immagine emerge dal blu. In uscita si spegne prima il
+// rosso, poi il verde, poi il blu. Solo somme e confronti, niente tabelle.
 void GestoreFasi::dissolvenza(Framebuffer& fb) const {
     if (fadeSt_ == FadeState::None) return;
-    const f32 meta = fadeDur_ * 0.5f;
-    f32 buio = std::clamp(fadeT_ / meta, 0.0f, 1.0f); // 0 = pieno, 1 = nero
-    if (fadeSt_ == FadeState::In) buio = 1.0f - buio;
-    const u32 p = (u32)(buio * 100.0f);
+    constexpr i32 PIENO = 255 * 3; // i tre canali in fila
+    const i32 passo = (i32)(std::clamp(fadeT_ / DISSOLVENZA_S, 0.0f, 1.0f) * (f32)PIENO + 0.5f);
     u32* d = fb.data();
-    for (i32 i = 0; i < Framebuffer::WIDTH * Framebuffer::HEIGHT; ++i) {
-        const u32 c = d[i];
-        d[i] = 0xFF000000u | ((((c >> 16) & 0xFFu) * (100 - p) / 100) << 16) |
-               ((((c >> 8) & 0xFFu) * (100 - p) / 100) << 8) | ((c & 0xFFu) * (100 - p) / 100);
+    constexpr i32 N = Framebuffer::WIDTH * Framebuffer::HEIGHT;
+    if (fadeSt_ == FadeState::In) {
+        for (i32 i = 0; i < N; ++i) {
+            const i32 r = (i32)((d[i] >> 16) & 0xFFu), g = (i32)((d[i] >> 8) & 0xFFu), b = (i32)(d[i] & 0xFFu);
+            const i32 b1 = std::min(b, passo);
+            const i32 g1 = std::min(g, passo - b1);
+            const i32 r1 = std::min(r, passo - b1 - g1);
+            d[i] = 0xFF000000u | ((u32)r1 << 16) | ((u32)g1 << 8) | (u32)b1;
+        }
+    } else {
+        for (i32 i = 0; i < N; ++i) {
+            const i32 r = (i32)((d[i] >> 16) & 0xFFu), g = (i32)((d[i] >> 8) & 0xFFu), b = (i32)(d[i] & 0xFFu);
+            const i32 r1 = std::min(r, passo); // quanto si toglie a ogni canale
+            const i32 g1 = std::min(g, passo - r1);
+            const i32 b1 = std::min(b, passo - r1 - g1);
+            d[i] = 0xFF000000u | ((u32)(r - r1) << 16) | ((u32)(g - g1) << 8) | (u32)(b - b1);
+        }
     }
 }
 
 void GestoreFasi::disegna(Renderer& ren, Framebuffer& fb) const {
     if (fase_) fase_->disegna(ren, fb);
-    dissolvenza(fb);
 }
 
 

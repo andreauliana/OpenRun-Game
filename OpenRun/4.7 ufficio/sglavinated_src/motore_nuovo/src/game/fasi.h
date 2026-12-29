@@ -42,8 +42,8 @@ public:
     FaseId attuale() const { return attuale_; }
     void aggiorna(Game& gioco, f32 dt);
     void disegna(Renderer& ren, Framebuffer& fb) const;
-    // V47 V4: scurisce il frame durante la dissolvenza (Game::render la
-    // chiama anche sulla scena di strada, dove la fase non disegna).
+    // Dissolvenza a canali sul frame finito: Game::render la chiama una volta
+    // sola, per ultima (non fa nulla se non c'e' un cambio di fase in corso).
     void dissolvenza(Framebuffer& fb) const;
 private:
     std::unique_ptr<Fase> crea(FaseId id);
@@ -52,11 +52,10 @@ private:
     bool inAggiorna_ = false;        // true mentre gira fase_->aggiorna()
     bool cambioRimandato_ = false;   // cambia() chiamata durante aggiorna()
     FaseId fasePendente_ = FaseId::Splash;
-    // V47 V4: dissolvenza 0.5s fra risultati, menu e partenza
+    // Dissolvenza fra le fasi (V47 V4; a canali dal 29/12, vedi fasi.cpp)
     enum class FadeState { None, Out, In };
     FadeState fadeSt_ = FadeState::None;
     f32 fadeT_ = 0.0f;
-    f32 fadeDur_ = 0.5f;
     FaseId faseProssimaFade_ = FaseId::Menu;
 };
 

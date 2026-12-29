@@ -3749,6 +3749,7 @@ void Game::render() {
             sfondoMenu_.disegna(ren_, fb_, routeMenu_, tempoGiocoS_, pan); // niente striscia in basso (14/12)
         }
         fasi_.disegna(ren_, fb_);
+        fasi_.dissolvenza(fb_);
         return;
     }
     fb_.clear(pal_[7]); // cielo
@@ -4038,6 +4039,7 @@ void Game::render() {
     // Risultati dell'arrivo: sopra la scena solo la classifica (fasi.cpp).
     if (fasi_.attuale() == FaseId::Risultati) {
         fasi_.disegna(ren_, fb_);
+        fasi_.dissolvenza(fb_);
         return;
     }
     // Pannello di info (tappa 1): velocita, marcia, fuoristrada.
@@ -4100,7 +4102,7 @@ void Game::render() {
     // segnaposto (Andrea 06/11, PR #60: il riquadro attraversava l'HUD).
     // Si disegnera' solo con gli sprite veri; i gate leggono scenaShow().
     if (demo_) disegnaDemo(); // Demo dal menu (Andrea 04/12): PRESS START, non HUD
-    fasi_.dissolvenza(fb_); // V47 V4: schiarita dal menu alla partenza
+    fasi_.dissolvenza(fb_); // per ultima, su tutto il frame
 }
 
 void Game::aggiornaSegnale(f32 dt) {
