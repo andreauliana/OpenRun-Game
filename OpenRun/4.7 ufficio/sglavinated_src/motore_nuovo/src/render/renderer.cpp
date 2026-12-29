@@ -3430,7 +3430,7 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
         {
             const SpriteInstance& si = sprites[o.second < 0 ? -1 - o.second : o.second];
             const f32 zq = o.second < 0 ? o.first - profonditaPalazzo(si) : o.first;
-            lontano_ = !si.scena || dentroGalleria_ ? 0 : zq > LONTANO_2 ? 2 : zq > LONTANO_1 ? 1 : 0;
+            lontano_ = !lontananzaTenue_ || !si.scena || dentroGalleria_ ? 0 : zq > LONTANO_2 ? 2 : zq > LONTANO_1 ? 1 : 0;
             if (lontano_ && !foschiaOk_) { foschia_ = coloreOrizzonte(); foschiaOk_ = true; }
         }
         if (o.second < 0) { // parete laterale di un palazzo (palazzi_profondi)
@@ -3539,16 +3539,15 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
     const f32 scala = proj * SPRITE_WORLD_PX * s.scale;
     const f32 lato = s.worldX < 0.0f ? -1.0f : 1.0f;
     // Andrea 20/12 sera ("questa profondita' non e' buona, sembra troppo
-    // flat"): con fiancoPiatto lo spigolo e' quello vero del muro a terra
-    // (prima colonna piena nell'ultima riga), non il bordo trasparente dello
-    // sprite ne' la gronda che sporge: niente fessura scura tra muro e facciata.
+    // flat"): lo spigolo e' quello vero del muro a terra (prima colonna piena
+    // nell'ultima riga), non il bordo trasparente dello sprite ne' la gronda che
+    // sporge: niente fessura tra muro e facciata. Andrea 29/12 ("qua c'e un
+    // buco"): vale per tutti i palazzi, anche obj_edificio_* ha una colonna vuota.
     i32 margine = 0;
-    if (s.fiancoPiatto) {
-        const size_t riga = (size_t)(sp->height - 1) * (size_t)sp->width;
-        while (margine < sp->width / 2 &&
-               sp->pixels[riga + (size_t)(lato < 0.0f ? sp->width - 1 - margine : margine)] == 0)
-            ++margine;
-    }
+    const size_t rigaTerra = (size_t)(sp->height - 1) * (size_t)sp->width;
+    while (margine < sp->width / 2 &&
+           sp->pixels[rigaTerra + (size_t)(lato < 0.0f ? sp->width - 1 - margine : margine)] == 0)
+        ++margine;
     const f32 metaMondo = (0.5f * (f32)sp->width - (f32)margine) * SPRITE_WORLD_PX * s.scale;
     const f32 xe = s.worldX - lato * metaMondo; // spigolo verso la strada (unita' mondo)
     const f32 projF = Road::DEPTH / zF * (f32)Framebuffer::WIDTH * 0.5f;

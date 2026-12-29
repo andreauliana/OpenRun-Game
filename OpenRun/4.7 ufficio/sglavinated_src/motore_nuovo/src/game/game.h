@@ -816,6 +816,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // di cielo che seguono la musica. Solo disegno: la guida non cambia.
     bool cieloMusica_ = false;
     bool palazziProfondi_ = false; // Andrea 20/12: parete laterale dei palazzi
+    bool lontananzaTenue_ = false; // Andrea 29/12: toni piu' tenui per gli oggetti lontani
     bool trafficoColori_ = false;  // Andrea 20/12: carrozzerie ricolorate (palette swap)
     i32 nVariantiTraffico_ = 0;    // varianti pronte per ogni sprite di traffico (0 o VARIANTI_TRAFFICO)
     static constexpr i32 VARIANTI_TRAFFICO = 3;

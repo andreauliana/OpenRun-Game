@@ -1329,6 +1329,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("danno_a_tempo", dannoATempo_); // Andrea 29/12
         leggiSiNo("cielo_musica", cieloMusica_); // V49 V6
         leggiSiNo("palazzi_profondi", palazziProfondi_); // Andrea 20/12
+        leggiSiNo("lontananza_tenue", lontananzaTenue_); // Andrea 29/12
         leggiSiNo("traffico_colori", trafficoColori_);   // Andrea 20/12
         if (!scenografiaForzata_) leggiSiNo("scenografia", scenografia_); // V49 V9
         // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
@@ -1347,6 +1348,7 @@ void Game::init(const std::string& livelloId) {
     ren_.impostaPontiCinema(pontiCinema_);       // V49 ponti_cinema
     ren_.impostaCieloMusica(cieloMusica_);       // V49 V6 cielo_musica
     ren_.impostaPalazziProfondi(palazziProfondi_); // Andrea 20/12 palazzi_profondi
+    ren_.impostaLontananzaTenue(lontananzaTenue_); // Andrea 29/12 lontananza_tenue
     showManager_.impostaCoerente(personaggiFumetti_); // V49: show coerenti coi personaggi
     if (menuDecorato_) preparaSfondoMenu();
     road_.impostaCameraMobile(cameraMobile_); // V49 camera_mobile

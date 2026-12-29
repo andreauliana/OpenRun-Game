@@ -478,6 +478,7 @@ public:
     void impostaCieloMusica(bool attivo) { cieloMusicaAttivo_ = attivo; }
     // Palazzi con profondita' (Andrea 20/12): parete laterale finta 3D.
     void impostaPalazziProfondi(bool attivo) { palazziProfondi_ = attivo; }
+    void impostaLontananzaTenue(bool attivo) { lontananzaTenue_ = attivo; }
     // Profondita' della parete (unita' mondo): ben meno del passo fra due
     // palazzi in fila (800), cosi' fra un palazzo e l'altro resta un vicolo e
     // la facciata del palazzo dopo (disegnata da Andrea) si vede ancora.
@@ -903,6 +904,7 @@ private:
     CieloMusica cieloMusica_;
     Sole sole_;
     bool palazziProfondi_ = false; // chiave palazzi_profondi (Andrea 20/12)
+    bool lontananzaTenue_ = false; // chiave lontananza_tenue (Andrea 29/12)
     bool cieloMusicaAttivo_ = false;
     struct LuceNotte {
         i32 x, y, r;
