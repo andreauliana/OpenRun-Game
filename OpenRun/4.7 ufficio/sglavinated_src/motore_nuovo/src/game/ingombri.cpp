@@ -13,7 +13,7 @@
 
 namespace sgl {
 
-void Game::separaIngombri() {
+void Game::separaIngombri(const std::string& livelloId) {
     constexpr f32 PASSO = 60.0f;          // passo della ricerca (unita' mondo)
     constexpr f32 DAVANTI = 70.0f;        // spazio fra un oggetto e la facciata
     constexpr f32 FRA_OGGETTI = 120.0f;   // fra due sagome che si coprono
@@ -43,6 +43,16 @@ void Game::separaIngombri() {
         const f32 ora = std::fabs(road_.incrocioD(a));
         return ora >= Road::INCROCIO_ZONA + 100.0f || ora >= std::fabs(road_.incrocioD(da));
     };
+    // Posti che ordinaSpriteFissi svuota: la strada di traverso e il bordo
+    // destro intorno al cartello di pericolo. Chi e' li' va subito accanto.
+    auto vietato = [&](f32 z, f32 x) {
+        if (road_.incroci().empty()) return false;
+        if (std::fabs(road_.incrocioD(z)) < Road::INCROCIO_MEZZA + Road::INCROCIO_MARCIAPIEDE + 350.0f) return true;
+        if (x <= 0.0f) return false;
+        for (const f32 zc : road_.incroci())
+            if (std::fabs(z - (zc - CARTELLO_INCROCIO_PRIMA)) < 900.0f) return true;
+        return false;
+    };
     const Sprite* lampione = viale_.attivo ? spriteViale("lampione_y") : nullptr;
     std::vector<const Sprite*> ciuffi;
     for (const std::string& nome : pezziPerRuolo(0)) ciuffi.push_back(spriteOggetto(nome));
@@ -55,10 +65,29 @@ void Game::separaIngombri() {
         return !o.sprite || std::find(ciuffi.begin(), ciuffi.end(), o.sprite) != ciuffi.end();
     };
     i32 spostati = 0, tolti = 0;
+    f32 massimo = 0.0f;
     std::vector<SpriteInstance>* liste[] = {&oggettiStrada_, &lampioni_, &cartelloni_};
     for (auto* v : liste)
         for (const SpriteInstance& o : *v)
             if (!fuori(o) && fermo(o) && !o.palazzo) metti(ingombroDi(o, o.worldZ, o.worldX));
+    // Bordo esterno della strada a z, come Road::carreggiate a scelta aperta
+    // (qui il bivio non e' ancora acceso). Dopo il blocco della scelta il ramo
+    // torna largo intero: chi sta accanto al ramo ancora stretto finirebbe
+    // sull'asfalto, quindi si parte dal bordo intero.
+    const bool rami = tappaConBivio(livelloId);
+    auto bordo = [&](f32 z) {
+        if (!rami || z <= road_.bivioInizioZ()) return Road::ROAD_HALF_WORLD * road_.larghezzaAt(z);
+        if (z >= road_.bivioBloccoZ()) return Road::BIVIO_DIST + Road::ROAD_HALF_WORLD;
+        const f32 t = (z - road_.bivioInizioZ()) / (road_.bivioBloccoZ() - road_.bivioInizioZ());
+        const f32 apre = t * t * (3.0f - 2.0f * t);
+        return apre * Road::BIVIO_DIST + Road::ROAD_HALF_WORLD * (1.0f - 0.4f * apre);
+    };
+    if (rami && !viale_.attivo) // il viale ha il suo verde del bivio
+        for (SpriteInstance& o : oggettiStrada_) {
+            if (o.worldZ < road_.bivioInizioZ() || !o.sprite || fermo(o)) continue;
+            const f32 minimo = bordo(o.worldZ) + 205.0f + 0.5f * (f32)o.sprite->width * Renderer::SPRITE_WORLD_PX * o.scale;
+            if (std::fabs(o.worldX) < minimo) o.worldX = o.worldX < 0.0f ? -minimo : minimo;
+        }
     // Prima i palazzi, poi i cartelloni, poi il resto: si sposta chi conta meno.
     auto sistema = [&](std::vector<SpriteInstance>& v, bool palazzi, bool togli) {
         std::vector<SpriteInstance> tenuti;
@@ -66,19 +95,21 @@ void Game::separaIngombri() {
         for (SpriteInstance o : v) {
             if (fuori(o) || o.palazzo != palazzi || (!palazzi && fermo(o))) { tenuti.push_back(o); continue; }
             Ingombro n = ingombroDi(o, o.worldZ, o.worldX);
-            bool ok = !occupato(n);
+            const bool scomodo = &v != &lampioni_ && vietato(o.worldZ, o.worldX);
+            bool ok = !scomodo && !occupato(n);
             for (f32 d = PASSO; !ok && d <= CERCA_MAX; d += PASSO)
                 for (const f32 dz : {-d, d}) {
                     const f32 z = o.worldZ + dz;
                     if (!lecito(o.worldZ, z)) continue;
                     // La strada puo' cambiare larghezza: stessa distanza dal bordo.
-                    const f32 dl = (road_.larghezzaAt(z) - road_.larghezzaAt(o.worldZ)) * Road::ROAD_HALF_WORLD;
+                    const f32 dl = bordo(z) - bordo(o.worldZ);
                     const f32 x = o.worldX + (o.worldX < 0.0f ? -dl : dl);
                     n = ingombroDi(o, z, x);
-                    if (occupato(n)) continue;
+                    if (occupato(n) || (&v != &lampioni_ && vietato(z, x))) continue;
                     o.worldZ = z;
                     o.worldX = x;
                     ++spostati;
+                    massimo = std::max(massimo, d);
                     ok = true;
                     break;
                 }
@@ -98,7 +129,7 @@ void Game::separaIngombri() {
     sistema(lampioni_, false, true);
     std::stable_sort(lampioni_.begin(), lampioni_.end(),
                      [](const SpriteInstance& p, const SpriteInstance& q) { return p.worldZ < q.worldZ; });
-    std::printf("ingombri: %d spostati, %d tolti\n", spostati, tolti);
+    std::printf("ingombri: %d spostati (al massimo di %.0f), %d tolti\n", spostati, (double)massimo, tolti);
 }
 
 } // namespace sgl
