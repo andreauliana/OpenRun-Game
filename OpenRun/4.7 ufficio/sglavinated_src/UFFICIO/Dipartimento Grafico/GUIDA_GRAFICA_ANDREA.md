@@ -51,6 +51,8 @@ Per vedere o variare una palette su Coolors (massimo 10 colori per pagina, quind
 
 ## 1. Auto del giocatore (pose disegnate da Andrea, decisione 06/11)
 
+Colori: 15 in tutto piu' il trasparente, gli stessi per tutte le pose e per gli stop (Andrea 29/12). Nomi e valori sono in `sprite/giocatore_pose/palette.json`; `applica_palette.py` non li tocca.
+
 Cartella: `sprite/giocatore_pose/`. Auto vista **da dietro e un po' dall'alto** (tre quarti), come le referenze.
 Tutte le pose hanno la **stessa misura del PNG della dritta** (oggi 42x25: i margini vuoti vengono tagliati da soli).
 Il gioco le ingrandisce a scala intera fino a circa 52 px di larghezza (la tua rossa oggi e' x2).
