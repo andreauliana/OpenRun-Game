@@ -225,3 +225,6 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-28 | — | T4@capo: dev22:27 U7 no reg;jr02:31 UJ1 36/36;gf02:42 UG3 0PNG. CHK auto02:26 no peer. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-28 | — | T5@capo: dev02:56 U7 no-op(HEAD inv.). jr/gf/gate invariati. No cambio stato. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-28 | — | T4(7/12)@capo: dev03:48 U4a/U4b misura_urti OFF/ON ok+gara OFF 4/4 ID e0; manca gara ON/OFF urti_a_schermo. jr03:26 no-op. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-28 | — | T1(0/12)@capo: dev22:55 U7 p99 regresso 6/7(+0.10 vs a0ec0628,abs ok 5.04ms) no fix; jr22:51 UJ1 36/36 05f06aff+UJ2 U7 POS. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-28 | — | T1(2/12)@capo: dev23:47 U6 parz urti_leg/urti_schermo misura5s e0 no foto/garaON; jr23:36 UJ1 36/36; gf23:28 0PNG. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-29 | — | T2(2/12)@capo: dev00:12 U7 misura5s e0 p99<=3.38 no reg; jr00:04 UJ1 36/36 e0; gf00:16 UG3 0PNG. CHK auto00:12 no peer. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |

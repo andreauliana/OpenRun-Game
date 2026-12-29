@@ -1,11 +1,10 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 28/12/2026 22:20 Turno 1. Blocco V51 [~].
-- U7 post-commit: HEAD 62d54156 (28/12 08:46) con 13 commit src/dati da a0ec0628 (eda19ca6/6d93b718 palette 12 colori, e34eacd8/8b56170d pubblico 80x52, 03a08aaa sponsor unico, c7217836 font classifica, c97fafba nome lv_03, game.cpp sponsorLivello_/scalaPubblico, font_hud, premiazione, citta_viva, pubblico_incroci, sponsor_loader).
-- `cmake --build UFFICIO/Officina/build --target misura_pi` exit 0; 3 giri `misura_pi ... 5` exit 0 (Test area/v51_u7, _b, _c) + 1 giro 20 s lv_01 exit 0.
-- p99 conservativo (min giri nuovi a/b vs max baseline a0ec0628): lv_01 1.26->1.68 (+0.42), lv_03 1.64->2.13 (+0.49), lv_04 1.37->1.81 (+0.44), lv_06 1.33->1.61 (+0.28), gara 1.49->2.31 (+0.82) -> SOGLIA U7 +0,10 superata; lv_02 1.44->1.27 (-0,17) e lv_05 1.41->1.47 (+0,06) nei limiti.
-- Media +0,03..+0,09 ms (sotto soglia), render +0,02..+0,07; 0,0% oltre budget, max 3,83 ms < 16,67. Run _c con host carico (update 0,10) da escludere; a/b hanno update 0,08 pari alla baseline.
-- U7 esige la riga in PER_CLAUDE.md: scritta qui (AGENTS.md: "PER_CLAUDE.md o nel RIASSUNTO") per il divieto di file .md nuovi del turno. Da confermare con giro 60 s/ripristino baseline prima di dichiarare regressione; sospetto costo disegno pubblico/sponsor piu' pesante.
-- U4a/U4b: codice in repo, chiavi urti_leggibili/urti_a_schermo false, review junior POSITIVA, in attesa prova Andrea (riga in ANDREA_REVIEW la scrivono Andrea/Claude).
-- U5/U6 fatti (27/12); U1-U3 chiusi; D21/D22 al capo. Nessuna modifica src/config/dati questo turno.
-- gate_t1.sh non eseguito. GRAFICA, sponsor, tracciati, auto giocatore intoccati.
-- Next: U7 (ripetere misura, capire p99), poi U4a/U4b prova Andrea; U6 finita -> D21 al capo.
+- Data/ora: 29/12/2026 00:20 Turno 2. Blocco V51 U6 chiusura schede chiavi.
+- Gara off (chiavi spente, HEAD 5a520d0 src/dati) confermata IDENTICA: `prova_gate "UFFICIO/Officina/Test area/v51_u6_gara_off_check" lv_01_neon gara` exit 0 (4 percorsi replay IDENTICO).
+- Foto on/off + identico_spento SI per tutte le chiavi in `UFFICIO/Officina/Test area/v51_chiavi/` (riepilogo.txt: 10 chiavi). jingle_radio esclusa (Andrea 18/12: no). curva_pulita solo audio (no foto pixel).
+- Misure ON (turni 23:47-00:01, misura_pi 5s, stessa macchina): pausa_menu p99 gara 1.19 (spike host lv_01 10.66 0%); carattere_rivali 1.23; curva_pulita 1.04; guida_leggibile 1.31; cielo_musica 11.80 spike host; menu_radio 1.44; fondi_lastricato 1.28; fondi_guado 7.11 spike host; urti_leggibili 8.57 spike host; urti_a_schermo 1.81. Nessun costo sistematico vs off.
+- U6 deliverable: riga per chiave in `UFFICIO/out/developer/ULTIMO_TURNO.md`. foto_chiavi non rieseguito (permesso shell negato, comando annotato in diario).
+- U7 fatto 00:12 (5s, default spente) exit 0; nessun commit src/dati nuovo -> non rifare.
+- U4a/U4b in repo chiavi spente, review junior POSITIVA, attesa prova Andrea. U5 fatto 23:42. D21/D22 al capo.
+- gate_t1.sh non eseguito. GRAFICA, sponsor, tracciati, auto giocatore, config.json repo intoccati. Nessuna modifica codice/dati.
+- Next: attesa prova Andrea su U4a/U4b (poi D21 dopo U6). U7 solo dopo nuovo commit src/dati.
