@@ -9,8 +9,10 @@
 // L'ombra e' la pianta del palazzo trascinata di lato e un po' in avanti (sole
 // basso, di lato e appena dietro di noi: le facciate restano in luce). Si
 // segna in una maschera, cosi' due ombre che si toccano non si scuriscono due
-// volte; bordo a scacchiera, niente sfumature.
+// volte; bordo a scacchiera, niente sfumature. Il tono e' il primo gradino
+// di toni.h; "ombra" in livello.json dice solo se c'e' (0 = niente ombra).
 #include "render/renderer.h"
+#include "render/toni.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -71,7 +73,7 @@ void Renderer::disegnaOmbreSole(const std::vector<SpriteInstance>& fissi, f32 pl
         }
     }
     if (yMax < 0) return;
-    const u32 k = (u32)std::clamp(256.0f * (1.0f - sole_.ombra), 96.0f, 256.0f);
+    u32 ultimo = 0u, inOmbra = tonoOmbra(0u, 1);
     for (i32 y = yMin; y <= yMax; ++y) {
         u32* riga = fb_.data() + (size_t)y * W;
         for (i32 p = 0; p < W / 32; ++p) {
@@ -84,8 +86,8 @@ void Renderer::disegnaOmbreSole(const std::vector<SpriteInstance>& fissi, f32 pl
             for (i32 i = 0; i < 32; ++i) {
                 if (!((vivi >> i) & 1u)) continue;
                 u32& c = riga[p * 32 + i];
-                c = 0xFF000000u | ((((c >> 16) & 255) * k >> 8) << 16) | ((((c >> 8) & 255) * k >> 8) << 8) |
-                    ((c & 255) * k >> 8);
+                if (c != ultimo) { ultimo = c; inOmbra = tonoOmbra(c, 1); } // il terreno e' a tinte unite
+                c = inOmbra;
             }
         }
     }

@@ -46,6 +46,7 @@ struct SpriteInstance {
     // il retro. Con fiancoPiatto la linea del tetto del fianco resta all'altezza
     // della gronda (lo spigolo verso la strada), come un muro vero.
     bool fiancoPiatto = false;
+    bool scena = false; // oggetto del paesaggio: in lontananza prende i toni dell'orizzonte
 };
 
 // Memoria degli urti sull'auto del giocatore (Andrea 29/10): ammaccature che
@@ -477,6 +478,7 @@ public:
     void impostaCieloMusica(bool attivo) { cieloMusicaAttivo_ = attivo; }
     // Palazzi con profondita' (Andrea 20/12): parete laterale finta 3D.
     void impostaPalazziProfondi(bool attivo) { palazziProfondi_ = attivo; }
+    void impostaLontananzaTenue(bool attivo) { lontananzaTenue_ = attivo; }
     // Profondita' della parete (unita' mondo): ben meno del passo fra due
     // palazzi in fila (800), cosi' fra un palazzo e l'altro resta un vicolo e
     // la facciata del palazzo dopo (disegnata da Andrea) si vede ancora.
@@ -843,7 +845,13 @@ private:
     // trovarsi allo stesso indirizzo di quella vecchia, con lo stesso numero di
     // colori, e la tabella vecchia restava in uso (Andrea 29/12: cielo sbagliato
     // alla seconda corsa). Va chiamata ogni volta che si cambiano gli sprite.
-    void dimenticaTabelleColori() { colLutNPal_ = skylineLutNPal_ = lucePalLutNPal_ = -1; }
+    void dimenticaTabelleColori() { foschiaOk_ = false; colLutNPal_ = skylineLutNPal_ = lucePalLutNPal_ = -1; }
+    // Toni di lontananza (toni.h): gradino dello sprite in disegno, quello della
+    // tabella colori, e colore dell'orizzonte (si rifa' quando cambia lo sfondo).
+    i32 lontano_ = 0, colLutLontano_ = 0;
+    u32 foschia_ = 0;
+    bool foschiaOk_ = false;
+    u32 coloreOrizzonte();
     void drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32 scale);
     void drawFiancoPalazzo(const SpriteInstance& s, f32 zRel);
     void drawSkyline(const Sprite& s, f32 visibile = 1.0f); // visibile < 1: sfuma nel cielo
@@ -896,6 +904,7 @@ private:
     CieloMusica cieloMusica_;
     Sole sole_;
     bool palazziProfondi_ = false; // chiave palazzi_profondi (Andrea 20/12)
+    bool lontananzaTenue_ = false; // chiave lontananza_tenue (Andrea 29/12)
     bool cieloMusicaAttivo_ = false;
     struct LuceNotte {
         i32 x, y, r;

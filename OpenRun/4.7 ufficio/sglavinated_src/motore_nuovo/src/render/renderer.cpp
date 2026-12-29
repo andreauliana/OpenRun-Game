@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "render/renderer.h"
+#include "render/toni.h"
 #include "render/dissolvenza.h"
 #include "road/fondi_variabili.h" // V49 fondi_variabili
 #include "render/font_hud.h"
@@ -724,7 +725,7 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
     // V49 "cordoli": 0 = bianco e tema a bande (di sempre), 1 = tema e la sua
     // ombra, 2 = tema pieno. Il parapetto dei ponti non cambia.
     auto cordolo = [&](bool b, u32 alt) -> u32 {
-        if (cordoli_ == 1) return b ? lerpColore(alt, 0xFF000000u, 0.35f) : alt;
+        if (cordoli_ == 1) return b ? tonoOmbra(alt, 2) : alt;
         if (cordoli_ == 2) return alt;
         return b ? pal_[5] : alt;
     };
@@ -3339,6 +3340,25 @@ u32 Renderer::lerpColore(u32 da, u32 a, f32 t) {
            ((u32)(mix(ba, bb, t) & 0xFF));
 }
 
+// Oltre queste distanze gli oggetti del paesaggio prendono il primo e il
+// secondo tono di lontananza (toni.h), come un cambio di palette.
+constexpr f32 LONTANO_1 = 6500.0f, LONTANO_2 = 11000.0f;
+
+// Colore dell'orizzonte: media delle ultime righe piene dello sfondo.
+u32 Renderer::coloreOrizzonte() {
+    const Sprite& s = skylineSprite_;
+    if (s.width <= 0 || s.height <= 0) return tema_.cielo;
+    u64 r = 0, g = 0, b = 0, n = 0;
+    for (i32 y = s.height * 3 / 4; y < s.height; ++y)
+        for (i32 x = 0; x < s.width; ++x) {
+            const u8 i = s.pixels[(size_t)y * (size_t)s.width + (size_t)x];
+            const u32 c = !s.palette.empty() ? s.palette[i % s.palette.size()] : pal_[s.paletteBase + i];
+            if (i == 0 || (c >> 24) == 0) continue;
+            r += (c >> 16) & 255; g += (c >> 8) & 255; b += c & 255; ++n;
+        }
+    return n ? 0xFF000000u | (u32)(r / n) << 16 | (u32)(g / n) << 8 | (u32)(b / n) : tema_.cielo;
+}
+
 void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f32 totalLen) {
     if (projs_.empty()) return; // drawRoad deve girare prima (stessa proiezione)
     if (sprites.empty()) return;
@@ -3412,6 +3432,12 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
     for (i32 k = 0; k < nVis; ++k) {
         const auto& o = spriteOrd_[k];
         if (luciViste_ < luciNotte_.size()) fotografaLuci(o.first);
+        {
+            const SpriteInstance& si = sprites[o.second < 0 ? -1 - o.second : o.second];
+            const f32 zq = o.second < 0 ? o.first - profonditaPalazzo(si) : o.first;
+            lontano_ = !lontananzaTenue_ || !si.scena || dentroGalleria_ ? 0 : zq > LONTANO_2 ? 2 : zq > LONTANO_1 ? 1 : 0;
+            if (lontano_ && !foschiaOk_) { foschia_ = coloreOrizzonte(); foschiaOk_ = true; }
+        }
         if (o.second < 0) { // parete laterale di un palazzo (palazzi_profondi)
             drawFiancoPalazzo(sprites[-1 - o.second], o.first - profonditaPalazzo(sprites[-1 - o.second]));
             continue;
@@ -3481,6 +3507,7 @@ void Renderer::drawSprites(std::vector<SpriteInstance>& sprites, f32 playerZ, f3
                                         dentroGalleria_ ? zRel - (f32)Road::SEG_LEN : 1e30f};
         }
     }
+    lontano_ = 0;
     if (!luciNotte_.empty()) chiudiLuci();
     for (i32 i = 0; i < nSegnalini; ++i) drawSegnalino(segnalini_[i]);
 }
@@ -3517,16 +3544,15 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
     const f32 scala = proj * SPRITE_WORLD_PX * s.scale;
     const f32 lato = s.worldX < 0.0f ? -1.0f : 1.0f;
     // Andrea 20/12 sera ("questa profondita' non e' buona, sembra troppo
-    // flat"): con fiancoPiatto lo spigolo e' quello vero del muro a terra
-    // (prima colonna piena nell'ultima riga), non il bordo trasparente dello
-    // sprite ne' la gronda che sporge: niente fessura scura tra muro e facciata.
+    // flat"): lo spigolo e' quello vero del muro a terra (prima colonna piena
+    // nell'ultima riga), non il bordo trasparente dello sprite ne' la gronda che
+    // sporge: niente fessura tra muro e facciata. Andrea 29/12 ("qua c'e un
+    // buco"): vale per tutti i palazzi, anche obj_edificio_* ha una colonna vuota.
     i32 margine = 0;
-    if (s.fiancoPiatto) {
-        const size_t riga = (size_t)(sp->height - 1) * (size_t)sp->width;
-        while (margine < sp->width / 2 &&
-               sp->pixels[riga + (size_t)(lato < 0.0f ? sp->width - 1 - margine : margine)] == 0)
-            ++margine;
-    }
+    const size_t rigaTerra = (size_t)(sp->height - 1) * (size_t)sp->width;
+    while (margine < sp->width / 2 &&
+           sp->pixels[rigaTerra + (size_t)(lato < 0.0f ? sp->width - 1 - margine : margine)] == 0)
+        ++margine;
     const f32 metaMondo = (0.5f * (f32)sp->width - (f32)margine) * SPRITE_WORLD_PX * s.scale;
     const f32 xe = s.worldX - lato * metaMondo; // spigolo verso la strada (unita' mondo)
     const f32 projF = Road::DEPTH / zF * (f32)Framebuffer::WIDTH * 0.5f;
@@ -3629,6 +3655,7 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
         // Viale (fiancoPiatto): il fianco resta sempre un piano diverso dalla
         // facciata, piu' scuro, cosi' il volume si legge anche da vicino.
         if (s.fiancoPiatto) luce = luce * 190u >> 8;
+        const i32 gOmbra = gradinoOmbra(luce);
         if (coloreTetto != 0u && tettoPicco < tettoGronda) {
             const f32 yGronda = top + (f32)tettoGronda * alto / (f32)sp->height;
             const f32 hFalda = (f32)(tettoGronda - tettoPicco) * alto / (f32)sp->height;
@@ -3638,10 +3665,7 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
             for (i32 y = y0; y <= y1; ++y) {
                 // Tegole a righe alterne, colmo scuro in cima.
                 const u32 k = y == y0 ? lt * 5u / 8u : (((y - y0) & 1) ? lt : lt * 7u / 8u);
-                const u32 c = coloreTetto;
-                fb[(size_t)y * Framebuffer::WIDTH + (size_t)x] =
-                    0xFF000000u | ((((c >> 16) & 255) * k >> 8) << 16) | ((((c >> 8) & 255) * k >> 8) << 8) |
-                    ((c & 255) * k >> 8);
+                fb[(size_t)y * Framebuffer::WIDTH + (size_t)x] = tonoOmbra(coloreTetto, gradinoOmbra(k));
             }
         }
         // Andrea 20/12 ("buchi, parti mancanti"): i pixel trasparenti dentro la
@@ -3694,8 +3718,8 @@ void Renderer::drawFiancoPalazzo(const SpriteInstance& s, f32 zRel) {
             const u8 idx = sp->pixels[(size_t)ty * (size_t)sp->width + (size_t)tx];
             u32 c = idx == 0 ? 0u : (palettePropria ? sp->palette[idx % nPal] : palRaw[(s.paletteBase + idx) & 255]);
             if ((c >> 24) == 0) c = ultimo; else ultimo = c;
-            cPrec = 0xFF000000u | ((((c >> 16) & 255) * luce >> 8) << 16) |
-                    ((((c >> 8) & 255) * luce >> 8) << 8) | ((c & 255) * luce >> 8);
+            if (lontano_) c = tonoLontano(c, foschia_, lontano_);
+            cPrec = tonoOmbra(c, gOmbra);
             fb[(size_t)y * Framebuffer::WIDTH + (size_t)x] = cPrec;
         }
     }
@@ -3778,13 +3802,17 @@ void Renderer::drawSprite(const SpriteInstance& s, f32 screenX, f32 screenY, f32
     // Il loop piu' caldo fa cosi' una sola lettura in tabella per texel, senza
     // ramo `if (spPal)`, modulo e maschera. Stessi colori, stessa immagine,
     // replay identico. La palette del motore e' `const` (contenuti statici).
-    if (colLutPal_ != spPal || colLutBase_ != palBase || colLutNPal_ != nPalette) {
+    if (colLutPal_ != spPal || colLutBase_ != palBase || colLutNPal_ != nPalette || colLutLontano_ != lontano_) {
+        colLutLontano_ = lontano_;
         colLutPal_ = spPal;
         colLutBase_ = palBase;
         colLutNPal_ = nPalette;
         for (i32 idx = 0; idx < 256; ++idx)
             colLut_[idx] = spPal ? spPal[idx % nPalette]
                                  : (idx == 0 ? 0u : palRaw[(palBase + idx) & 255]);
+        if (lontano_)
+            for (i32 idx = 0; idx < (spPal ? std::min(256, nPalette) : 256); ++idx)
+                if (colLut_[idx] >> 24) colLut_[idx] = tonoLontano(colLut_[idx], foschia_, lontano_);
     }
     const u32* const colLut = colLut_;
     // V9 ∞ (19/11, lv_04_cromo): ty e' costante dentro una riga schermo, quindi
