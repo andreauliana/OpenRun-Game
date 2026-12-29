@@ -28,3 +28,5 @@
 2026-12-28 T1(2/12)@capo: dev23:47 U6 parz urti_leg/urti_schermo misura5s e0(no foto/garaON); jr23:36 UJ1 36/36; gf23:28 no-op. 0CP. Aggiornati STATI/REG/STATO_CORRENTE.
 2026-12-29 T2(2/12)@capo: dev00:12 U7 misura5s e0 p99<=3.38 no reg evidente; jr00:04 UJ1 36/36; gf00:16 UG3 0PNG. CHK auto 00:12 gate_t1+P1 OK no peer. 0CP chiudibili. Aggiornati STATI/REG/STATO_CORRENTE.
 2026-12-29 T2(2/12)b@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo da ultimo turno (dev00:12,jr00:04,gf00:16,auto00:12). V51[~] 0CP. Mi fermo.
+2026-12-29 T3@capo: nuovi handoff dev01:40(no-op,U7 p99 0.94-1.28/gara1.10 calo vs 5a520d0) jr01:26(UJ1 36/36 b6cbccc5) gf01:37(UG3 0PNG). Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO. 0CP chiudibili.
+2026-12-29 T2(3/12)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo da T3 (dev01:40,jr01:26,gf01:43 no-op). V51[~] 0CP chiudibili. Mi fermo.

@@ -1,15 +1,6 @@
 # ULTIMO_TURNO developer (max 15 righe)
-- Blocco/passo: V51 U6 schede chiavi spente (foto on/off, misura on/off, gara IDENTICO a chiave spenta). Nessuna modifica codice/dati.
-- Comando: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u6_gara_off_check" lv_01_neon gara` exit 0 (GATE GARA OK, 4 percorsi replay IDENTICO). gate_t1.sh non eseguito.
-- File cambiati: `UFFICIO/bacheche/developer/diario.md`, `UFFICIO/bacheche/developer/RIASSUNTO.md`, `UFFICIO/out/developer/ULTIMO_TURNO.md`. Output: `UFFICIO/Officina/Test area/v51_u6_gara_off_check/`.
-- pausa_menu: menu pausa con Start (oggi solo PAUSE). Foto+identico_spento SI `v51_chiavi/pausa_menu/`. ON p99 gara 1.19ms (spike host lv_01 10.66 0%).
-- carattere_rivali: profili guida rivali. Foto SI `v51_chiavi/carattere_rivali/`. ON p99 gara 1.23, spike lv_05 10.47 0%.
-- curva_pulita: no stridio in pareggio (solo audio, no foto pixel). identico_spento SI. ON p99 gara 1.04, spike lv_06 6.43 0%.
-- guida_leggibile: limite aderenza piu' leggibile. Foto SI `v51_chiavi/guida_leggibile/`. ON p99 gara 1.31, spike lv_06 6.43 0%.
-- cielo_musica: fascia cielo reagisce a musica. Foto SI `v51_chiavi/cielo_musica/`. ON p99 gara 11.80 spike host 0%, lv_03 1.52.
-- menu_radio: voce OPENRUN RADIO nel menu. Foto SI `v51_chiavi/menu_radio/`. ON p99 gara 1.44, lv_01 8.67 0%.
-- fondi_lastricato: lastricato/cubi in citta' lv_05. Foto SI `v51_chiavi/fondi_lastricato/`. ON p99 gara 1.28, lv_03 9.85 0%.
-- fondi_guado: guado/pozza in citta' lv_05. Foto SI `v51_chiavi/fondi_guado/`. ON p99 gara 7.11 spike host 0%, lv_04 10.44 0%.
-- urti_leggibili (U4a, spenta): no suono/scossa urto su ciglio/testacoda. Foto SI `v51_chiavi/urti_leggibili/`. ON p99 gara 8.57 spike host, media 1.34.
-- urti_a_schermo (U4b, spenta): contatto a schermo. Foto SI `v51_chiavi/urti_a_schermo/`. ON p99 gara 1.81, lv_03 1.43.
-- jingle_radio esclusa (Andrea 18/12: no). Misure ON: `v51_u6/*_on/` (23:47-00:01). foto_chiavi rieseguito: permesso shell negato (`./UFFICIO/Officina/build/foto_chiavi ...`).
+- Blocco/passo: V51, nessun passo azionabile (U4a/U4b attesa prova Andrea, U5/U6 fatti, U7 non dovuto). Nessuna modifica codice/dati.
+- Comandi: `git log -8 --format="%h %ci %s" -- motore_nuovo/src motore_nuovo/dati` exit 0 (HEAD b6cbccc5 29/12 01:08, nessun commit dopo la misura U7 del 01:40); `git status --short -- motore_nuovo/src motore_nuovo/dati` exit 0 (nessun diff); `git log -3 --format="%h %ci %s"` exit 0 (b6cbccc5). gate non eseguito.
+- Ultima misura U7 (01:40 su b6cbccc5): p99 ms lv_01 0.94, lv_02 0.96, lv_03 1.28, lv_04 1.19, lv_05 1.04, lv_06 0.93, gara 1.10 -> tutti in calo vs 5a520d0, nessun +0.10, nessuna riga PER_CLAUDE.
+- File cambiati: `UFFICIO/bacheche/developer/diario.md` (1 riga), `UFFICIO/bacheche/developer/RIASSUNTO.md`, `UFFICIO/out/developer/ULTIMO_TURNO.md`.
+- Residuo: U4a/U4b aspettano prova di Andrea (chiavi spente, review junior POSITIVA); D21/D22 al capo; U7 al prossimo commit src/dati.
