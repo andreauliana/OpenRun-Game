@@ -4037,11 +4037,9 @@ void Game::render() {
         h.posizione = state_.posizione;
         h.concorrenti = state_.concorrenti;
         h.sorpasso = sorpassoS_ / SORPASSO_S;
-        h.show = showManager_.showAttivo();
         h.fuoristrada = player_.offroad;
         h.bivio = (road_.bivioAttivo() && latoBivio_ == 0 && player_.z > road_.bivioInizioZ() - 30000.0f) ? 1 : 0;
         h.arrivo = arrivo_ && premio.tempoS < 0.0f; // da fermo la scritta e' quella della premiazione
-        h.premiazione = premio.tempoS >= 0.0f;
         h.tempoScaduto = tempoScaduto_;
         h.frame = clock_.frame;
         ren_.drawHudDati(h);

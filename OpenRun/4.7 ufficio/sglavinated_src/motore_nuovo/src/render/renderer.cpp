@@ -4718,7 +4718,6 @@ void Renderer::drawHudDati(const HudDati& d) {
     // Niente box ne' cornici: solo testo con ombra di 1 px, la scena resta libera.
     char buf[32];
     for (const HudElemento& e : hud_) {
-        if (d.premiazione && e.id == "show") continue; // la scritta della premiazione passa di li'
         if (e.tipo == "barra" && e.id == "giri") {
             // Contagiri (Andrea 07/11): tacche da 2 px con 1 px d'aria che
             // crescono verso destra (da barra_h a barra_h + 2 px, allineate in
@@ -4827,7 +4826,6 @@ void Renderer::drawHudDati(const HudDati& d) {
         }
         // testo: valore vivo per id; gli elementi di gara spariscono fuori gara.
         const bool soloGara = e.id == "tempo" || e.id == "totale" || e.id == "tappa" || e.id == "posizione";
-        if (e.id == "show" && !d.show) continue; // SHOW ON solo quando lo show e' in scena
         if (soloGara && !d.gara) continue;
         const char* valore = nullptr;
         u32 coloreValore = e.colore;
@@ -4874,7 +4872,7 @@ void Renderer::drawHudDati(const HudDati& d) {
         }
         if (valore && e.vx >= 0) disegnaValore(e.vx, e.vy, valore, coloreValore);
         if (e.tx >= 0) {
-            const char* t = e.id == "show" ? "SHOW ON" : e.testo.c_str();
+            const char* t = e.testo.c_str();
             drawTesto(xa(e.tx, t, e.scala), e.ty, t, e.colore, e.scala);
         }
     }
