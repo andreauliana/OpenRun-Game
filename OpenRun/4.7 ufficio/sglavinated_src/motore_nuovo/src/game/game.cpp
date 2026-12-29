@@ -4364,7 +4364,7 @@ void Game::disegnaRaggioUfo(i32 ux, i32 uy, i32 w, i32 h, f32 k, i32 gx, i32 gy,
             // Filo scuro a sinistra e sopra, come fra le persone del pubblico.
             if (!c && !pixel(x + 1, y) && !pixel(x, y + 1)) continue;
             if (ren_.cieloVisibile(xx, yy))
-                fb_.put(xx, yy, c ? s.palette[(size_t)c % s.palette.size()] : 0xFF000034u);
+                fb_.put(xx, yy, c ? s.palette[(size_t)c % s.palette.size()] : 0xFF0B0D21u);
         }
     }
     if (sale == 0.0f) {

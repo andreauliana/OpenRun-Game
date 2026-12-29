@@ -41,13 +41,13 @@ Per vedere o variare una palette su Coolors (massimo 10 colori per pagina, quind
 
 | Palette | | |
 |---|---|---|
-| `lv_01_neon` | [colori 1-6](https://coolors.co/000034-17173f-343474-3c3c50-b3b4de-f4f1ff) | [colori 7-12](https://coolors.co/34ceff-ce34ac-ce3434-ffce57-57ffce-005734) |
-| `lv_02_atomico` | [colori 1-6](https://coolors.co/340000-573434-905757-745774-ac5700-345734) | [colori 7-12](https://coolors.co/579074-90ceac-ffce90-ffffce-ff9034-ff5774) |
-| `lv_03_foglie` | [colori 1-6](https://coolors.co/0f0a19-2b1840-343457-747490-f4f1ff-9057ff) | [colori 7-12](https://coolors.co/ce34ac-acff57-005757-905734-ff9034-ce3434) |
-| `lv_04_cromo` | [colori 1-6](https://coolors.co/000034-343474-343457-340057-5734ac-7457ff) | [colori 7-12](https://coolors.co/005774-00acce-34ceff-7f8490-b3b4de-f4f1ff) |
-| `lv_05_spray` | [colori 1-6](https://coolors.co/2b2b33-575774-7f8490-bdc1ca-f4f1ff-907457) | [colori 7-12](https://coolors.co/ac9074-34ac57-ffce57-ce3434-3474ce-ce34ac) |
-| `lv_06_desktop` | [colori 1-6](https://coolors.co/003434-345790-0074ce-3490ff-7f8490-bdc1ca) | [colori 7-12](https://coolors.co/f4f1ff-007457-34ac57-90ff57-ff3490-ffacce) |
-| `comuni` | [colori 1-7](https://coolors.co/000034-343457-747490-bdc1ca-f4f1ff-ffffce-a89d86) | [colori 8-13](https://coolors.co/905734-ce3434-ffce57-3474ce-34ceff-34ac57) |
+| `lv_01_neon` | [colori 1-6](https://coolors.co/0b0d21-17173f-2d2a6e-3c3c50-b3b4de-f4f1ff) | [colori 7-12](https://coolors.co/2fdcf5-d93cb8-d6293a-ffcf4a-6df2a0-0e5c4a) |
+| `lv_02_atomico` | [colori 1-6](https://coolors.co/2e1c28-5e4040-a06060-806080-a86428-24452e) | [colori 7-12](https://coolors.co/4f9468-86d6c0-d9c38a-fbe8b0-f79a52-f0647c) |
+| `lv_03_foglie` | [colori 1-6](https://coolors.co/0f0a19-2b1840-3a4358-7f8490-f4f1ff-8e5cc4) | [colori 7-12](https://coolors.co/d93cb8-b2e85c-27583a-93503a-f79a52-d6293a) |
+| `lv_04_cromo` | [colori 1-6](https://coolors.co/0b0d21-2d2a6e-3a4358-402040-6040a0-8462e6) | [colori 7-12](https://coolors.co/1f5a70-1aa6c9-2fdcf5-7f8490-b3b4de-f4f1ff) |
+| `lv_05_spray` | [colori 1-6](https://coolors.co/2b2b33-5a5a66-7f8490-bdc1ca-f4f1ff-7a6a55) | [colori 7-12](https://coolors.co/a89d86-2fae4e-ffcf4a-d6293a-2f7fc6-d93cb8) |
+| `lv_06_desktop` | [colori 1-6](https://coolors.co/122b30-406080-156abe-3f95ea-7f8490-bdc1ca) | [colori 7-12](https://coolors.co/f4f1ff-13754f-2fae4e-94ea3e-ea3e94-ffa0d3) |
+| `comuni` | [colori 1-7](https://coolors.co/0b0d21-3a4358-7f8490-bdc1ca-f4f1ff-fbe8b0-a89d86) | [colori 8-13](https://coolors.co/93503a-d6293a-ffcf4a-2f7fc6-2fdcf5-2fae4e) |
 
 ## 1. Auto del giocatore (pose disegnate da Andrea, decisione 06/11)
 

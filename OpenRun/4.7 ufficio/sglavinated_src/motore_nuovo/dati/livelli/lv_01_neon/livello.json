@@ -29,7 +29,7 @@
   ],
   "seme": 4211,
   "tempo_limite_s": 50,
-  "colori": {"cielo": "#000034", "erba": "#005734", "erba_alt": "#00482B", "rumble": "#CE34AC"},
+  "colori": {"cielo": "#0B0D21", "erba": "#0E5C4A", "erba_alt": "#0C4C3D", "rumble": "#D93CB8"},
   "checkpoint_ogni_segmenti": 300,
   "difficolta": "facile",
   "note_difficolta": "curve ampie e dolci, colline rare, rettilinei lunghi per respirare, traffico leggero; intensita' solo nelle curve",
