@@ -605,7 +605,19 @@ private:
     void spawnTraffic();
     bool collisioneOggettiVicini() const;
     bool collisioneRivaleVicino() const;   // RIV: contatto con un avversario (bump, non ribaltamento)
-    f32 dxUrtoSchermo(const SpriteInstance& s) const; // V51 U4b: dx corretto a schermo/proj
+    // urti_a_schermo (game/urti_schermo.cpp): distanza laterale fra le auto dove si vedono.
+    static constexpr f32 CURVA_DERIVA_SCHERMO = 140.0f; // Andrea 07/11: scivolata visiva verso l'esterno in curva (unita' di offsetX)
+    f32 curvaMediaAuto() const;
+    f32 forzaCurvaSchermo() const;
+    // Visti dove sono davvero, 240 fa urtare con molta meno strada libera di prima
+    // (a 300 dal centro l'auto si vede a 380): con URTO_LARGHEZZA_VISTA il passaggio
+    // resta largo quanto prima e le carrozzerie si toccano bene quando c'e' la botta.
+    static constexpr f32 URTO_LARGHEZZA_VISTA = 180.0f;
+    f32 larghezzaUrto() const { return urtiASchermo_ ? URTO_LARGHEZZA_VISTA : URTO_LARGHEZZA; }
+    f32 xAutoVista(f32 zRel) const;              // x di strada dove si vede l'auto del giocatore
+    f32 dxUrto(f32 worldX, f32 zRel) const;      // a chiave spenta: worldX - player_.x
+    f32 dxUrto(const SpriteInstance& s) const;
+    f32 scartoPerDx(f32 manca, f32 zRel) const;
     bool collisioneCartelloneVicino() const; // RIV: contatto con un cartellone bordo strada (nessun ribaltamento)
 
     // Blocco R2: logica separata per fase di guida e fase di menu.
@@ -785,8 +797,8 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // il testacoda arriva solo insistendo con sterzo e gas.
     bool guidaLeggibile_ = false;
     GuidaLeggibileStato guidaLeggibileStato_;
-    // V51 U4a urti_leggibili (chiave config, spenta di serie): ciglio,
-    // centrifuga e testacoda non suonano come urto con un'auto e non scuotono.
+    // V51 U4a urti_leggibili (chiave config, accesa dal 29/12): ciglio e
+    // testacoda non suonano come urto con un'auto e non scuotono.
     bool urtiLeggibili_ = false;
     bool urtiASchermo_ = false;
     // urti_tra_rivali (Andrea 29/12, game/urti_tra_rivali.cpp): rivali solidi fra loro.
@@ -811,7 +823,6 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     void danneggiaRivale(Rivale& r);
     void aggiornaDannoRivale(Rivale& r, f32 dt);
     bool fumaRivale(const Rivale& r) const { return r.urti > 0 && (!dannoATempo_ || r.dannoS > 0.0f); }
-    bool silenziaRibalta_ = false;
     // V49 V6 cielo_musica (chiave config, spenta di serie): finestre e fascia
     // di cielo che seguono la musica. Solo disegno: la guida non cambia.
     bool cieloMusica_ = false;
@@ -882,8 +893,8 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     void aggiungiVerdeBivio();
     void leggiViale(const JsonValue* radice);
     void preparaViale(const std::string& livelloId); // dopo il paesaggio, prima di ordinaSpriteFissi
-    bool toccaIsola() const;
-    f32 isolaBordoDestro() const; // bordo destro dell'isola toccata, -1e9 se nessuna
+    void guidaRotatoria(f32 zPrima);        // entrando e uscendo l'auto tende ad andare dritta
+    f32 isolaBordoDestro(f32& fronte) const; // bordo destro dell'isola toccata, -1e9 se nessuna
     void aggiornaViale();
     void disegnaFondoViale();                // dopo la strada, prima degli sprite
     Renderer::VialeFrame fotogrammaViale(f32 playerZ) const;

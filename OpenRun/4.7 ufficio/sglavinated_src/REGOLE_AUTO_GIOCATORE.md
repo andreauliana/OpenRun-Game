@@ -230,6 +230,18 @@ sembra richiederlo, l'agente si ferma e lo scrive in PER_CLAUDE.md. Solo Andrea
   ritorno (`STEER_RITORNO_PER_S`). Prima lo stick sterzava solo a fondo oltre
   meta' corsa. Tastiera e croce restano identiche (stesse rampe 0.06 / 0.12 s).
 
+## Aggiunto il 29/12 (urti che si vedono, rotatorie)
+Andrea: "collisioni con oggetti che non ho visualizzato, durante curve"; "verifica anche la parte
+della rotatoria, e dei possibili incidenti, la guida che sia piu realistica".
+- **Testacoda e ciglio non sono botte** (`urti_leggibili`, accesa): niente suono d'urto e niente
+  scossa; nel testacoda nemmeno scintille. Il ribaltamento invece ha sempre la sua botta.
+- **Si urta dove le auto si vedono** (`urti_a_schermo`, accesa; `game/urti_schermo.cpp`): ogni nuovo
+  controllo di contatto usa `Game::dxUrto`, non `worldX - player_.x`.
+- **Rotatorie di lv_03** (`game/viale.cpp`, `guidaRotatoria`): entrando l'auto tende verso l'isola,
+  uscendo verso destra, e si corregge con lo sterzo. Dal centro senza sterzare l'isola si sfiora.
+- **Isola**: conta velocita' x quanto la si prende di fronte. Forte e di fronte incidente, in mezzo
+  si striscia e si rimbalza, piano ci si ferma quasi. Vale solo per l'isola, non per gli altri oggetti.
+
 ## Riferimento di guida (studio del 18/11, Andrea 27/11: resta come metro)
 Riassunto dello studio "Esperienza di guida di riferimento" fatto in sola lettura sul gioco arcade
 del 1991. **E' un metro per la fisicita' della guida, non un modello da copiare**: niente codice,
