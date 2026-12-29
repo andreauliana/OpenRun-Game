@@ -177,3 +177,10 @@ Al caricamento `Game::separaIngombri` sposta di poco lungo la strada chi finisce
 dentro un edificio o addosso a un altro oggetto (al massimo 1500 unità); se non
 c'è posto l'oggetto si toglie, i cartelloni restano. Vale anche per le posizioni
 di `ritocchi.json`.
+Vicino a un incrocio sposta anche chi starebbe sulla strada di traverso o intorno
+al cartello di pericolo; nel bivio, dopo il blocco della scelta, tiene gli oggetti
+fuori dal ramo tornato largo intero.
+
+Dal 29/12 tutti e 6 i livelli hanno un `ritocchi.json`: oggetti e cartelloni li ha
+sistemati Andrea a mano nella pagina "Editor dei livelli". Cambiare il numero di
+segmenti di una tappa fa saltare il suo file e riporta gli oggetti a caso.

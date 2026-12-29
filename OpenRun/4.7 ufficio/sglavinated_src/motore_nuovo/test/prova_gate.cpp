@@ -3318,7 +3318,14 @@ static bool verificaDecorazioni(const std::string& outDir) {
                 if (o.worldZ < zBivio) continue;
                 ++nelBivio;
                 const f32 meta = o.sprite ? 0.5f * (f32)o.sprite->width * Renderer::SPRITE_WORLD_PX * o.scale : 0.0f;
-                if (std::abs(o.worldX) - meta < Road::BIVIO_DIST + Road::ROAD_WIDTH * 0.5f + 200.0f) ++suiRami;
+                // Prima del blocco della scelta conta la strada che si apre davvero a
+                // quella distanza (Andrea 29/12 ci mette oggetti accanto); dopo, il
+                // ramo scelto torna largo intero.
+                const Road::Carreggiate c = game.road().carreggiate(o.worldZ, 0);
+                const f32 bordo = o.worldZ < game.road().bivioBloccoZ()
+                    ? c.centro[1] + Road::ROAD_WIDTH * 0.5f * c.fattore
+                    : Road::BIVIO_DIST + Road::ROAD_WIDTH * 0.5f;
+                if (std::abs(o.worldX) - meta < bordo + 200.0f) ++suiRami;
             }
             std::printf("decorazioni bivio: oggetti nella zona del bivio %d, sui rami %d | %s\n",
                         nelBivio, suiRami, suiRami == 0 ? "OK" : "FALLITO");
