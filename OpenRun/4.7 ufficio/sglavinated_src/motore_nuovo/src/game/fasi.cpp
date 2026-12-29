@@ -4,7 +4,6 @@
 #include "game/salvataggi.h" // blocco ARC1: nome del giocatore salvato in salvataggi/giocatore.json
 #include "core/json_mini.h"
 #include "render/renderer.h"
-#include "render/dissolvenza.h"
 #include "render/premiazione.h" // PREMIAZIONE_S: festa a tema prima della classifica
 #include "render/framebuffer.h"
 #include <cmath>
@@ -21,7 +20,7 @@ namespace {
 // Durate in secondi (frequenza indipendente, decisione Andrea 19 ott).
 constexpr f32 SPLASH_DURATA_S = 2.0f;   // logo, poi menu da solo o con un tasto
 // Una meta' della dissolvenza (spegnersi o accendersi): 21 fotogrammi a 60 Hz,
-// quanti ne usa Sonic (7 passi di colore per tre canali).
+// uno per passo di colore del Mega Drive (7 per canale, tre canali in fila).
 constexpr f32 DISSOLVENZA_S = 0.35f;
 constexpr f32 CARICAMENTO_S = 1.2f;     // V49 schermata_caricamento: la barra si riempie in questo tempo
 constexpr i32 CARICAMENTO_LARGA = 96;   // barra sottile sotto LOADING, dove poi va PRESS START
@@ -936,20 +935,35 @@ void GestoreFasi::aggiorna(Game& gioco, f32 dt) {
     }
 }
 
-// Dissolvenza a canali (Andrea 29/12, video di Bofner e Color FAQ di Poynton):
-// l'immagine emerge dal blu, poi arriva il verde, poi il rosso; in uscita il
-// contrario. Ritmo e formule in render/dissolvenza.h: qui solo tre
-// moltiplicazioni per pixel, i livelli si calcolano una volta per fotogramma.
+// Dissolvenza come su Mega Drive (Andrea 29/12, video di Bofner). L'occhio
+// pesa i colori in modo diverso (Y = 0.21 R + 0.72 G + 0.07 B): accendendo un
+// canale alla volta, blu poi verde poi rosso, i passaggi sono il triplo e la
+// luce sale piano. L'immagine emerge dal blu. In uscita si spegne prima il
+// rosso, poi il verde, poi il blu. Solo somme e confronti, niente tabelle.
+// Provato anche il ritmo sulla chiarezza L* (Color FAQ di Poynton): Andrea
+// preferisce questo, come Sonic (29/12).
 void GestoreFasi::dissolvenza(Framebuffer& fb) const {
     if (fadeSt_ == FadeState::None) return;
-    const f32 t = fadeT_ / DISSOLVENZA_S;
-    const LivelliCanali k = livelliPercettivi(fadeSt_ == FadeState::In ? t : 1.0f - t);
-    const u32 kr = (u32)k.r, kg = (u32)k.g, kb = (u32)k.b;
+    constexpr i32 PIENO = 255 * 3; // i tre canali in fila
+    const i32 passo = (i32)(std::clamp(fadeT_ / DISSOLVENZA_S, 0.0f, 1.0f) * (f32)PIENO + 0.5f);
     u32* d = fb.data();
-    for (i32 i = 0; i < Framebuffer::WIDTH * Framebuffer::HEIGHT; ++i) {
-        const u32 c = d[i];
-        d[i] = 0xFF000000u | ((((c >> 16) & 0xFFu) * kr >> 8) << 16) |
-               ((((c >> 8) & 0xFFu) * kg >> 8) << 8) | ((c & 0xFFu) * kb >> 8);
+    constexpr i32 N = Framebuffer::WIDTH * Framebuffer::HEIGHT;
+    if (fadeSt_ == FadeState::In) {
+        for (i32 i = 0; i < N; ++i) {
+            const i32 r = (i32)((d[i] >> 16) & 0xFFu), g = (i32)((d[i] >> 8) & 0xFFu), b = (i32)(d[i] & 0xFFu);
+            const i32 b1 = std::min(b, passo);
+            const i32 g1 = std::min(g, passo - b1);
+            const i32 r1 = std::min(r, passo - b1 - g1);
+            d[i] = 0xFF000000u | ((u32)r1 << 16) | ((u32)g1 << 8) | (u32)b1;
+        }
+    } else {
+        for (i32 i = 0; i < N; ++i) {
+            const i32 r = (i32)((d[i] >> 16) & 0xFFu), g = (i32)((d[i] >> 8) & 0xFFu), b = (i32)(d[i] & 0xFFu);
+            const i32 r1 = std::min(r, passo); // quanto si toglie a ogni canale
+            const i32 g1 = std::min(g, passo - r1);
+            const i32 b1 = std::min(b, passo - r1 - g1);
+            d[i] = 0xFF000000u | ((u32)(r - r1) << 16) | ((u32)(g - g1) << 8) | (u32)(b - b1);
+        }
     }
 }
 
