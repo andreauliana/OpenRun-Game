@@ -122,7 +122,6 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
         const f32 extra = roadCorr_ ? (roadCorr_->larghezzaAt(zAss) - 1.0f) * meta : 0.0f;
         const f32 bordo = -(meta + extra);
         u32* riga = px + (size_t)y * W;
-        const f32 pres = v.presenza(zAss); // 0 strada singola .. 1 viale pieno
         auto fascia = [&](f32 xa, f32 xb, u32 col) { // xa < xb, unita' mondo dal centro
             const i32 a = std::max(0, (i32)std::floor(c + xa * pu));
             const i32 b = std::min(W - 1, (i32)std::floor(c + xb * pu));
@@ -134,27 +133,43 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
         // viale, i bordi diventavano neri a inizio e fine tappa).
         const i32 xc = std::clamp((i32)(c + 320.0f * pu), 0, W - 1);
         const u32 asfalto = riga[xc];
-        // V51 U3 (21/12): kerb/xSpart solo quando la fascia viale e' attiva
-        // (pres>0.02). La rotatoria richiede pres>=0.999f, quindi li trova gia' pronti.
-        f32 kerb = 0.0f;
-        f32 xSpart = bordo;
-        if (pres > 0.02f) {
+        // Cordolo e carreggiata opposta solo dove ci sono (V51 U3, 21/12). La
+        // rotatoria sta sempre nel tratto pieno, quindi trova kerb gia' pronto.
+        const f32 fuori = v.fuoriPieno(zAss); // 0 = viale pieno
+        f32 kerb = 0.0f, vicino = 0.0f, lontano = 0.0f;
+        if (v.bordiOpposta(zAss, vicino, lontano)) {
             kerb = std::max(70.0f, 1.2f / puMax); // almeno ~1 px
-            xSpart = bordo - v.spartitraffico * pres;
-            // Cordoli bassi dello spartitraffico (verso di noi e verso l'opposta).
+            // Dove la strada corre quasi di traverso una riga di schermo copre
+            // un pezzo lungo del bordo: linee larghe quanto il passo del bordo.
+            const f32 dzRiga = y > orizzonte_ && rs.z[y - 1] >= 0.0f ? std::fabs(rs.z[y] - rs.z[y - 1]) : 80.0f;
+            const f32 linea = std::max(45.0f, 0.9f / puMax);
+            auto passo = [&](f32 r, f32 a) {
+                const f32 prima = std::max(0.0f, fuori - dzRiga);
+                return fuori > 0.0f ? VialeFrame::curvaVia(fuori, r, a) - VialeFrame::curvaVia(prima, r, a) : 0.0f;
+            };
+            const f32 lineaV = std::max(linea, passo(VialeFrame::RAMPA, VialeFrame::SVASO));
+            const bool traverso = lontano >= VialeFrame::LONTANO;
+            // LONTANO finisce comunque fuori schermo: non oltre il necessario.
+            const f32 xv = bordo - vicino;
+            const f32 xl = traverso ? -((f32)W + std::fabs(c)) / puMax : bordo - lontano;
+            fascia(xl, xv - 1.0f, asfalto);
+            fascia(xv - 160.0f - lineaV, xv - 160.0f, RIGA); // linea continua verso di noi
+            if (!traverso) {                                 // linea continua esterna
+                const f32 lineaL = std::max(linea, passo(VialeFrame::RAMPA - v.opposta, VialeFrame::SVASO - v.opposta));
+                fascia(xl + 160.0f, xl + 160.0f + lineaL, RIGA);
+                if (std::fmod(zAss, 2400.0f) < 1100.0f) { // tratteggio tra le corsie
+                    const f32 xm = 0.5f * (xl + xv);
+                    fascia(xm - linea * 0.5f, xm + linea * 0.5f, RIGA);
+                }
+            }
+        }
+        // Cordoli bassi dello spartitraffico, dove le due strade sono affiancate.
+        if (fuori <= 0.0f || (kerb > 0.0f && vicino < v.spartitraffico * 1.35f)) {
+            if (kerb <= 0.0f) { kerb = std::max(70.0f, 1.2f / puMax); vicino = v.spartitraffico; }
+            const f32 xSpart = bordo - vicino;
             fascia(bordo - kerb * 1.4f, bordo - kerb * 0.4f, CORDOLO);
             fascia(xSpart, xSpart + kerb, CORDOLO);
             fascia(xSpart + kerb, xSpart + kerb * 1.6f, CORDOLO_S);
-            const f32 opposta = v.opposta * pres;
-            if (v.opposta > 0.0f) {
-                const f32 xa = xSpart - opposta;
-                fascia(xa, xSpart - 1.0f, asfalto);
-                const f32 linea = std::max(45.0f, 0.9f / puMax);
-                fascia(xSpart - 160.0f - linea, xSpart - 160.0f, RIGA);  // linea continua lato spartitraffico
-                fascia(xa + 160.0f, xa + 160.0f + linea, RIGA);          // linea continua esterna
-                if (std::fmod(zAss, 2400.0f) < 1100.0f && pres > 0.6f)    // tratteggio tra le corsie
-                    fascia(xSpart - opposta * 0.5f - linea * 0.5f, xSpart - opposta * 0.5f + linea * 0.5f, RIGA);
-            }
         }
         // Rotatoria (Andrea 20/12: "una vera rotatoria a piu' corsie", non un
         // ostacolo in mezzo alla strada tutto d'un tratto): la piu' vicina.
@@ -167,7 +182,7 @@ void Renderer::disegnaFondoViale(const VialeFrame& v) {
                 if (std::fabs(d) < std::fabs(dz)) dz = d;
             }
         }
-        if (pres >= 0.999f && dz > -ro - 1400.0f && dz < ro) {
+        if (fuori <= 0.0f && dz > -ro - 1400.0f && dz < ro) {
             const f32 xi = bordo - v.isolaDalBordo; // centro dell'isola
             // Strisce pedonali e triangoli di dare precedenza prima dell'anello.
             const f32 dp = dz + ro + 1300.0f;

@@ -18,7 +18,7 @@ Il checkpoint di `strumenti/ciclo.sh` lancia `UFFICIO/Officina/TOOL/gate_t1.sh`:
 - Regole del gate percorso: rettilinei 25-75%, un rettilineo ≥300 segmenti, curve a sinistra e a destra, giro guidato con fuori strada ≤1%.
 
 ## Tragitti (gara a tappe)
-- `dati/percorso_gara.json`: piramide lv_01 → lv_02/lv_03 → lv_04/05/06 (arrivi). Il bivio occupa gli ultimi 800 segmenti di ogni tappa (`Road::BIVIO_*`).
+- `dati/percorso_gara.json`: piramide lv_01 → lv_02/lv_03 → lv_04/05/06 (arrivi). Il bivio occupa gli ultimi 1200 segmenti di ogni tappa (`Road::BIVIO_*`; `bivio_segmenti` in livello.json lo accorcia, lv_03: 860).
 - Tempo: `tempo_limite_s` della prima tappa, poi ogni tappa nuova aggiunge il suo (checkpoint). A zero: TEMPO SCADUTO, l'auto va per inerzia.
 
 ## Altri giocatori

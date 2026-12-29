@@ -89,6 +89,8 @@ void Game::leggiViale(const JsonValue* radice) {
 
 void Game::preparaViale(const std::string& livelloId) {
     isoleZ_.clear();
+    verdeBivio_.clear();
+    verdeBivioRamo_.clear();
     road_.impostaSpostamenti({}, 0.0f, 0.0f, 0.0f);
     if (!viale_.attivo) return;
     const char* nomi[VIALE_SPRITE] = {
@@ -165,9 +167,24 @@ void Game::preparaViale(const std::string& livelloId) {
         Renderer::VialeFrame vf;
         vf.pienoDa = vialePienoDa_;
         vf.pienoFino = vialePienoFino_;
+        vf.spartitraffico = viale_.spartitraffico;
+        vf.opposta = viale_.opposta;
+        // A sinistra ognuno resta al suo posto se la carreggiata opposta e'
+        // ancora lontana, altrimenti va subito oltre; dove la strada corre di
+        // traverso non c'e' un "oltre" e l'oggetto si toglie.
         for (std::vector<SpriteInstance>* v : {&oggettiStrada_, &cartelloni_})
-            for (SpriteInstance& o : *v)
-                if (o.worldX < -meta * 0.5f) o.worldX -= oltre * vf.presenza(o.worldZ);
+            v->erase(std::remove_if(v->begin(), v->end(), [&](SpriteInstance& o) {
+                if (o.worldX >= -meta * 0.5f) return false;
+                if (vf.fuoriPieno(o.worldZ) <= 0.0f) { o.worldX -= oltre; return false; }
+                f32 vicino = 0.0f, lontano = 0.0f;
+                if (!vf.bordiOpposta(o.worldZ, vicino, lontano)) return false;
+                const f32 mezza = o.sprite ? 0.5f * (f32)o.sprite->width * Renderer::SPRITE_WORLD_PX * o.scale : 0.0f;
+                const f32 dalBordo = -o.worldX - (meta + extra(o.worldZ));
+                if (dalBordo + mezza + 200.0f < vicino) return false;
+                if (lontano >= Renderer::VialeFrame::LONTANO) return true;
+                o.worldX -= lontano;
+                return false;
+            }), v->end());
     }
 
     u32 h = seed_ ^ 0x56494C45u;
@@ -216,7 +233,10 @@ void Game::preparaViale(const std::string& livelloId) {
             lampioniZ_.push_back(z);
         }
     // Alberi misti dello spartitraffico (non a metronomo), qualche cespuglio.
-    for (f32 z = INIZIO_LIBERO_Z; z < giro; z += viale_.alberiOgni * (0.7f + 0.6f * caso())) {
+    // Fin dove arriverebbe un bivio lungo BIVIO_SEG: i numeri a caso consumati qui
+    // (e quindi siepi e case piu' sotto) non cambiano se si accorcia il bivio.
+    const f32 fineAlberi = road_.bivioAttivo() ? fine + (f32)(Road::BIVIO_SEG * Road::SEG_LEN) : giro;
+    for (f32 z = INIZIO_LIBERO_Z; z < fineAlberi; z += viale_.alberiOgni * (0.7f + 0.6f * caso())) {
         if (!libero(z) || !pieno(z) || vicinoIsola(z, ISOLA_R + ANELLO + 600.0f)) continue;
         bool vicinoLampione = false;
         for (f32 zl : lampioniZ_) if (std::fabs(zl - z) < 700.0f) vicinoLampione = true;
@@ -334,6 +354,84 @@ void Game::preparaViale(const std::string& livelloId) {
                      [](const SpriteInstance& a, const SpriteInstance& b) { return a.worldZ < b.worldZ; });
     std::printf("viale %s: %zu oggetti, %zu lampioni a Y, %zu rotatorie, pieno %.0f..%.0f di %.0f\n", livelloId.c_str(),
                 lampioni_.size(), lampioniZ_.size(), isoleZ_.size(), vialePienoDa_, vialePienoFino_, giro);
+}
+
+void Game::preparaVerdeBivio() {
+    // Andrea 28/12: "la parte finale del tracciato del liv. 3 e' un po' troppo
+    // lunga, e senza elementi". Stesso verde e stesse case del viale, piu'
+    // radi, ai due lati della strada che si apre e fra i due rami. Solo i
+    // disegni gia' caricati; niente lampioni (le pozze di luce sono del viale).
+    verdeBivio_.clear();
+    verdeBivioRamo_.clear();
+    enum { SEMPREVERDE = 3, CESPUGLIO = 4, SIEPE = 6, CASA = 7, CONDOMINIO = 8, A_FOGLIE = 2, A_SPOGLIO = 0 };
+    constexpr f32 PASSO = 2000.0f, PRIMA_DEL_CHECK = 5000.0f; // il checkpoint resta libero
+    const f32 meta = Road::ROAD_HALF_WORLD;
+    const f32 inizio = road_.bivioInizioZ(), giro = (f32)road_.totalLength();
+    u32 h = seed_ ^ 0x42495649u;
+    auto caso = [&h]() { h = h * 1664525u + 1013904223u; return (f32)((h >> 8) & 0xFFFF) / 65536.0f; };
+    // dal: distanza del bordo del disegno dal bordo della strada (rami) o x dal centro (fra i rami).
+    auto metti = [&](i32 tipo, i32 ramo, f32 z, f32 dal, f32 altezza) {
+        const Sprite& s = spriteViale_[tipo];
+        if (s.width <= 0) return;
+        const Road::Carreggiate c = road_.carreggiate(z, 0);
+        SpriteInstance o;
+        o.worldZ = z;
+        o.scale = scalaPer(s, altezza);
+        const f32 larga = (f32)s.width * Renderer::SPRITE_WORLD_PX * o.scale;
+        // Dopo la scelta il ramo torna largo intero: si parte dal bordo intero.
+        o.worldX = ramo == 0 ? dal : (f32)ramo * (c.centro[1] + meta + dal + 0.5f * larga);
+        o.palazzo = tipo == CASA || tipo == CONDOMINIO;
+        if (o.palazzo) o.profondita = 0.33f * larga;
+        o.fiancoPiatto = o.palazzo;
+        o.sprite = &s;
+        verdeBivio_.push_back(o);
+        verdeBivioRamo_.push_back((i8)ramo);
+    };
+    i32 k = 0;
+    for (f32 z = inizio; z < giro - PRIMA_DEL_CHECK; z += PASSO, ++k) { // z crescente: gia' ordinati
+        // Case a gruppi, una ogni ~14 file, un lato alla volta.
+        const i32 latoCasa = k % 14 == 6 ? 1 : (k % 14 == 13 ? -1 : 0);
+        for (i32 ramo : {-1, 1}) {
+            const f32 q = caso();
+            if (ramo == latoCasa) {
+                const bool condominio = caso() < 0.5f;
+                metti(CESPUGLIO, ramo, z, 1900.0f, H_CESPUGLIO);
+                metti(condominio ? CONDOMINIO : CASA, ramo, z, 2300.0f, condominio ? H_CONDOMINIO : H_CASA);
+            } else if (q < 0.34f) metti(SIEPE, ramo, z, 700.0f + 500.0f * caso(), H_SIEPE * (0.7f + 0.4f * caso()));
+            else if (q < 0.54f) metti(CESPUGLIO, ramo, z, 500.0f + 900.0f * caso(), H_CESPUGLIO * (0.9f + 0.5f * caso()));
+            else if (q < 0.70f) metti(SEMPREVERDE, ramo, z, 800.0f + 1500.0f * caso(), H_SEMPREVERDE * (0.7f + 0.4f * caso()));
+            else if (q < 0.88f) metti(caso() < 0.5f ? A_FOGLIE : A_SPOGLIO, ramo, z, 600.0f + 1500.0f * caso(), H_ALBERO * (0.8f + 0.3f * caso()));
+        }
+        // Fra i due rami, dopo la cuspide e dove c'e' posto anche a ramo intero.
+        const Road::Carreggiate c = road_.carreggiate(z, 0);
+        if (z > road_.bivioBloccoZ() + 2000.0f && c.doppia && k % 2 == 0)
+            metti(k % 6 == 0 ? A_FOGLIE : (k % 6 == 2 ? SEMPREVERDE : CESPUGLIO), 0, z, 200.0f * (caso() - 0.5f),
+                  k % 6 == 0 ? H_ALBERO * 0.85f : (k % 6 == 2 ? H_SEMPREVERDE * 0.7f : H_CESPUGLIO));
+    }
+}
+
+void Game::aggiungiVerdeBivio() {
+    // A scelta aperta il ramo r ha il centro a r*BIVIO_DIST; a scelta fatta
+    // l'auto e' ricentrata sul suo ramo e l'altro curva via: ogni oggetto tiene
+    // la distanza dal suo ramo, cosi' niente scatti e niente alberi sull'asfalto.
+    if (verdeBivio_.empty() || !road_.bivioAttivo()) return;
+    const f32 z0 = road_.playerZ, z1 = z0 + (f32)((Road::DRAW_DIST + 2) * Road::SEG_LEN);
+    if (z1 < verdeBivio_.front().worldZ) return;
+    for (size_t i = 0; i < verdeBivio_.size(); ++i) {
+        const SpriteInstance& o = verdeBivio_[i];
+        if (o.worldZ < z0) continue;
+        if (o.worldZ >= z1) break;
+        SpriteInstance s = o;
+        if (latoBivio_ != 0) {
+            const i32 ramo = verdeBivioRamo_[i];
+            if (ramo == 0 || ramo == latoBivio_) s.worldX -= (f32)latoBivio_ * Road::BIVIO_DIST;
+            else {
+                const f32 apertoX = (f32)ramo * road_.carreggiate(o.worldZ, 0).centro[1];
+                s.worldX += road_.carreggiate(o.worldZ, latoBivio_).centro[1] - apertoX;
+            }
+        }
+        scenaSprites_.push_back(s);
+    }
 }
 
 bool Game::toccaIsola() const {

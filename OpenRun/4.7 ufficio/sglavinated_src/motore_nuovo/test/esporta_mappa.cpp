@@ -110,7 +110,9 @@ std::string fotografa(const Game& game, const std::vector<SpriteNoto>& sponsor) 
     scriviOggetti(o, "sponsor", game.cartelloni(), nomi); o << ",";
     scriviOggetti(o, "strada", game.oggettiStrada(), nomi); o << ",";
     scriviOggetti(o, "ponte", game.oggettiPonte(), nomi); o << ",";
-    scriviOggetti(o, "viale", game.oggettiViale(), nomi); o << "}";
+    std::vector<SpriteInstance> viale = game.oggettiViale();
+    viale.insert(viale.end(), game.oggettiBivioViale().begin(), game.oggettiBivioViale().end());
+    scriviOggetti(o, "viale", viale, nomi); o << "}";
     return o.str();
 }
 

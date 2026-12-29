@@ -118,7 +118,7 @@ void Game::preparaNotte(const std::string& livelloId) {
     if (!notte_.attiva) return;
 
     const f32 giro = (f32)road_.totalLength();
-    const f32 fine = giro - (f32)((Road::BIVIO_SEG + Road::BIVIO_RETTILINEO_PRIMA) * Road::SEG_LEN);
+    const f32 fine = giro - (f32)((road_.bivioSeg() + Road::BIVIO_RETTILINEO_PRIMA) * Road::SEG_LEN);
     auto libero = [&](f32 z) {
         if (z >= fine || road_.galleriaAt(z)) return false;
         return std::fabs(road_.incrocioD(z)) > Road::INCROCIO_ZONA + 600.0f;
