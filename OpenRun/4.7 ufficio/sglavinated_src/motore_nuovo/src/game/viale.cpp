@@ -49,6 +49,22 @@ constexpr f32 ISOLA_R = 1800.0f;
 constexpr f32 ANELLO = 1300.0f;
 constexpr f32 META_AUTO = 120.0f;
 constexpr f32 SPOSTA_ROTATORIA = 2200.0f; // isola sulla linea dritta della strada
+// Andrea 29/12 ("la rotatoria, i possibili incidenti, la guida che sia piu'
+// realistica"): prima l'auto girava attorno all'isola da sola. Ora il giro si
+// guida: entrando l'auto tende ad andare dritta, cioe' verso l'isola, di
+// DRITTO della curva della strada; uscendo tende verso destra. Dal centro,
+// senza sterzare, si finisce a sfiorare l'isola; piu' piano si va, piu' tempo
+// c'e' per sterzare.
+constexpr f32 RAMPA_ROTATORIA = 12000.0f; // entrata e uscita della curva (10000 fino al 29/12)
+constexpr f32 DRITTO = 0.25f;
+// Botta sull'isola: forza = velocita' (0..1) x quanto la si prende di fronte
+// (0 = la si striscia di fianco, 1 = in pieno). Forte e di fronte e' un
+// incidente, a velocita' media si striscia e si rimbalza, piano ci si ferma quasi.
+constexpr f32 ISOLA_INCIDENTE = 0.30f;
+constexpr f32 ISOLA_STRISCIA_PERDE = 0.15f; // sempre
+constexpr f32 ISOLA_FRONTE_PERDE = 0.9f;    // in piu', per quanto e' di fronte
+constexpr f32 ISOLA_RIMBALZO = 520.0f;      // unita'/s verso la corsia
+constexpr f32 ISOLA_FUORI_PER_S = 2400.0f;  // l'auto esce dal cordolo a questa velocita', senza salti
 constexpr f32 INIZIO_LIBERO_Z = 3000.0f; // griglia di partenza
 // Andrea 21/12: "nella parte iniziale e finale di quel percorso non ci deve
 // essere la doppia corsia". Alla punta si fanno ~29000 unita' al secondo e se
@@ -160,8 +176,8 @@ void Game::preparaViale(const std::string& livelloId) {
     }
     // Rotatoria vera (Andrea 20/12): l'isola sta sulla linea dritta della
     // strada e la carreggiata gira attorno, spostandosi a destra di
-    // SPOSTA_ROTATORIA e tornando dopo. Solo disegno (niente sterzo forzato).
-    road_.impostaSpostamenti(isoleZ_, SPOSTA_ROTATORIA, ISOLA_R + ANELLO + 600.0f, 10000.0f);
+    // SPOSTA_ROTATORIA e tornando dopo; chi guida lo sente in guidaRotatoria().
+    road_.impostaSpostamenti(isoleZ_, SPOSTA_ROTATORIA, ISOLA_R + ANELLO + 600.0f, RAMPA_ROTATORIA);
 
     // Il paesaggio psichedelico lascia il posto al viale: fuori citta' via
     // tutto tranne i cartelli di curva; in citta' (e i cartelloni) la
@@ -446,15 +462,17 @@ void Game::aggiungiVerdeBivio() {
     }
 }
 
-bool Game::toccaIsola() const {
+void Game::guidaRotatoria(f32 zPrima) {
+    if (isoleZ_.empty() || arrivo_ || playerFlipping_ || road_.playerZ <= zPrima) return;
+    const f32 qui = 0.5f * (URTO_Z_MIN + URTO_Z_MAX); // all'altezza dell'auto
+    player_.x -= DRITTO * (road_.spostamentoAt(road_.playerZ + qui) - road_.spostamentoAt(zPrima + qui));
+}
+
+f32 Game::isolaBordoDestro(f32& fronte) const {
     // Isola della rotatoria: ostacolo vero (Andrea 19/12: niente urti
     // invisibili ne' oggetti attraversati). L'auto copre a schermo da
     // URTO_Z_MIN a URTO_Z_MAX davanti alla telecamera: si prende il punto
-    // dell'isola piu' largo in quel tratto.
-    return isolaBordoDestro() > -1e8f;
-}
-
-f32 Game::isolaBordoDestro() const {
+    // dell'isola piu' largo in quel tratto, e l'auto dove si vede.
     const f32 giro = (f32)road_.totalLength();
     if (isoleZ_.empty() || giro <= 0.0f) return -1e9f;
     for (f32 z : isoleZ_) {
@@ -465,26 +483,41 @@ f32 Game::isolaBordoDestro() const {
         const f32 meta = Road::ROAD_HALF_WORLD;
         const f32 xi = -(meta + (road_.larghezzaAt(z) - 1.0f) * meta) - ISOLA_DAL_BORDO;
         const f32 h = std::sqrt(ISOLA_R * ISOLA_R - d * d);
-        if (player_.x - META_AUTO < xi + h && player_.x + META_AUTO > xi - h) return xi + h;
+        const f32 x = urtiASchermo_ ? xAutoVista(0.5f * (URTO_Z_MIN + URTO_Z_MAX)) : player_.x;
+        if (x - META_AUTO < xi + h && x + META_AUTO > xi - h) {
+            // Dove il fianco sinistro incontra il cerchio: di quanto e' di fronte.
+            const f32 k = std::clamp((x - META_AUTO - xi) / ISOLA_R, 0.0f, 1.0f);
+            fronte = std::sqrt(1.0f - k * k);
+            return xi + h + player_.x - x; // in player_.x
+        }
     }
     return -1e9f;
 }
 
 void Game::aggiornaViale() {
-    // Isola presa in pieno: botta secca, -15% (come un rivale) e l'auto
-    // rimbalza nella corsia dal lato dove stava. Niente ribaltamento.
-    const bool tocca = toccaIsola() && !playerFlipping_ && !arrivo_;
+    f32 fronte = 0.0f;
+    const f32 bordoIsola = isolaBordoDestro(fronte);
+    const bool tocca = bordoIsola > -1e8f && !playerFlipping_ && !arrivo_;
     if (tocca && !isolaToccata_) {
         ++urtiGara_;
-        // Si rimbalza sempre a destra, nella nostra corsia (l'isola sta a sinistra).
-        const f32 bordoIsola = isolaBordoDestro();
         segnaBotta(-1);
-        player_.speed *= 0.85f;
-        player_.x = bordoIsola + META_AUTO + 60.0f;
+        mixer_.suonaUrto(false);
+        if (player_.speed / player_.maxSpeed() * fronte >= ISOLA_INCIDENTE) {
+            isolaToccata_ = true;
+            ribalta(); // si riparte al centro della corsia
+            return;
+        }
+        player_.speed *= std::max(0.1f, 1.0f - ISOLA_STRISCIA_PERDE - ISOLA_FRONTE_PERDE * fronte);
         urtoTraffico_ = true;
         urtoEffettoDurataS_ = 0.55f;
         urtoEffettoS_ = urtoEffettoDurataS_;
-        mixer_.suonaUrto(false);
+    }
+    if (tocca) {
+        // Si rimbalza sempre a destra, nella nostra corsia (l'isola sta a sinistra).
+        player_.vSterzo = std::max(player_.vSterzo, 0.0f);
+        player_.vSpinta = std::max(player_.vSpinta, ISOLA_RIMBALZO);
+        player_.vLat = player_.vSterzo + player_.vSpinta;
+        player_.x = std::min(bordoIsola + META_AUTO, player_.x + ISOLA_FUORI_PER_S / (f32)frequenzaHz_);
     }
     isolaToccata_ = tocca;
 }

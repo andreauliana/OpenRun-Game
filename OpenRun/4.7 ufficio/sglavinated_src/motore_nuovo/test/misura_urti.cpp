@@ -12,7 +12,7 @@
 //              che le auto si tocchino a schermo; negativo = si toccano)
 //   errore     pixel fra dove l'altra auto e' disegnata e dove l'urto la crede
 //              (con urti_a_schermo acceso si usa il dx che l'urto usa davvero,
-//              Game::dxUrtoSchermo; spento = worldX - player.x, come oggi)
+//              Game::dxUrto; spento = worldX - player.x, come oggi)
 //   errore vecchio  la stessa distanza misurata col dx di prima (worldX - player.x),
 //              stampata sempre accanto: mostra in un solo giro quanto pesava il
 //              modello vecchio e quanto pesa quello nuovo
@@ -125,7 +125,7 @@ std::map<i32, Posizione> fotografa(const Game& g, bool urtiASchermo) {
             q.pxPerUnita = Road::DEPTH / dz * (f32)Framebuffer::WIDTH * 0.5f;
             q.schermoX = p.screenX + q.pxPerUnita * s.worldX;
             q.larghezza = (f32)s.sprite->width * q.pxPerUnita * Renderer::SPRITE_WORLD_PX * s.scale;
-            q.dx = urtiASchermo ? g.dxUrtoSchermo(s) : (s.worldX - g.player_.x);
+            q.dx = urtiASchermo ? g.dxUrto(s) : (s.worldX - g.player_.x);
             q.dxVecchio = s.worldX - g.player_.x;
             q.dz = dz;
             m[g.spritesFonte_[k]] = q;

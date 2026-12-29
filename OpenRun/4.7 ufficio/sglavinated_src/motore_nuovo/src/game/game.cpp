@@ -86,7 +86,6 @@ constexpr f32 CURVA_SPINTA = 0.015f; // (storico, lineare: non piu' usato)
 // le curve dolci si tengono a gas pieno, quelle forti chiedono di alzare il
 // piede o frenare un attimo. Bloccato: REGOLE_AUTO_GIOCATORE.md.
 constexpr f32 CURVA_SPINTA_V2 = 1200.0f;
-constexpr f32 CURVA_DERIVA_SCHERMO = 140.0f; // Andrea 07/11: scivolata visiva verso l'esterno in curva (unita' di offsetX)
 // Sovrasterzo e derapata (Andrea 11/11, sostituisce la derapata dell'08/11:
 // "nelle curve il giocatore deve correggere, sinistra e destra, le ruote che
 // pattinano, il controsterzo"). Sotto il limite di aderenza l'auto e'
@@ -2248,7 +2247,7 @@ void Game::aggiornaTraffico(f32 dt) {
         if (gara_ && dt > 0.0f && v.z < road_.bivioInizioZ()) {
             const f32 dzGiocatore = v.z - road_.playerZ;
             if (dzGiocatore <= Game::URTO_Z_MIN && dzGiocatore > Game::URTO_Z_MIN - TRAFFICO_CODA &&
-                std::abs(v.x - player_.x) < URTO_LARGHEZZA + TRAFFICO_DIETRO_MARGINE_X)
+                std::abs(dxUrto(v.x, dzGiocatore)) < URTO_LARGHEZZA + TRAFFICO_DIETRO_MARGINE_X)
                 passo = std::min(passo, passoGiocatore_ / dt);
         }
         // PERC1 D2: stessa regola verso i rivali sulla tappa del giocatore. Con
@@ -2478,7 +2477,7 @@ void Game::aggiornaRivali() {
         // il rivale non si accorgeva del giocatore e gli passava sotto,
         // sbucando nella zona d'urto coperto dalla sua auto.
         const f32 dietroLocale = zLocale - player_.z;
-        const f32 dxGiocatore = r.x - (player_.x - player_.centroCorsia);
+        const f32 dxGiocatore = dxUrto(r.x + player_.centroCorsia, dietroLocale); // come la botta: dove si vede
         if (dietroLocale < Game::URTO_Z_MIN && dietroLocale > Game::URTO_Z_MIN - 4000.0f && std::abs(dxGiocatore) < 400.0f) {
             const f32 xGioc = player_.x - player_.centroCorsia;
             f32 lato = dxGiocatore > 1.0f ? 1.0f : (dxGiocatore < -1.0f ? -1.0f : (xGioc > 0.0f ? -1.0f : 1.0f));
@@ -3154,7 +3153,7 @@ void Game::aggiornaGuida(f32 dt) {
             for (const auto& s : sprites_) {
                 f32 dz = std::fmod(s.worldZ - road_.playerZ, giro);
                 if (dz < 0.0f) dz += giro;
-                const f32 dx = s.worldX - player_.x;
+                const f32 dx = dxUrto(s.worldX, dz);
                 if (dz > Game::URTO_Z_MIN - 300.0f && dz < Game::URTO_Z_MAX + SPORTELLATA_Z_AVANTI &&
                     std::abs(dx) < AFFIANCATA_DX && dx * player_.sterzo() > 0.0f) {
                     player_.caloPunta = 0.0f;
@@ -3193,9 +3192,9 @@ void Game::aggiornaGuida(f32 dt) {
             for (size_t k = 0; k < sprites_.size() && k < spritesFonte_.size(); ++k) {
                 if (rivaleInVolo(spritesFonte_[k])) continue; // urti_rivali: sta volando sopra
                 const f32 dz = sprites_[k].worldZ - road_.playerZ;
-                const f32 dx = urtiASchermo_ ? dxUrtoSchermo(sprites_[k]) : (sprites_[k].worldX - player_.x);
+                const f32 dx = dxUrto(sprites_[k]);
                 // Solo chi e' ancora davanti alla carrozzeria; chi e' gia' a fianco e' un urto laterale.
-                if (dz < URTO_Z_DAVANTI - 50.0f || std::abs(dx) >= URTO_LARGHEZZA) continue;
+                if (dz < URTO_Z_DAVANTI - 50.0f || std::abs(dx) >= larghezzaUrto()) continue;
                 const f32 libero = std::max(0.0f, dz - URTO_Z_DAVANTI + passoFonte(spritesFonte_[k]) * dt);
                 if (passoGiocatore_ > libero) {
                     passoGiocatore_ = libero;
@@ -3244,6 +3243,7 @@ void Game::aggiornaGuida(f32 dt) {
         // Le curve ora durano centinaia di metri: la spinta resta sotto lo sterzo
         // (a curva 0.8 e velocita' massima circa 7 unita'/frame contro 11 di sterzo),
         // cosi' la curva si tiene sterzando.
+        guidaRotatoria(zPrima); // game/viale.cpp: zero dove non ci sono rotatorie
         const bool nelBivio = road_.bivioAttivo() && player_.z >= road_.bivioInizioZ();
         assistenzaBivio_ = nelBivio ? std::min(1.0f, assistenzaBivio_ + dt / ASSIST_ENTRATA_S)
                                     : std::max(0.0f, assistenzaBivio_ - dt / ASSIST_USCITA_S);
@@ -3279,9 +3279,12 @@ void Game::aggiornaGuida(f32 dt) {
                 player_.speed *= TESTACODA_RESTA;
                 player_.smorzaLaterale(0.3f);
                 angolo = 0.0f;
-                segnaBotta(latoSovra_ > 0 ? -1 : 1);
-                // V51 U4a urti_leggibili: il testacoda non e' una botta con un'auto.
+                // urti_leggibili (Andrea 29/12: "collisioni con oggetti che non ho
+                // visualizzato", erano due testacoda in curva a Udine): niente
+                // scintille, scossa e suono di botta se non si tocca niente.
+                // Restano gomme che stridono, fumo e auto che gira.
                 if (!urtiLeggibili_) {
+                    segnaBotta(latoSovra_ > 0 ? -1 : 1);
                     urtoTraffico_ = false;
                     urtoEffettoDurataS_ = URTO_EFFETTO_RIVALE_S;
                     urtoEffettoS_ = urtoEffettoDurataS_;
@@ -3511,8 +3514,8 @@ void Game::aggiornaGuida(f32 dt) {
                 if (rivaleInVolo(spritesFonte_[k])) continue;
                 f32 dz = std::fmod(sprites_[k].worldZ - road_.playerZ, giro);
                 if (dz < 0.0f) dz += giro;
-                const f32 dx = urtiASchermo_ ? dxUrtoSchermo(sprites_[k]) : (sprites_[k].worldX - player_.x);
-                if (dz > Game::URTO_Z_MIN && dz < Game::URTO_Z_MAX && std::abs(dx) < URTO_LARGHEZZA &&
+                const f32 dx = dxUrto(sprites_[k]);
+                if (dz > Game::URTO_Z_MIN && dz < Game::URTO_Z_MAX && std::abs(dx) < larghezzaUrto() &&
                     std::abs(dx) < std::abs(dxMin)) {
                     dxMin = dx;
                     fonte = spritesFonte_[k];
@@ -3547,12 +3550,11 @@ void Game::aggiornaGuida(f32 dt) {
                 if (rivaleInVolo(spritesFonte_[k])) continue;
                 f32 dz = std::fmod(s.worldZ - road_.playerZ, giro);
                 if (dz < 0.0f) dz += giro;
-                const f32 dxW = s.worldX - player_.x;
-                const f32 dx = urtiASchermo_ ? dxUrtoSchermo(s) : dxW;
-                const bool fianco = dz > Game::URTO_Z_MIN && dz < URTO_Z_DAVANTI - 50.0f && std::abs(dx) < URTO_LARGHEZZA;
+                const f32 dx = dxUrto(s);
+                const bool fianco = dz > Game::URTO_Z_MIN && dz < URTO_Z_DAVANTI - 50.0f && std::abs(dx) < larghezzaUrto();
                 // Muso dell'altra auto contro il nostro fianco dietro (11/11 sera).
                 // ... o il nostro muso contro la sua coda, poco davanti.
-                const bool quarto = gara_ && std::abs(dx) < URTO_LARGHEZZA &&
+                const bool quarto = gara_ && std::abs(dx) < larghezzaUrto() &&
                     ((dz > Game::URTO_Z_MIN - SPORTELLATA_Z_DIETRO && dz <= Game::URTO_Z_MIN) ||
                      (dz >= URTO_Z_DAVANTI - 50.0f && dz < Game::URTO_Z_MAX + SPORTELLATA_Z_DAVANTI));
                 // Andrea 19/12 ("sbatto contro qualcosa che non vedo"): un'auto
@@ -3563,7 +3565,7 @@ void Game::aggiornaGuida(f32 dt) {
                 // davanti: li' la sportellata resta.
                 if (quarto && dz <= Game::URTO_Z_MIN && !fianco &&
                     passoFonte(spritesFonte_[k]) * dt > passoGiocatore_) {
-                    scansaDaDietro(spritesFonte_[k], s.worldZ, dxW); // scansano: resta mondo
+                    scansaDaDietro(spritesFonte_[k], s.worldZ, dx);
                     continue;
                 }
                 if (fianco || quarto) {
@@ -3578,14 +3580,8 @@ void Game::aggiornaGuida(f32 dt) {
                         break;
                     }
                     if (fianco) {
-                        if (urtiASchermo_) {
-                            const f32 zRel = std::max(dz, Road::Z_NEAR);
-                            const f32 projZ = (Road::DEPTH / zRel) * (f32)Framebuffer::WIDTH * 0.5f;
-                            const f32 target = dx > 0.0f ? URTO_LARGHEZZA : -URTO_LARGHEZZA;
-                            player_.x += (dx - target) * projZ / 0.035f; // conversione schermo->mondo
-                        } else {
-                            player_.x = s.worldX + (dx > 0.0f ? -URTO_LARGHEZZA : URTO_LARGHEZZA);
-                        }
+                        const f32 target = dx > 0.0f ? larghezzaUrto() : -larghezzaUrto();
+                        player_.x += scartoPerDx(dx - target, dz);
                         if (dx * player_.vLat > 0.0f) player_.smorzaLaterale(0.0f); // appoggiati: niente slancio dentro la carrozzeria
                     }
                 }
@@ -3606,8 +3602,7 @@ void Game::aggiornaGuida(f32 dt) {
                 // Fuori di curva scivolando (Andrea 18/11): schianto.
                 ++toccateCiglio_;
                 segnaBotta(player_.x - player_.centroCorsia > 0.0f ? 1 : -1);
-                if (urtiLeggibili_) silenziaRibalta_ = true; // V51 U4a: niente botto "urto"
-                else mixer_.suonaUrto(true);
+                if (!urtiLeggibili_) mixer_.suonaUrto(true);
                 centrifuga_ = 0.0f;
                 ribalta();
             } else {
@@ -3921,14 +3916,7 @@ void Game::render() {
     // sterzo (leggero/forte a sinistra e destra); senza sterzo la salita o la
     // discesa, misurata sulla quota a due segmenti davanti e dietro (non sui
     // sobbalzi). Durante l'incidente resta il fotogramma dritto.
-    // Forza della curva sotto l'auto (+ = spinta verso destra), media su tre
-    // punti per non scattare tra un segmento e l'altro; pesa col quadrato della
-    // velocita' come la spinta vera (CURVA_SPINTA_V2).
-    const f32 vRelCurva = player_.maxSpeed() > 0.0f ? player_.speed / player_.maxSpeed() : 0.0f;
-    const f32 curvaMedia = (road_.curvaAt(player_.z - (f32)Road::SEG_LEN) + road_.curvaAt(player_.z) +
-                            road_.curvaAt(player_.z + (f32)Road::SEG_LEN)) / 3.0f;
-    const f32 forzaCurva = playerFlipping_ || arrivo_ ? 0.0f
-        : -std::clamp(curvaMedia / 0.8f, -1.0f, 1.0f) * vRelCurva * vRelCurva; // verso l'esterno
+    const f32 curvaMedia = curvaMediaAuto(), forzaCurva = forzaCurvaSchermo(); // game/urti_schermo.cpp
     i32 posaGiocatore = POSA_GIOCATORE_DRITTA;
     if (!playerFlipping_) {
         constexpr f32 SOGLIA_PENDENZA = 80.0f; // unita' di quota su 4 segmenti (~10% di pendenza)
@@ -4819,7 +4807,6 @@ void Game::toccaCiglio() {
     if (ciglioMemoriaS_ > 0.0f && player_.speed >= ciglioCrashVelocita_ * player_.maxSpeed()) {
         // Secondo tocco mentre si ricorda il primo, e si va ancora forte: incidente.
         ciglioMemoriaS_ = 0.0f;
-        if (urtiLeggibili_) silenziaRibalta_ = true; // V51 U4a
         ribalta();
         return;
     }
@@ -4876,9 +4863,7 @@ void Game::ribalta() {
     // V49 botto_incidente: ogni incidente ha la sua botta. Prima il cartellone
     // preso forte, il fuori strada lungo e il secondo tocco del ciglio erano
     // muti (solo radio che si ferma), mentre il cartellone preso piano suonava.
-    const bool silenzia = silenziaRibalta_; // V51 U4a: ciglio/centrifuga = no botto "urto"
-    silenziaRibalta_ = false;
-    if (bottoIncidente_ && !silenzia && !mixer_.urtoInCorso()) mixer_.suonaUrto(false);
+    if (bottoIncidente_ && !mixer_.urtoInCorso()) mixer_.suonaUrto(false);
     mixer_.scuotiMusica(Mixer::URTO_FORZA_INCIDENTE); // la radio quasi si ferma (Andrea 07/11)
 }
 
@@ -5013,8 +4998,8 @@ bool Game::collisioneRivaleVicino() const {
         if (k < spritesFonte_.size() && rivaleInVolo(spritesFonte_[k])) continue;
         f32 dz = std::fmod(oggetto.worldZ - road_.playerZ, giro);
         if (dz < 0.0f) dz += giro;
-        const f32 dx = urtiASchermo_ ? dxUrtoSchermo(oggetto) : (oggetto.worldX - player_.x);
-        if (dz > URTO_Z_MIN && dz < URTO_Z_MAX && std::abs(dx) < URTO_LARGHEZZA) return true;
+        const f32 dx = dxUrto(oggetto);
+        if (dz > URTO_Z_MIN && dz < URTO_Z_MAX && std::abs(dx) < larghezzaUrto()) return true;
     }
     return false;
 }
@@ -5269,7 +5254,7 @@ void Game::aggiornaIncroci(f32 dt) {
         // Sollevato alla punta (Andrea 08/11) ci passa sopra.
         const f32 dz = zc + zCorsiaIncrocio(a.verso) - road_.playerZ;
         if (!a.colpita && !playerFlipping_ && sollevamento_ < 0.5f && dz > URTO_Z_MIN - 200.0f && dz < URTO_Z_MAX + 100.0f &&
-            std::fabs(a.x - player_.x) < L + 0.5f * URTO_LARGHEZZA) {
+            std::fabs(dxUrto(a.x, dz)) < L + 0.5f * larghezzaUrto()) {
             a.colpita = true;
             urtoIncrocio(a);
         }

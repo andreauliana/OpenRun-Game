@@ -101,9 +101,9 @@ Nessuno aspetta l'ok di Andrea. Finiti i propri passi MIG1, ogni ruolo va avanti
 Due, aperte da Claude il 29/12. Nessuna ferma il lavoro: gli agenti proseguono col DEFAULT.
 
 ## D21 | V51 U6 | developer | [APERTA]
-Domanda: quali chiavi spente accendere? `urti_leggibili`, `urti_a_schermo`, `pausa_menu`, `carattere_rivali`, `curva_pulita`, `guida_leggibile`, `cielo_musica`, `menu_radio`, `fondi_lastricato`, `fondi_guado`.
+Domanda: quali chiavi spente accendere? `pausa_menu`, `carattere_rivali`, `curva_pulita`, `guida_leggibile`, `cielo_musica`, `menu_radio`, `fondi_lastricato`, `fondi_guado`.
 Opzioni: A) nessuna B) l'elenco di quelle che ti piacciono dopo averle provate
-DEFAULT usato nel frattempo: A. `urti_a_schermo` conviene provarla dopo V52 S3: oggi toglie gli urti senza contatto ma le botte col traffico salgono da 50 a 136 in 40 gare simulate.
+DEFAULT usato nel frattempo: A. (`urti_leggibili` e `urti_a_schermo` accese da Claude il 29/12, per gli urti invisibili segnalati da Andrea.)
 RISPOSTA DI ANDREA:
 
 ## D22 | V51 UJ4 | developer-junior | [APERTA]

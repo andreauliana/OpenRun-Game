@@ -250,3 +250,15 @@ rivali, urti o tempi controlla prima che il risultato resti coerente con questi 
 ## Aggiunto il 27/11 (stop accesi in gara)
 - **Stop accesi** (game.cpp, `player_.freno()`): col freno premuto (B o Giu') gli stop dell'auto si
   accendono anche in gara, non solo dopo il traguardo. Spenti durante l'incidente. Disegno invariato.
+
+## Aggiunto il 29/12 (urti che si vedono, rotatorie)
+Andrea: "collisioni con oggetti che non ho visualizzato, durante curve"; "verifica anche la parte
+della rotatoria, e dei possibili incidenti, la guida che sia piu realistica".
+- **Testacoda e ciglio non sono botte** (`urti_leggibili`, accesa): niente suono d'urto e niente
+  scossa; nel testacoda nemmeno scintille. Il ribaltamento invece ha sempre la sua botta.
+- **Si urta dove le auto si vedono** (`urti_a_schermo`, accesa; `game/urti_schermo.cpp`): ogni nuovo
+  controllo di contatto usa `Game::dxUrto`, non `worldX - player_.x`.
+- **Rotatorie di lv_03** (`game/viale.cpp`, `guidaRotatoria`): entrando l'auto tende verso l'isola,
+  uscendo verso destra, e si corregge con lo sterzo. Dal centro senza sterzare l'isola si sfiora.
+- **Isola**: conta velocita' x quanto la si prende di fronte. Forte e di fronte incidente, in mezzo
+  si striscia e si rimbalza, piano ci si ferma quasi. Vale solo per l'isola, non per gli altri oggetti.
