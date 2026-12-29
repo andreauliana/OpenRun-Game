@@ -12,6 +12,9 @@
 //               "comuni/freccia_curva_dx": [...],           sprite comuni
 //               "viale_siepe": [...],                       viale (lv_03)
 //               "sponsor/brinis_udine": [[z, x], ...]}      cartelloni
+//   "terra": true           anche gli oggetti sotto il ponte e le sue rampe (mare,
+//                           spiaggia, prato) sono scritti qui: valgono al posto
+//                           di quelli a caso. Senza, sotto il ponte non cambia nulla
 // z, x e larghezza in unita' mondo, x dal centro della strada. I ciuffi d'erba
 // non sono sulla mappa: restano quelli del paesaggio.
 #include "game/game.h"
@@ -53,6 +56,8 @@ void Game::applicaRitocchi(const std::string& livelloId) {
     if (!jsonGet(radice, "oggetti", oggetti) || !jsonIsObject(oggetti)) return;
     const f32 da = (f32)(numero("da_segmento") * Road::SEG_LEN), a = (f32)(numero("a_segmento") * Road::SEG_LEN);
     if (a <= da) return;
+    JsonValue terra;
+    const bool conTerra = jsonGet(radice, "terra", terra) && std::get_if<bool>(&terra.v) && std::get<bool>(terra.v);
     ritocchiDa_ = da;
     ritocchiA_ = a;
 
@@ -68,6 +73,11 @@ void Game::applicaRitocchi(const std::string& livelloId) {
     };
     togli(oggettiStrada_);
     togli(cartelloni_);
+    if (conTerra) { // restano i ciuffi e cio' che disegna il codice (gabbiani, pesci)
+        oggettiTerra_.erase(std::remove_if(oggettiTerra_.begin(), oggettiTerra_.end(), [&](const SpriteInstance& o) {
+            return o.sprite && nelTratto(o) && std::find(ciuffi.begin(), ciuffi.end(), o.sprite) == ciuffi.end();
+        }), oggettiTerra_.end());
+    }
     if (viale_.attivo) {
         togli(lampioni_);
         lampioniZ_.erase(std::remove_if(lampioniZ_.begin(), lampioniZ_.end(),
@@ -88,6 +98,9 @@ void Game::applicaRitocchi(const std::string& livelloId) {
             s = delViale ? spriteViale(nome.substr(6)) : spriteOggetto(nome);
         }
         if (!s || s->width <= 0) { ++ignoti; continue; }
+        // Movimento dei pezzi del mare, come in disponiTerraPonte.
+        const u8 anima = nome == "comuni/barca" ? 1 : nome == "comuni/motoscafo" ? 2 : nome == "comuni/boa" ? 3
+                       : nome == "comuni/faro" ? 4 : 0;
         const bool palazzo = delViale ? vialeCasa(nome.substr(6))
                                       : std::find(edifici.begin(), edifici.end(), nome) != edifici.end();
         for (const JsonValue& riga : jsonAsArray(voce.second)) {
@@ -104,6 +117,15 @@ void Game::applicaRitocchi(const std::string& livelloId) {
             if (delViale && palazzo) { // come metti() in viale.cpp
                 o.profondita = 0.33f * (f32)jsonAsNumber(r[2]);
                 o.fiancoPiatto = true;
+            }
+            if (conTerra && !sponsor && !delViale && road_.sospesoAt(o.worldZ)) {
+                // Sotto il ponte: sul terreno basso, lo disegna drawRoad.
+                o.palazzo = false;
+                o.anima = anima;
+                o.fase = std::fmod(o.worldZ * 0.0137f + std::fabs(o.worldX) * 0.0071f, 6.28f); // non tutte insieme
+                oggettiTerra_.push_back(o);
+                ++messi;
+                continue;
             }
             (sponsor ? cartelloni_ : delViale ? lampioni_ : oggettiStrada_).push_back(o);
             ++messi;
