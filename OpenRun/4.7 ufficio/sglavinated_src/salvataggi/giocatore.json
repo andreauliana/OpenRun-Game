@@ -13,15 +13,15 @@
     {"nome": "DNDR  ", "punti": 823, "data": "0000-00-00"}
   ],
   "classifica_singola": [
+    {"nome": "ANDREA", "punti": 365, "data": "0000-00-00"},
     {"nome": "ANDREA", "punti": 355, "data": "0000-00-00"},
     {"nome": "ANDREA", "punti": 354, "data": "0000-00-00"},
     {"nome": "ANDREA", "punti": 346, "data": "0000-00-00"},
     {"nome": "DNDR  ", "punti": 338, "data": "0000-00-00"},
     {"nome": "DNDR  ", "punti": 250, "data": "0000-00-00"},
     {"nome": "ANDREA", "punti": 244, "data": "0000-00-00"},
+    {"nome": "ANDREA", "punti": 207, "data": "0000-00-00"},
     {"nome": "ANDREA", "punti": 197, "data": "0000-00-00"},
-    {"nome": "ANDREA", "punti": 188, "data": "0000-00-00"},
-    {"nome": "ANDREA", "punti": 132, "data": "0000-00-00"},
-    {"nome": "DNDR  ", "punti": 76, "data": "0000-00-00"}
+    {"nome": "ANDREA", "punti": 188, "data": "0000-00-00"}
   ]
 }

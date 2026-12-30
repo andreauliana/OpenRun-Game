@@ -40,7 +40,7 @@ Queste azioni sono il linguaggio del gioco. **Restano come sono.** Una novita' s
 | Curva | spinge verso l'esterno col quadrato della velocita'; il carico sale in ~1 s e in uscita resta lo slancio; si tiene sterzando dentro, e tenerla costa un po' di velocita' (gomme che stridono piano) | `CURVA_SPINTA_V2`, `INERZIA_SPINTA_*`, `CURVA_ATTRITO` |
 | Sovrasterzo | oltre il limite di aderenza, sterzo forte dentro + gas: la coda parte, il muso punta dentro, fumo, stridio, perde velocita' | `PRESA_*`, `SOVRA_*` |
 | Controsterzo | sterzare dalla parte opposta al muso riprende la coda; alzare il gas o sterzo al centro la fanno rientrare piano | `SOVRA_RECUPERO` |
-| Testacoda | coda non ripresa: velocita' al 40%, botta, l'auto gira su se stessa 0.7 s | `TESTACODA_*` |
+| Coda non ripresa | l'auto scivola larga verso il ciglio, senza fermarsi. Il testacoda e' tolto (Andrea 30/12, chiave `testacoda` spenta) | `SOVRA_LARGA_*` |
 | Punta in rettilineo | dopo 1 s l'auto si stacca di 3 px, ombra piu' scura | `SOLLEVAMENTO_*` |
 | Dosso | piccolo salto, atterraggio con sospensioni e polvere | `SALTO_*` |
 | Fuori strada | rallenta e trema; due zone (18/11): vicino al bordo tetto 72% della punta, piu' fuori 30%; incidente solo dopo 2 s e sopra il 30% | `OFFROAD_*`, `ERBA_*`, `RIENTRO_S` |
