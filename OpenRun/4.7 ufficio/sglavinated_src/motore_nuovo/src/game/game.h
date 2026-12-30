@@ -458,6 +458,7 @@ public:
     void impostaRivaleFuori(bool si) { rivaleFuori_ = si; }
     void impostaUrtiRivali(bool si) { urtiRivali_ = si; }
     void impostaSciaVisibile(bool v) { sciaVisibile_ = v; }
+    bool curveImpegnative() const { return curveImpegnative_; } // per i piloti dei test
     void impostaCurvaPulita(bool c) { curvaPulita_ = c; } // V49 V4: chiave accesa senza toccare config.json
     void impostaGuidaLeggibile(bool c) { guidaLeggibile_ = c; } // V49 V5: come la chiave
     void impostaCarattereRivali(bool c); // V51 U6: come la chiave, senza toccare config.json
@@ -549,6 +550,7 @@ private:
     // Centrifuga (Andrea 18/11): in curva veloce, sterzo mollato, l'auto
     // scivola verso l'esterno (0..1); arrivando al bordo cosi' e' incidente.
     f32 centrifuga_ = 0.0f;
+    f32 sciolto_ = 0.0f;           // 0..1: sterzo mollato in curva (game/curve_impegnative.h)
     f32 avvisoPareggio_ = 0.0f;    // 0..1: stridio leggero vicino alla velocita' giusta della curva
     // Voce dello sterzo (Andrea 18/11): parte quando le gomme cominciano a
     // stridere sterzando forte; si riarma solo quando lo stridio si spegne.

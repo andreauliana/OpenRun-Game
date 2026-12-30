@@ -1438,6 +1438,7 @@ void Game::init(const std::string& livelloId) {
     derapata_ = 0.0f;
     sovrasterzo_ = 0.0f;
     centrifuga_ = 0.0f;
+    sciolto_ = 0.0f;
     avvisoPareggio_ = 0.0f;
     curvaPulitaStato_ = CurvaPulitaStato{}; // V49 V4
     guidaLeggibileStato_ = GuidaLeggibileStato{}; // V49 V5
@@ -3337,6 +3338,8 @@ void Game::aggiornaGuida(f32 dt) {
                 const f32 capacita = std::max(1.0f, player_.sterzoPieno());
                 const f32 spintaFuori = spintaCurva * std::abs(curvaQui) * vRel * vRel;
                 const f32 pareggio = std::clamp((spintaFuori / capacita - 1.0f) / PAREGGIO_MARGINE, 0.0f, 1.0f);
+                // curve_impegnative: sterzo mollato, la curva porta fuori anche piano.
+                sciolto_ = aggiornaSciolto(sciolto_, curvaQui, tiene, curveImpegnative_ && libera && !nelBivio, dt);
                 const f32 obiettivo = libera && angolo < 0.05f ? std::max(oltre * (1.0f - tiene), pareggio) : 0.0f;
                 // Avviso (Andrea 18/11, proposta 4 del documento): a sterzo pieno
                 // dentro, vicino al pareggio, le gomme stridono piano prima che
@@ -3378,7 +3381,7 @@ void Game::aggiornaGuida(f32 dt) {
             const GuidaLeggibileUscita gu = aggiornaGuidaLeggibile(guidaLeggibileStato_, gl, dt);
             sovrasterzo_ = std::clamp(sovrasterzo_, -gu.limiteAngolo, gu.limiteAngolo);
         }
-        const f32 spinta = spintaCurva * vRel * vRel * (player_.offroad ? CURVA_SPINTA_OFFROAD_FACTOR : 1.0f) *
+        const f32 spinta = spintaCurva * pesoVelocitaCurva(vRel, sciolto_) * (player_.offroad ? CURVA_SPINTA_OFFROAD_FACTOR : 1.0f) *
                            (1.0f + CENTRIFUGA_EXTRA * centrifuga_);
         // Verso l'ESTERNO (Andrea 08/11): curva > 0 = curva a destra, spinge a
         // sinistra; si tiene la curva sterzando DENTRO (destra in curva a destra).
@@ -3416,7 +3419,7 @@ void Game::aggiornaGuida(f32 dt) {
 
         // All'arrivo l'auto torna giu' e resta a terra (Andrea 06/11).
         const bool allaPunta = sollevamentoAttivo_ && !player_.offroad && !arrivo_ && !playerFlipping_ &&
-            player_.speed >= SOLLEVAMENTO_SOGLIA_V * player_.maxSpeed() * player_.statoMotore && // danneggiata: conta la sua punta, se no resta a terra e prende le auto agli incroci
+            player_.speed >= (curveImpegnative_ ? CURVE_IMP_SOLLEVAMENTO_V : SOLLEVAMENTO_SOGLIA_V) * player_.maxSpeed() * player_.statoMotore && // danneggiata: conta la sua punta, se no resta a terra e prende le auto agli incroci
             std::abs(curvaQui) <= SOLLEVAMENTO_CURVA_MAX;
         razzoAttesaS_ = allaPunta ? razzoAttesaS_ + dt : 0.0f;
         const bool inVolo = allaPunta && razzoAttesaS_ >= RAZZO_ATTESA_S;
@@ -4860,9 +4863,14 @@ void Game::toccaCiglio() {
     player_.speed *= ciglioRallenta_;
     // Rimbalzo verso la strada (Andrea 18/11): la ruota sbatte sul cordolo e
     // l'auto torna dentro, con un sobbalzo; non resta a strisciare nell'erba.
-    player_.smorzaLaterale(0.0f);
-    player_.vSpinta = -(f32)lato * CIGLIO_RIMBALZO * std::min(1.0f, player_.speed / (0.5f * player_.maxSpeed()));
-    player_.vLat = player_.vSterzo + player_.vSpinta;
+    // curve_impegnative (Andrea 30/12): fuori da una curva senza sterzare l'auto
+    // non torna dentro da sola, finisce nell'erba.
+    const bool fuoriDaSciolto = curveImpegnative_ && sciolto_ > 0.5f && road_.curvaAt(player_.z) * (f32)lato < 0.0f;
+    if (!fuoriDaSciolto) {
+        player_.smorzaLaterale(0.0f);
+        player_.vSpinta = -(f32)lato * CIGLIO_RIMBALZO * std::min(1.0f, player_.speed / (0.5f * player_.maxSpeed()));
+        player_.vLat = player_.vSterzo + player_.vSpinta;
+    }
     rientroS_ = 0.0f;
     centrifuga_ = 0.0f;
     urtoTraffico_ = false;
