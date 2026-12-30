@@ -198,4 +198,4 @@ Mac e Raspberry Pi 400 con RetroPie (PR 128, 132-140), browser con classifica on
 | Scritta SHOW ON | 29/12 | 225 |
 | Schermata LOADING e trasparenze del menu | 29/12 | 238 |
 | Scritte LEFT e RIGHT al bivio | 30/12 | 247 |
-| Sorpasso al pelo | 30/12 | questa |
+| Sorpasso al pelo | 30/12 | 254 |
