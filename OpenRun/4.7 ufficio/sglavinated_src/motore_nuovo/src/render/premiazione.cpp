@@ -552,8 +552,11 @@ void scritta(Framebuffer& fb, Renderer& ren, TemaPremio tema, const ColoriPremio
         if (t < ti) continue;
         const f32 k = spray ? 1.0f : std::min(1.0f, (t - ti) / 0.22f);
         const i32 dy = -(i32)((1.0f - k) * (1.0f - k) * 36.0f);
-        // lettere di un colore solo; niente onda di colore su WINNER (Andrea 30/12)
-        const u32 col = p.c[spray ? 1 : 3];
+        // lettere di un colore solo; su WINNER, quando ci sono tutte, passa un'onda
+        // semplice (Andrea 30/12): una lettera alla volta, un passaggio ogni 2 s
+        const f32 dalUltima = t - (da + 0.15f + perLettera * (f32)(n - 1) + 0.22f);
+        const bool onda = vince && dalUltima >= 0.0f && (i32)(std::fmod(dalUltima, 2.0f) / 0.1f) == i;
+        const u32 col = onda ? p.c[spray ? 3 : 1] : p.c[spray ? 1 : 3];
         if (vince) {
             ren.drawLettering(Renderer::Lettering::Winner, 160, y0 + 2 + dy, col, SCALA_WINNER, i);
             continue;
