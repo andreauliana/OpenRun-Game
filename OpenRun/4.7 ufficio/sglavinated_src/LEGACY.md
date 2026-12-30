@@ -72,6 +72,7 @@ Cose per cui non risulta una richiesta di Andrea, cercata in tutte le PR, nei bl
 | Tre stati di danno, con fumo sempre piu' fitto | auto dei rivali | `urti_rivali` | 215, 216 |
 | Il danno passa dopo 30 s, anche al giocatore | in gara | `danno_a_tempo`, `danno_giocatore_s`, `danno_rivali_s` | 229 |
 | Botta di fianco | accanto a un rivale | `game/urti_rivali.cpp` | 78, 106, 249 |
+| Chi prende la botta resta accanto poco piu' di un secondo; il colpo parte solo a contatto, sterzando addosso | accanto a un rivale | `botta_piena` | 255, 256 |
 | Rivale spinto fuori strada | sportellata sul bordo | `rivale_fuori` | 152 |
 | Botte leggere fra rivali | in gara | `urti_tra_rivali` | 226, 229 |
 | Scintille, fumo e polvere dei rivali | urti | `effetti_rivali` | 152 |
@@ -111,6 +112,7 @@ Cose per cui non risulta una richiesta di Andrea, cercata in tutte le PR, nei bl
 | Cosa | Dove si vede | Chiave o file | PR |
 |---|---|---|---|
 | Sfondi, oggetti e palette di Andrea, 12 colori a livello | tutti | `GRAFICA/scenari/<livello>/` | 200-206, 231, 232, 239 |
+| Insegna OR (Open Run) su un palazzo dello sfondo, disegno di Andrea | lv_04 | `GRAFICA/scenari/lv_04_cromo/skyline.png` | 255 |
 | Posizioni scelte da Andrea nell'editor | tutti | `dati/livelli/<livello>/ritocchi.json` | 222, 224, 230, 241 |
 | Oggetti a zone: campagna, periferia, citta', autostrada | tutti | `game/paesaggio.cpp` | 62 |
 | Oggetti che non si toccano e non si trapassano | tutti | `game/ingombri.cpp` | 174, 189, 222 |

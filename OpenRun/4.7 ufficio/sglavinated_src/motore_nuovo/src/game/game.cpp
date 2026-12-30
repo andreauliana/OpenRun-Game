@@ -1971,6 +1971,7 @@ void Game::inizializzaRivali() {
         r.urti = 0;
         r.spintaX = 0.0f;
         r.bottaS = 0.0f;
+        r.bottaVistaS = 0.0f;
         r.dannoS = 0.0f;
         r.dannoFattore = 1.0f;
         r.koS = 0.0f;
@@ -2704,6 +2705,7 @@ void Game::aggiornaRivali() {
         }
         if (urtiTraRivali_ && !schiva && !fuoriGioco) cercaContatto(i);
         erroriInCurva(r, i, zLocale, curvaForte);
+        if (r.bottaVistaS > 0.0f) restaInVista(r, dietroLocale, dt); // botta_piena
         if (fermi) r.passo = 0.0f;
         r.progresso += r.passo * dt;
         r.progressoTappa += r.passo * dt;
@@ -3675,7 +3677,7 @@ void Game::aggiornaGuida(f32 dt) {
                 }
             }
         }
-        if (bottaPiena_) bottaPiena(dt); // V53 D1: contatto a schermo, mai prima
+        if (bottaPiena_) bottaPiena(dt); // V53 D1
         sterzoPrec_ = player_.sterzo();
 
         // Ciglio (Andrea 29/10): uscire di strada e' un tocco del ciglio. Il

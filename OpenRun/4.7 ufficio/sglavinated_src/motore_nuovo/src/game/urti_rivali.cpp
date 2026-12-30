@@ -19,6 +19,7 @@
 // Chiave "urti_rivali" assente o false: nulla di questo gira.
 #include "game/game.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 namespace sgl {
@@ -44,6 +45,15 @@ constexpr f32 VOLA_SPINTA = 2.5f;          // auto_pesanti: chi va fuori sbatte 
 constexpr f32 INCIDENTE_FRENA_S = 0.7f;    // atterrato, si ferma in tanto
 constexpr i32 MOLTO_DANNEGGIATO = 3;       // tre stati (Andrea 29/12): leggero, danneggiato, molto danneggiato
 constexpr f32 MOLTO_DANNEGGIATO_PUNTA = 0.82f; // non si ferma: corre piu' piano fino all'arrivo
+constexpr f32 BOTTA_LONTANO = 1e6f;        // botta_piena: rivale non accanto nel fotogramma prima
+constexpr f32 BOTTA_STERZO = 0.5f;         // sterzo deciso verso l'altra auto (0..1)
+constexpr f32 BOTTA_MARGINE = 10.0f;       // chi sta appoggiato e' esattamente alla larghezza d'urto
+constexpr f32 BOTTA_SALTO_MAX = 600.0f;    // oltre, non e' un incrocio: e' un altro punto della strada
+constexpr f32 BOTTA_Z_OLTRE = 250.0f;      // = SPORTELLATA_Z_DIETRO / _DAVANTI (game.cpp)
+constexpr f32 BOTTA_VISTA_S = 1.4f;        // quanto resta accanto chi e' stato colpito
+constexpr f32 BOTTA_VISTA_Z = 1350.0f;     // dove: appena davanti all'auto del giocatore, tutto a schermo
+constexpr f32 BOTTA_VISTA_Z_MAX = 4000.0f; // piu' lontano non lo si richiama
+constexpr f32 BOTTA_VISTA_RICHIAMO = 4.0f; // al secondo
 constexpr f32 DANNO = 0.03f;               // = RIVALE_DANNO (game.cpp)
 
 } // namespace
@@ -75,26 +85,19 @@ void Game::urtoRivale(i32 fonte, f32 lato, bool tamponamento, f32 scala) {
         const bool alBordo = r.x * -lato >= BORDO_X - 50.0f;
         vola = rivaleFuori_ && player_.speed >= FUORI_V * punta &&
                (alBordo || (sperona && (eraVersoIlBordo || r.urti >= 1)));
-        if (bottaPiena_) vola = false; // V53 D2: niente volo, botta visibile
-        if (!giaFuori) {
-            const f32 perde = (bottaPiena_ && !sperona) ? 0.25f : (sperona ? forza : 0.5f);
-            r.passo *= 1.0f - FIANCO_PERDE * perde; // D2: perde poco, resta in vista
-        }
+        if (!giaFuori) r.passo *= 1.0f - FIANCO_PERDE * (sperona ? forza : 0.5f);
         player_.speed *= sperona ? bumpRallentaFattore_ : SPERONATO_RESTA;
     }
     player_.speed = std::max(player_.speed, 0.1f * punta); // mai fermi del tutto
 
-    const f32 spintaScala = (bottaPiena_ && !tamponamento) ? 1.8f : 1.0f; // V53 D2: spostamento netto
-    r.spintaX = -lato * SPINTA_X * forza * spintaScala;
-    r.xObiettivo = std::clamp(r.x - lato * OBIETTIVO_X * forza * (bottaPiena_ && !tamponamento ? 1.5f : 1.0f), -BORDO_X, BORDO_X);
+    r.spintaX = -lato * SPINTA_X * forza;
+    r.xObiettivo = std::clamp(r.x - lato * OBIETTIVO_X * forza, -BORDO_X, BORDO_X);
     r.segnalinoS = std::max(r.segnalinoS, 2.5f); // = SEGNALINO_DURATA_S
     if (effettiRivali_) segnaScintilleRivale(fonte, tamponamento ? 0 : (i32)lato);
     if (giaFuori) return;
 
-    // V53 D2: botta visibile = riprende passo prima (resta in vista piu' a lungo),
-    // senza toccare il tetto (leva diversa, evita traversate).
-    const f32 durataSbandata = (bottaPiena_ && !tamponamento) ? 3.0f : FIANCO_SBANDATA_S;
-    r.sbandataS = std::max(r.sbandataS, tamponamento ? TAMPONA_SBANDATA_S : durataSbandata);
+    if (bottaPiena_ && !tamponamento) r.bottaVistaS = BOTTA_VISTA_S;
+    r.sbandataS = std::max(r.sbandataS, tamponamento ? TAMPONA_SBANDATA_S : FIANCO_SBANDATA_S);
     if (!tamponamento && r.carattere == RIV_CAR_VENDICATIVO) r.vendettaS = 8.0f;
     if (r.urti >= MOLTO_DANNEGGIATO && !dannoATempo_) return; // peggio di cosi' non va
     r.urti = std::min(r.urti + 1, MOLTO_DANNEGGIATO);
@@ -114,76 +117,52 @@ void Game::urtoRivale(i32 fonte, f32 lato, bool tamponamento, f32 scala) {
 }
 
 void Game::bottaPiena(f32 dt) {
-    // V53 D1: il colpo parte quando le due carrozzerie si toccano a schermo,
-    // mai prima. Si usa la proiezione vera (curve comprese): dxUrto puo'
-    // sbagliare lato in curva, dove lo sterzo arrivava tardi e la spinta
-    // portava via l'auto senza colpo.
-    if (!gara_ || playerFlipping_ || arrivo_ || assistenzaBivio_ > 0.0f) return;
-    constexpr f32 MEZZA_PLAYER_PX = 0.5f * 50.0f; // AUTO_GIOCATORE_LARGHEZZA / 2
+    // V53 D1, rifatta (Andrea 30/12): la sportellata di sempre chiede che lo
+    // scivolamento dell'auto (vLat) vada verso l'altra; in curva la spinta lo
+    // gira al contrario e il colpo non partiva. Qui conta quello che si vede:
+    // le carrozzerie si toccano (o si sono incrociate in questo fotogramma) e
+    // il giocatore sta sterzando verso l'altra auto. Un colpo alla volta: chi
+    // passa accanto senza cercare il contatto non lo prende.
+    if (!gara_) return;
+    const bool ferma = playerBump_ || playerFlipping_ || arrivo_ || inPartenza() || assistenzaBivio_ > 0.0f;
     const f32 giro = (f32)road_.totalLength();
+    const f32 sterzo = player_.sterzo();
+    std::array<f32, RIVALI> dxOra;
+    dxOra.fill(BOTTA_LONTANO);
+    i32 colpito = -1;
+    f32 dxColpo = 0.0f, vicino = 1e9f;
     for (size_t k = 0; k < sprites_.size() && k < spritesFonte_.size(); ++k) {
         const i32 fonte = spritesFonte_[k];
         if (fonte < 0 || fonte >= RIVALI || rivaleInVolo(fonte)) continue;
-        const SpriteInstance& s = sprites_[k];
-        const f32 passoRel = std::max(0.0f, passoGiocatore_ - passoFonte(fonte) * dt);
-        f32 dz = std::fmod(s.worldZ - road_.playerZ, giro);
+        f32 dz = std::fmod(sprites_[k].worldZ - road_.playerZ, giro);
         if (dz < 0.0f) dz += giro;
-        if (dz < URTO_Z_MIN - 250.0f || dz > URTO_Z_MAX + 250.0f || dz + passoRel < URTO_Z_MIN - 250.0f) continue;
-        f32 sx = 0.0f, sy = 0.0f, proj = 0.0f;
-        if (!ren_.puntoATerra(s.worldX, dz, sx, sy, proj)) continue;
-        const f32 metaRivalePx = s.sprite
-            ? 0.5f * (f32)s.sprite->width * proj * Renderer::SPRITE_WORLD_PX * s.scale
-            : 13.0f * proj;
-        const f32 contattoPx = MEZZA_PLAYER_PX + metaRivalePx;
-        const f32 pxRel = sx - (f32)autoSchermoX_;
-        const f32 dxw = dxUrto(s);
-        const f32 dxwPrec = dxw + player_.vLat * dt;
-        // Il giocatore sterza (o scivola) verso l'auto: non colpire chi passa
-        // accanto senza che lo si cerchi. Se pero' le carrozzerie sono gia'
-        // molto dentro l'una nell'altra, e' un attraversamento: il colpo serve
-        // comunque (V53 D1, caso "si attraversano"). Se in un frame si passa
-        // proprio attraverso (lato 650, scarto veloce), conta come colpo.
-        const bool sovrappSchermo = std::abs(pxRel) < contattoPx;
-        const bool sovrappMondo = std::abs(dxw) < larghezzaUrto();
-        const bool sovrapp = sovrappSchermo || sovrappMondo;
-        // crossing veloce (lato 650): in un frame si passa attraverso, serve il
-        // colpo. Il margine scala col salto reale del frame (player + margine per
-        // il rivale che puo' muoversi): a lato 650 lo scarto non arriva se il
-        // limite e' fisso, perche' dxwPrec resta oltre il limite nel frame di crossing.
-        // saltoLat e' in unita' player.x; dxw e' in spazio dxUrto (amplificato dalla
-        // proiezione schermo), quindi il margine usa un fattore 2.5 per coprire il salto reale.
-        const f32 saltoLat = std::abs(player_.vLat) * dt;
-        const f32 saltoLatDx = saltoLat * 2.5f;
-        const f32 dxwPrec2 = dxw + player_.vLat * dt * 2.0f;
-        const f32 margineCross = saltoLatDx + larghezzaUrto() + 80.0f; // +80 margine movimento rivale
-        const bool incrocioSchermo = (dxwPrec * dxw <= 0.0f && std::abs(dxwPrec) < std::max(larghezzaUrto() * 3.0f, margineCross))
-                                  || (dxwPrec2 * dxw <= 0.0f && std::abs(dxwPrec2) < std::max(larghezzaUrto() * 4.0f, margineCross + saltoLatDx));
-        // Appena passato oltre: in un frame si e' attraversato il rivale (dxw ha
-        // cambiato lato rispetto al movimento) ma la stima a 1 frame e' gia' oltre.
-        // Sterzo conta anche con vLat alta (in curva sterzo e scivolata possono
-        // essere in disaccordo: senza questo il colpo andava perso). Margine
-        // largo quanto il salto reale: a lato 650 il post-crossing puo' essere
-        // oltre 1.1*larghezza ma entro il passo del frame.
-        const bool passatoOltre = (dxw * player_.vLat < -0.01f || dxw * player_.sterzo() < -0.01f)
-                               && std::abs(dxw) < std::max(larghezzaUrto() * 1.1f, saltoLatDx + larghezzaUrto());
-        const bool incrocio = sovrapp || incrocioSchermo || passatoOltre;
-        if (!incrocio) continue;
-        const f32 penetra = sovrappSchermo ? (contattoPx - std::abs(pxRel)) : (larghezzaUrto() - std::abs(dxw));
-        const f32 sogliaPenetra = sovrappSchermo ? (contattoPx * 0.35f) : (larghezzaUrto() * 0.35f);
-        // verso = il giocatore va verso il rivale (sterzo o scivolata). Controllo
-        // sia a schermo sia in mondo: in curva la proiezione puo' mettere i due
-        // lati in disaccordo e il colpo andava perso ("la spinta porta via").
-        const bool verso = pxRel * player_.sterzo() > 0.0f || dxw * player_.sterzo() > 0.0f
-                        || pxRel * player_.vLat > 0.0f || dxw * player_.vLat > 0.0f;
-        const bool versoPrec = dxwPrec * player_.sterzo() > 0.0f || dxwPrec * player_.vLat > 0.0f
-                            || dxwPrec2 * player_.sterzo() > 0.0f || dxwPrec2 * player_.vLat > 0.0f;
-        if (!sovrapp) {
-            // incrocioSchermo = crossing reale (segno cambiato entro margine): e' contatto.
-            if (!versoPrec && !passatoOltre && !incrocioSchermo) continue;
-        } else if (!verso && !passatoOltre && penetra < sogliaPenetra && !incrocioSchermo) continue;
-        urto(fonte, pxRel / std::max(0.01f, proj), false);
-        return;
+        if (dz <= URTO_Z_MIN - BOTTA_Z_OLTRE || dz >= URTO_Z_MAX + BOTTA_Z_OLTRE) continue;
+        // Da dietro e piu' veloce: non si vede ancora, si scansa lui (19/12).
+        if (dz <= URTO_Z_MIN && passoFonte(fonte) * dt > passoGiocatore_) continue;
+        const f32 dx = dxUrto(sprites_[k]);
+        const f32 prima = dxPrecBotta_[(size_t)fonte];
+        dxOra[(size_t)fonte] = dx;
+        const bool incrociati = prima < BOTTA_LONTANO && prima * dx < 0.0f && std::abs(prima - dx) < BOTTA_SALTO_MAX;
+        if (std::abs(dx) >= larghezzaUrto() + BOTTA_MARGINE && !incrociati) continue;
+        const f32 verso = incrociati ? prima : dx; // da che parte stava prima di passargli dentro
+        if (verso * sterzo <= 0.0f || std::abs(sterzo) < BOTTA_STERZO) continue;
+        if (std::abs(verso) < vicino) { vicino = std::abs(verso); dxColpo = verso; colpito = fonte; }
     }
+    dxPrecBotta_ = dxOra;
+    if (!ferma && colpito >= 0) urto(colpito, dxColpo, false);
+}
+
+void Game::restaInVista(Rivale& r, f32 dietroLocale, f32 dt) {
+    // Andrea 30/12 ("la botta di fianco ancora non la vedo molto bene"): chi
+    // prendeva il colpo usciva dallo schermo in 0,2-0,5 s, dietro o in fuga.
+    // Per poco piu' di un secondo tiene il passo del giocatore, appena davanti,
+    // cosi' si vede scivolare di lato o ribaltarsi; poi torna alla sua andatura
+    // (danno compreso), o si ferma se il colpo l'ha mandato fuori.
+    r.bottaVistaS = std::max(0.0f, r.bottaVistaS - dt);
+    if ((r.incidenteS > 0.0f && !r.incidenteDaBotta) || std::abs(dietroLocale) > BOTTA_VISTA_Z_MAX || dt <= 0.0f) return;
+    const f32 mio = passoGiocatore_ / dt;
+    const f32 vuole = mio + std::clamp((BOTTA_VISTA_Z - dietroLocale) * BOTTA_VISTA_RICHIAMO, -0.15f * r.passoMax, 0.15f * r.passoMax);
+    r.passo = std::max(vuole, 0.0f);
 }
 
 void Game::aggiornaBottaRivale(Rivale& r, f32 dt) {
@@ -209,10 +188,7 @@ f32 Game::tettoIncidente(const Rivale& r) const {
 }
 
 f32 Game::tettoSbandata(const Rivale& r) const {
-    // V53 D2: botta visibile = resta in vista piu' a lungo, quindi la sbandata
-    // frena meno (il rivale si sposta di lato ma non perde troppo passo).
-    const f32 tetto = bottaPiena_ ? 0.08f : SBANDATA_TETTO;
-    return 1.0f - tetto * std::min(1.0f, r.sbandataS / FIANCO_SBANDATA_S);
+    return 1.0f - SBANDATA_TETTO * std::min(1.0f, r.sbandataS / FIANCO_SBANDATA_S);
 }
 
 } // namespace sgl
