@@ -1,10 +1,12 @@
 # ULTIMO_TURNO (developer)
-- Data/ora: 30/12/2026 12:31
-- Blocco/passo: V53 D1 passo 2 (botta_piena, caso lato 650 / attraversamento veloce).
-- File cambiati: `motore_nuovo/src/game/urti_rivali.cpp` (bottaPiena(): aggiunto crossing world-space su dxUrto, segno opposto con |dxwPrec| < 2.5*larghezzaUrto(), colpo solo se versoPrec; mantiene soglia 35% sovrapposizione del passo 1). Non committato. `config.json` resta con `botta_piena: false`.
-- Build: `cmake --build UFFICIO/Officina/build --target misura_gara` exit 0.
-- Misura (gate D1): `./UFFICIO/Officina/build/misura_gara fianco 9-24 +botta_piena` exit 2. Tot 82% colpi, 0% appoggio, 16% mancate, 18 travers. (invariato). Critici: lato650 68% colpi/12 travers/28% mancate; in curva 70%/10; vel50 80%/11. OK: lato330 94%, dritto 88%, vel75 88%.
-- Regressione corsa: `./UFFICIO/Officina/build/misura_gara corsa 4 +botta_piena` exit 0, anomalie nessuna, 16/16 arrivi pulita/tasti/distratta (SS 115s SD 127 DS 122 DD 113, resti >=10s).
+- Data/ora: 30/12/2026 12:54
+- Blocco/passo: V53 D1 (botta_piena) verifica passo "lato650 scarto non arriva".
+- Stato codice: nessuna modifica questo turno; fallback sovrappMondo gia' in HEAD 599d4a4b (`motore_nuovo/src/game/urti_rivali.cpp`). `config.json` botta_piena=false.
+- Comandi (exit code):
+  - `cmake --build UFFICIO/Officina/build --target misura_gara` exit 0
+  - `./UFFICIO/Officina/build/misura_gara fianco 9-12 +botta_piena` exit 2 (campione: tot 83% colpi, 4 travers; lato650 73%/4, 21% mancate; curva 71%/4; vel50 82%/3)
+  - `./UFFICIO/Officina/build/misura_gara corsa 4 +botta_piena` exit 0 (anomalie nessuna; 16/16 arrivi pulita/tasti/distratta SS 115 SD 127 DS 122 DD 113)
+  - `ctest --test-dir UFFICIO/Officina/build --output-on-failure` exit 0 (36/36)
 - gate_t1.sh: non eseguito.
-- Esito: passo fatto ma target D1 non raggiunto (>=88% colpi e <10 travers.). Crossing aggiunto non ha mosso i numeri; probabile causa residua lato650 = mancate (gap non chiuso) più che travers.
-- Prossimo: D1 caso curva 70% ("spinta porta via") oppure lato650 mancate; poi verificare fine D1.
+- Esito: D1 NON chiuso (target fianco 9-24 >=88% colpi e <10 travers non raggiunto; ultima piena 12:31: 82%/18 travers, lato650 68%/12, curva 70%/10).
+- Prossimo: D1 caso "in curva la spinta porta via" oppure ridurre mancate lato650; poi misura piena fianco 9-24 + corsa 4 +botta_piena.

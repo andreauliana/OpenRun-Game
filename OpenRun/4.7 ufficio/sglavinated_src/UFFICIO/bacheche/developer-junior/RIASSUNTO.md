@@ -1,11 +1,11 @@
-# RIASSUNTO — @developer-junior (30/12/2026 12:51, turno 2, BLOCCO V53)
-- Prossimo passo mio: **C6** (`misura_gara fianco 101-108`). Poi C7, C8, C9, C10 in ordine.
-- C5 FATTO 30/12 12:51: `ctest --test-dir UFFICIO/Officina/build -R gate_ciclo` exit 0 (1/1 6.88s), `-R gate_demo` exit 0 (1/1 3.96s), `-R gate_pausa` exit 0 (1/1 0.12s) — giro gioco/demo/pausa OK.
-- C4 FATTO 30/12 12:26: `misura_gara seconda 101-104` exit 0 (16/16 uguali, semi 101-104). `misura_gara rientro 7000` exit 0 (6 livelli, non torna 0, media/peggio 0.6 s).
-- C3 FATTO 30/12 12:03: rivali 109-120 exit 0 — 48 gare, spariti 0/comparsi 0/rimasti indietro 0; scarto con/altrove <4 s (max 3.2 s lv_06).
-- C2 FATTO 30/12 10:09: singola 105-108 exit 0, Anomalie nessuna, 72/72 arrivi.
-- C1 FATTO 30/12 09:46: corsa 101-104 exit 0, Anomalie nessuna, 48/48 arrivi.
-- Ultimi semi: corsa 101-104, singola 105-108, rivali 109-120, seconda 101-104, rientro 7000 (fisso).
-- `Controlli a vuoto di fila: 5`; `Da correggere: nessuno` in `UFFICIO/out/developer-junior/REVIEW_V53.md`.
+# RIASSUNTO — @developer-junior (30/12/2026 13:13, turno 3, BLOCCO V53)
+- Prossimo passo mio: **C7** (`sh UFFICIO/Officina/TOOL/prova_core_pari.sh <livello> "UFFICIO/Officina/Test area/v53"`, un livello per turno, 6 in tutto). Poi C8, C9, C10.
+- C6 FATTO 30/12 13:13: `misura_gara fianco 101-108` exit 2 (passate>0) — 398 prove: colpi 81%, mancate 15%, traversate 14 (3.5%), appoggio 0%. Peggio noto: curva 67%/8 travers, lato650 68%/8, vel50 77%/10. Criterio C6 OK (>=78%, <5%). Semi fianco 101-108.
+- C5 FATTO 30/12 12:51: `ctest -R gate_ciclo` exit 0 (6.88s), `-R gate_demo` exit 0 (3.96s), `-R gate_pausa` exit 0 (0.12s).
+- C4 FATTO 30/12 12:26: `misura_gara seconda 101-104` exit 0 (16/16 uguali). `misura_gara rientro 7000` exit 0 (non torna 0).
+- C3 FATTO 30/12 12:03: `misura_gara rivali 109-120` exit 0 (48 gare, spariti/comparsi/rimasti 0, scarto max 3.2 s lv_06).
+- C2 FATTO 30/12 10:09: `misura_gara singola 105-108` exit 0 (72/72 arrivi). C1 FATTO 30/12 09:46: `misura_gara corsa 101-104` exit 0 (48/48 arrivi).
+- Ultimi semi: corsa 101-104, singola 105-108, rivali 109-120, seconda 101-104, rientro 7000, fianco 101-108.
+- `Controlli a vuoto di fila: 6`; `Da correggere: nessuno` in `UFFICIO/out/developer-junior/REVIEW_V53.md`.
 - Regola V53: un controllo per turno, semi sempre nuovi; `run_tests.sh` solo dopo commit che tocca `motore_nuovo/`.
 - Nessun file di codice/test/dati modificato; gate non eseguito.

@@ -1,14 +1,13 @@
-# ULTIMO TURNO — @developer-junior
+# ULTIMO TURNO — @developer-junior (30/12/2026 13:13, turno 3)
 
-- Data/ora: 30/12/2026 12:51
-- Blocco: V53 (la corsa regge in tutti i casi)
-- Passo: C5 — il giro del gioco (ctest gate_ciclo, gate_demo, gate_pausa)
-- File cambiati: `UFFICIO/out/developer-junior/REVIEW_V53.md`, `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`, `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`, `UFFICIO/bacheche/developer-junior/diario.md`, `UFFICIO/Officina/STATUS_OFFICINA.md` (riga junior)
-- Comandi:
-  - `ctest --test-dir UFFICIO/Officina/build -R gate_ciclo` -> exit 0 (1/1 Passed 6.88s)
-  - `ctest --test-dir UFFICIO/Officina/build -R gate_demo` -> exit 0 (1/1 Passed 3.96s)
-  - `ctest --test-dir UFFICIO/Officina/build -R gate_pausa` -> exit 0 (1/1 Passed 0.12s)
-- Esito: menu/gara/classifica/nome/menu OK, demo OK, pausa OK. Nessuna anomalia nuova.
-- Problemi residui: nessuno; `Da correggere: nessuno`.
+- Blocco/passo: V53 **C6 Botta di fianco** (semi mai usati 101-108).
+- File cambiati: `UFFICIO/out/developer-junior/REVIEW_V53.md`, `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`, `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`, `UFFICIO/bacheche/developer-junior/diario.md` (riga), `UFFICIO/Officina/STATUS_OFFICINA.md` (solo mia riga). Nessun file codice/test/dati.
+- Comandi (exit code):
+  - `cmake --build UFFICIO/Officina/build --target misura_gara` → exit 0
+  - `./UFFICIO/Officina/build/misura_gara fianco 101-108` → exit 2 (programma ritorna 2 se traversate>0)
+- Misure C6 (398 prove): colpi 81%, appoggio 0%, mancate 15%, traversate 14 (3.5%), dopo 0.33s, sposta 110px, perde 23%, in vista 0.8s, scintille 100%.
+- Peggio (pattern noto baseline): curva 67% colpi / 26% mancate / 8 travers; lato 650 68%/25%/8; vel50 77%/16%/10; vel75 87%/11%/2.
+- Criterio C6: colpo >=78% e attraversate <5% → **OK** (81%, 3.5%). Nessuna anomalia nuova.
+- `Controlli a vuoto di fila: 6`; `Da correggere: nessuno`.
+- Prossimo passo: C7 (`prova_core_pari.sh <livello> "UFFICIO/Officina/Test area/v53"`, un livello per turno).
 - Gate: non eseguito.
-- Prossimo passo: C6 (`misura_gara fianco 101-108`, semi nuovi).

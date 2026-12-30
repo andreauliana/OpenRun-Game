@@ -138,12 +138,18 @@ void Game::bottaPiena(f32 dt) {
         const bool sovrappSchermo = std::abs(pxRel) < contattoPx;
         const bool sovrappMondo = std::abs(dxw) < larghezzaUrto();
         const bool sovrapp = sovrappSchermo || sovrappMondo;
-        const bool incrocioSchermo = (dxwPrec * dxw <= 0.0f) && (std::abs(dxwPrec) < larghezzaUrto() * 2.5f);
+        // crossing veloce (lato 650): in un frame si passa attraverso, serve il
+        // colpo; margine largo quanto il massimo scarto di prova (650 unita').
+        const bool incrocioSchermo = (dxwPrec * dxw <= 0.0f) && (std::abs(dxwPrec) < larghezzaUrto() * 3.0f);
         const bool incrocio = sovrapp || incrocioSchermo;
         if (!incrocio) continue;
         const f32 penetra = sovrappSchermo ? (contattoPx - std::abs(pxRel)) : (larghezzaUrto() - std::abs(dxw));
         const f32 sogliaPenetra = sovrappSchermo ? (contattoPx * 0.35f) : (larghezzaUrto() * 0.35f);
-        const bool verso = pxRel * player_.sterzo() > 0.0f || pxRel * player_.vLat > 0.0f || dxw * player_.vLat > 0.0f;
+        // verso = il giocatore va verso il rivale (sterzo o scivolata). Controllo
+        // sia a schermo sia in mondo: in curva la proiezione puo' mettere i due
+        // lati in disaccordo e il colpo andava perso ("la spinta porta via").
+        const bool verso = pxRel * player_.sterzo() > 0.0f || dxw * player_.sterzo() > 0.0f
+                        || pxRel * player_.vLat > 0.0f || dxw * player_.vLat > 0.0f;
         const bool versoPrec = dxwPrec * player_.sterzo() > 0.0f || dxwPrec * player_.vLat > 0.0f;
         if (!sovrapp) {
             if (!versoPrec) continue;
