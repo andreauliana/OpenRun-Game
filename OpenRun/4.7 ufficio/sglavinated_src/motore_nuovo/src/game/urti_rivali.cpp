@@ -128,19 +128,20 @@ void Game::bottaPiena(f32 dt) {
             : 13.0f * proj;
         const f32 contattoPx = MEZZA_PLAYER_PX + metaRivalePx;
         const f32 pxRel = sx - (f32)autoSchermoX_;
-        const f32 pxPrec = pxRel - player_.vLat * dt * proj;
+        const f32 dxw = dxUrto(s);
+        const f32 dxwPrec = dxw + player_.vLat * dt;
         // Il giocatore sterza (o scivola) verso l'auto: non colpire chi passa
         // accanto senza che lo si cerchi. Se pero' le carrozzerie sono gia'
         // molto dentro l'una nell'altra, e' un attraversamento: il colpo serve
         // comunque (V53 D1, caso "si attraversano"). Se in un frame si passa
         // proprio attraverso (lato 650, scarto veloce), conta come colpo.
         const bool sovrapp = std::abs(pxRel) < contattoPx;
-        const bool incrocio = pxPrec * pxRel <= 0.0f
-            && std::max(std::abs(pxPrec), std::abs(pxRel)) < contattoPx * 3.0f;
-        if (!sovrapp && !incrocio) continue;
+        const bool incrocioSchermo = (dxwPrec * dxw <= 0.0f) && (std::abs(dxwPrec) < larghezzaUrto() * 2.5f);
+        const bool incrocio = sovrapp || incrocioSchermo;
+        if (!incrocio) continue;
         const f32 penetra = contattoPx - std::abs(pxRel);
-        const bool verso = pxRel * player_.sterzo() > 0.0f || pxRel * player_.vLat > 0.0f;
-        const bool versoPrec = pxPrec * player_.sterzo() > 0.0f || pxPrec * player_.vLat > 0.0f;
+        const bool verso = pxRel * player_.sterzo() > 0.0f || pxRel * player_.vLat > 0.0f || dxw * player_.vLat > 0.0f;
+        const bool versoPrec = dxwPrec * player_.sterzo() > 0.0f || dxwPrec * player_.vLat > 0.0f;
         if (!sovrapp) {
             if (!versoPrec) continue;
         } else if (!verso && penetra < contattoPx * 0.35f) continue;
