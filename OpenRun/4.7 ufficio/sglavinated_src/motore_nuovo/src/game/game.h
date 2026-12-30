@@ -458,6 +458,7 @@ public:
     void impostaRivaleFuori(bool si) { rivaleFuori_ = si; }
     void impostaUrtiRivali(bool si) { urtiRivali_ = si; }
     void impostaSciaVisibile(bool v) { sciaVisibile_ = v; }
+    bool curveImpegnative() const { return curveImpegnative_; } // per i piloti dei test
     void impostaCurvaPulita(bool c) { curvaPulita_ = c; } // V49 V4: chiave accesa senza toccare config.json
     void impostaGuidaLeggibile(bool c) { guidaLeggibile_ = c; } // V49 V5: come la chiave
     void impostaCarattereRivali(bool c); // V51 U6: come la chiave, senza toccare config.json
@@ -549,6 +550,7 @@ private:
     // Centrifuga (Andrea 18/11): in curva veloce, sterzo mollato, l'auto
     // scivola verso l'esterno (0..1); arrivando al bordo cosi' e' incidente.
     f32 centrifuga_ = 0.0f;
+    f32 sciolto_ = 0.0f;           // 0..1: sterzo mollato in curva (game/curve_impegnative.h)
     f32 avvisoPareggio_ = 0.0f;    // 0..1: stridio leggero vicino alla velocita' giusta della curva
     // Voce dello sterzo (Andrea 18/11): parte quando le gomme cominciano a
     // stridere sterzando forte; si riarma solo quando lo stridio si spegne.
@@ -844,6 +846,9 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // V49 fondi_variabili (game/guado.cpp; fondi disegnati da render/fondi_variabili.cpp)
     bool fondiVariabili_ = false, nelGuado_ = false;
     bool fondiLastricato_ = false, fondiGuado_ = false; // sotto-chiavi di fondi_variabili (Andrea 14/12)
+    bool autoPesanti_ = false;    // Andrea 30/12: negli incidenti le auto restano sull'asfalto e vanno di lato
+    f32 ribaltaVerso_ = 1.0f;     // lato verso cui rotola il giocatore (auto_pesanti)
+    bool testacodaAttivo_ = true; // Andrea 30/12: spenta nel config, in curva l'auto va larga invece di fermarsi
     bool curveImpegnative_ = false; // Andrea 29/12 (game/curve_impegnative.h): curve che chiedono di alzare il piede
     bool uscitaPonte_ = false; // V49 uscita_ponte (game/paesaggio.cpp disponiUscitaPonte), dal prossimo caricaLivello
     std::vector<u8> uscitaSeg_; // V49 uscita_ponte: discesa dopo il ponte per segmento (road/uscita_ponte.h)

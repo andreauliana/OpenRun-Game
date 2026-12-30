@@ -57,6 +57,7 @@
 //            46 gara con carattere_rivali accesa non completa
 #include <cstdint>
 using i32 = std::int32_t;
+#include "game/curve_impegnative.h"
 #include "game/game.h"
 #include "render/crt.h"
 #include "game/salvataggi.h" // ARC1: SalvataggiGiocatore (salvataggi/giocatore.json)
@@ -1863,6 +1864,23 @@ static CampioneBivio campionaBivio(const Game& game) {
 }
 
 // Guida automatica verso il ramo scelto al bivio (come verificaGara), gas pieno.
+// Con curve_impegnative le curve non si tengono tutte a gas pieno: i piloti dei
+// test alzano il piede prima di quelle che lo sterzo non regge, come chi gioca.
+static void alzaPiedeInCurva(const Game& game, Pad& pad) {
+    if (!game.curveImpegnative()) return;
+    const GameState& s = game.state();
+    const Road& road = game.road();
+    const f32 fine = (f32)road.totalLength() - 1.0f;
+    const f32 v = s.playerSpeed / Player{}.maxSpeed();
+    f32 carico = 0.0f;
+    for (i32 k = 0; k < 8; ++k) {
+        const f32 z = std::min(s.playerZ + (f32)k * 1000.0f, fine);
+        carico = std::max(carico, std::fabs(road.curvaAt(z)) * fattoreCurveImpegnative(road.larghezzaAt(z), road.sospesoAt(z)));
+    }
+    constexpr f32 SPINTA = 1200.0f, STERZO = 776.0f; // CURVA_SPINTA_V2; sterzo pieno alla punta, 3% di margine
+    if (SPINTA * carico * v * v > STERZO) pad.held &= ~(u64)Pad::A;
+}
+
 static Pad guidaBivio(const Game& game, const char* scelte) {
     Pad pad{}; pad.held = Pad::A;
     const GameState& s = game.state();
@@ -1879,6 +1897,7 @@ static Pad guidaBivio(const Game& game, const char* scelte) {
     }
     if (s.playerX > obiettivo + 120.0f) pad.held |= (u64)Pad::Left;
     else if (s.playerX < obiettivo - 120.0f) pad.held |= (u64)Pad::Right;
+    alzaPiedeInCurva(game, pad);
     return pad;
 }
 
@@ -2701,6 +2720,7 @@ static Pad guidaVersoRamo(const Game& game, const char* scelte, i32& sceltaIdx, 
     }
     if (s.playerX > obiettivo + 120.0f) pad.held |= (u64)Pad::Left;
     else if (s.playerX < obiettivo - 120.0f) pad.held |= (u64)Pad::Right;
+    alzaPiedeInCurva(game, pad);
     return pad;
 }
 
