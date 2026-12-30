@@ -436,7 +436,7 @@ i32 provaRivali(i32 semi) {
 // parte, quanto si sposta l'altra auto, quanto perde e quanto resta in vista.
 i32 provaFianco(i32 semi, bool dettaglio) {
     constexpr f32 V[] = {0.5f, 0.75f, 0.97f}, DZ[] = {700.0f, 850.0f, 1000.0f, 1150.0f, 1400.0f}, DX[] = {330.0f, 480.0f, 650.0f};
-    struct Conto { i32 n = 0, colpi = 0, appoggi = 0, passate = 0, fuori = 0; f32 dopo = 0.0f, px = 0.0f, perde = 0.0f, perdo = 0.0f, vista = 0.0f; i32 scintille = 0; };
+    struct Conto { i32 n = 0, colpi = 0, appoggi = 0, passate = 0, fuori = 0; f32 dopo = 0.0f, px = 0.0f, perde = 0.0f, perdo = 0.0f, vista = 0.0f; i32 scintille = 0, toccate = 0, lontano = 0; };
     std::map<std::string, Conto> perV, perDz, perDx, perCurva, tutto;
     std::vector<std::string> livelli;
     { Game g(1); livelli = g.elencoTappe(); }
@@ -493,7 +493,8 @@ i32 provaFianco(i32 semi, bool dettaglio) {
                 const f32 passo0 = r.passo, mioV = g.player_.speed, curva = std::abs(g.road_.curvaAt(z));
                 const i32 urti0 = r.urti;
                 i32 colpo = -1, vista = 0;
-                bool appoggio = false, passata = false, scintille = false;
+                bool appoggio = false, passata = false, scintille = false, toccata = false, lontano = false;
+                f32 dxPrima = 1e9f; // scarto di lato nel fotogramma prima, se era accanto
                 f32 px0 = 0.0f, pxMax = 0.0f, vMin = 1e9f, mioMin = 1e9f;
                 const i32 da = f;
                 for (i32 k = 0; k < 210 && !g.state().arrivo; ++k) {
@@ -504,6 +505,14 @@ i32 provaFianco(i32 semi, bool dettaglio) {
                     const f32 prima = schermo(i);
                     vai(p);
                     const f32 ora = schermo(i);
+                    {
+                        // Contatto vero: carrozzerie una sull'altra, o incrociate in questo fotogramma.
+                        f32 zq = 0.0f, dxq = 0.0f;
+                        const bool qui = accanto(i, zq, dxq) && !g.playerFlipping_ && !g.player_.offroad;
+                        if (colpo < 0 && r.urti > urti0) lontano = dxPrima > 1e8f || std::abs(dxPrima) > g.larghezzaUrto() + 80.0f;
+                        else if (colpo < 0 && qui && (std::abs(dxq) < g.larghezzaUrto() || (dxPrima < 1e8f && dxPrima * dxq < 0.0f))) toccata = true;
+                        dxPrima = qui ? dxq : 1e9f;
+                    }
                     if (colpo < 0 && r.urti > urti0) { colpo = k; px0 = prima; }
                     if (colpo < 0) {
                         f32 zq = 0.0f, dxq = 0.0f;
@@ -524,6 +533,8 @@ i32 provaFianco(i32 semi, bool dettaglio) {
                 char a[48];
                 const auto conta = [&](Conto& c) {
                     ++c.n;
+                    c.toccate += colpo >= 0 || toccata;
+                    c.lontano += colpo >= 0 && lontano;
                     if (colpo >= 0) {
                         ++c.colpi; c.dopo += (f32)colpo * dt; c.px += pxMax; c.vista += (f32)vista * dt; c.scintille += scintille;
                         c.perde += 100.0f * (1.0f - vMin / std::max(1.0f, passo0)); c.perdo += 100.0f * (1.0f - mioMin / std::max(1.0f, mioV));
@@ -548,7 +559,10 @@ i32 provaFianco(i32 semi, bool dettaglio) {
                          100.0f * (f32)(c.n - c.colpi - c.appoggi - c.passate) / (f32)c.n, c.passate, c.dopo / n, c.px / n, c.perde / n, c.perdo / n, c.vista / n, 100.0f * (f32)c.scintille / n);
         }
     std::fprintf(uscita, "(appoggio = le auto si toccano ma il colpo non parte; travers. = una passa dentro l'altra; dopo s = dallo sterzo al colpo;\n sposta px = quanto si vede spostare l'altra auto in mezzo secondo; in vista = nei 2 s dopo il colpo)\n");
-    return tutto["tutte"].passate ? 2 : 0;
+    const Conto& t = tutto["tutte"];
+    std::fprintf(uscita, "Solo le prove in cui le auto si toccano davvero: %d, colpi partiti %.0f%%, contatti senza colpo %d.\nColpi partiti con l'altra auto non ancora a contatto (o non accanto) il fotogramma prima: %d\n",
+                 t.toccate, 100.0f * (f32)t.colpi / (f32)std::max(1, t.toccate), t.toccate - t.colpi, t.lontano);
+    return t.passate ? 2 : 0;
 }
 
 // Auto ferma nell'erba, lungo tutti i livelli, da una parte e dall'altra: con
