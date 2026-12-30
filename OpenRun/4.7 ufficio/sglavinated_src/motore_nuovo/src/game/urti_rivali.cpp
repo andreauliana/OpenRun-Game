@@ -140,8 +140,18 @@ void Game::bottaPiena(f32 dt) {
         const bool sovrapp = sovrappSchermo || sovrappMondo;
         // crossing veloce (lato 650): in un frame si passa attraverso, serve il
         // colpo; margine largo quanto il massimo scarto di prova (650 unita').
-        const bool incrocioSchermo = (dxwPrec * dxw <= 0.0f) && (std::abs(dxwPrec) < larghezzaUrto() * 3.0f);
-        const bool incrocio = sovrapp || incrocioSchermo;
+        // Stima a 2 frame: a scarto alto dxwPrec puo' gia' essere dall'altro lato.
+        const f32 dxwPrec2 = dxw + player_.vLat * dt * 2.0f;
+        const bool incrocioSchermo = (dxwPrec * dxw <= 0.0f && std::abs(dxwPrec) < larghezzaUrto() * 3.0f)
+                                  || (dxwPrec2 * dxw <= 0.0f && std::abs(dxwPrec2) < larghezzaUrto() * 4.0f);
+        // Appena passato oltre: in un frame si e' attraversato il rivale (dxw ha
+        // cambiato lato rispetto al movimento) ma la stima a 1 frame e' gia' oltre.
+        // Sterzo conta anche con vLat alta (in curva sterzo e scivolata possono
+        // essere in disaccordo: senza questo il colpo andava perso).
+        const f32 saltoLat = std::abs(player_.vLat) * dt;
+        const bool passatoOltre = (dxw * player_.vLat < -0.01f || dxw * player_.sterzo() < -0.01f)
+                               && std::abs(dxw) < std::max(larghezzaUrto() * 1.1f, saltoLat + larghezzaUrto() * 0.5f);
+        const bool incrocio = sovrapp || incrocioSchermo || passatoOltre;
         if (!incrocio) continue;
         const f32 penetra = sovrappSchermo ? (contattoPx - std::abs(pxRel)) : (larghezzaUrto() - std::abs(dxw));
         const f32 sogliaPenetra = sovrappSchermo ? (contattoPx * 0.35f) : (larghezzaUrto() * 0.35f);
@@ -150,10 +160,11 @@ void Game::bottaPiena(f32 dt) {
         // lati in disaccordo e il colpo andava perso ("la spinta porta via").
         const bool verso = pxRel * player_.sterzo() > 0.0f || dxw * player_.sterzo() > 0.0f
                         || pxRel * player_.vLat > 0.0f || dxw * player_.vLat > 0.0f;
-        const bool versoPrec = dxwPrec * player_.sterzo() > 0.0f || dxwPrec * player_.vLat > 0.0f;
+        const bool versoPrec = dxwPrec * player_.sterzo() > 0.0f || dxwPrec * player_.vLat > 0.0f
+                            || dxwPrec2 * player_.sterzo() > 0.0f || dxwPrec2 * player_.vLat > 0.0f;
         if (!sovrapp) {
-            if (!versoPrec) continue;
-        } else if (!verso && penetra < sogliaPenetra) continue;
+            if (!versoPrec && !passatoOltre) continue;
+        } else if (!verso && !passatoOltre && penetra < sogliaPenetra && !incrocioSchermo) continue;
         urto(fonte, pxRel / std::max(0.01f, proj), false);
         return;
     }

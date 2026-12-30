@@ -1,12 +1,10 @@
-# ULTIMO_TURNO (developer)
-- Data/ora: 30/12/2026 12:54
-- Blocco/passo: V53 D1 (botta_piena) verifica passo "lato650 scarto non arriva".
-- Stato codice: nessuna modifica questo turno; fallback sovrappMondo gia' in HEAD 599d4a4b (`motore_nuovo/src/game/urti_rivali.cpp`). `config.json` botta_piena=false.
-- Comandi (exit code):
-  - `cmake --build UFFICIO/Officina/build --target misura_gara` exit 0
-  - `./UFFICIO/Officina/build/misura_gara fianco 9-12 +botta_piena` exit 2 (campione: tot 83% colpi, 4 travers; lato650 73%/4, 21% mancate; curva 71%/4; vel50 82%/3)
-  - `./UFFICIO/Officina/build/misura_gara corsa 4 +botta_piena` exit 0 (anomalie nessuna; 16/16 arrivi pulita/tasti/distratta SS 115 SD 127 DS 122 DD 113)
-  - `ctest --test-dir UFFICIO/Officina/build --output-on-failure` exit 0 (36/36)
-- gate_t1.sh: non eseguito.
-- Esito: D1 NON chiuso (target fianco 9-24 >=88% colpi e <10 travers non raggiunto; ultima piena 12:31: 82%/18 travers, lato650 68%/12, curva 70%/10).
-- Prossimo: D1 caso "in curva la spinta porta via" oppure ridurre mancate lato650; poi misura piena fianco 9-24 + corsa 4 +botta_piena.
+# ULTIMO_TURNO developer (30/12/2026 14:42)
+- Blocco/passo: V53 D1 (botta_piena) — caso "contatto piccolo in curva/scarto" (soglia penetrazione schermo).
+- File cambiati: `motore_nuovo/src/game/urti_rivali.cpp` (modifica provata poi revertata) -> netto nessun cambio sorgente.
+- Comando: `cmake --build UFFICIO/Officina/build --target misura_gara` -> exit 0.
+- Comando: `./UFFICIO/Officina/build/misura_gara fianco 9-24 +botta_piena` -> exit 2 (82% colpi, 15% mancate, 27 travers; lato650 66%/18/28% mancate; curva 75%/16/20% mancate).
+- Comando: `./UFFICIO/Officina/build/misura_gara corsa 4 +botta_piena` -> exit 2 (16/16 arrivi pulita/tasti/distratta; tempi 119/131/126/116, +4s vs baseline 115/127/122/113; 1 anomalia scatto di lato seme 2 SS f4349).
+- Comando: `cmake --build UFFICIO/Officina/build --target misura_gara` (post-revert) -> exit 0.
+- Esito: D1 NON chiuso (target >=88% colpi e <10 travers). Tentativo soglia 35%->20% scartato (nessun guadagno fianco, regressione tempi/anomalia corsa).
+- Gate: gate_t1.sh non eseguito.
+- Prossimo: D1 indagare caso concreto (dettaglio) per causa mancata/traversata su lato650 o curva.

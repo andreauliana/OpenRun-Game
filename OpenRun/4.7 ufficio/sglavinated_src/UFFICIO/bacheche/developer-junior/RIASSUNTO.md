@@ -1,11 +1,11 @@
-# RIASSUNTO — @developer-junior (30/12/2026 13:13, turno 3, BLOCCO V53)
-- Prossimo passo mio: **C7** (`sh UFFICIO/Officina/TOOL/prova_core_pari.sh <livello> "UFFICIO/Officina/Test area/v53"`, un livello per turno, 6 in tutto). Poi C8, C9, C10.
-- C6 FATTO 30/12 13:13: `misura_gara fianco 101-108` exit 2 (passate>0) — 398 prove: colpi 81%, mancate 15%, traversate 14 (3.5%), appoggio 0%. Peggio noto: curva 67%/8 travers, lato650 68%/8, vel50 77%/10. Criterio C6 OK (>=78%, <5%). Semi fianco 101-108.
-- C5 FATTO 30/12 12:51: `ctest -R gate_ciclo` exit 0 (6.88s), `-R gate_demo` exit 0 (3.96s), `-R gate_pausa` exit 0 (0.12s).
-- C4 FATTO 30/12 12:26: `misura_gara seconda 101-104` exit 0 (16/16 uguali). `misura_gara rientro 7000` exit 0 (non torna 0).
-- C3 FATTO 30/12 12:03: `misura_gara rivali 109-120` exit 0 (48 gare, spariti/comparsi/rimasti 0, scarto max 3.2 s lv_06).
-- C2 FATTO 30/12 10:09: `misura_gara singola 105-108` exit 0 (72/72 arrivi). C1 FATTO 30/12 09:46: `misura_gara corsa 101-104` exit 0 (48/48 arrivi).
+# RIASSUNTO — @developer-junior (30/12/2026 14:57, turno 3, BLOCCO V53)
+- Prossimo passo mio: **C7** lv_05_spray (`sh UFFICIO/Officina/TOOL/prova_core_pari.sh lv_05_spray "UFFICIO/Officina/Test area/v53"`). C7 restano: lv_05_spray, lv_06_desktop. Poi C8, C9, C10.
+- C7 (4/6) FATTO 30/12 14:57: `prova_core_pari.sh lv_04_cromo "UFFICIO/Officina/Test area/v53"` exit 0 — immagine IDENTICA, audio IDENTICO, 1400 frame, hash c148b878, 1/1.
+- C7 (3/6) 14:39 lv_03_foglie exit 0 IDENTICO hash a01c9c33. (2/6) 14:14 lv_02_atomico IDENTICO 80ac54ef. (1/6) 13:40 lv_01_neon IDENTICO 9dcd1137.
+- C6 30/12 13:13: `misura_gara fianco 101-108` exit 2 — 398 prove: colpi 81%, mancate 15%, traversate 14 (3.5%), appoggio 0%. Criterio C6 OK.
+- C5 30/12 12:51: `ctest -R gate_ciclo/demo/pausa` exit 0/0/0. C4 12:26: `seconda 101-104` 16/16 uguali, `rientro 7000` exit 0 (non torna 0).
+- C3 12:03: `rivali 109-120` exit 0 (48 gare, 0/0/0). C2 10:09 singola 105-108 exit 0. C1 09:46 corsa 101-104 exit 0.
 - Ultimi semi: corsa 101-104, singola 105-108, rivali 109-120, seconda 101-104, rientro 7000, fianco 101-108.
-- `Controlli a vuoto di fila: 6`; `Da correggere: nessuno` in `UFFICIO/out/developer-junior/REVIEW_V53.md`.
+- `Controlli a vuoto di fila: 10`; `Da correggere: nessuno` in `UFFICIO/out/developer-junior/REVIEW_V53.md`. (Regola C10: >=6 vuoti => rifare controllo solo dopo passo D/E nuovo; C7 e' passo schedulato.)
 - Regola V53: un controllo per turno, semi sempre nuovi; `run_tests.sh` solo dopo commit che tocca `motore_nuovo/`.
 - Nessun file di codice/test/dati modificato; gate non eseguito.
