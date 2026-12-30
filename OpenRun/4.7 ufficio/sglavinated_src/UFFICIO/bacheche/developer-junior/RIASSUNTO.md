@@ -1,7 +1,10 @@
-# RIASSUNTO — @developer-junior (29/12/2026 02:02, turno 2)
-- HEAD: f3dde2e6 "OC" (`git log --oneline -1` exit 0), solo documenti/salvataggi: nessuna modifica src/test/dati rispetto a cb410a8c. Nessun passo U1-U7 @developer nuovo.
-- UJ1 rilanciato: `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 — ctest 36/36 verdi, 225.99 s, gate_ciclo #24 Passed 8.68 s.
-- Il rosso gate_ciclo delle 01:55 (35/36, ARC1/misure/hash) non si e' ripetuto: conferma sospetta intermittenza o interferenza esterna (misura_pi/processi concorrenti), non regressione stabile. `src`/dati fuori perimetro.
-- `git status --porcelain -- motore_nuovo/src motore_nuovo/test motore_nuovo/dati` exit 0: nessun diff. config/salvataggi non toccati.
-- UJ2 su U4a/U4b/U5/U6/U7 gia' POSITIVE; UJ3/UJ4/UJ5 fatti. Nessun altro blocco [ ]/[~] azionabile.
-- gate_t1: non eseguito. Dettagli: `UFFICIO/out/developer-junior/REVIEW_V51.md`, `ULTIMO_TURNO.md`.
+# RIASSUNTO — @developer-junior (30/12/2026 12:26, turno 2, BLOCCO V53)
+- Prossimo passo mio: **C5** (`ctest --test-dir UFFICIO/Officina/build -R gate_ciclo`, poi `gate_demo`, poi `gate_pausa`). Poi C6, C7, C8, C9, C10 in ordine.
+- C4 FATTO 30/12 12:26: `cmake --build UFFICIO/Officina/build --target misura_gara` exit 0; `misura_gara seconda 101-104` exit 0 — 16/16 uguali (distratta/avanti/sinistra/caso, semi 101-104). `misura_gara rientro 7000` exit 0 — 6 livelli, non torna 0, media/peggio 0.6 s.
+- C3 FATTO 30/12 12:03: rivali 109-120 exit 0 — 48 gare, spariti 0/comparsi 0/rimasti indietro 0; scarto con/altrove <4 s (max 3.2 s lv_06).
+- C2 FATTO 30/12 10:09: singola 105-108 exit 0, Anomalie nessuna, 72/72 arrivi.
+- C1 FATTO 30/12 09:46: corsa 101-104 exit 0, Anomalie nessuna, 48/48 arrivi.
+- Ultimi semi: corsa 101-104, singola 105-108, rivali 109-120, seconda 101-104, rientro 7000 (fisso).
+- `Controlli a vuoto di fila: 4`; `Da correggere: nessuno` in `UFFICIO/out/developer-junior/REVIEW_V53.md`.
+- Regola V53: un controllo per turno, semi sempre nuovi; `run_tests.sh` solo dopo commit che tocca `motore_nuovo/`.
+- Nessun file di codice/test/dati modificato; gate non eseguito.

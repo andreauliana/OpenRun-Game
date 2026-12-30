@@ -1,0 +1,7 @@
+Controlli a vuoto di fila: 4
+- 30/12 09:46 C1: `cmake --build UFFICIO/Officina/build --target misura_gara` exit 0; `./UFFICIO/Officina/build/misura_gara corsa 101-104` exit 0 — Anomalie: nessuna; pulita/tasti/distratta 48 arrivi su 48 (tempo 108-124 s, resto minimo 15 s, posto medio max 5.5); ultimi semi 101-104.
+- 30/12 10:09 C2: `cmake --build UFFICIO/Officina/build --target misura_gara` exit 0; `./UFFICIO/Officina/build/misura_gara singola 105-108` exit 0 — Anomalie: nessuna; pulita/tasti/distratta 72 arrivi su 72 (24/24 per guida; resto min pulita 9 s, tasti 9 s, distratta 0 s su lv_04 con 4/4 arrivi, posto medio max 4.8); ultimi semi singola 105-108.
+- 30/12 12:03 C3: `cmake --build UFFICIO/Officina/build --target misura_gara` exit 0; `./UFFICIO/Officina/build/misura_gara rivali 109-120` exit 0 — 48 gare: spariti 0, comparsi 0, rimasti indietro 0; scarto con/altrove <4 s (lv_02 40.4/40.0, lv_03 39.0/38.8, lv_04 35.9/38.6, lv_06 35.8/39.0; lv_01/lv_05 solo una strada); posto pulito 1.=16 2.=3 3.=7 4.=6 5.=6 6.=6 7.=4 8.=0; semi rivali 109-120.
+- 30/12 12:26 C4: `cmake --build UFFICIO/Officina/build --target misura_gara` exit 0; `./UFFICIO/Officina/build/misura_gara seconda 101-104` exit 0 — 16/16 uguali (distratta/avanti/sinistra/caso, semi 101-104, tempi 123.53/122.62/120.80/122.40 s invariati). `./UFFICIO/Officina/build/misura_gara rientro 7000` exit 0 — 6 livelli, non torna 0, media 0.6 s, peggio 0.6 s (prove 226-290).
+
+Da correggere: nessuno.

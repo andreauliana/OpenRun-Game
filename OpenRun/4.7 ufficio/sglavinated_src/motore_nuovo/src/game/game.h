@@ -781,6 +781,9 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     void provaRivaleFuori(i32 fonte, f32 lato);
     // urti_rivali (game/urti_rivali.cpp): botte coi rivali riviste
     bool urtiRivali_ = false;
+    // V53 D1 botta_piena: il colpo parte quando le auto si toccano a schermo
+    bool bottaPiena_ = false;
+    void bottaPiena(f32 dt);
     bool rivaleInVolo(i32 fonte) const; // sta saltando sopra la strada: non si tocca
     void urtoRivale(i32 fonte, f32 lato, bool tamponamento, f32 scala);
     void aggiornaBottaRivale(Rivale& r, f32 dt);

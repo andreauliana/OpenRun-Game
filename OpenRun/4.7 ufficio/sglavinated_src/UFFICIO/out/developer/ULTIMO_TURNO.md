@@ -1,14 +1,12 @@
-# ULTIMO TURNO — developer (29/12/2026 02:51)
-- Blocco/passo: V51 U6 scheda chiave spenta `curva_pulita` (un passo). HEAD cb410a8c, nessun nuovo commit src/dati.
-- File cambiati (produzione): nessuno (solo misure/scheda in Test area; config.json repo non toccato).
-- File turno: `UFFICIO/bacheche/developer/diario.md` (+1 riga), `UFFICIO/bacheche/developer/RIASSUNTO.md` (riscritto), `UFFICIO/out/developer/ULTIMO_TURNO.md` (riscritto).
+# ULTIMO TURNO — developer (30/12/2026 12:06)
+- Blocco/passo: V53 D0 ok (nessun "Da correggere"). D1 botta_piena, passo 1 (caso "si attraversano"/penetrazione profonda). Non alla fine D1.
+- File cambiati (produzione): `motore_nuovo/src/game/urti_rivali.cpp` (bottaPiena: colpo anche senza verso se sovrapposizione >=35% contattoPx); `motore_nuovo/src/game/game.cpp` (leggiSiNo botta_piena + chiamata); `motore_nuovo/src/game/game.h` (flag+decl); `motore_nuovo/dati/config.json` (botta_piena: false). Modifiche NON committate.
 - Comandi (exit code):
-  - `git status --short -- motore_nuovo/src motore_nuovo/dati` -> exit 0 (pulito)
-  - `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_u6_curva_pulita/off" 5` -> exit 0
-  - `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v51_u6_curva_pulita/on" 5 "" curva_pulita` -> exit 0
-  - `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v51_u6_curva_pulita/off_screen" lv_01_neon screenshot` -> exit 0 (GATE SCREENSHOT P1 OK)
-- Misura p99 ms off/on: lv01 1.00/1.62 lv02 1.24/0.94 lv03 1.30/1.48 lv04 1.16/1.16 lv05 1.05/1.05 lv06 0.93/0.93 gara 1.14/1.23 (0% budget).
-- Esito: curva_pulita = solo audio (suono curva tenuta al limite), nessuna diff pixel; costo entro rumore. Foto off in `.../off_screen/`.
-- Negati (Permission denied): `UFFICIO/Officina/build/foto_chiavi "UFFICIO/Officina/Test area/v51_chiavi"` (x2), `./UFFICIO/Officina/build/prova_curva_pulita`.
+  - `cmake --build UFFICIO/Officina/build --target misura_gara` -> exit 0
+  - `./UFFICIO/Officina/build/misura_gara fianco 9-24 +botta_piena` -> exit 2 (anomalie da guardare; tot 82% colpi, 18 travers.; lato650 68%/12 trav; curva 70%/10; vel50 80%/11; dritto 88%/8)
+  - `./UFFICIO/Officina/build/misura_gara corsa 4 +botta_piena` -> exit 0 (Anomalie: nessuna; pulita/tasti/distratta 16/16 arrivi; tempi 115/127/122/113s; resti >=10s)
+  - `./UFFICIO/Officina/build/misura_gara corsa 4` -> exit 0 (chiave spenta = baseline 109/119/117/106s, 16/16, Anomalie: nessuna)
+  - `cmake --build UFFICIO/Officina/build` -> exit 0
+  - `ctest --test-dir UFFICIO/Officina/build --output-on-failure` -> exit 8 (35/36 pass; FALLITO gate_decorazioni: lv_03_foglie scenario.lv_03_foglie.skyline non risolto / file GRAFICA/scenari/lv_03_foglie/skyline.png inesistente, non causato da D1)
 - Gate: gate_t1.sh non eseguito questo turno.
-- Prossimo: U6 scheda `guida_leggibile` (poi cielo_musica, menu_radio, fondi_lastricato, fondi_guado). U4a/U4b attesa prova Andrea.
+- Prossimo: D1 passo 2 su caso "di lato 650 lo scarto non arriva" o "in curva la spinta porta via"; target fine D1 >=88% colpi e <10 travers. + corsa 4 +botta_piena tempi entro 2s.

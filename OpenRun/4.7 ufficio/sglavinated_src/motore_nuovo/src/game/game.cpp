@@ -1333,6 +1333,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("effetti_rivali", effettiRivali_);
         leggiSiNo("rivale_fuori", rivaleFuori_);
         leggiSiNo("urti_rivali", urtiRivali_); // Andrea 28/12
+        leggiSiNo("botta_piena", bottaPiena_); // V53 D1
         leggiSiNo("scia_visibile", sciaVisibile_);
         leggiSiNo("fondi_variabili", fondiVariabili_);
         leggiSiNo("fondi_lastricato", fondiLastricato_);
@@ -3687,6 +3688,7 @@ void Game::aggiornaGuida(f32 dt) {
                 }
             }
         }
+        if (bottaPiena_) bottaPiena(dt); // V53 D1: contatto a schermo, mai prima
         sterzoPrec_ = player_.sterzo();
 
         // Ciglio (Andrea 29/10): uscire di strada e' un tocco del ciglio. Il

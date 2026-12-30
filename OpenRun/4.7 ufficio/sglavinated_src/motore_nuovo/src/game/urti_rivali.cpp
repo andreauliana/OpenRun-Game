@@ -105,6 +105,50 @@ void Game::urtoRivale(i32 fonte, f32 lato, bool tamponamento, f32 scala) {
     }
 }
 
+void Game::bottaPiena(f32 dt) {
+    // V53 D1: il colpo parte quando le due carrozzerie si toccano a schermo,
+    // mai prima. Si usa la proiezione vera (curve comprese): dxUrto puo'
+    // sbagliare lato in curva, dove lo sterzo arrivava tardi e la spinta
+    // portava via l'auto senza colpo.
+    if (!gara_ || playerFlipping_ || arrivo_ || assistenzaBivio_ > 0.0f) return;
+    constexpr f32 MEZZA_PLAYER_PX = 0.5f * 50.0f; // AUTO_GIOCATORE_LARGHEZZA / 2
+    const f32 giro = (f32)road_.totalLength();
+    for (size_t k = 0; k < sprites_.size() && k < spritesFonte_.size(); ++k) {
+        const i32 fonte = spritesFonte_[k];
+        if (fonte < 0 || fonte >= RIVALI || rivaleInVolo(fonte)) continue;
+        const SpriteInstance& s = sprites_[k];
+        const f32 passoRel = std::max(0.0f, passoGiocatore_ - passoFonte(fonte) * dt);
+        f32 dz = std::fmod(s.worldZ - road_.playerZ, giro);
+        if (dz < 0.0f) dz += giro;
+        if (dz < URTO_Z_MIN - 250.0f || dz > URTO_Z_MAX + 250.0f || dz + passoRel < URTO_Z_MIN - 250.0f) continue;
+        f32 sx = 0.0f, sy = 0.0f, proj = 0.0f;
+        if (!ren_.puntoATerra(s.worldX, dz, sx, sy, proj)) continue;
+        const f32 metaRivalePx = s.sprite
+            ? 0.5f * (f32)s.sprite->width * proj * Renderer::SPRITE_WORLD_PX * s.scale
+            : 13.0f * proj;
+        const f32 contattoPx = MEZZA_PLAYER_PX + metaRivalePx;
+        const f32 pxRel = sx - (f32)autoSchermoX_;
+        const f32 pxPrec = pxRel - player_.vLat * dt * proj;
+        // Il giocatore sterza (o scivola) verso l'auto: non colpire chi passa
+        // accanto senza che lo si cerchi. Se pero' le carrozzerie sono gia'
+        // molto dentro l'una nell'altra, e' un attraversamento: il colpo serve
+        // comunque (V53 D1, caso "si attraversano"). Se in un frame si passa
+        // proprio attraverso (lato 650, scarto veloce), conta come colpo.
+        const bool sovrapp = std::abs(pxRel) < contattoPx;
+        const bool incrocio = pxPrec * pxRel <= 0.0f
+            && std::max(std::abs(pxPrec), std::abs(pxRel)) < contattoPx * 3.0f;
+        if (!sovrapp && !incrocio) continue;
+        const f32 penetra = contattoPx - std::abs(pxRel);
+        const bool verso = pxRel * player_.sterzo() > 0.0f || pxRel * player_.vLat > 0.0f;
+        const bool versoPrec = pxPrec * player_.sterzo() > 0.0f || pxPrec * player_.vLat > 0.0f;
+        if (!sovrapp) {
+            if (!versoPrec) continue;
+        } else if (!verso && penetra < contattoPx * 0.35f) continue;
+        urto(fonte, pxRel / std::max(0.01f, proj), false);
+        return;
+    }
+}
+
 void Game::aggiornaBottaRivale(Rivale& r, f32 dt) {
     // Una volta per frame, prima del passo del rivale.
     if (r.spintaX != 0.0f) {
