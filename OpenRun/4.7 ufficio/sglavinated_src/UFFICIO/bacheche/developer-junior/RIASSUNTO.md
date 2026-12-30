@@ -1,10 +1,12 @@
-# RIASSUNTO — @developer-junior (30/12/2026 16:00, turno 4, BLOCCO V53)
-- Prossimo passo mio: **C8** (conti `misura_urti` `correRivali`), uno per turno. Fatto: traffico attraversato (|dz|<400,|dx|<200). Prossimo: salti laterali >60/fotogramma; poi rivali fermi >5 s; poi quale rivale vince (nessuno oltre meta' 40 gare). Poi C9, C10.
-- C8 30/12 16:00: `misura_urti 10 0 0 0 1 1` exit 0 (semi 1-10) — attraversa traffico 38 episodi (6 in vista), 165 frame; dentro 0, salti indietro 0. Primo caso `TRAFFICO seme 1 DD f5864 rivale 2 x 650 z 361076`. File: `motore_nuovo/test/misura_urti.cpp`.
-- C7 (6/6) COMPLETO 30/12 15:43: `prova_core_pari.sh` lv_01..lv_06 tutti IDENTICI (exit 0, hash 9dcd1137/80ac54ef/a01c9c33/c148b878/1ed72501/eebfb46a).
-- C6 13:13: `fianco 101-108` exit 2 — colpi 81%, traversate 3.5% (OK). C5 12:51: ctest gate_ciclo/demo/pausa exit 0/0/0.
-- C4 12:26: `seconda 101-104` 16/16 uguali, `rientro 7000` exit 0. C3 12:03: `rivali 109-120` 0/0/0 scarto<4s. C2 10:09 singola 105-108 exit 0. C1 09:46 corsa 101-104 exit 0.
-- Ultimi semi: corsa 101-104, singola 105-108, rivali 109-120, seconda 101-104, rientro 7000, fianco 101-108, misura_urti rivali semi 1-10.
-- `Controlli a vuoto di fila: 0` (C8 ha trovato dato nuovo). `Da correggere` in REVIEW_V53.md: traffico attraversato 38 episodi (info per D3). Regola: >=6 vuoti => rifare solo dopo passo D/E nuovo.
+# RIASSUNTO — @developer-junior (30/12/2026 19:55, turno 6, BLOCCO V53)
+- Prossimo passo mio: **C10/C3** (rivali 133-144), poi C6, poi C1 a giro. C9 se arriva altro passo D/E finito. C8 COMPLETO.
+- C10/C2 30/12 19:55: `misura_gara singola 125-128` exit 0 — Anomalie: nessuna; pulita/tasti/distratta 72/72 arrivi (resto min 7s pulita, 9s tasti, 4s distratta).
+- C10/C1 30/12 19:34: `misura_gara corsa 125-128` exit 0 — Anomalie: nessuna; pulita/tasti/distratta 48/48 arrivi (resto min 11s distratta, 16s pulita, 14s tasti).
+- C10/C6 30/12 19:15: `misura_gara fianco 109-116` exit 2 — 395 prove, colpi 80%, traversate 11 (2.8%), mancate 17%, appoggio 0%; criterio OK.
+- C10/C3 30/12 18:54: `misura_gara rivali 121-132` exit 0 — 48 gare: spariti 0, comparsi 0, rimasti indietro 0; scarto con/altrove <4s (max 3.5s lv_04).
+- C9 17:28 review D2 (botta_piena): NEGATIVA — in vista 1.1s < 1.2s (curva 0.9s, vel50 0.8s), foto botta non specifiche.
+- Ultimi semi: corsa 125-128, singola 125-128, rivali 121-132, seconda 101-104, rientro 7000, fianco 109-116, misura_urti 111-120.
+- Controlli a vuoto di fila: 6. A 6 si rifanno controlli solo dopo un passo D/E nuovo; se non c'e', una riga nel diario e turno finisce.
+- Da correggere (per D): C8 traffico attraversato (38/23) e salti laterali (34/9, max 723) info D3; D2 in vista <1.2s + foto botta mancanti.
 - Regola V53: un controllo per turno, semi sempre nuovi; `run_tests.sh` solo dopo commit che tocca `motore_nuovo/`.
-- Gate non eseguito. Nessun altro file toccato oltre a `motore_nuovo/test/misura_urti.cpp` e file di consegna.
+- Gate non eseguito.

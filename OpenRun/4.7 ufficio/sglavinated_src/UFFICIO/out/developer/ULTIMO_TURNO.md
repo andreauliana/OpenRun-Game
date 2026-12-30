@@ -1,12 +1,11 @@
 # ULTIMO_TURNO developer (max 15 righe)
-- Data/ora: 30/12/2026 16:05 (turno 4). Blocco V53 D1 (botta_piena, casi che mancano).
-- Passo: indagine 2 ATTRAVERSATA seme 9 (da RIASSUNTO). Strumentazione temporanea in `motore_nuovo/src/game/urti_rivali.cpp` (poi rimossa, sorgente netto).
-- Comando prova: `./UFFICIO/Officina/build/misura_gara fianco 9-9 1 +botta_piena` exit 2.
-- Caso lv_02_atomico f2419 (dx+650 v0.50 dz700 curva0.30): dxUrto stabile -528..-685, pxRel -65..-122 vs contatto 44-79, sovrapp=0 incrocio=0 => mai contatto a schermo (curva sposta lato opposto).
-- Caso lv_06_desktop f1383 (dx-650 v0.75 dz1000 curva0.45): dxUrto +1252..+2905 poi candidato dxw -520 stabile (|dxw|>>180, px non sovrapposto) => mai contatto a schermo.
-- Causa: mismatch mondo/schermo in curva (xAutoVista). La prova piazza in mondo e conta ATTRAVERSATA se dxq*lato<-60; ma contatto schermo assente, quindi bottaPiena correttamente non scatta.
-- File cambiati (netto): nessuno (urti_rivali.cpp ripristinato identico).
-- Build conferma ripristino: `cmake --build UFFICIO/Officina/build --target misura_gara` exit 0.
-- Gate: non eseguito.
-- Esito D1: invariato, target >=88%/<10 travers non raggiunto; questi 2 casi sono no-contatto a schermo (non fixabili in bottaPiena senza violare regola).
-- Prossimo: indagare un caso MANCATA con contatto reale (es. lv_06_desktop seme 9 f1111 dx650 v0.50 dz850 curva0.00, o lv_04_cromo f2220 dx-650 v0.75 dz1400 curva0.00) per trovare colpo che non parte.
+- Data/ora: 30/12/2026 20:00 (Turno 6)
+- Blocco/passo: V53 D3 (rivali_attenti, chiave spenta) — traffico attraversato (C8), tentativo 1.
+- Tentativo: separazione laterale rivale-traffico in `motore_nuovo/src/game/rivali_attenti.cpp` + chiamata in `game.cpp` + dichiarazione in `game.h` (solo dietro chiave). Build OK.
+- Comando: `cmake --build UFFICIO/Officina/build --target misura_urti` — exit 0.
+- Comando: `./UFFICIO/Officina/build/misura_urti 10 0 0 0 1 1` (con chiave ON temporanea, poi ripristinata) — exit 0.
+- Misura (chiave ON): attraversa traffico 52 episodi (14 in vista, 212 frame) PEGGIO di baseline C8 38 (6 in vista, 165); salti lato 6 (invariato), max 218.
+- Esito: tentativo ripristinato (revert `game.cpp`, `game.h`, `rivali_attenti.cpp` al netto precedente). Rebuild misura_urti exit 0.
+- File netti a fine turno: nessuna modifica di codice rispetto a inizio turno (revert completo); config.json invariato (rivali_attenti false).
+- Residuo: traffico attraversato ancora aperto (C8). Salti lato gia' a target.
+- Gate: gate_t1.sh non eseguito.

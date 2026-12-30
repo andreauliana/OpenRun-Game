@@ -75,18 +75,26 @@ void Game::urtoRivale(i32 fonte, f32 lato, bool tamponamento, f32 scala) {
         const bool alBordo = r.x * -lato >= BORDO_X - 50.0f;
         vola = rivaleFuori_ && player_.speed >= FUORI_V * punta &&
                (alBordo || (sperona && (eraVersoIlBordo || r.urti >= 1)));
-        if (!giaFuori) r.passo *= 1.0f - FIANCO_PERDE * (sperona ? forza : 0.5f);
+        if (bottaPiena_) vola = false; // V53 D2: niente volo, botta visibile
+        if (!giaFuori) {
+            const f32 perde = (bottaPiena_ && !sperona) ? 0.25f : (sperona ? forza : 0.5f);
+            r.passo *= 1.0f - FIANCO_PERDE * perde; // D2: perde poco, resta in vista
+        }
         player_.speed *= sperona ? bumpRallentaFattore_ : SPERONATO_RESTA;
     }
     player_.speed = std::max(player_.speed, 0.1f * punta); // mai fermi del tutto
 
-    r.spintaX = -lato * SPINTA_X * forza;
-    r.xObiettivo = std::clamp(r.x - lato * OBIETTIVO_X * forza, -BORDO_X, BORDO_X);
+    const f32 spintaScala = (bottaPiena_ && !tamponamento) ? 1.8f : 1.0f; // V53 D2: spostamento netto
+    r.spintaX = -lato * SPINTA_X * forza * spintaScala;
+    r.xObiettivo = std::clamp(r.x - lato * OBIETTIVO_X * forza * (bottaPiena_ && !tamponamento ? 1.5f : 1.0f), -BORDO_X, BORDO_X);
     r.segnalinoS = std::max(r.segnalinoS, 2.5f); // = SEGNALINO_DURATA_S
     if (effettiRivali_) segnaScintilleRivale(fonte, tamponamento ? 0 : (i32)lato);
     if (giaFuori) return;
 
-    r.sbandataS = std::max(r.sbandataS, tamponamento ? TAMPONA_SBANDATA_S : FIANCO_SBANDATA_S);
+    // V53 D2: botta visibile = riprende passo prima (resta in vista piu' a lungo),
+    // senza toccare il tetto (leva diversa, evita traversate).
+    const f32 durataSbandata = (bottaPiena_ && !tamponamento) ? 3.0f : FIANCO_SBANDATA_S;
+    r.sbandataS = std::max(r.sbandataS, tamponamento ? TAMPONA_SBANDATA_S : durataSbandata);
     if (!tamponamento && r.carattere == RIV_CAR_VENDICATIVO) r.vendettaS = 8.0f;
     if (r.urti >= MOLTO_DANNEGGIATO && !dannoATempo_) return; // peggio di cosi' non va
     r.urti = std::min(r.urti + 1, MOLTO_DANNEGGIATO);
@@ -201,7 +209,10 @@ f32 Game::tettoIncidente(const Rivale& r) const {
 }
 
 f32 Game::tettoSbandata(const Rivale& r) const {
-    return 1.0f - SBANDATA_TETTO * std::min(1.0f, r.sbandataS / FIANCO_SBANDATA_S);
+    // V53 D2: botta visibile = resta in vista piu' a lungo, quindi la sbandata
+    // frena meno (il rivale si sposta di lato ma non perde troppo passo).
+    const f32 tetto = bottaPiena_ ? 0.08f : SBANDATA_TETTO;
+    return 1.0f - tetto * std::min(1.0f, r.sbandataS / FIANCO_SBANDATA_S);
 }
 
 } // namespace sgl

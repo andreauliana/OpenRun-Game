@@ -790,6 +790,9 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     bool moltoDanneggiato(const Rivale& r) const { return urtiRivali_ && r.urti >= 3 && (!dannoATempo_ || r.dannoS > 0.0f); }
     f32 tettoIncidente(const Rivale& r) const;
     f32 tettoSbandata(const Rivale& r) const;
+    // V53 D3 rivali_attenti: difetti C8 (salti lato / traffico / fermi), uno per turno
+    bool rivaliAttenti_ = false;
+    void limitaSaltoLatoRivale(Rivale& r, f32 xPrima) const;
     // V49 scia_visibile (game/scia_visibile.cpp)
     bool sciaVisibile_ = false, sciaSentita_ = false;
     void segnaScia();

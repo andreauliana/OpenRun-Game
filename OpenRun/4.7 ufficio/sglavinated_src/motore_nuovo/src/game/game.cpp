@@ -1334,6 +1334,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("rivale_fuori", rivaleFuori_);
         leggiSiNo("urti_rivali", urtiRivali_); // Andrea 28/12
         leggiSiNo("botta_piena", bottaPiena_); // V53 D1
+        leggiSiNo("rivali_attenti", rivaliAttenti_); // V53 D3
         leggiSiNo("scia_visibile", sciaVisibile_);
         leggiSiNo("fondi_variabili", fondiVariabili_);
         leggiSiNo("fondi_lastricato", fondiLastricato_);
@@ -2456,7 +2457,9 @@ void Game::aggiornaRivali() {
     for (i32 i = 0; i < RIVALI; ++i) {
         Rivale& r = rivali_[i];
         if (urtiTraRivali_ && r.bottaS > 0.0f) r.bottaS = std::max(0.0f, r.bottaS - dt);
+        const f32 xPrimaFrame = r.x;
         if (urtiRivali_ || urtiTraRivali_) aggiornaBottaRivale(r, dt);
+        limitaSaltoLatoRivale(r, xPrimaFrame);
         aggiornaDannoRivale(r, dt);
         if (r.tempoArrivoS >= 0.0f) {
             // Gia' al traguardo: fuori dalla corsa. Finche' il giocatore non
@@ -2738,10 +2741,12 @@ void Game::aggiornaRivali() {
         // scansandosi toccavano l'auto del giocatore, la botta le dava il
         // 10% di velocita' e partiva da sola prima dello START.
         if (fermi) r.xObiettivo = r.x;
+        const f32 xPrimaLato = r.x;
         const f32 laterale = (schiva ? RIVALE_SCHIVA_PER_S : RIVALE_LATERALE_PER_S) * dt;
         if (urtiTraRivali_ && !fermi) spostaRivale(i, r.x + std::clamp(r.xObiettivo - r.x, -laterale, laterale), dt, true); // V52 S1
         else if (r.x < r.xObiettivo) r.x = std::min(r.xObiettivo, r.x + laterale);
         else if (r.x > r.xObiettivo) r.x = std::max(r.xObiettivo, r.x - laterale);
+        limitaSaltoLatoRivale(r, xPrimaFrame); // V53 D3: limite sul totale del frame, non solo sul passo
 
         const f32 zRel = zLocale - road_.playerZ;
         // Triangolo: si accende quando il rivale entra nella fascia vicina.
@@ -4812,7 +4817,9 @@ void Game::urto(i32 fonte, f32 dx, bool tamponamento) {
         // Piu' lo scarto del giocatore e' veloce, piu' il rivale viene spostato (11/11 sera).
         const f32 forza = tamponamento ? 1.0f
             : 1.0f + SPORTELLATA_FORZA_EXTRA * std::min(1.0f, std::abs(player_.vLat) / 1000.0f);
+        const f32 xPrimaUrto = r.x;
         r.x = std::clamp(r.x - lato * 160.0f * forza, -RIVALE_X_MAX, RIVALE_X_MAX);
+        limitaSaltoLatoRivale(r, xPrimaUrto); // V53 D3: niente teletrasporto laterale
         r.xObiettivo = std::clamp(r.x - lato * 200.0f * forza, -RIVALE_X_MAX, RIVALE_X_MAX);
         r.passo *= tamponamento ? 1.03f : 0.92f; // spinto avanti, o sbandata di fianco
         // MIG1 D2: sportellata efficace - il rivale sbanda e si riprende in ~5 s.
@@ -4962,8 +4969,18 @@ void Game::liberaRipartenza() {
         if (r.tempoArrivoS >= 0.0f || r.passoPercorso >= r.nPercorso ||
             r.percorso[r.passoPercorso] != tappaGiocatore) continue;
         const f32 dz = biviRealistici_ ? r.progressoTappa - player_.z : r.progresso - mio;
-        if (dz > Game::URTO_Z_MIN - 400.0f && dz < Game::URTO_Z_MAX + 1500.0f && std::abs(r.x - xRel) < URTO_LARGHEZZA + 100.0f)
-            r.x = r.xObiettivo = xRel <= 0.0f ? 450.0f : -450.0f;
+        if (dz > Game::URTO_Z_MIN - 400.0f && dz < Game::URTO_Z_MAX + 1500.0f && std::abs(r.x - xRel) < URTO_LARGHEZZA + 100.0f) {
+            if (rivaliAttenti_) {
+                // V53 D3: niente teletrasporto, scivola fuori in pochi frame.
+                const f32 latoSicuro = (r.x >= xRel) ? 1.0f : -1.0f;
+                const f32 destinazione = std::clamp(xRel + latoSicuro * (URTO_LARGHEZZA + 180.0f), -RIVALE_X_MAX, RIVALE_X_MAX);
+                r.xObiettivo = destinazione;
+                const f32 ddx = destinazione - r.x;
+                r.x = r.x + (ddx > 0.0f ? std::min(ddx, 60.0f) : std::max(ddx, -60.0f));
+            } else {
+                r.x = r.xObiettivo = xRel <= 0.0f ? 450.0f : -450.0f;
+            }
+        }
     }
 }
 

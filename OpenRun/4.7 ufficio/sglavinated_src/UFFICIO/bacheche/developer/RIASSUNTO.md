@@ -1,12 +1,11 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 30/12/2026 16:05 Turno 4. V53 D1 aperto (botta_piena). D0: "Da correggere" solo C8 (traffico attraversato, info per D3) — nessun errore D0.
-- Indagine seme 9 (strumentazione temp in `urti_rivali.cpp`, poi ripristinata): `./UFFICIO/Officina/build/misura_gara fianco 9-9 1 +botta_piena` exit 2.
-- Caso 1 lv_02_atomico f2419 (dx+650 v0.50 dz700 curva0.30): dxw stabile -528..-685 (lato opposto a schermo), sovrapp=0 incrocio=0, verso=0 (sterzo/vLat opposti a dxw). Mai a contatto.
-- Caso 2 lv_06_desktop f1383 (dx-650 v0.75 dz1000 curva0.45): dxw +1252..+2905 subito (lato opposto), poi altro candidato dxw -520 stabile (vicino ma |dxw|>>180, pxRel non sovrapposto). Mai a contatto.
-- Causa: mismatch mondo/schermo in curva (xAutoVista/dxUrto sposta molto) => rivale piazzato a ±650 mondo finisce dall'altro lato o accanto ma non a contatto a schermo; la prova conta ATTRAVERSATA perche' dxq*lato<-60 fin dall'inizio.
-- Non e' bug di bottaPiena: colpo correttamente non scatta (contatto schermo assente). Forzare colpo violerebbe "mai prima che si tocchino a schermo".
-- Sorgente netto ripristinato. Build: `cmake --build UFFICIO/Officina/build --target misura_gara` exit 0.
-- Misure invariati (turno precedente): `fianco 9-24 +botta_piena` 82% colpi, 0% appoggio, 16% mancate, 18 travers (lato650 68%/12 28% mancate; curva 70%/10 26% mancate). `corsa 4 +botta_piena` exit 0, anomalie nessuna, SS 115 SD 127 DS 122 DD 113.
-- D1 NON raggiunto (target >=88% colpi e <10 travers). Per scendere le traversate serve o cambiare setup prova (fuori mio perimetro) o accettare che alcuni casi curva/lato650 sono no-contatto a schermo; alternativa: in D1 agire sui casi mancata/appoggio reali (vel50/lato650 dove c'è contatto ma colpo non parte) con diagnosi mirata.
-- Prossimo D1: verificare un caso "mancata" (non attraversata) con contatto reale (es. lv_06_desktop seme 9 f1111 dx650 v0.50 dz850 curva0.00 mancata) e capire perché non scatta; fix solo se contatto schermo reale.
-- Vincoli: chiave botta_piena false; gate_t1.sh non eseguito; non toccare legacy/urti/tracciati/grafica/audio/test. D2-D3-E dopo D1.
+- Data/ora: 30/12/2026 20:00 Turno 6. D0: nessun errore vero in REVIEW_V53. D3 (rivali_attenti, chiave spenta) salti lato OK (6 frame <=17); tentativo traffico attraversato peggiorato e ripristinato. D1/D2 restano aperti; E/A1 non avviati.
+- D3 fatto (netto): clamp salto laterale totale frame in `game/aggiornaRivali` (xPrimaFrame, clamp dopo botta e dopo laterale) + clamp in ramo urto legacy giocatore-rivale (`game.cpp`). Salti lato: 6 (era 34) max 218 residuo raro (sorgente non identificata).
+- D3 tentato 20:00 (ripristinato): separazione rivale-traffico in `rivali_attenti.cpp` (solo con chiave ON) -> traffico 52 episodi (14 in vista, 212 frame) PEGGIO di baseline 38 (6 in vista, 165). Revert completo (game.cpp/game.h/rivali_attenti.cpp), build pulita.
+- Misure 20:00: `cmake --build UFFICIO/Officina/build --target misura_urti` exit 0 (x2). `./UFFICIO/Officina/build/misura_urti 10 0 0 0 1 1` con chiave ON temporanea poi ripristinata exit 0.
+- Residuo D3: traffico attraversato (C8: 38 episodi baseline semi 1-10) ancora aperto; salti lato max 218 residuo raro.
+- D2 invariato (netto): colpi 81% appoggio 0% mancate 17% travers 15; vista 1.2s, sposta 93px; vel50 0.8s curva 0.9s (17:54). D1 invariato (bloccato geometria).
+- Prossimo: D3 traffico attraversato con approccio diverso (rivali_attenti) o D3 chiuso se non c'e' leva sicura; poi D1/D2 se leva sicura; poi E1.
+- Gate: gate_t1.sh non eseguito.
+- Vincoli: no legacy/tracciati/grafica/audio/test junior; novita' solo dietro chiave (botta_piena/rivali_attenti) spente; nessuna costante gameplay base cambiata.
+- Config: `rivali_attenti` false (verificato, ripristinato dopo prova).
