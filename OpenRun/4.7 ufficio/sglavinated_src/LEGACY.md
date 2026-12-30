@@ -75,7 +75,7 @@ Cose per cui non risulta una richiesta di Andrea, cercata in tutte le PR, nei bl
 | Tre stati di danno, con fumo sempre piu' fitto | auto dei rivali | `urti_rivali` | 215, 216 |
 | Il danno passa dopo 30 s, anche al giocatore | in gara | `danno_a_tempo`, `danno_giocatore_s`, `danno_rivali_s` | 229 |
 | Botta di fianco | accanto a un rivale | `game/urti_rivali.cpp` | 78, 106, 249 |
-| Chi prende la botta resta accanto poco piu' di un secondo; il colpo parte solo a contatto, sterzando addosso | accanto a un rivale | `botta_piena` | 255, NUMPR |
+| Chi prende la botta resta accanto poco piu' di un secondo; il colpo parte solo a contatto, sterzando addosso | accanto a un rivale | `botta_piena` | 255, 256 |
 | Rivale spinto fuori strada | sportellata sul bordo | `rivale_fuori` | 152 |
 | Botte leggere fra rivali | in gara | `urti_tra_rivali` | 226, 229 |
 | Scintille, fumo e polvere dei rivali | urti | `effetti_rivali` | 152 |
