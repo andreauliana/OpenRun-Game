@@ -2485,7 +2485,11 @@ void Game::aggiornaRivali() {
         // il rivale non si accorgeva del giocatore e gli passava sotto,
         // sbucando nella zona d'urto coperto dalla sua auto.
         const f32 dietroLocale = zLocale - player_.z;
-        const f32 dxGiocatore = dxUrto(r.x + player_.centroCorsia, dietroLocale); // come la botta: dove si vede
+        // Dove si vede, come la botta. Andrea 30/12 ("la botta di fianco ancora non
+        // la vedo molto bene"): conta anche la strada larga; prima li' chi era a
+        // due corsie di distanza risultava addosso e finiva di colpo dietro.
+        const f32 larga = urtiRivali_ ? road_.carreggiate(zLocale, latoBivio_).fattore : 1.0f;
+        const f32 dxGiocatore = dxUrto(r.x * larga + player_.centroCorsia, dietroLocale);
         if (dietroLocale < Game::URTO_Z_MIN && dietroLocale > Game::URTO_Z_MIN - 4000.0f && std::abs(dxGiocatore) < 400.0f) {
             const f32 xGioc = player_.x - player_.centroCorsia;
             f32 lato = dxGiocatore > 1.0f ? 1.0f : (dxGiocatore < -1.0f ? -1.0f : (xGioc > 0.0f ? -1.0f : 1.0f));
@@ -2665,9 +2669,13 @@ void Game::aggiornaRivali() {
         // Andrea 19/12: stessa distanza sulla tappa (vedi dietroLocale) e il
         // fermo vale per la quota che si disegna e che urta (progressoTappa);
         // prima si correggeva solo `progresso` e l'auto disegnata passava oltre.
-        if (!nelBivio && dietroLocale <= Game::URTO_Z_MIN && r.progressoTappa > player_.z + Game::URTO_Z_MIN &&
+        // Andrea 30/12: la quota nuova si disegna al prossimo fotogramma, quando
+        // anche il giocatore e' andato avanti. Senza contare il suo passo chi gli
+        // stava accanto tornava indietro di 470 unita' in un fotogramma e spariva.
+        const f32 fermoZ = player_.z + Game::URTO_Z_MIN + (urtiRivali_ ? passoGiocatore_ : 0.0f);
+        if (!nelBivio && dietroLocale <= Game::URTO_Z_MIN && r.progressoTappa > fermoZ &&
             std::abs(dxGiocatore) < URTO_LARGHEZZA && !arrivo_) {
-            const f32 indietro = r.progressoTappa - (player_.z + Game::URTO_Z_MIN);
+            const f32 indietro = r.progressoTappa - fermoZ;
             r.progresso -= indietro;
             r.progressoTappa -= indietro;
             r.passo = std::min(r.passo, velocitaGiocatore);

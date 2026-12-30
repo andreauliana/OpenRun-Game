@@ -55,6 +55,8 @@ permission:
     "UFFICIO/Officina/build/misura_urti *": allow
     "./UFFICIO/Officina/build/misura_urti": allow
     "./UFFICIO/Officina/build/misura_urti *": allow
+    "UFFICIO/Officina/build/misura_gara *": allow
+    "./UFFICIO/Officina/build/misura_gara *": allow
     "git status": allow
     "git status *": allow
     "git diff": allow

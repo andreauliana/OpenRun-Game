@@ -310,6 +310,15 @@ target_include_directories(misura_urti PRIVATE src)
 target_link_libraries(misura_urti PRIVATE sglavinated_core)
 
 # ---------------------------------------------------------------------------
+# Target: misura_gara — gare intere con guidatori diversi: percorsi, corsa
+# singola, concorrenti, botta di fianco (Andrea 30/12). Solo misura: nessun
+# test ctest, si lancia a mano.
+# ---------------------------------------------------------------------------
+add_executable(misura_gara test/misura_gara.cpp)
+target_include_directories(misura_gara PRIVATE src)
+target_link_libraries(misura_gara PRIVATE sglavinated_core)
+
+# ---------------------------------------------------------------------------
 # Target: foto_chiavi (V51 U6) — foto accesa/spenta delle chiavi che non hanno
 # un modo in prova_gate: due partite identiche (stesso seme e input), una con
 # la chiave spenta e una accesa, e salva la coppia di frame con la differenza
