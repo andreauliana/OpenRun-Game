@@ -1,11 +1,10 @@
 # Legacy di OpenRun — tutto quello che c'e' nel gioco
 
-Aggiornato il 30/12/2026. Chi lo tiene aggiornato: Claude. Chi decide: Andrea.
+Aggiornato il 31/12/2026. Chi lo tiene aggiornato: Claude. Chi decide: Andrea.
 Gli agenti non lo leggono a ogni turno: a loro basta la sezione 2 di `ANDREA_REVIEW.md`.
 
 **Come si legge**
 - **Nel gioco**: Andrea ha unito la PR, quindi e' approvato e fa parte della legacy.
-- **Aspetta l'ok**: la PR e' aperta, nel gioco non c'e' ancora. Diventa legacy quando Andrea la unisce.
 - **Spento**: il codice c'e', ma giocando non si vede e non si sente.
 - **Chiave**: riga di `motore_nuovo/dati/config.json`. `true` accende, `false` spegne. Se la chiave non c'e', e' indicato il file.
 - **PR**: numero su GitHub, `https://github.com/andreauliana/OpenRun-Game/pull/<numero>`.
@@ -13,16 +12,13 @@ Gli agenti non lo leggono a ogni turno: a loro basta la sezione 2 di `ANDREA_REV
 **La regola (Andrea 30/12: "non possiamo inventarci appunto delle animazioni")**
 1. Nessuna animazione, effetto, suono o scritta senza una richiesta di Andrea. Un'idea in piu' si propone a parole, non si costruisce.
 2. Ogni aggiunta usa i mezzi che il gioco ha gia': pochi toni fissi per colore (`render/toni.h`, dalla Color FAQ di Poynton e dai 512 colori del Mega Drive), dissolvenza un canale alla volta (`render/dissolvenza.h`), retino a puntini regolari, lampeggio secco, colori della palette del livello.
-3. Ogni PR che aggiunge qualcosa che si vede o si sente scrive qui la sua riga, nella stessa PR.
+3. Ogni PR che aggiunge, cambia o toglie qualcosa che si vede o si sente aggiorna qui la sua riga, nella stessa PR.
 
 ---
 
 ## 1. Aspettano l'ok di Andrea
 
-| Cosa | Dove si vede | File | PR |
-|---|---|---|---|
-| Scritte START, PAUSE e WINNER nel corsivo di Andrea | START dopo il 3-2-1, PAUSE in pausa, WINNER alla coppa | `render/lettering.cpp`, `render/premiazione.cpp` | 252 |
-| Transizioni piu' lente e a scatti | inizio gara, arrivo, classifica, ritorno al menu | `game/fasi.cpp`, `render/partenza.h` | 253 |
+Sono le PR aperte: https://github.com/andreauliana/OpenRun-Game/pulls. Ogni PR porta gia' la sua riga in questo elenco: quando Andrea la unisce, l'elenco e' giusto da solo.
 
 ## 2. Nate da Claude o dagli agenti
 
@@ -53,7 +49,8 @@ Cose per cui non risulta una richiesta di Andrea, cercata in tutte le PR, nei bl
 | Cosa | Dove si vede | Chiave o file | PR |
 |---|---|---|---|
 | Griglia con pubblico, semaforo, 3-2-1-START e bip | inizio gara | `render/partenza.cpp` | 84, 92 |
-| 1,5 s per guardare il livello, poi GET READY | inizio gara | `PARTENZA_SCENA_S` | 237 |
+| Mezzo secondo per guardare il livello, poi GET READY | inizio gara | `PARTENZA_SCENA_S` | 237, 253 |
+| START nel corsivo di Andrea | dopo il 3-2-1 | `GRAFICA/ui/font/corsivo/` | 252 |
 | Giri del motore prima del via, ruote che pattinano | inizio gara | `GIRI_*`, `PATTINA_*` | 97 |
 
 ### Guida
@@ -136,12 +133,14 @@ Cose per cui non risulta una richiesta di Andrea, cercata in tutte le PR, nei bl
 | Tre gruppi in alto, spettro della radio | in gara | `dati/ui/hud.json` | 69, 75 |
 | Contagiri pulito | in gara | `contagiri_pulito` | 176 |
 | POS che si accende dopo un sorpasso | in gara | `SORPASSO_S` | 47 |
+| PAUSE nel corsivo di Andrea | in pausa | `GRAFICA/ui/font/corsivo/` | 252 |
 | Font Born2bSporty per titoli e numeri grandi, font di Andrea per il resto | ovunque | `render/font_*.h` | 87, 180, 207 |
 
 ### Arrivo e classifiche
 | Cosa | Dove si vede | Chiave o file | PR |
 |---|---|---|---|
 | Premiazione a tema del livello, secondo la posizione | traguardo | `render/premiazione.cpp` | 70, 218 |
+| WINNER in corsivo, entra in dissolvenza, con un'onda di luce ogni 2 s | consegna della coppa | `render/premiazione.cpp` | 252 |
 | FINAL CHECK e classifica | dopo il traguardo | `RisultatiFase` | 84, 86 |
 | Nome fino a 6 lettere, HIGH SCORES in due tabelle | fine gara | `salvataggi/`, `punteggio.json` | 99, 105, 107, 108 |
 
@@ -161,6 +160,7 @@ Cose per cui non risulta una richiesta di Andrea, cercata in tutte le PR, nei bl
 | Cosa | Dove si vede | Chiave o file | PR |
 |---|---|---|---|
 | Dissolvenza un canale alla volta, come Sonic | inizio e fine gara, sfondo al cambio tappa | `render/dissolvenza.h`, `game/fasi.cpp` | 233, 234, 236 |
+| Transizioni piu' lente, a scatti visibili (da 0,7 a 2,1 s) | apertura della gara, dall'arrivo alla classifica, ritorno al menu | `game/fasi.cpp`, `render/partenza.h` | 253 |
 | Oggetti lontani in due toni piu' tenui (beta) | tutti, non lv_03 | `lontananza_tenue` | 243 |
 | Ombre a tre toni fissi | palazzi, cordoli | `render/toni.h` | 243 |
 | Sfondo che scorre piano in curva | curve | `game/game.cpp` | 242 |
@@ -184,6 +184,7 @@ Mac e Raspberry Pi 400 con RetroPie (PR 128, 132-140), browser con classifica on
 | Jingle fra i brani | `jingle_radio` | chiesto il 13/12, tolto il 18/12 | 152, 166 |
 | Lastricato e tratto allagato | `fondi_lastricato`, `fondi_guado` | spenti da Andrea il 14/12 | 152, 153 |
 | Botta di fianco nei casi difficili | `botta_piena` | agenti, blocco V53, in prova | - |
+| Rivali senza salti di lato | `rivali_attenti` | agenti, blocco V53, in prova | - |
 | Testacoda | `testacoda` | tolto da Andrea il 30/12 | 248, 250 |
 
 ## 5. Tolto: non si rimette
