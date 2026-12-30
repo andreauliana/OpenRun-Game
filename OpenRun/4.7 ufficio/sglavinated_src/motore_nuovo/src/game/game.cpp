@@ -1334,6 +1334,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("rivale_fuori", rivaleFuori_);
         leggiSiNo("urti_rivali", urtiRivali_); // Andrea 28/12
         leggiSiNo("botta_piena", bottaPiena_); // V53 D1
+        leggiSiNo("rivali_attenti", rivaliAttenti_); // V53 D3
         leggiSiNo("scia_visibile", sciaVisibile_);
         leggiSiNo("fondi_variabili", fondiVariabili_);
         leggiSiNo("fondi_lastricato", fondiLastricato_);
@@ -2457,7 +2458,9 @@ void Game::aggiornaRivali() {
     for (i32 i = 0; i < RIVALI; ++i) {
         Rivale& r = rivali_[i];
         if (urtiTraRivali_ && r.bottaS > 0.0f) r.bottaS = std::max(0.0f, r.bottaS - dt);
+        const f32 xPrimaFrame = r.x;
         if (urtiRivali_ || urtiTraRivali_) aggiornaBottaRivale(r, dt);
+        limitaSaltoLatoRivale(r, xPrimaFrame);
         aggiornaDannoRivale(r, dt);
         if (r.tempoArrivoS >= 0.0f) {
             // Gia' al traguardo: fuori dalla corsa. Finche' il giocatore non
@@ -2740,10 +2743,12 @@ void Game::aggiornaRivali() {
         // scansandosi toccavano l'auto del giocatore, la botta le dava il
         // 10% di velocita' e partiva da sola prima dello START.
         if (fermi) r.xObiettivo = r.x;
+        const f32 xPrimaLato = r.x;
         const f32 laterale = (schiva ? RIVALE_SCHIVA_PER_S : RIVALE_LATERALE_PER_S) * dt;
         if (urtiTraRivali_ && !fermi) spostaRivale(i, r.x + std::clamp(r.xObiettivo - r.x, -laterale, laterale), dt, true); // V52 S1
         else if (r.x < r.xObiettivo) r.x = std::min(r.xObiettivo, r.x + laterale);
         else if (r.x > r.xObiettivo) r.x = std::max(r.xObiettivo, r.x - laterale);
+        limitaSaltoLatoRivale(r, xPrimaFrame); // V53 D3: limite sul totale del frame, non solo sul passo
 
         const f32 zRel = zLocale - road_.playerZ;
         // Triangolo: si accende quando il rivale entra nella fascia vicina.
@@ -3544,31 +3549,13 @@ void Game::aggiornaGuida(f32 dt) {
             if (!inPartenza()) aggiornaTraffico(dt); // la strada aspetta lo START
             aggiornaRivali();
             aggiungiSpriteTraffico();
-            // V47 V1: scia e sorpasso al pelo (solo aggiunte, nessun cambio a sterzo/curve/derapata/incidenti).
+            // V47 V1: scia dietro un'auto. Il "sorpasso al pelo" (+0,5 s e un suono), nato
+            // qui senza una richiesta di Andrea, e' tolto il 30/12: non scattava mai.
             if (!inPartenza() && !arrivo_ && !playerFlipping_) {
                 bool inScia = false;
-                for (size_t k = 0; k < sprites_.size() && k < spritesFonte_.size(); ++k) {
-                    const f32 dz = sprites_[k].worldZ - road_.playerZ;
-                    const f32 dx = std::abs(sprites_[k].worldX - player_.x);
-                    if (dz > 0.0f && dz < 1500.0f && dx < 350.0f) inScia = true;
-                    // Sorpasso al pelo (Claude 09/11): l'auto era davanti e la
-                    // si passa a meno di ~350 di lato NEL MOMENTO del sorpasso
-                    // (prima bastava averla avuta in corsia davanti: ogni
-                    // sorpasso valeva +0.5 s).
-                    const i32 f = spritesFonte_[k];
-                    bool* davanti = nullptr;
-                    if (f >= 0 && f < RIVALI) davanti = &rivDavantiPelo_[f];
-                    else if (f < 0 && -1 - f < TRAFFICO) davanti = &trafDavantiPelo_[-1 - f];
-                    if (davanti) {
-                        if (dz > 0.0f && dz < 2000.0f) *davanti = true;
-                        if (*davanti && dz <= 0.0f && dz > -1500.0f) {
-                            *davanti = false;
-                            if (dx < 350.0f && !playerBump_) {
-                                tempoResiduoS_ += 0.5f;
-                                mixer_.suonaSorpasso();
-                            }
-                        } else if (dz > 3500.0f || dz < -2500.0f) *davanti = false;
-                    }
+                for (const SpriteInstance& s : sprites_) {
+                    const f32 dz = s.worldZ - road_.playerZ;
+                    if (dz > 0.0f && dz < 1500.0f && std::abs(s.worldX - player_.x) < 350.0f) inScia = true;
                 }
                 sciaS_ = inScia ? sciaS_ + dt : std::max(0.0f, sciaS_ - dt * 2.0f);
                 if (sciaVisibile_) segnaScia(); // V49: soffio all'entrata in scia
@@ -4208,8 +4195,7 @@ void Game::render() {
         if (pausaMenu_) {
             disegnaPausaMenu(ren_, pausaMenuStato_); // V49 V1
         } else {
-            const char* testo = "PAUSE";
-            ren_.drawTitolo(160 - ren_.larghezzaTitolo(testo, 2) / 2, 100, testo, 0xFFFFFFFFu, 2, true);
+            ren_.drawLettering(Renderer::Lettering::Pause, 160, 102, 0xFFFFFFFFu, 3); // disegno di Andrea 30/12
         }
     }
     // Scena show (personaggio + fumetto): NON si disegnano rettangoli
@@ -4814,7 +4800,9 @@ void Game::urto(i32 fonte, f32 dx, bool tamponamento) {
         // Piu' lo scarto del giocatore e' veloce, piu' il rivale viene spostato (11/11 sera).
         const f32 forza = tamponamento ? 1.0f
             : 1.0f + SPORTELLATA_FORZA_EXTRA * std::min(1.0f, std::abs(player_.vLat) / 1000.0f);
+        const f32 xPrimaUrto = r.x;
         r.x = std::clamp(r.x - lato * 160.0f * forza, -RIVALE_X_MAX, RIVALE_X_MAX);
+        limitaSaltoLatoRivale(r, xPrimaUrto); // V53 D3: niente teletrasporto laterale
         r.xObiettivo = std::clamp(r.x - lato * 200.0f * forza, -RIVALE_X_MAX, RIVALE_X_MAX);
         r.passo *= tamponamento ? 1.03f : 0.92f; // spinto avanti, o sbandata di fianco
         // MIG1 D2: sportellata efficace - il rivale sbanda e si riprende in ~5 s.
@@ -4964,8 +4952,18 @@ void Game::liberaRipartenza() {
         if (r.tempoArrivoS >= 0.0f || r.passoPercorso >= r.nPercorso ||
             r.percorso[r.passoPercorso] != tappaGiocatore) continue;
         const f32 dz = biviRealistici_ ? r.progressoTappa - player_.z : r.progresso - mio;
-        if (dz > Game::URTO_Z_MIN - 400.0f && dz < Game::URTO_Z_MAX + 1500.0f && std::abs(r.x - xRel) < URTO_LARGHEZZA + 100.0f)
-            r.x = r.xObiettivo = xRel <= 0.0f ? 450.0f : -450.0f;
+        if (dz > Game::URTO_Z_MIN - 400.0f && dz < Game::URTO_Z_MAX + 1500.0f && std::abs(r.x - xRel) < URTO_LARGHEZZA + 100.0f) {
+            if (rivaliAttenti_) {
+                // V53 D3: niente teletrasporto, scivola fuori in pochi frame.
+                const f32 latoSicuro = (r.x >= xRel) ? 1.0f : -1.0f;
+                const f32 destinazione = std::clamp(xRel + latoSicuro * (URTO_LARGHEZZA + 180.0f), -RIVALE_X_MAX, RIVALE_X_MAX);
+                r.xObiettivo = destinazione;
+                const f32 ddx = destinazione - r.x;
+                r.x = r.x + (ddx > 0.0f ? std::min(ddx, 60.0f) : std::max(ddx, -60.0f));
+            } else {
+                r.x = r.xObiettivo = xRel <= 0.0f ? 450.0f : -450.0f;
+            }
+        }
     }
 }
 

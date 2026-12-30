@@ -20,9 +20,13 @@ namespace sgl {
 namespace {
 // Durate in secondi (frequenza indipendente, decisione Andrea 19 ott).
 constexpr f32 SPLASH_DURATA_S = 3.0f;   // logo e copyright, poi menu da solo o con un tasto
-// Una meta' della dissolvenza (spegnersi o accendersi): 21 fotogrammi a 60 Hz,
-// uno per passo di colore del Mega Drive (7 per canale, tre canali in fila).
-constexpr f32 DISSOLVENZA_S = PARTENZA_FADE_S;
+// Dissolvenza a scatti: i 21 passi di colore del Mega Drive (7 per canale, tre
+// canali in fila). Andrea 30/12: a 0.35 s era brusca e "troppo moderna", ora
+// ogni passaggio dura circa 2 s; la gara si apre in PARTENZA_FADE_S.
+constexpr i32 DISSOLVENZA_PASSI = 21;
+constexpr f32 SPEGNE_S = 1.05f;             // dall'arrivo alla classifica e da li' alla gara
+constexpr f32 SPEGNE_VERSO_MENU_S = 0.7f;   // solo al nero, poi il menu a stacco netto
+constexpr f32 ACCENDE_CLASSIFICA_S = 1.05f;
 constexpr f32 FINE_TEMPO_DURATA_S = 4.0f; // "TEMPO SCADUTO" visibile prima dei risultati
 // Arrivo (Andrea 29/10): l'auto frena e si ferma sulla strada, poi la
 // classifica compare sopra la scena. Tetto di sicurezza alla frenata.
@@ -835,9 +839,10 @@ void GestoreFasi::cambia(FaseId id, Game& gioco) {
     }
     if (sfuma) {
         // Se si stava ancora accendendo si spegne dalla luce raggiunta, senza salti.
-        fadeT_ = fadeSt_ == FadeState::In ? std::max(0.0f, DISSOLVENZA_S - fadeT_) : 0.0f;
+        const f32 spento = fadeSt_ == FadeState::In ? std::max(0.0f, 1.0f - fadeT_ / durataDissolvenza()) : 0.0f;
         fadeSt_ = FadeState::Out;
         faseProssimaFade_ = id;
+        fadeT_ = spento * durataDissolvenza();
         return;
     }
     fadeSt_ = attuale_ == FaseId::Menu && id == FaseId::Gara ? FadeState::In : FadeState::None;
@@ -848,10 +853,16 @@ void GestoreFasi::cambia(FaseId id, Game& gioco) {
     if (fase_) fase_->entra(gioco);
 }
 
+// Secondi della dissolvenza in corso.
+f32 GestoreFasi::durataDissolvenza() const {
+    if (fadeSt_ == FadeState::Out) return faseProssimaFade_ == FaseId::Menu ? SPEGNE_VERSO_MENU_S : SPEGNE_S;
+    return attuale_ == FaseId::Risultati ? ACCENDE_CLASSIFICA_S : PARTENZA_FADE_S;
+}
+
 void GestoreFasi::aggiorna(Game& gioco, f32 dt) {
     if (fadeSt_ == FadeState::Out) {
         fadeT_ += dt;
-        if (fadeT_ >= DISSOLVENZA_S) {
+        if (fadeT_ >= durataDissolvenza()) {
             fadeSt_ = faseProssimaFade_ == FaseId::Menu ? FadeState::None : FadeState::In;
             fadeT_ = 0.0f;
             if (fase_) fase_->esci(gioco);
@@ -863,11 +874,13 @@ void GestoreFasi::aggiorna(Game& gioco, f32 dt) {
     }
     if (fadeSt_ == FadeState::In) {
         fadeT_ += dt;
-        if (fadeT_ >= DISSOLVENZA_S) {
+        if (fadeT_ >= durataDissolvenza()) {
             fadeSt_ = FadeState::None;
             fadeT_ = 0.0f;
         }
-        // la fase nuova gira gia' mentre schiarisce
+        // La gara gira gia' mentre schiarisce; la classifica aspetta la fine,
+        // se no le righe entrerebbero al buio.
+        if (attuale_ == FaseId::Risultati) return;
     }
     if (!fase_) return;
     inAggiorna_ = true;
@@ -894,7 +907,10 @@ void GestoreFasi::aggiorna(Game& gioco, f32 dt) {
 void GestoreFasi::dissolvenza(Framebuffer& fb) const {
     if (fadeSt_ == FadeState::None) return;
     constexpr i32 PIENO = 255 * 3; // i tre canali in fila
-    const i32 passo = (i32)(std::clamp(fadeT_ / DISSOLVENZA_S, 0.0f, 1.0f) * (f32)PIENO + 0.5f);
+    // Avanza a scatti, non in modo continuo: ogni passo resta fermo alcuni
+    // fotogrammi (6 all'inizio della gara), come una palette riscritta.
+    const i32 scatto = (i32)(std::clamp(fadeT_ / durataDissolvenza(), 0.0f, 1.0f) * (f32)DISSOLVENZA_PASSI + 0.01f);
+    const i32 passo = scatto * PIENO / DISSOLVENZA_PASSI;
     u32* d = fb.data();
     constexpr i32 N = Framebuffer::WIDTH * Framebuffer::HEIGHT;
     if (fadeSt_ == FadeState::In) {

@@ -1,0 +1,15 @@
+{
+  "id": "ui_font_corsivo",
+  "tipo": "font",
+  "descrizione": "corsivo pixel per START, PAUSE e WINNER: tre parole, una ogni 8 righe, alte 5 pixel",
+  "stato": "in uso",
+  "licenza": "CC-BY-4.0",
+  "autore": "Andrea (START, PAUSE, E e R di WINNER); W, I e N ricavate da Claude",
+  "url": "interno al progetto: GRAFICA/ui/font/corsivo/",
+  "colori_max": 2,
+  "file": [
+    "corsivo.png"
+  ],
+  "generato_da": "disegno di Andrea del 30/12",
+  "note": "Bianco su nero, 1 pixel = 1 quadretto. Compilando il gioco motore_nuovo/strumenti_py/corsivo_a_header.py lo porta da solo in render/font_corsivo.h."
+}

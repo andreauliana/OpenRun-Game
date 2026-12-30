@@ -295,6 +295,13 @@
          "nota": "D7: variante B (primaria); varianti A,C in catalogo voci correlate"
       },
       {
+         "id": "ui.font_corsivo",
+         "tipo": "ui",
+         "stato": "pronto",
+         "file": "GRAFICA/ui/font/corsivo/corsivo.png",
+         "nota": "Corsivo di Andrea (30/12) per START, PAUSE e WINNER; compilando aggiorna render/font_corsivo.h"
+      },
+      {
          "id": "font.antonio",
          "tipo": "font",
          "stato": "mancante",

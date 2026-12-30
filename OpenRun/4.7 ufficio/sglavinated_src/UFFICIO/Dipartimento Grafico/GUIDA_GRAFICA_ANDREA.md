@@ -10,6 +10,12 @@ Tutti i percorsi qui sotto partono da `GRAFICA/`.
 Stile: palette piccola (max 16 colori per sprite) + dithering (Bayer, Atkinson, halftone), pixel art.
 Gli agenti non sovrascrivono mai un tuo PNG.
 
+## Il corsivo (START, PAUSE, WINNER)
+
+Si ritocca in `GRAFICA/ui/font/corsivo/corsivo.png`, accanto alla font dell'HUD: bianco su nero, 1 pixel = 1 quadretto, una parola ogni 8 righe, alta 5 pixel.
+Non c'e' uno script da lanciare: si salva il PNG, si ricompila e il gioco e' aggiornato. Le lettere si possono allargare o spostare; quelle vicine non devono toccarsi, nemmeno in diagonale, se no l'onda di WINNER le conta come una sola.
+Le misure a schermo (START 6 volte, PAUSE e WINNER 3) stanno nel codice.
+
 ## Palette dei livelli
 
 Ogni livello ha la sua palette in `scenari/<livello>/palette.json`: 12 colori con un nome e il valore `rgb`, piu' `trasparente`.

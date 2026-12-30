@@ -90,6 +90,7 @@ void Game::spostaRivale(i32 i, f32 xNuovo, f32 dt, bool mosso) {
     // Porta il rivale verso xNuovo fermandosi contro chi ha di fianco.
     // mosso = in questo frame ha gia' fatto la sua strada.
     Rivale& r = rivali_[(size_t)i];
+    const f32 xPrima = r.x;
     const f32 fattore = std::max(0.3f, road_.carreggiate(r.progressoTappa, latoBivio_).fattore);
     i32 toccato = -1;
     for (i32 j = 0; j < RIVALI; ++j) {
@@ -107,6 +108,10 @@ void Game::spostaRivale(i32 i, f32 xNuovo, f32 dt, bool mosso) {
         }
     }
     r.x = std::clamp(xNuovo, -BORDO_X, BORDO_X);
+    if (rivaliAttenti_) {
+        const f32 dx = r.x - xPrima;
+        if (std::abs(dx) > 60.0f) r.x = xPrima + (dx > 0.0f ? 60.0f : -60.0f);
+    }
     if (toccato >= 0) bottaTraRivali(i, toccato, false);
 }
 

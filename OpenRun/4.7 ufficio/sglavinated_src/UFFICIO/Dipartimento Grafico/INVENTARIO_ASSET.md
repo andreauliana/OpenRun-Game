@@ -60,6 +60,7 @@ Pose che il gioco cerca ma non ci sono ancora (facoltative): `auto_dx1..4` (si u
 `auto_salita`, `auto_discesa` e i loro `auto_stop_*`.
 
 Altri file tenuti perche' servono: `ui/font/varianteB/font.png` (-> `font_hud.h`, font HUD),
+`ui/font/corsivo/corsivo.png` (-> `font_corsivo.h`, corsivo di Andrea per START, PAUSE e WINNER: si aggiorna da solo compilando),
 `font/born2bsporty/Born2bSportyV2.ttf` (-> `font_titolo.h`).
 
 ## Musica

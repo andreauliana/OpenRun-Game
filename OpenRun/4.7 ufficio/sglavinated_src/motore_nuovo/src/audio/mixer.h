@@ -65,8 +65,6 @@ public:
     void suonaBip(bool via) { bipN_ = 0; bipVia_ = via; }
     // Checkpoint (Andrea 11/11): due note che salgono, passando sotto il portale.
     void suonaCheckpoint() { checkN_ = 0; }
-    // V47 V1: sorpasso al pelo (breve blip, effetto nuovo).
-    void suonaSorpasso() { sorpassoN_ = 0; }
     // MIG1 D5: paletto abbattuto che vola (effetto nuovo, in aggiunta).
     void suonaPaletto() { palettoN_ = 0; }
     // Voce dello sterzo (Andrea 18/11, effetto nuovo): jingle vocale 8 bit
@@ -195,9 +193,6 @@ private:
     f32 sfxCheckpoint();
     bool musicaFerma_ = false;
     f32 sfxBip();
-    // --- V47 V1: sorpasso al pelo ---
-    i32 sorpassoN_ = -1;
-    f32 sfxSorpasso();
     // --- MIG1 D5: paletto che vola ---
     i32 palettoN_ = -1;
     f32 sfxPaletto();

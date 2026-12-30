@@ -5,9 +5,10 @@ Progetto di grafica e sviluppo gioco tramite AI di andreauliana.com in progresso
 ```text
 sglavinated_src/
 ├── ANDREA_REVIEW.md        decisioni di Andrea (precedenza su tutto)
-├── RICHIESTA.md            blocchi di lavoro aperti per gli agenti (oggi: V47)
+├── RICHIESTA.md            blocchi di lavoro aperti per gli agenti (oggi: V53)
 ├── DIREZIONE_ARTISTICA.md  mood, temi dei livelli, sponsor, regole grafiche
 ├── REGOLE_AUTO_GIOCATORE.md  guida e auto (bloccate)
+├── LEGACY.md               elenco di tutto quello che c'e' nel gioco
 ├── AGENTS.md · VISIONE.md · TAPPE.md · SCAMBIO.md
 ├── GRAFICA/                originali grafici del gioco (PNG da ridisegnare) + catalogo
 ├── motore_nuovo/           il gioco: codice C++, dati, test (musica: dati/audio/musica/*.xm)
@@ -62,7 +63,7 @@ Poi si chiude e si riapre il gioco (non serve ricompilare) e si carica tutto con
 3. Uno script rosso rimanda il passo al @developer, senza chiamare altri modelli.
 
 ## Dove sono le cose
-- `sglavinated_src/` — regole e richieste: `ANDREA_REVIEW.md` (decisioni di Andrea, precedenza su tutto), `RICHIESTA.md` (lavoro degli agenti), `DIREZIONE_ARTISTICA.md`, `REGOLE_AUTO_GIOCATORE.md`, `AGENTS.md`, `TAPPE.md` (v4.6 chiusa, piano v4.7), `VISIONE.md`, `SCAMBIO.md`.
+- `sglavinated_src/` — regole e richieste: `ANDREA_REVIEW.md` (decisioni di Andrea, precedenza su tutto), `LEGACY.md` (tutto quello che c'e' nel gioco, voce per voce), `RICHIESTA.md` (lavoro degli agenti), `DIREZIONE_ARTISTICA.md`, `REGOLE_AUTO_GIOCATORE.md`, `AGENTS.md`, `TAPPE.md` (v4.6 chiusa, piano v4.7), `VISIONE.md`, `SCAMBIO.md`.
 - `sglavinated_src/.opencode/agents/` — definizioni dei ruoli.
 - `sglavinated_src/motore_nuovo/` — il motore e il gioco in C++17 (src, dati, docs, test, strumenti_py). E' la "ENGINE COMPILER" dell'ufficio: resta qui perche' tutti i percorsi dei dati partono da `motore_nuovo/`.
 - `sglavinated_src/GRAFICA/` — gli originali grafici in uso (PNG da ridisegnare, stesso nome e misura) e `CATALOGO_GRAFICO.json`. Per livello: `scenari/<livello>/skyline.png` e `scenari/<livello>/oggetti/obj_*.png`.
