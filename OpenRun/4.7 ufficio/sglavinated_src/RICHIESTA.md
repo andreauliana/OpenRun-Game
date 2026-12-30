@@ -273,7 +273,7 @@ Sul Mac i valori sono diversi: il primo turno di R1 rifa' la tabella li' e usa q
 
 | Chi tocca adesso | (Claude 29/12) @developer R1-R6, poi S4 · @developer-junior **J3**, J5, poi J1 e J2 appena c'e' un passo nuovo, J4 · @capo una riga solo quando cambia qualcosa |
 |---|---|
-| Stato | [~] | (Claude 29/12, chiesto da Andrea) |
+| Stato | [x] | (Claude 30/12: i passi rimasti, R1-R6 e S4, J3-J5, proseguono in V53) |
 
 ## BLOCCO V52-G — catalogo e conversioni @grafico
 
@@ -284,10 +284,67 @@ Lista corta, separata: quando e' finita Claude o Andrea chiude solo questo blocc
 
 | Chi tocca adesso | (Claude 29/12) @grafico **G1**, poi G2; G3 se c'e' un PNG nuovo |
 |---|---|
-| Stato | [~] | (Claude 29/12) |
+| Stato | [x] | (Claude 30/12: la grafica la fa Andrea a mano, conversioni comprese) |
+
+---
+
+## BLOCCO V53 — la corsa regge in tutti i casi (una settimana, da soli) @developer @developer-junior @capo
+
+**Andrea 30/12:** "vorrei mettere appunto gli operatori per i prossimi cicli a controllare appunto il tragitto e piu' che altro appunto le modalita' di gara che funzionino bene e la modalita' della corsa, che sia il motore che funzioni effettivamente bene tra tutte le casistiche"; "lascio andare loro indipendentemente, magari per un ciclo di una settimana". Tutto quello che c'e' oggi e' **legacy 4.7 del 30/12** (`ANDREA_REVIEW.md`, sezione 2): qui sotto c'e' la sola parte aperta.
+
+**Regole (ANDREA_REVIEW.md ha la precedenza):**
+1. **Un passo per turno, in ordine.** Nessun passo aspetta un altro ruolo, Claude o Andrea. Un passo a meta' si riprende al turno dopo (scrivilo nel RIASSUNTO).
+2. **Aperto:** solo i passi C, D, E, A qui sotto. **Chiuso:** sterzo, curve, fuori strada, peso delle auto, danni, bivi, tempi, tracciati, tutta la grafica, HUD, menu, audio, `drawPlayerCar` e pose, `../pi/`, `.github/`. Un difetto li' = una riga in `REVIEW_V53.md`, nessun ritocco.
+3. **Novita' di gioco dietro una chiave nuova** di `config.json`, spenta nel repo. Chiave spenta = `misura_gara corsa 4` con gli stessi numeri di prima. Per provarla accesa non si tocca `config.json`: si aggiunge `+nome_chiave` in fondo a `misura_gara`.
+4. **Dove si salva.** Prove, foto e csv: solo in `UFFICIO/Officina/Test area/v53/`, una cartella per tutto il blocco, che si riscrive. Nessun'altra cartella nuova, nemmeno una per passo. Il primo argomento di `misura_pi` e `prova_gate` e' sempre quella cartella fra virgolette, mai un numero. `misura_gara` e `misura_urti` non scrivono file. Testi: solo diario, RIASSUNTO, ULTIMO_TURNO e `REVIEW_V53.md`.
+5. Niente test ctest nuovi, niente script nuovi, nessun suono nuovo, solo 60 Hz, nessuna allocazione nel ciclo di gioco.
+
+**Lo strumento: `misura_gara`** gioca gare intere da sola e dice cosa non torna (guida completa nelle prime righe di `motore_nuovo/test/misura_gara.cpp`). Prima si compila: `cmake --build UFFICIO/Officina/build --target misura_gara`, poi si lancia con `./UFFICIO/Officina/build/misura_gara ...` (qui sotto scritto corto; lo stesso per `misura_urti` e `misura_pi`). `4` = semi da 1 a 4, `21-24` = solo quei quattro. Alla fine: `Anomalie: nessuna`, oppure nome, quante volte e primo caso da rifare.
+
+**Numeri di partenza (Claude 30/12, main con le PR 246-250):**
+
+| comando | risultato |
+|---|---|
+| `misura_gara corsa 4` | nessuna anomalia. Guida pulita: 16 arrivi su 16, tempo SS 109 s, SD 119, DS 117, DD 106, restano almeno 21 s |
+| `misura_gara singola 4` | nessuna anomalia. Guida pulita: arrivo in tutti e 6 i livelli, restano almeno 10 s |
+| `misura_gara rivali 13-60` | 192 gare: 0 spariti, 0 comparsi di colpo, 0 rimasti indietro. Secondi per tappa col giocatore / altrove: lv_02 40,5 / 40,0 · lv_03 39,0 / 38,8 · lv_04 35,8 / 38,5 · lv_06 36,0 / 38,8 |
+| `misura_gara fianco 9-24` | 803 prove: colpo nell'80%, mancate 17%, attraversate 27. Peggio: in curva 67%, di lato 650 68%, a meta' velocita' 75% |
+| `misura_gara rientro 5000` | si torna in strada in 0,6 s ovunque |
+| `misura_gara seconda 4` | 16 su 16 uguali |
+| `misura_urti 10 0 0 0 1 1` | 40 gare: 0 rivali uno dentro l'altro, 0 salti indietro, 131 incidenti |
+
+### @developer-junior — controlli (C)
+Un controllo per turno, sempre con **semi mai usati** (segna nel RIASSUNTO l'ultimo seme di ogni comando; si parte da 101). Risultato in `UFFICIO/out/developer-junior/REVIEW_V53.md`: una riga per controllo, riscritta, con data, comando, numeri, e sotto l'elenco "Da correggere" col primo caso copiato dal programma.
+- **C1 I 4 percorsi:** `misura_gara corsa 101-104`. Atteso: nessuna anomalia; pulita, tasti e distratta arrivano sempre.
+- **C2 Le 6 corse singole:** `misura_gara singola 101-104`. Stesso atteso.
+- **C3 Concorrenti:** `misura_gara rivali 101-112`. Atteso: 0, 0, 0; su ogni tappa i tempi "con il giocatore" e "altrove" distano meno di 4 s.
+- **C4 Gara dopo gara:** `misura_gara seconda 101-104`, poi `misura_gara rientro 7000`. Atteso: tutte uguali, 0 "non torna".
+- **C5 Il giro del gioco:** `ctest --test-dir UFFICIO/Officina/build -R gate_ciclo`, poi lo stesso con `gate_demo` e con `gate_pausa`. Menu, gara, classifica, nome, di nuovo menu; demo; pausa.
+- **C6 Botta di fianco:** `misura_gara fianco 101-108`. Atteso: colpo almeno nel 78%, attraversate sotto il 5%.
+- **C7 RetroPie:** `sh UFFICIO/Officina/TOOL/prova_core_pari.sh <livello> "UFFICIO/Officina/Test area/v53"`, un livello per turno, sei in tutto.
+- **C8 Conti che mancano in `misura_urti`** (parte rivali, funzione `correRivali`), uno per turno: rivali che attraversano il traffico (|dz| < 400, |dx| < 200); salti di lato oltre 60 unita' in un fotogramma; rivali fermi oltre 5 s; quale rivale vince (nessuno oltre meta' delle 40 gare).
+- **C9 Review** di ogni passo D ed E finito: rifai i numeri della "Fine", scrivi POSITIVA o NEGATIVA e il motivo.
+- **C10 Sempre disponibile:** da capo C1, C2, C3, C6 a giro, coi quattro semi dopo. In cima a `REVIEW_V53.md` tieni la riga `Controlli a vuoto di fila: N`: +1 se non esce niente di nuovo, torna a 0 appena esce qualcosa. Arrivati a 6 si rifa' un controllo solo dopo un passo D o E nuovo; se non c'e', una riga nel diario e il turno finisce li', senza consumare richieste.
+- `run_tests.sh` una volta dopo ogni commit che tocca `motore_nuovo/`, non di piu'.
+
+### @developer
+- **D0 Prima di tutto, gli errori di "Da correggere"** in `REVIEW_V53.md`, uno per turno. Rifai il caso (`misura_gara ... <seme> <guida> 1` stampa ogni anomalia), trova la causa, correggi in poche righe. Si corregge solo un errore vero: blocco, numero non valido, tappa o ramo sbagliato, rivale che sparisce o salta, qualcosa che resta dalla gara prima, classifica diversa dall'HUD. Se per correggerlo serve cambiare un numero della parte chiusa, non farlo: scrivi la causa e lascialo a Claude. **Fine:** l'anomalia non esce piu' e `misura_gara corsa 4 pulita` da' gli stessi tempi di prima (1 s al massimo).
+- **D1 Botta di fianco, i casi che mancano ancora** (Andrea: "ancora non la vedo molto bene"). Chiave `botta_piena`, codice in `game/urti_rivali.cpp`; in `game.cpp` solo la lettura della chiave e la chiamata. Un caso per turno: a meta' velocita' le auto si attraversano; di lato 650 lo scarto non arriva; in curva la spinta porta via. Il colpo deve partire quando le auto si toccano a schermo, mai prima. **Fine:** `misura_gara fianco 9-24 +botta_piena` almeno 88% di colpi e meno di 10 attraversate; `misura_gara corsa 4 +botta_piena` stessi arrivi e tempi entro 2 s.
+- **D2 Come si vede la botta.** Con la stessa chiave: dopo il colpo l'altra auto resta in vista almeno 1,2 s (oggi 0,8) e si sposta di lato in modo netto, senza alzarsi da terra (Andrea non vuole auto che volano). Scintille quelle che ci sono. **Fine:** colonne "in vista" e "sposta px" di `misura_gara fianco 9-24 +botta_piena`, due foto in `Test area/v53/`.
+- **D3 Comportamento dei concorrenti.** Andrea: "le loro modalita' di guida adesso vanno molto bene, pero' appunto possono essere ottimizzate". Si tolgono i difetti, non si cambia stile, velocita' o difficolta'. Si parte solo dai numeri strani di C8 (traffico attraversato, salti di lato, fermi troppo a lungo), uno per turno, chiave `rivali_attenti`, file nuovo `game/rivali_attenti.cpp`. **Fine:** quel conto scende almeno della meta' e in `misura_gara rivali 13-24 +rivali_attenti` i secondi per tappa cambiano meno di 1 s. Se C8 non trova niente di strano, il passo e' chiuso.
+- **E Motore piu' leggero, stessi pixel.** Si misura con `misura_pi "UFFICIO/Officina/Test area/v53" 10`, tre volte prima e tre dopo, colonna `render` piu' bassa delle tre; la colonna `impronta` deve restare uguale. Una modifica resta solo se la media scende almeno del 3% su un livello e non sale altrove; se no si rimette com'era e si scrive cosa non ha funzionato. Un passo per turno: **E1** `drawSprite`, per ogni riga dello sprite partire dalla prima colonna piena e fermarsi all'ultima (attenzione allo specchio e agli sprite rimpiccioliti: vale l'unione delle righe [ty0, ty1)); **E2** `applicaNotte` su lv_03, una tabella per colore dove la luce non arriva; **E3** `drawFiancoPalazzo`; **E4** `drawSegmentTrapezoid`; **E5** il livello col `render` piu' alto. Dopo tre tentativi di fila senza guadagno il motore e' chiuso: scrivilo e passa oltre.
+- **A1 Facoltativo, per ultimo: una sola prova di animazione** (Andrea: "una casistica, ma che sia una, e che sia appunto si possa tornare indietro e che lavori appunto su una specifica area di animazione e non vada a intaccare altre aree"). L'auto del giocatore che perde il controllo e finisce fuori in una curva molto forte, presa troppo veloce. Chiave `perdita_controllo`, spenta; tutto in `game/perdita_controllo.cpp` piu' una riga di lettura e una di chiamata. Solo le pose che ci sono gia' (le disegna Andrea), solo come l'auto si vede: velocita', posizione, urti, danni e altre animazioni restano identici. Niente auto che si ferma e niente testacoda da fermo: quello di prima e' stato tolto apposta. **Fine:** `misura_gara corsa 4 +perdita_controllo` identica a chiave spenta, 4 foto in `Test area/v53/`, un paragrafo in ULTIMO_TURNO. Poi basta: decide Andrea.
+
+### @capo
+- Scrivi solo quando un passo cambia stato. A ogni giro controlla che i due developer abbiano un passo non fatto e indicalo per nome in `STATI_PROPOSTI.md`. Domande per Andrea nella sezione "Decisioni per Andrea" di quel file, sempre con un DEFAULT.
+- **Quando fermarsi.** Se `REVIEW_V53.md` dice `Controlli a vuoto di fila: 6` o piu', "Da correggere" e' vuoto e il @developer ha chiuso D1, D2, D3 ed E: scrivi in `STATI_PROPOSTI.md` cosa e' pronto da provare e crea il file `FINITO` (e' l'unico file permesso alla radice). Il ciclo si ferma da solo invece di girare a vuoto; riparte con `V3 Aggiorna e riavvia`.
+
+| Chi tocca adesso | (Claude 30/12) @developer D0 se c'e' qualcosa, poi **D1**, D2, D3, E1-E5, A1 · @developer-junior **C1**-C8, C9 appena c'e' un passo finito, poi C10 · @capo una riga solo quando cambia qualcosa |
+|---|---|
+| Stato | [~] | (Claude 30/12, chiesto da Andrea) |
 
 ---
 
 ## RIEPILOGO CORRENTE — tenuto da Andrea/Claude, un solo blocco
-Stato (29/12, Claude con Andrea): blocchi aperti **V52** [~] (scontri fra rivali, render piu' veloce) e **V52-G** [~] (catalogo e conversioni). **V51 [x]** chiuso il 29/12, V49 e V48 [x], V47 [-]. Base legacy 08/11, milestone "legacy 18/11" e il lavoro di dicembre bloccati: si AGGIUNGE dietro una chiave, non si ritocca (ANDREA_REVIEW.md); il render si alleggerisce solo a pixel identici. ctest -j1 36/36.
-Tocca a (Claude 29/12): @developer R1-R6, poi S4 · @developer-junior J3, J5, poi J1 e J2 appena c'e' un passo nuovo, J4 · @grafico G1, G2, G3 · @capo una riga solo quando cambia qualcosa. Lo storico dei vecchi "Tocca a" e' in `UFFICIO/archivio_per_claude/RICHIESTA_TOCCA_A_FINO_08NOV.md` (non leggerlo).
+Stato (30/12, Claude con Andrea): un solo blocco aperto, **V53** [~] (la corsa regge in tutti i casi, circa una settimana). V52 e V52-G [x] chiusi il 30/12, V51, V49 e V48 [x], V47 [-]. **Legacy 4.7 del 30/12:** tutto quello che c'e' oggi nel gioco (`ANDREA_REVIEW.md`, sezione 2). ctest -j1 36/36.
+Tocca a (Claude 30/12): @developer D0, D1, D2, D3, E1-E5, A1 · @developer-junior C1-C10 · @capo una riga solo quando cambia qualcosa, e `FINITO` a lista chiusa · @grafico fermo: la grafica la fa Andrea. Lo storico dei vecchi "Tocca a" e' in `UFFICIO/archivio_per_claude/RICHIESTA_TOCCA_A_FINO_08NOV.md` (non leggerlo).

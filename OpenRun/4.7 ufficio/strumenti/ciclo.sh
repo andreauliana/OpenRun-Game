@@ -1,12 +1,12 @@
 #!/bin/sh
 # Ciclo a turni: OpenCode lavora; ogni CHK_MIN minuti (default 120) c'e' un CHECKPOINT
 # (controlli automatici + @developer-junior + Claude CLI se abilitato); poi @capo applica i consigli.
-# Dopo MAX_ORE (default 12) si ferma e prepara il pacchetto per Claude app (revisione umana).
+# Dopo MAX_ORE (default 168 = una settimana, Andrea 30/12) si ferma e prepara il pacchetto per Claude app (revisione umana).
 # Fermare: file STOP in sglavinated_src/ oppure Ctrl+C.
 BASE="${V3_BASE:-$(cd "$(dirname "$0")/.." && pwd)}"
 export V3_BASE="$BASE"
 P="$BASE/sglavinated_src"
-MAX_CICLI="${MAX_CICLI:-1000}"; MAX_ORE="${MAX_ORE:-12}"; ORE_PACCHETTO="${ORE_PACCHETTO:-8}"; fatto8=0; CHK_MIN="${CHK_MIN:-120}"
+MAX_CICLI="${MAX_CICLI:-1000}"; MAX_ORE="${MAX_ORE:-168}"; ORE_PACCHETTO="${ORE_PACCHETTO:-8}"; fatto8=0; CHK_MIN="${CHK_MIN:-120}"
 [ "$CHK_MIN" -ge 1 ] 2>/dev/null || CHK_MIN=120
 cd "$P" || exit 1
 if [ -f .ciclo.pid ]; then
@@ -209,7 +209,7 @@ pausa_limite() {
   fine=$(( $(date +%s) + d )); manutenzione
   while [ "$(date +%s)" -lt "$fine" ]; do [ -f STOP ] && break; r=$(( fine - $(date +%s) )); [ "$r" -gt "${CHK_PAUSA:-600}" ] && r="${CHK_PAUSA:-600}"; sleep "$r"; manutenzione; done
 }
-ok_limite() { rl_n=0; cambi_limite=0; }
+ok_limite() { rl_n=0; cambi_limite=0; pausa=0; } # pausa: conta solo gli errori di fila, non quelli di tutta la settimana
 
 agenti_liberi() {
   # agenti con almeno un blocco aperto ([ ] o [~]) in RICHIESTA.md, in ordine
