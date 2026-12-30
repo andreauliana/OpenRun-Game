@@ -736,11 +736,12 @@ public:
         for (size_t i = 0; i < arrivo_.size(); ++i) if (arrivo_[i].giocatore) pos = (i32)i + 1;
         const f32 dalVerdetto = timerS_ - CONSULTO_S - (f32)arrivo_.size() * RIGA_CLASSIFICA_S;
         if (pos == 1) {
-            // Corsivo di Andrea (30/12, lettering.cpp); lampeggia lime/bianco.
-            const i32 w = Renderer::larghezzaLettering(Renderer::Lettering::Winner, 3);
+            // Born2bSporty anche qui (Andrea 11/11 sera); lampeggia lime/bianco.
+            const char* v = "WINNER!";
+            const i32 w = ren.larghezzaTitolo(v, 2);
             const u32 c = std::fmod(dalVerdetto, 0.4f) < 0.2f ? ACCENTO : BIANCO;
-            // Alta 15 px, centrata sui trofei (12 px).
-            ren.drawLettering(Renderer::Lettering::Winner, 160, 145, c, 3);
+            // Fra l'ultima riga e il bordo restano 9 px sopra e 9 sotto la scritta.
+            scriviTitolo(ren, 160 - w / 2, 140, v, c, 2);
             trofeo(fb, 160 - w / 2 - 18, 146);
             trofeo(fb, 160 + w / 2 + 8, 146);
         } else if (pos > 0) {

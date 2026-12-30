@@ -522,7 +522,8 @@ void coriandoli(Framebuffer& fb, const Auto& a, const ColoriPremio& p, f32 t, f3
 }
 
 // Scritta della posizione, senza sottotitolo (Andrea 29/12): lettere che cadono una alla volta; per lo spray le
-// scrive la bomboletta passando da sinistra a destra.
+// scrive la bomboletta passando da sinistra a destra. Chi vince legge WINNER
+// nel corsivo di Andrea (30/12, lettering.cpp) al posto di "1ST PLACE".
 void scritta(Framebuffer& fb, Renderer& ren, TemaPremio tema, const ColoriPremio& p, i32 lv, i32 pos, f32 t) {
     const f32 da = scrittaDa(tema);
     if (t < da) return;
@@ -530,14 +531,17 @@ void scritta(Framebuffer& fb, Renderer& ren, TemaPremio tema, const ColoriPremio
     static const char* const SUF[4] = {"TH", "ST", "ND", "RD"};
     char riga1[24];
     std::snprintf(riga1, sizeof(riga1), "%d%s PLACE", pos, SUF[(pos >= 1 && pos <= 3) ? pos : 0]);
+    const bool vince = pos == 1;
+    constexpr i32 SCALA_WINNER = 3;
     const i32 scala = 2;
-    const i32 n = (i32)std::strlen(riga1);
-    const i32 passo = 6 * scala;
-    const i32 x0 = 159 - n * passo / 2, y0 = 70; // sotto il riquadro dell'HUD
+    const i32 n = vince ? 6 : (i32)std::strlen(riga1);
+    const i32 larg = vince ? Renderer::larghezzaLettering(Renderer::Lettering::Winner, SCALA_WINNER) : n * 6 * scala;
+    const i32 passo = larg / n;
+    const i32 x0 = 159 - larg / 2, y0 = 70; // sotto il riquadro dell'HUD
     // nastro scuro dietro la scritta, si apre dal centro: si legge su ogni sfondo
     const f32 kn = std::min(1.0f, (t - da) / 0.15f);
-    const i32 mezza = (i32)(kn * (f32)(n * passo / 2 + 18));
-    const i32 ySu = y0 - 6, yGiu = y0 + 23; // lettere da y0+2 a y0+15: 7 px d'aria sopra e sotto
+    const i32 mezza = (i32)(kn * (f32)(larg / 2 + 18));
+    const i32 ySu = y0 - 6, yGiu = y0 + (vince ? 24 : 23); // lettere da y0+2 a y0+15 (WINNER y0+16): 7 px d'aria
     for (i32 y = ySu; y <= yGiu; ++y)
         for (i32 x = 160 - mezza; x <= 160 + mezza; ++x)
             if (y == ySu || y == yGiu) fb.put(x, y, p.c[lv == 2 ? 1 : 0]);
@@ -551,6 +555,10 @@ void scritta(Framebuffer& fb, Renderer& ren, TemaPremio tema, const ColoriPremio
         // lettere di un colore solo; per il primo posto un'onda le percorre in ordine
         const i32 onda = (i32)((t - da) / 0.08f) % (n + 12);
         const u32 col = lv == 2 && k >= 1.0f && (i == onda || i == onda - 1) ? p.c[spray ? 3 : 1] : p.c[spray ? 1 : 3];
+        if (vince) {
+            ren.drawLettering(Renderer::Lettering::Winner, 160, y0 + 2 + dy, col, SCALA_WINNER, i);
+            continue;
+        }
         const char c[2] = {riga1[i], 0};
         ren.drawTesto(x0 + i * passo, y0 + dy, c, col, scala, true);
     }

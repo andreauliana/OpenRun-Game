@@ -280,7 +280,8 @@ public:
     // Scritte START, PAUSE e WINNER in corsivo disegnate da Andrea (30/12, lettering.cpp):
     // centrate su cx, y = riga alta, un quadretto del foglio = scala px.
     enum class Lettering { Start, Pause, Winner };
-    void drawLettering(Lettering quale, i32 cx, i32 y, u32 colore, i32 scala);
+    // lettera >= 0: solo quella (per ora solo WINNER sa dove iniziano le sue).
+    void drawLettering(Lettering quale, i32 cx, i32 y, u32 colore, i32 scala, i32 lettera = -1);
     static i32 larghezzaLettering(Lettering quale, i32 scala);
 
     // Gara: posizione (un quadratino per concorrente, il giocatore evidenziato),

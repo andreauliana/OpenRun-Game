@@ -34,6 +34,10 @@ constexpr const char* WINNER[RIGHE] = {
     ".#..#..#..#..#...##..#...##..#......#.#..",
     "#######..#..#....#..#....#..#####..#...##",
 };
+// Dove inizia ogni lettera di WINNER, contando le colonne lungo l'inclinazione
+// (la riga r e' spostata a destra di PENDENZA[r] quadretti).
+constexpr i32 WINNER_INIZI[7] = {0, 9, 12, 20, 28, 35, 41};
+constexpr i32 PENDENZA[RIGHE] = {2, 2, 1, 1, 0};
 const char* const* righeDi(Renderer::Lettering quale) {
     if (quale == Renderer::Lettering::Start) return START;
     return quale == Renderer::Lettering::Pause ? PAUSE : WINNER;
@@ -47,7 +51,7 @@ i32 Renderer::larghezzaLettering(Lettering quale, i32 scala) {
     return n * scala;
 }
 
-void Renderer::drawLettering(Lettering quale, i32 cx, i32 y, u32 colore, i32 scala) {
+void Renderer::drawLettering(Lettering quale, i32 cx, i32 y, u32 colore, i32 scala, i32 lettera) {
     const char* const* righe = righeDi(quale);
     const i32 colonne = larghezzaLettering(quale, 1);
     const i32 x = cx - colonne * scala / 2;
@@ -55,6 +59,10 @@ void Renderer::drawLettering(Lettering quale, i32 cx, i32 y, u32 colore, i32 sca
     for (i32 r = 0; r < RIGHE; ++r)
         for (i32 k = 0; k < colonne; ++k) {
             if (righe[r][k] != '#') continue;
+            if (lettera >= 0 && quale == Lettering::Winner) {
+                const i32 c = k - PENDENZA[r];
+                if (c < WINNER_INIZI[lettera] || c >= WINNER_INIZI[lettera + 1]) continue;
+            }
             const i32 px = x + k * scala, py = y + r * scala;
             fb_.fillRect(px, py, px + scala - 1, py + scala - 1, colore);
         }
