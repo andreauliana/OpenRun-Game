@@ -242,23 +242,19 @@ della rotatoria, e dei possibili incidenti, la guida che sia piu realistica".
 - **Isola**: conta velocita' x quanto la si prende di fronte. Forte e di fronte incidente, in mezzo
   si striscia e si rimbalza, piano ci si ferma quasi. Vale solo per l'isola, non per gli altri oggetti.
 
-## Aggiunto il 30/12 (niente testacoda)
-Andrea: "la parte del testacoda è terribile, rimuovi, sembra si fermi per sbaglio".
-- **Testacoda tolto** (chiave `testacoda` in `config.json`, ora `false`): insistendo con sterzo e gas
-  la velocita' non cade piu' al 40%. Dove sopra si legge "testacoda", vale solo a chiave accesa.
-- **Al suo posto l'auto va larga**: da angolo `SOVRA_LARGA_DA` (0.6) il tiro verso l'interno cala fino
-  a `SOVRA_LARGA_RESTA` (0.3) ad angolo pieno, con fumo e stridio. Si riprende alzando il gas o
-  controsterzando; se no si arriva al ciglio.
-- La chiave resta spenta: Andrea 30/12 "direi di rimuoverlo per adesso". Niente nuovi testacoda.
-
-## Aggiunto il 30/12 (auto pesanti)
-Andrea: "non mi piace tanto le macchine quando volano in alto, mi sembra un po' irreale"; belle
-invece quando "sbattono completamente di lato". Chiave `auto_pesanti`, accesa.
-- **Avversari**: nell'incidente si staccano appena (`RIVALE_INCIDENTE_ALZA_PESANTE`) e, se la botta
-  e' del giocatore, scivolano di lato fino al bordo (`VOLA_SPINTA`).
-- **Giocatore**: nel ribaltamento rotola sull'asfalto, mai staccato, dalla parte in cui andava.
-- Il sollevamento di 3 px alla punta resta: toglierlo porta gli incidenti agli incroci da 80 a 104
-  (120 corse simulate).
+## Aggiunto il 30/12 (bivi realistici)
+- **Scelta e concorrenti ai bivi** (Andrea 30/12: "la decisione tra destra e sinistra deve essere
+  fatta bene", "i concorrenti non devono sparire", "i tempi degli altri concorrenti devono essere
+  realistici nel percorso"). Chiave config `bivi_realistici`, codice in `game/bivi_realistici.cpp`;
+  con `false` torna tutto com'era.
+  - Scelta: sterzo tenuto 0.2 s verso l'altro ramo = l'auto ci va, fino a 0.45 s prima della punta
+    dello spartitraffico; poi la scelta e' chiusa e le frecce si spengono. Niente erba fra i due rami.
+  - Tempi: chi corre su un'altra strada fa le curve vere di quella tappa, con errori, incidenti ed
+    elastico come gli altri; 3% in meno di passo al posto del traffico (`RIVALE_TRAFFICO_LONTANO`).
+  - Posizione: conta tappa + frazione di tappa (`distaccoGara`), non le unita' di strada.
+  - Percorsi: i 7 rivali si dividono su tutte le strade, nessuna resta vuota (`ramoRivale`).
+  - Chi arriva da un'altra strada entra di lato al checkpoint; chi ha tagliato il traguardo davanti
+    al giocatore prosegue invece di sparire.
 
 ## Riferimento di guida (studio del 18/11, Andrea 27/11: resta come metro)
 Riassunto dello studio "Esperienza di guida di riferimento" fatto in sola lettura sul gioco arcade

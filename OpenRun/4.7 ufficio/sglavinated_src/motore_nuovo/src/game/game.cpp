@@ -291,6 +291,10 @@ constexpr f32 RIVALE_ERRORE_LARGO = 380.0f;
 // RIVALE_ENTRA_VICINO (arriva da dietro e sorpassa).
 constexpr f32 RIVALE_ENTRA_VICINO = 2000.0f;
 constexpr f32 RIVALE_ENTRA_LONTANO = 42000.0f;
+// bivi_realistici: ingresso di lato di chi arriva da un'altra strada.
+constexpr f32 RIVALE_INNESTO_Z = 3000.0f;   // entro queste unita' di strada dopo il checkpoint
+constexpr f32 RIVALE_INNESTO_S = 1.6f;
+constexpr f32 RIVALE_INNESTO_DX = 5000.0f;  // da quanto lontano, di lato
 // Cartelloni: toccarli forte e' un incidente, piano una botta.
 constexpr f32 CARTELLONE_V_INCIDENTE = 0.5f;
 // Paletti a bordo strada (renderer, ogni 600 unita'): con l'auto oltre
@@ -317,6 +321,10 @@ constexpr f32 RIVALE_ELASTICO_RAMPA_S = 5.0f;
 // troppo in fretta).
 constexpr f32 RIVALE_PUNTA_TETTO = 0.96f;
 constexpr f32 RIVALE_RINCORSA = 0.15f;
+// bivi_realistici: chi corre su un'altra strada non incontra il traffico e gli
+// incroci (ci sono solo sulla tappa del giocatore); misurato in 32 gare, quel
+// tempo vale circa il 3% del passo.
+constexpr f32 RIVALE_TRAFFICO_LONTANO = 0.97f;
 constexpr f32 RIVALE_RITMO = 0.035f;          // +-3.5% di ritmo che cambia piano nel tempo
 // Tempo medio sul giro rispetto alla punta: serve a stimare il loro arrivo.
 constexpr f32 RIVALE_MEDIA_PUNTA = 0.88f;
@@ -1331,8 +1339,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("fondi_guado", fondiGuado_);
         leggiSiNo("uscita_ponte", uscitaPonte_);
         leggiSiNo("curve_impegnative", curveImpegnative_);
-        leggiSiNo("testacoda", testacodaAttivo_); // Andrea 30/12
-        leggiSiNo("auto_pesanti", autoPesanti_); // Andrea 30/12
+        leggiSiNo("bivi_realistici", biviRealistici_); // Andrea 30/12 (game/bivi_realistici.cpp)
         leggiSiNo("ponti_cinema", pontiCinema_);
         leggiSiNo("citta_viva", cittaViva_);
         leggiSiNo("coda_traffico", codaTraffico_);
@@ -1440,6 +1447,7 @@ void Game::init(const std::string& livelloId) {
     centrifuga_ = 0.0f;
     sciolto_ = 0.0f;
     avvisoPareggio_ = 0.0f;
+    versoAltroRamoS_ = 0.0f; // bivi_realistici
     curvaPulitaStato_ = CurvaPulitaStato{}; // V49 V4
     guidaLeggibileStato_ = GuidaLeggibileStato{}; // V49 V5
     voceSterzoArmata_ = true;
@@ -1706,14 +1714,16 @@ bool Game::avviaGara(const std::string& fileTappe, bool soloPrimaTappa, const st
     if (soloPrimaTappa && !tappaScelta.empty() && trovaTappa(tappaScelta)) partenza = tappaScelta;
     if (partenza.empty() || !trovaTappa(partenza)) return false;
 
-    // Lunghezza nominale di ogni tappa: serve ai rivali per il proprio percorso
-    // (RIV punto 1). Calcolata una volta sola, qui.
-    lunghezzeTappe_.clear();
-    lunghezzeTappe_.reserve(tappe_.size());
-    for (const Tappa& t : tappe_) lunghezzeTappe_.push_back(lunghezzaNominaleTappa(t.id));
-
     corsaSingola_ = soloPrimaTappa; // prima di init(): caricaOggettiStrada guarda il bivio
     init(partenza);
+    // Lunghezza nominale di ogni tappa: serve ai rivali per il proprio percorso
+    // (RIV punto 1). Calcolata una volta sola, qui: dopo init(), che legge
+    // le chiavi di config (bivi_realistici vuole anche le curve).
+    lunghezzeTappe_.clear();
+    lunghezzeTappe_.reserve(tappe_.size());
+    curveTappe_.assign(tappe_.size(), {});
+    for (size_t k = 0; k < tappe_.size(); ++k)
+        lunghezzeTappe_.push_back(lunghezzaNominaleTappa(tappe_[k].id, biviRealistici_ && !corsaSingola_ ? &curveTappe_[k] : nullptr));
     gara_ = true;
     tappaId_ = partenza;
     numeroTappa_ = 1;
@@ -1767,7 +1777,7 @@ i32 Game::indiceTappa(const std::string& id) const {
     return -1;
 }
 
-f32 Game::lunghezzaNominaleTappa(const std::string& livelloId) const {
+f32 Game::lunghezzaNominaleTappa(const std::string& livelloId, std::vector<f32>* curve) const {
     // Stessa espansione di caricaLivello (tracciato + ripetizione fino a
     // 2*DRAW_DIST segmenti), ma senza costruire la Road: serve ai rivali per
     // sapere dove finisce la tappa in cui corrono.
@@ -1788,6 +1798,7 @@ f32 Game::lunghezzaNominaleTappa(const std::string& livelloId) const {
     const i32 minSeg = Road::DRAW_DIST * 2;
     while (segTotali < minSeg) // stesso ciclo di caricaLivello: il giro si ripete
         for (const Road::SegmentDesc& d : pattern) segTotali += d.lunghezza > 0 ? d.lunghezza : 1;
+    if (curve) profiloCurve(*radice, pattern, *curve); // bivi_realistici
     return (f32)segTotali * (f32)Road::SEG_LEN;
 }
 
@@ -2004,7 +2015,7 @@ void Game::inizializzaRivali() {
                     ++r.nPercorso;
                     break;
                 }
-                const i32 scelta = rndBivio.next(2) == 0 ? -1 : 1;
+                const i32 scelta = biviRealistici_ ? ramoRivale(i, r.nPercorso) : rndBivio.next(2) == 0 ? -1 : 1;
                 r.ramiPercorso[r.nPercorso] = scelta;
                 ++r.nPercorso;
                 cur = indiceTappa(scelta < 0 ? t.sinistra : t.destra);
@@ -2024,6 +2035,7 @@ void Game::inizializzaRivali() {
         r.incidenteS = 0.0f;
         r.inCurvaForte = false;
         r.erroreS = 0.0f;
+        r.innestoS = 0.0f;
         r.mostrato = true;
         r.disegnatoOra = false;
     }
@@ -2369,6 +2381,75 @@ void Game::aggiornaRivali() {
     if (latoBivio_ != 0 && !corsaSingola_)
         if (const Tappa* t = trovaTappa(tappaId_))
             tappaDopo = indiceTappa(latoBivio_ < 0 ? t->sinistra : t->destra);
+    // Andatura di un rivale: curva, distacco, ritmo, danni e incidenti. Con
+    // bivi_realistici (Andrea 30/12) vale uguale anche per chi e' su un'altra
+    // strada: prima li' andava sempre alla punta e guadagnava ~5 s a tappa.
+    const auto andatura = [&](Rivale& r, f32 curvaQui, f32 avvicina, bool lancioRivale, f32 passoLancio, f32 strada) {
+        const f32 lentaCurva = strada * (1.0f - std::clamp(curvaQui * RIVALE_CURVA_SCALE * r.bravura,
+                                                           0.0f, RIVALE_CURVA_SLOW_MAX));
+        // Elastico solo lontano dal giocatore: vicino ognuno va del suo ritmo
+        // (sorpassi veri, niente gruppo incollato); lontano davanti rallenta
+        // quanto basta perche' una guida pulita lo riprenda, lontano dietro spinge.
+        const f32 distacco = biviRealistici_ ? distaccoGara(r) : r.progresso - mio;
+        const f32 distaccoS = distacco / puntaGiocatore;
+        f32 elastico = 1.0f;
+        if (distaccoS > RIVALE_LIBERO_S)
+            elastico = 1.0f - 0.15f * std::min(1.0f, (distaccoS - RIVALE_LIBERO_S) / RIVALE_ELASTICO_RAMPA_S);
+        else if (distaccoS < -RIVALE_LIBERO_S)
+            elastico = 1.0f + RIVALE_RINCORSA * std::min(1.0f, (-distaccoS - RIVALE_LIBERO_S) / RIVALE_ELASTICO_RAMPA_S);
+        if (moltoDanneggiato(r) || r.dannoS > 0.0f) elastico = std::min(elastico, 1.0f); // niente rincorsa finche' e' danneggiato
+        r.ritmoFase += r.ritmoVel * dt;
+        const f32 ritmo = 1.0f + RIVALE_RITMO * std::sin(r.ritmoFase);
+        if (lancioRivale) r.passo = std::min(r.passoMax * elastico * ritmo * lentaCurva, passoLancio);
+        else r.passo += (r.passoMax * elastico * ritmo * lentaCurva - r.passo) * avvicina;
+        if (r.koS > 0.0f) {
+            // KO (4a botta): quasi fermo a bordo strada, poi riparte piano.
+            r.koS = std::max(0.0f, r.koS - dt);
+            r.passo = std::min(r.passo, r.passoMax * (0.25f + 0.5f * (1.0f - r.koS / RIVALE_KO_S)));
+        }
+        if (r.incidenteS > 0.0f) {
+            // Incidente (Andrea 18/11): si ferma in ~0.6 s, resta fermo, poi
+            // riparte da zero (la ripresa e' quella normale, RIVALE_ACCEL_TAU_S).
+            r.incidenteS = std::max(0.0f, r.incidenteS - dt);
+            const f32 trascorso = RIVALE_INCIDENTE_S - r.incidenteS;
+            const f32 tetto = urtiRivali_ ? tettoIncidente(r) : -1.0f;
+            r.passo = std::min(r.passo, r.passoMax * (tetto >= 0.0f ? tetto : 0.6f * std::max(0.0f, 1.0f - trascorso / 0.6f)));
+            r.xObiettivo = r.x < 0.0f ? -RIVALE_X_MAX : RIVALE_X_MAX; // scivola verso il bordo, non resta in mezzo
+        }
+        // MIG1 D2: sbandata dopo sportellata, recupero graduale in ~5 s.
+        if (r.sbandataS > 0.0f) {
+            r.sbandataS = std::max(0.0f, r.sbandataS - dt);
+            const f32 k = r.sbandataS / 5.0f; // 1 subito dopo il colpo, 0 a recupero completo
+            if (urtiRivali_) r.passo = std::min(r.passo, r.passoMax * tettoSbandata(r)); // un tetto, non un freno a ogni frame
+            else r.passo *= 1.0f - 0.12f * k;
+        }
+    };
+    const auto erroriInCurva = [&](Rivale& r, i32 i, f32 zLocale, f32 curvaForte) {
+        const f32 curvaQui = std::abs(curvaForte);
+        // Errori in curva (Andrea 18/11), deterministici: dado dal seme, dal
+        // rivale e da dove comincia la curva.
+        {
+            if (!r.inCurvaForte && curvaQui >= RIVALE_CURVA_FORTE && !fermi && r.incidenteS <= 0.0f && r.koS <= 0.0f) {
+                r.inCurvaForte = true;
+                const u32 dado = (seed_ * 2246822519u ^ (u32)(i + 1) * 3266489917u ^ (u32)(i64)(zLocale / 1000.0f) * 668265263u) % 1000u;
+                f32 prob = r.carattere == RIV_CAR_SBAGLIA_CURVA ? 250.0f
+                         : r.carattere == RIV_CAR_PRUDENTE ? 30.0f
+                         : (r.carattere == RIV_CAR_AGGRESSIVO || r.carattere == RIV_CAR_VENDICATIVO) ? 100.0f : 60.0f;
+                prob *= std::clamp(2.0f - r.bravura, 0.8f, 1.2f);
+                if ((f32)dado < prob) {
+                    r.erroreS = RIVALE_ERRORE_S;
+                    r.xObiettivo = std::clamp(r.x + (curvaForte > 0.0f ? -1.0f : 1.0f) * RIVALE_ERRORE_LARGO, -RIVALE_X_MAX, RIVALE_X_MAX);
+                    if (dado % 5u == 0u && r.passo >= 0.8f * r.passoMax) incidenteRivale(r);
+                }
+            } else if (curvaQui < 0.3f) {
+                r.inCurvaForte = false;
+            }
+            if (r.erroreS > 0.0f) {
+                r.erroreS = std::max(0.0f, r.erroreS - dt);
+                r.passo *= std::pow(0.82f, dt); // gomme che strisciano: -18% al secondo
+            }
+        }
+    };
     for (i32 i = 0; i < RIVALI; ++i) {
         Rivale& r = rivali_[i];
         if (urtiTraRivali_ && r.bottaS > 0.0f) r.bottaS = std::max(0.0f, r.bottaS - dt);
@@ -2378,11 +2459,15 @@ void Game::aggiornaRivali() {
             // Gia' al traguardo: fuori dalla corsa. Finche' il giocatore non
             // arriva, chi ha appena passato la linea davanti a lui prosegue al
             // suo passo oltre il traguardo invece di sparire (Andrea 16/11).
-            if (!arrivo_ && r.nPercorso > 0 && r.percorso[r.nPercorso - 1] == tappaGiocatore &&
+            if ((!arrivo_ || biviRealistici_) && r.nPercorso > 0 && r.percorso[r.nPercorso - 1] == tappaGiocatore &&
                 tappaGiocatore >= 0 && tappaGiocatore < (i32)lunghezzeTappe_.size() &&
                 r.oltreArrivo < 60000.0f) {
                 r.oltreArrivo += r.passo * dt;
-                aggiungiSpriteRivale(r, i, lunghezzeTappe_[(size_t)tappaGiocatore] + r.oltreArrivo);
+                // Arrivato il giocatore la sua quota riparte da zero sulla linea:
+                // chi era davanti prosegue da li' (prima spariva in quel frame).
+                // Chi arriva dopo di lui non gli passa attraverso.
+                if (!arrivo_) aggiungiSpriteRivale(r, i, lunghezzeTappe_[(size_t)tappaGiocatore] + r.oltreArrivo);
+                else if (r.mostrato) aggiungiSpriteRivale(r, i, r.oltreArrivo);
             }
             continue;
         }
@@ -2416,10 +2501,19 @@ void Game::aggiornaRivali() {
             // RIV punto 1: fuori dalla tappa del giocatore il rivale prosegue
             // col suo ritmo, ma non si vede (la strada caricata non e' la sua)
             // e non interagisce con traffico e bivi del giocatore.
-            r.ritmoFase += r.ritmoVel * dt;
-            const f32 ritmo = 1.0f + RIVALE_RITMO * std::sin(r.ritmoFase);
-            if (lancioRivale) r.passo = std::min(r.passoMax * ritmo, passoLancio);
-            else r.passo += (r.passoMax * ritmo - r.passo) * avvicina;
+            if (biviRealistici_) {
+                const f32 curva = curvaTappa(r.percorso[r.passoPercorso], r.progressoTappa);
+                bool ramoMio = false;
+                i32 ramoVisto = 0;
+                const bool inVista = zOltreCheckLine(r, tappaGiocatore, tappaDopo, ramoMio, ramoVisto) >= 0.0f;
+                andatura(r, std::abs(curva), avvicina, lancioRivale, passoLancio, inVista ? 1.0f : RIVALE_TRAFFICO_LONTANO);
+                erroriInCurva(r, i, r.progressoTappa, curva);
+            } else {
+                r.ritmoFase += r.ritmoVel * dt;
+                const f32 ritmo = 1.0f + RIVALE_RITMO * std::sin(r.ritmoFase);
+                if (lancioRivale) r.passo = std::min(r.passoMax * ritmo, passoLancio);
+                else r.passo += (r.passoMax * ritmo - r.passo) * avvicina;
+            }
             if (urtiTraRivali_) { // oltre la check line, finche' si vedono, restano in fila
                 bool ramoMio = false;
                 i32 ramoVisto = 0;
@@ -2453,44 +2547,7 @@ void Game::aggiornaRivali() {
         // costante di gameplay toccata.
         const f32 curvaForte = road_.curvaAt(zLocale);
         const f32 curvaQui = std::abs(curvaForte);
-        const f32 lentaCurva = 1.0f - std::clamp(curvaQui * RIVALE_CURVA_SCALE * r.bravura,
-                                                  0.0f, RIVALE_CURVA_SLOW_MAX);
-        // Elastico solo lontano dal giocatore: vicino ognuno va del suo ritmo
-        // (sorpassi veri, niente gruppo incollato); lontano davanti rallenta
-        // quanto basta perche' una guida pulita lo riprenda, lontano dietro spinge.
-        const f32 distacco = r.progresso - mio;
-        const f32 distaccoS = distacco / puntaGiocatore;
-        f32 elastico = 1.0f;
-        if (distaccoS > RIVALE_LIBERO_S)
-            elastico = 1.0f - 0.15f * std::min(1.0f, (distaccoS - RIVALE_LIBERO_S) / RIVALE_ELASTICO_RAMPA_S);
-        else if (distaccoS < -RIVALE_LIBERO_S)
-            elastico = 1.0f + RIVALE_RINCORSA * std::min(1.0f, (-distaccoS - RIVALE_LIBERO_S) / RIVALE_ELASTICO_RAMPA_S);
-        if (moltoDanneggiato(r) || r.dannoS > 0.0f) elastico = std::min(elastico, 1.0f); // niente rincorsa finche' e' danneggiato
-        r.ritmoFase += r.ritmoVel * dt;
-        const f32 ritmo = 1.0f + RIVALE_RITMO * std::sin(r.ritmoFase);
-        if (lancioRivale) r.passo = std::min(r.passoMax * elastico * ritmo * lentaCurva, passoLancio);
-        else r.passo += (r.passoMax * elastico * ritmo * lentaCurva - r.passo) * avvicina;
-        if (r.koS > 0.0f) {
-            // KO (4a botta): quasi fermo a bordo strada, poi riparte piano.
-            r.koS = std::max(0.0f, r.koS - dt);
-            r.passo = std::min(r.passo, r.passoMax * (0.25f + 0.5f * (1.0f - r.koS / RIVALE_KO_S)));
-        }
-        if (r.incidenteS > 0.0f) {
-            // Incidente (Andrea 18/11): si ferma in ~0.6 s, resta fermo, poi
-            // riparte da zero (la ripresa e' quella normale, RIVALE_ACCEL_TAU_S).
-            r.incidenteS = std::max(0.0f, r.incidenteS - dt);
-            const f32 trascorso = RIVALE_INCIDENTE_S - r.incidenteS;
-            const f32 tetto = urtiRivali_ ? tettoIncidente(r) : -1.0f;
-            r.passo = std::min(r.passo, r.passoMax * (tetto >= 0.0f ? tetto : 0.6f * std::max(0.0f, 1.0f - trascorso / 0.6f)));
-            r.xObiettivo = r.x < 0.0f ? -RIVALE_X_MAX : RIVALE_X_MAX; // scivola verso il bordo, non resta in mezzo
-        }
-        // MIG1 D2: sbandata dopo sportellata, recupero graduale in ~5 s.
-        if (r.sbandataS > 0.0f) {
-            r.sbandataS = std::max(0.0f, r.sbandataS - dt);
-            const f32 k = r.sbandataS / 5.0f; // 1 subito dopo il colpo, 0 a recupero completo
-            if (urtiRivali_) r.passo = std::min(r.passo, r.passoMax * tettoSbandata(r)); // un tetto, non un freno a ogni frame
-            else r.passo *= 1.0f - 0.12f * k;
-        }
+        andatura(r, curvaQui, avvicina, lancioRivale, passoLancio, 1.0f);
         // Chi arriva da dietro non tampona il giocatore: cambia corsia e resta
         // alla sua velocita' solo finche' e' ancora dritto dietro di lui.
         // Andrea 19/12 ("urti con auto che non vedo, nei tracciati piu'
@@ -2636,29 +2693,7 @@ void Game::aggiornaRivali() {
             }
         }
         if (urtiTraRivali_ && !schiva && !fuoriGioco) cercaContatto(i);
-        // Errori in curva (Andrea 18/11), deterministici: dado dal seme, dal
-        // rivale e da dove comincia la curva.
-        {
-            if (!r.inCurvaForte && curvaQui >= RIVALE_CURVA_FORTE && !fermi && r.incidenteS <= 0.0f && r.koS <= 0.0f) {
-                r.inCurvaForte = true;
-                const u32 dado = (seed_ * 2246822519u ^ (u32)(i + 1) * 3266489917u ^ (u32)(i64)(zLocale / 1000.0f) * 668265263u) % 1000u;
-                f32 prob = r.carattere == RIV_CAR_SBAGLIA_CURVA ? 250.0f
-                         : r.carattere == RIV_CAR_PRUDENTE ? 30.0f
-                         : (r.carattere == RIV_CAR_AGGRESSIVO || r.carattere == RIV_CAR_VENDICATIVO) ? 100.0f : 60.0f;
-                prob *= std::clamp(2.0f - r.bravura, 0.8f, 1.2f);
-                if ((f32)dado < prob) {
-                    r.erroreS = RIVALE_ERRORE_S;
-                    r.xObiettivo = std::clamp(r.x + (curvaForte > 0.0f ? -1.0f : 1.0f) * RIVALE_ERRORE_LARGO, -RIVALE_X_MAX, RIVALE_X_MAX);
-                    if (dado % 5u == 0u && r.passo >= 0.8f * r.passoMax) incidenteRivale(r);
-                }
-            } else if (curvaQui < 0.3f) {
-                r.inCurvaForte = false;
-            }
-            if (r.erroreS > 0.0f) {
-                r.erroreS = std::max(0.0f, r.erroreS - dt);
-                r.passo *= std::pow(0.82f, dt); // gomme che strisciano: -18% al secondo
-            }
-        }
+        erroriInCurva(r, i, zLocale, curvaForte);
         if (fermi) r.passo = 0.0f;
         r.progresso += r.passo * dt;
         r.progressoTappa += r.passo * dt;
@@ -2740,7 +2775,12 @@ void Game::aggiungiSpriteRivale(Rivale& r, i32 i, f32 zLocale, bool mioRamo, i32
     // Andrea 18/11: niente rivali che compaiono a meta' strada. Chi non era
     // in vista entra solo da lontano (ancora piccolo) o da sotto la telecamera
     // (sorpasso); altrimenti resta nascosto finche' non ci arriva.
-    if (!r.mostrato && zRel > RIVALE_ENTRA_VICINO && zRel < RIVALE_ENTRA_LONTANO) return;
+    // bivi_realistici: chi arriva qui da un'altra strada entra di lato al
+    // checkpoint, dove le due strade si uniscono (prima restava invisibile
+    // davanti al giocatore anche per 10 secondi).
+    if (biviRealistici_ && !r.mostrato && r.passoPercorso > 0 && ramo == 0 && r.progressoTappa < RIVALE_INNESTO_Z)
+        r.innestoS = RIVALE_INNESTO_S;
+    if (!r.mostrato && r.innestoS <= 0.0f && zRel > RIVALE_ENTRA_VICINO && zRel < RIVALE_ENTRA_LONTANO) return;
     r.disegnatoOra = true;
     // Sul bivio ogni avversario segue il suo ramo (anche oltre la check line).
     const Road::Carreggiate c = road_.carreggiate(zLocale, latoBivio_);
@@ -2749,6 +2789,12 @@ void Game::aggiungiSpriteRivale(Rivale& r, i32 i, f32 zLocale, bool mioRamo, i32
     SpriteInstance s;
     s.worldZ = road_.playerZ + zRel;
     s.worldX = c.centro[indice] + r.x * c.fattore;
+    if (r.innestoS > 0.0f) {
+        r.innestoS = std::max(0.0f, r.innestoS - 1.0f / (f32)frequenzaHz_);
+        const f32 t = r.innestoS / RIVALE_INNESTO_S;
+        // Chi aveva preso la sinistra viene dalla strada piu' a destra, e viceversa.
+        s.worldX -= (f32)r.ramiPercorso[r.passoPercorso - 1] * RIVALE_INNESTO_DX * t * t * (3.0f - 2.0f * t);
+    }
     s.scale = SCALA_RIVALE;
     s.sprite = r.spriteIdx >= 0 ? ren_.rivaleSprite(r.spriteIdx) : nullptr; // RIV punto b: sprite vero se disponibile
     s.paletteBase = r.colore;
@@ -2820,7 +2866,7 @@ i32 Game::posizioneGiocatore() const {
     const f32 mio = progressoTappePrecedenti_ + player_.z;
     i32 pos = 1;
     for (const Rivale& r : rivali_)
-        if (r.progresso > mio) ++pos;
+        if (biviRealistici_ ? distaccoGara(r) > 0.0f : r.progresso > mio) ++pos;
     return pos;
 }
 
@@ -3119,6 +3165,7 @@ void Game::aggiornaGuida(f32 dt) {
             aggiungiSpriteTraffico();
         }
     } else {
+        player_.asfaltoUnito = 0.0f;
         // Corsia dell'auto: al bivio e' il ramo piu' vicino.
         const Road::Carreggiate carr = road_.carreggiate(player_.z, latoBivio_);
         if (latoBivio_ == 0 && !carr.doppia) {
@@ -3139,10 +3186,11 @@ void Game::aggiornaGuida(f32 dt) {
                 ramoProvvisorio_ = sterzo != 0 ? sterzo : (player_.x < 0.0f ? -1 : 1);
                 centroRamoPrec_ = carr.centro[ramoProvvisorio_ < 0 ? 0 : 1];
             }
+            if (biviRealistici_) sceltaRamo(carr, dt);
             const i32 attuale = ramoProvvisorio_ < 0 ? 0 : 1;
             const f32 dAttuale = std::abs(player_.x - carr.centro[attuale]);
             const f32 dAltro = std::abs(player_.x - carr.centro[1 - attuale]);
-            if (dAltro + BIVIO_ISTERESI < dAttuale) {
+            if (!biviRealistici_ && dAltro + BIVIO_ISTERESI < dAttuale) {
                 ramoProvvisorio_ = -ramoProvvisorio_;
                 centroRamoPrec_ = carr.centro[1 - attuale];
             }
@@ -3407,7 +3455,7 @@ void Game::aggiornaGuida(f32 dt) {
                 centro = c.centro[ramoProvvisorio_ < 0 ? 0 : 1];
                 const i32 sterzo = sterzoBivio();
                 aiuto = sterzo == 0 || sterzo == ramoProvvisorio_;
-                if (aiuto) player_.x += (centro - centroRamoPrec_) * assistenzaBivio_;
+                if (aiuto || biviRealistici_) player_.x += (centro - centroRamoPrec_) * assistenzaBivio_;
                 centroRamoPrec_ = centro;
             }
             f32 richiamo = (centro - player_.x) * (1.0f - std::exp(-dt / ASSIST_RICHIAMO_TAU_S));
@@ -3415,6 +3463,7 @@ void Game::aggiornaGuida(f32 dt) {
             richiamo = std::clamp(richiamo, -maxPasso, maxPasso);
             if (aiuto) player_.x += richiamo * assistenzaBivio_;
         }
+        if (biviRealistici_ && latoBivio_ == 0 && ramoProvvisorio_ != 0) tieniSulRamo(dt);
         player_.vincolaAllaCorsia();
 
         // All'arrivo l'auto torna giu' e resta a terra (Andrea 06/11).
@@ -4115,7 +4164,7 @@ void Game::render() {
         h.concorrenti = state_.concorrenti;
         h.sorpasso = sorpassoS_ / SORPASSO_S;
         h.fuoristrada = player_.offroad;
-        h.bivio = (road_.bivioAttivo() && latoBivio_ == 0 && player_.z > road_.bivioInizioZ() - 30000.0f) ? 1 : 0;
+        h.bivio = (road_.bivioAttivo() && latoBivio_ == 0 && player_.z > road_.bivioInizioZ() - 30000.0f && !sceltaChiusa()) ? 1 : 0; // chiusa la scelta le frecce si spengono
         h.arrivo = arrivo_ && premio.tempoS < 0.0f; // da fermo la scritta e' quella della premiazione
         h.tempoScaduto = tempoScaduto_;
         h.frame = clock_.frame;
@@ -4900,7 +4949,7 @@ void Game::liberaRipartenza() {
         // RIV punto 1: solo i rivali che stanno sulla tappa del giocatore.
         if (r.tempoArrivoS >= 0.0f || r.passoPercorso >= r.nPercorso ||
             r.percorso[r.passoPercorso] != tappaGiocatore) continue;
-        const f32 dz = r.progresso - mio;
+        const f32 dz = biviRealistici_ ? r.progressoTappa - player_.z : r.progresso - mio;
         if (dz > Game::URTO_Z_MIN - 400.0f && dz < Game::URTO_Z_MAX + 1500.0f && std::abs(r.x - xRel) < URTO_LARGHEZZA + 100.0f)
             r.x = r.xObiettivo = xRel <= 0.0f ? 450.0f : -450.0f;
     }

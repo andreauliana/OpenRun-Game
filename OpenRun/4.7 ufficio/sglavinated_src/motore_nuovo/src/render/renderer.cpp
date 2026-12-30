@@ -5048,8 +5048,9 @@ void Renderer::drawHudDati(const HudDati& d) {
         std::snprintf(buf, sizeof(buf), "+%d", d.tempoExtra);
         centro(92, buf, 2);
     } else if (d.bivio && (d.frame / 15) % 2 == 0) {
-        drawTesto(16, 112, "<< LEFT", 0xFFFFFFFFu, 1);
-        drawTesto(Framebuffer::WIDTH - 16 - larghezzaTesto("RIGHT >>"), 112, "RIGHT >>", 0xFFFFFFFFu, 1);
+        // Solo le frecce ai lati, senza LEFT e RIGHT (Andrea 30/12).
+        drawTesto(16, 112, "<<", 0xFFFFFFFFu, 1);
+        drawTesto(Framebuffer::WIDTH - 16 - larghezzaTesto(">>"), 112, ">>", 0xFFFFFFFFu, 1);
     }
     // Fuori strada: nessuna scritta (Andrea 29/10, ridondante): lo dicono gia'
     // l'erba, il sobbalzo e le scintille.

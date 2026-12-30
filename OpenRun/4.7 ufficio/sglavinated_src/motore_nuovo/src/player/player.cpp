@@ -114,6 +114,12 @@ void Player::vincolaAllaCorsia() {
     // spostano di quanto si sposta il bordo (MEZZA_STRADA per unita' di
     // larghezza), cosi' l'auto puo' usare tutte le corsie. Rami del bivio
     // (larghezzaCorsia < 1): scala proporzionale come prima.
+    if (asfaltoUnito > 0.0f) { // bivio non ancora diviso: si passa da un ramo all'altro sull'asfalto
+        offroad = std::abs(x) > asfaltoUnito;
+        fuoriOltre = offroad ? std::abs(x) - asfaltoUnito : 0.0f;
+        sulBordo = !offroad && std::abs(x) > asfaltoUnito - (1.0f - BORDO_INIZIO) * OFFROAD_LIMIT;
+        return;
+    }
     const f32 extra = larghezzaCorsia > 1.0f ? (larghezzaCorsia - 1.0f) * MEZZA_STRADA : 0.0f;
     const f32 limite = larghezzaCorsia > 1.0f ? OFFROAD_LIMIT + extra : OFFROAD_LIMIT * larghezzaCorsia;
     const f32 limiteX = X_LIMIT + extra;
