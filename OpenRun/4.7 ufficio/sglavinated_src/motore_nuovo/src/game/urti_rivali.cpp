@@ -40,6 +40,7 @@ constexpr f32 TAMPONA_VOLA = 0.40f;        // differenza (sulla punta) da cui il
 constexpr f32 TAMPONA_SBANDATA_S = 2.0f;
 constexpr f32 TAMPONA_DOPO = 0.95f;        // = URTO_RIVALE_DOPO (game.cpp)
 constexpr f32 SPINTA_X = 120.0f, OBIETTIVO_X = 190.0f; // scivolata, e dove poi si assesta
+constexpr f32 VOLA_SPINTA = 2.5f;          // auto_pesanti: chi va fuori sbatte tutto di lato, non in alto
 constexpr f32 INCIDENTE_FRENA_S = 0.7f;    // atterrato, si ferma in tanto
 constexpr i32 MOLTO_DANNEGGIATO = 3;       // tre stati (Andrea 29/12): leggero, danneggiato, molto danneggiato
 constexpr f32 MOLTO_DANNEGGIATO_PUNTA = 0.82f; // non si ferma: corre piu' piano fino all'arrivo
@@ -96,6 +97,7 @@ void Game::urtoRivale(i32 fonte, f32 lato, bool tamponamento, f32 scala) {
     } else {
         if (!dannoATempo_) r.passoMax *= 1.0f - DANNO;
         if (vola) {
+            if (autoPesanti_) r.spintaX *= VOLA_SPINTA;
             incidenteRivale(r);
             r.incidenteDaBotta = true;
             ++rivaliFuori_;

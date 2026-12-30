@@ -112,6 +112,12 @@ constexpr f32 SOVRA_PRESA_STERZO = 0.75f; // ad angolo pieno lo sterzo sposta l'
 constexpr f32 SOVRA_FRENO_PER_S = 0.93f;  // velocita' persa al secondo ad angolo pieno (16/11: era 0.88, derapare costa un po' meno)
 constexpr f32 TESTACODA_RESTA = 0.40f;    // velocita' che resta dopo un testacoda
 constexpr f32 TESTACODA_S = 0.7f;         // l'auto gira su se stessa (pose alternate)
+// Senza testacoda (chiave "testacoda" spenta, Andrea 30/12: "rimuovi, sembra si
+// fermi per sbaglio"): la velocita' non cade piu'. Insistendo con sterzo e gas,
+// da SOVRA_LARGA_DA in su la coda non tira piu' dentro e l'auto scivola larga
+// verso il ciglio: si vede arrivare, e si riprende con gas o controsterzo.
+constexpr f32 SOVRA_LARGA_DA = 0.6f;
+constexpr f32 SOVRA_LARGA_RESTA = 0.3f;   // parte del tiro verso l'interno che resta ad angolo pieno
 // Centrifuga (Andrea 18/11: "se mollo lo sterzo in velocita' dovrei andare
 // fuori piu' facilmente"; "si percepisce la centrifuga che porta fuori,
 // specie nelle curve ampie dove l'auto derapa; se mollo lo sterzo schianto").
@@ -263,6 +269,13 @@ constexpr f32 RIVALE_KO_S = 4.0f;
 constexpr f32 RIVALE_INCIDENTE_S = 2.6f;
 constexpr f32 RIVALE_INCIDENTE_GIRO_S = 0.8f; // salto e giravolta
 constexpr f32 RIVALE_INCIDENTE_ALZA = 520.0f; // quota massima del salto (unita' mondo)
+// auto_pesanti (Andrea 30/12: "non mi piace tanto le macchine quando volano in
+// alto, mi sembra un po' irreale", belle invece quando "sbattono completamente
+// di lato"): il rivale si stacca appena e scivola di lato; il giocatore rotola
+// sull'asfalto, alto quanto serve alla carrozzeria per girare, dalla parte in
+// cui stava andando.
+constexpr f32 RIVALE_INCIDENTE_ALZA_PESANTE = 75.0f; // ~10 px accanto al giocatore (prima ~70)
+constexpr f32 RIBALTA_MEZZA_LARGA_PX = 25.0f, RIBALTA_MEZZA_ALTA_PX = 14.0f; // carrozzeria a schermo
 constexpr f32 RIVALE_INCIDENTE_V = 0.45f;
 constexpr f32 RIVALE_TAMPONA_V = 1.4f;        // piu' veloce di tanto del veicolo davanti: botta
 // Errori in curva (Andrea 18/11: "i rivali reagiscono come me al percorso,
@@ -1318,6 +1331,8 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("fondi_guado", fondiGuado_);
         leggiSiNo("uscita_ponte", uscitaPonte_);
         leggiSiNo("curve_impegnative", curveImpegnative_);
+        leggiSiNo("testacoda", testacodaAttivo_); // Andrea 30/12
+        leggiSiNo("auto_pesanti", autoPesanti_); // Andrea 30/12
         leggiSiNo("ponti_cinema", pontiCinema_);
         leggiSiNo("citta_viva", cittaViva_);
         leggiSiNo("coda_traffico", codaTraffico_);
@@ -2743,7 +2758,7 @@ void Game::aggiungiSpriteRivale(Rivale& r, i32 i, f32 zLocale, bool mioRamo, i32
         // resta fermo di traverso sulla strada.
         const f32 t = RIVALE_INCIDENTE_S - r.incidenteS;
         if (t < RIVALE_INCIDENTE_GIRO_S) {
-            s.alza = RIVALE_INCIDENTE_ALZA * std::sin(3.14159f * t / RIVALE_INCIDENTE_GIRO_S);
+            s.alza = (autoPesanti_ ? RIVALE_INCIDENTE_ALZA_PESANTE : RIVALE_INCIDENTE_ALZA) * std::sin(3.14159f * t / RIVALE_INCIDENTE_GIRO_S);
             s.specchia = ((i32)(t / 0.08f) & 1) != 0;
         }
     }
@@ -3292,7 +3307,7 @@ void Game::aggiornaGuida(f32 dt) {
                 angolo -= 3.0f * dt;
             }
             angolo = std::clamp(angolo, 0.0f, 1.0f);
-            if (angolo >= 1.0f && libera) {
+            if (testacodaAttivo_ && angolo >= 1.0f && libera) {
                 // Testacoda: la coda non e' stata ripresa.
                 testacodaS_ = TESTACODA_S;
                 player_.speed *= TESTACODA_RESTA;
@@ -3370,7 +3385,11 @@ void Game::aggiornaGuida(f32 dt) {
         // Prima il segno era invertito e la curva tirava verso l'interno.
         // Dall'11/11 la spinta passa per la velocita' laterale dell'auto (peso,
         // Player::vLat): si sente arrivare e in uscita lo slancio resta.
-        player_.spintaLat = (-curvaQui * spinta + SOVRA_LAT * sovrasterzo_) * (1.0f - assistenzaBivio_);
+        f32 tiroCoda = SOVRA_LAT * sovrasterzo_;
+        if (!testacodaAttivo_)
+            tiroCoda *= 1.0f - (1.0f - SOVRA_LARGA_RESTA) *
+                std::clamp((std::abs(sovrasterzo_) - SOVRA_LARGA_DA) / (1.0f - SOVRA_LARGA_DA), 0.0f, 1.0f);
+        player_.spintaLat = (-curvaQui * spinta + tiroCoda) * (1.0f - assistenzaBivio_);
         if (assistenzaBivio_ > 0.0f) {
             // Richiamo morbido verso il centro del ramo piu' vicino.
             const Road::Carreggiate c = road_.carreggiate(player_.z, latoBivio_);
@@ -3872,8 +3891,15 @@ void Game::render() {
     // resta orizzontale, appoggiata alla strada. L'inclinazione forte serve
     // solo alla vecchia sagoma a rettangoli.
     const bool conPose = ren_.giocatoreSprite(POSA_GIOCATORE_DRITTA)->width > 0;
+    f32 giroRibalta = 6.2831853f * kGiro * kGiro * (3.0f - 2.0f * kGiro);
+    if (autoPesanti_ && playerFlipping_) {
+        if (kFlip < 0.4f)
+            flipPx = RIBALTA_MEZZA_LARGA_PX * std::abs(std::sin(giroRibalta)) +
+                     RIBALTA_MEZZA_ALTA_PX * std::abs(std::cos(giroRibalta)) - RIBALTA_MEZZA_ALTA_PX;
+        giroRibalta *= ribaltaVerso_;
+    }
     const f32 rollAngle = playerFlipping_
-        ? 6.2831853f * kGiro * kGiro * (3.0f - 2.0f * kGiro)
+        ? giroRibalta
         : (conPose ? 0.0f : steeringLean * 1.5f) +
           (player_.offroad ? (player_.x < 0.0f ? -1.0f : 1.0f) * (conPose ? 0.05f : 0.18f) : 0.0f);
     // Razzo: galleggia su e giu' piano (Andrea 07/11).
@@ -4877,6 +4903,7 @@ void Game::ribalta() {
     playerFlipping_ = true;
     playerFlipFrame_ = 0;
     playerXIncidente_ = player_.x;
+    ribaltaVerso_ = player_.x < player_.centroCorsia ? -1.0f : 1.0f;
     player_.speed = 0.0f;
     offroadFrames_ = 0;
     // V49 botto_incidente: ogni incidente ha la sua botta. Prima il cartellone
