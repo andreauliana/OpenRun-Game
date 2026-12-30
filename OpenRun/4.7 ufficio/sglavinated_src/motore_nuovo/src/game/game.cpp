@@ -4211,8 +4211,7 @@ void Game::render() {
         if (pausaMenu_) {
             disegnaPausaMenu(ren_, pausaMenuStato_); // V49 V1
         } else {
-            const char* testo = "PAUSE";
-            ren_.drawTitolo(160 - ren_.larghezzaTitolo(testo, 2) / 2, 100, testo, 0xFFFFFFFFu, 2, true);
+            ren_.drawLettering(Renderer::Lettering::Pause, 160, 102, 0xFFFFFFFFu, 3); // disegno di Andrea 30/12
         }
     }
     // Scena show (personaggio + fumetto): NON si disegnano rettangoli

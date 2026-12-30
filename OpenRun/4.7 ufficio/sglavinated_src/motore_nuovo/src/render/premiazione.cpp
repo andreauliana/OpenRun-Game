@@ -2,8 +2,10 @@
 // Premiazione all'arrivo (Andrea 07/11): festa intorno all'auto ferma sul
 // traguardo, diversa per tema e per posizione. Vedi premiazione.h.
 #include "render/premiazione.h"
+#include "render/dissolvenza.h"
 #include "render/framebuffer.h"
 #include "render/renderer.h"
+#include "render/toni.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -16,15 +18,16 @@ namespace {
 constexpr f32 PI = 3.14159265f;
 
 // Colori per tema: solo voci di GRAFICA/scenari/<livello>/palette.json (Andrea
-// 27/12: niente valori nuovi). 0 principale, 1 secondo, 2 accento, 3 luce, 4 scuro.
-struct ColoriPremio { u32 c[5]; };
+// 27/12: niente valori nuovi). 0 principale, 1 secondo, 2 accento, 3 luce, 4 scuro,
+// 5 puntini del nastro dietro la scritta.
+struct ColoriPremio { u32 c[6]; };
 constexpr ColoriPremio COLORI[6] = {
-    {{0xFFCE34ACu, 0xFF34CEFFu, 0xFFFFCE57u, 0xFFF4F1FFu, 0xFF000034u}}, // neon: magenta, ciano, giallo, bianco, notte
-    {{0xFF86D6C0u, 0xFFF0647Cu, 0xFFF79A52u, 0xFFFBE8B0u, 0xFF2E1C28u}}, // atomico: menta, corallo, arancio, crema, prugna
-    {{0xFFB2E85Cu, 0xFFF79A52u, 0xFF8E5CC4u, 0xFFF4F1FFu, 0xFF0F0A19u}}, // foglie: lime, arancio, viola, bianco, fondo
-    {{0xFFB3B4DEu, 0xFF34CEFFu, 0xFF7457FFu, 0xFFF4F1FFu, 0xFF000034u}}, // cromo: lavanda, ciano, viola luce, bianco, notte
-    {{0xFF3474CEu, 0xFFFFCE57u, 0xFFCE3434u, 0xFFF4F1FFu, 0xFF2B2B33u}}, // spray: blu, giallo, rosso, bianco, antracite
-    {{0xFFFF3490u, 0xFF90FF57u, 0xFF3490FFu, 0xFFF4F1FFu, 0xFF003434u}}, // desktop: rosa, lime, azzurro, bianco, inchiostro
+    {{0xFFCE34ACu, 0xFF34CEFFu, 0xFFFFCE57u, 0xFFF4F1FFu, 0xFF000034u, 0xFF343474u}}, // neon: magenta, ciano, giallo, bianco, notte, indaco
+    {{0xFF86D6C0u, 0xFFF0647Cu, 0xFFF79A52u, 0xFFFBE8B0u, 0xFF2E1C28u, 0xFF5E4040u}}, // atomico: menta, corallo, arancio, crema, prugna, marrone
+    {{0xFFB2E85Cu, 0xFFF79A52u, 0xFF8E5CC4u, 0xFFF4F1FFu, 0xFF0F0A19u, 0xFF2B1840u}}, // foglie: lime, arancio, viola, bianco, fondo, viola notte
+    {{0xFFB3B4DEu, 0xFF34CEFFu, 0xFF7457FFu, 0xFFF4F1FFu, 0xFF000034u, 0xFF343474u}}, // cromo: lavanda, ciano, viola luce, bianco, notte, indaco
+    {{0xFF3474CEu, 0xFFFFCE57u, 0xFFCE3434u, 0xFFF4F1FFu, 0xFF2B2B33u, 0xFF575774u}}, // spray: blu, giallo, rosso, bianco, antracite, grigio nebbia
+    {{0xFFFF3490u, 0xFF90FF57u, 0xFF3490FFu, 0xFFF4F1FFu, 0xFF003434u, 0xFF007457u}}, // desktop: rosa, lime, azzurro, bianco, inchiostro, verde scuro
 };
 // Trofeo, medaglie, bandiera, finestra: palette comune (arancio da lv_02/lv_03).
 constexpr u32 ORO = 0xFFFFCE57u, ORO_LUCE = 0xFFFBE8B0u, BRONZO = 0xFFF79A52u, MATTONE = 0xFF93503Au;
@@ -521,8 +524,16 @@ void coriandoli(Framebuffer& fb, const Auto& a, const ColoriPremio& p, f32 t, f3
     }
 }
 
-// Scritta della posizione, senza sottotitolo (Andrea 29/12): lettere che cadono una alla volta; per lo spray le
-// scrive la bomboletta passando da sinistra a destra.
+// Scritta della posizione, senza sottotitolo (Andrea 29/12). Si accende tutta
+// insieme con la dissolvenza del gioco (render/dissolvenza.h), dal fondo del
+// nastro al suo colore: blu, verde, rosso, a 21 scatti; niente lettere che
+// cadono (Andrea 30/12). Per lo spray la scrive la bomboletta. Chi vince legge
+// WINNER nel corsivo di Andrea (lettering.cpp) al posto di "1ST PLACE".
+constexpr f32 SCRITTA_FADE_S = 1.05f;
+constexpr i32 SCRITTA_PASSI = 21;     // 7 per canale, come le palette Mega Drive
+constexpr f32 TRAMA_NASTRO = 0.8f;    // parte piena del nastro, il resto lascia vedere lo sfondo
+inline u32 luce(u32 c) { return ((c >> 16) & 255u) * 54u + ((c >> 8) & 255u) * 183u + (c & 255u) * 19u; }
+
 void scritta(Framebuffer& fb, Renderer& ren, TemaPremio tema, const ColoriPremio& p, i32 lv, i32 pos, f32 t) {
     const f32 da = scrittaDa(tema);
     if (t < da) return;
@@ -530,33 +541,43 @@ void scritta(Framebuffer& fb, Renderer& ren, TemaPremio tema, const ColoriPremio
     static const char* const SUF[4] = {"TH", "ST", "ND", "RD"};
     char riga1[24];
     std::snprintf(riga1, sizeof(riga1), "%d%s PLACE", pos, SUF[(pos >= 1 && pos <= 3) ? pos : 0]);
+    const bool vince = pos == 1;
+    constexpr auto WINNER = Renderer::Lettering::Winner;
+    constexpr i32 SCALA_WINNER = 3;
     const i32 scala = 2;
-    const i32 n = (i32)std::strlen(riga1);
-    const i32 passo = 6 * scala;
-    const i32 x0 = 159 - n * passo / 2, y0 = 70; // sotto il riquadro dell'HUD
-    // nastro scuro dietro la scritta, si apre dal centro: si legge su ogni sfondo
-    const f32 kn = std::min(1.0f, (t - da) / 0.15f);
-    const i32 mezza = (i32)(kn * (f32)(n * passo / 2 + 18));
-    const i32 ySu = y0 - 6, yGiu = y0 + 23; // lettere da y0+2 a y0+15: 7 px d'aria sopra e sotto
+    const i32 n = vince ? Renderer::lettereLettering(WINNER) : (i32)std::strlen(riga1);
+    const i32 larg = vince ? Renderer::larghezzaLettering(WINNER, SCALA_WINNER) : n * 6 * scala;
+    const i32 passo = larg / n;
+    const i32 x0 = 159 - larg / 2, y0 = 70; // sotto il riquadro dell'HUD
+    // Nastro scuro: i puntini della trama lasciano vedere lo sfondo (Andrea
+    // 30/12); dove dietro e' piu' scuro resta p.c[5], cosi' la trama non si buca.
+    const u32 bordo = p.c[lv == 2 ? 1 : 0];
+    const i32 mezza = larg / 2 + 18;
+    const i32 ySu = y0 - 6, yGiu = y0 + (vince ? 24 : 23); // lettere da y0+2 a y0+15 (WINNER y0+16): 7 px d'aria
     for (i32 y = ySu; y <= yGiu; ++y)
-        for (i32 x = 160 - mezza; x <= 160 + mezza; ++x)
-            if (y == ySu || y == yGiu) fb.put(x, y, p.c[lv == 2 ? 1 : 0]);
-            else if (trama(x, y, 0.8f)) fb.put(x, y, p.c[4]);
-    const f32 perLettera = spray ? 0.1f : 0.05f;
+        for (i32 x = 160 - mezza; x <= 160 + mezza; ++x) {
+            if (y == ySu || y == yGiu) { fb.put(x, y, bordo); continue; }
+            if (trama(x, y, TRAMA_NASTRO)) { fb.put(x, y, p.c[4]); continue; }
+            if (luce(fb.get(x, y)) < luce(p.c[5])) fb.put(x, y, p.c[5]);
+        }
+    const f32 perLettera = 0.1f, inizia = da + 0.15f;
+    const f32 fine = t - inizia - (spray ? perLettera * (f32)n : SCRITTA_FADE_S);
+    // Su WINNER, a scritta accesa, passa un'onda semplice ogni 2 s: resta piena
+    // la lettera di turno, le altre scendono al primo gradino d'ombra (toni.h).
+    const i32 accesa = vince && fine >= 0.0f ? (i32)(std::fmod(fine, 2.0f) / 0.1f) : n;
+    const i32 scatto = (i32)std::clamp((t - inizia) / SCRITTA_FADE_S * (f32)SCRITTA_PASSI, 0.0f, (f32)SCRITTA_PASSI);
+    const u32 colore = p.c[spray ? 1 : 3];
+    const u32 pieno = spray ? colore : coloreACanali(p.c[4], colore, (f32)scatto / (f32)SCRITTA_PASSI);
     for (i32 i = 0; i < n; ++i) {
-        const f32 ti = da + 0.15f + perLettera * (f32)i;
-        if (t < ti) continue;
-        const f32 k = spray ? 1.0f : std::min(1.0f, (t - ti) / 0.22f);
-        const i32 dy = -(i32)((1.0f - k) * (1.0f - k) * 36.0f);
-        // lettere di un colore solo; per il primo posto un'onda le percorre in ordine
-        const i32 onda = (i32)((t - da) / 0.08f) % (n + 12);
-        const u32 col = lv == 2 && k >= 1.0f && (i == onda || i == onda - 1) ? p.c[spray ? 3 : 1] : p.c[spray ? 1 : 3];
+        if (spray && t < inizia + perLettera * (f32)i) break;
+        const u32 col = accesa < n && accesa != i ? tonoOmbra(pieno, 1) : pieno;
         const char c[2] = {riga1[i], 0};
-        ren.drawTesto(x0 + i * passo, y0 + dy, c, col, scala, true);
+        if (vince) ren.drawLettering(WINNER, 160, y0 + 2, col, SCALA_WINNER, i);
+        else ren.drawTesto(x0 + i * passo, y0, c, col, scala, true);
     }
     if (spray) {
-        const i32 xb = x0 + (i32)((t - da - 0.15f) / perLettera * (f32)passo) + 10;
-        if (t >= da + 0.15f && xb < 330) bomboletta(fb, p, xb, y0 + 5, p.c[1], t);
+        const i32 xb = x0 + (i32)((t - inizia) / perLettera * (f32)passo) + 10;
+        if (t >= inizia && xb < 330) bomboletta(fb, p, xb, y0 + 5, p.c[1], t);
     }
 }
 
