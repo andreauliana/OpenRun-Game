@@ -31,7 +31,7 @@ Andrea 08/11: "segna tutto come ok per me". Tutto quello che c'e' oggi nel gioco
 
 ### Legacy 4.7 del 30/12 — il punto fermo di oggi
 
-Andrea 30/12: "da oggi in poi segniamo un po' un mark, diciamo, un milestone, e segnaliamo tutto quello che e' fatto, diciamo, come legacy, e teniamo invece una percentuale, diciamo, di operativita' aperta per gli agenti su queste prossime cose molto ben definite". Sul main il punto e' il commit `706be67c` (tag `legacy-4.7-30dic`, lo crea Andrea). Finito, provato e **non si tocca** (ne' valori, ne' codice, ne' chiavi: restano accese o spente come sono):
+Andrea 30/12: "da oggi in poi segniamo un po' un mark, diciamo, un milestone, e segnaliamo tutto quello che e' fatto, diciamo, come legacy, e teniamo invece una percentuale, diciamo, di operativita' aperta per gli agenti su queste prossime cose molto ben definite". Sul main il punto e' il commit `706be67c` (tag `legacy-4.7-30dic`). Finito, provato e **non si tocca** (ne' valori, ne' codice, ne' chiavi: restano accese o spente come sono):
 
 | Area | Cosa e' finito | Chiavi e nomi |
 |---|---|---|

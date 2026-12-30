@@ -185,7 +185,6 @@ Mac e Raspberry Pi 400 con RetroPie (PR 128, 132-140), browser con classifica on
 | Scelta del brano nel menu | `menu_radio` | chiesta il 13/12, poi spenta | 152, 154 |
 | Jingle fra i brani | `jingle_radio` | chiesto il 13/12, tolto il 18/12 | 152, 166 |
 | Lastricato e tratto allagato | `fondi_lastricato`, `fondi_guado` | spenti da Andrea il 14/12 | 152, 153 |
-| Botta di fianco nei casi difficili | `botta_piena` | agenti, blocco V53, in prova | - |
 | Rivali senza salti di lato | `rivali_attenti` | agenti, blocco V53, in prova | - |
 | Testacoda | `testacoda` | tolto da Andrea il 30/12 | 248, 250 |
 
