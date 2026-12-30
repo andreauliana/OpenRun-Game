@@ -277,10 +277,11 @@ public:
                     bool cifreFisse = false);
     static i32 larghezzaTitolo(const char* testo, i32 scala = 1, bool cifreFisse = false);
 
-    // Scritte START e PAUSE disegnate da Andrea (30/12, lettering.cpp):
+    // Scritte START, PAUSE e WINNER in corsivo disegnate da Andrea (30/12, lettering.cpp):
     // centrate su cx, y = riga alta, un quadretto del foglio = scala px.
-    enum class Lettering { Start, Pause };
+    enum class Lettering { Start, Pause, Winner };
     void drawLettering(Lettering quale, i32 cx, i32 y, u32 colore, i32 scala);
+    static i32 larghezzaLettering(Lettering quale, i32 scala);
 
     // Gara: posizione (un quadratino per concorrente, il giocatore evidenziato),
     // tappa raggiunta e, all'arrivo, bandiera a scacchi lampeggiante.

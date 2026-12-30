@@ -25,12 +25,31 @@ constexpr const char* PAUSE[RIGHE] = {
     ".###..####..#..#.....#..#.....",
     "#....#...#.####..####..#####..",
 };
+// WINNER (Andrea 30/12: "magari elabora"): E e R sono di Andrea, W, I e N sono
+// ricavate da Claude con la stessa inclinazione.
+constexpr const char* WINNER[RIGHE] = {
+    "..#..#..#..#..##...#..##...#...####...##.",
+    "..#..#..#..#..#.#..#..#.#..#..#......#..#",
+    ".#..#..#..#..#..#.#..#..#.#...##.....#.#.",
+    ".#..#..#..#..#...##..#...##..#......#.#..",
+    "#######..#..#....#..#....#..#####..#...##",
+};
+const char* const* righeDi(Renderer::Lettering quale) {
+    if (quale == Renderer::Lettering::Start) return START;
+    return quale == Renderer::Lettering::Pause ? PAUSE : WINNER;
+}
 } // namespace
 
+i32 Renderer::larghezzaLettering(Lettering quale, i32 scala) {
+    const char* r = righeDi(quale)[0];
+    i32 n = 0;
+    while (r[n]) ++n;
+    return n * scala;
+}
+
 void Renderer::drawLettering(Lettering quale, i32 cx, i32 y, u32 colore, i32 scala) {
-    const char* const* righe = quale == Lettering::Start ? START : PAUSE;
-    i32 colonne = 0;
-    while (righe[0][colonne]) ++colonne;
+    const char* const* righe = righeDi(quale);
+    const i32 colonne = larghezzaLettering(quale, 1);
     const i32 x = cx - colonne * scala / 2;
     // Solo i quadretti, senza bordo ne' ombra (Andrea 30/12).
     for (i32 r = 0; r < RIGHE; ++r)
