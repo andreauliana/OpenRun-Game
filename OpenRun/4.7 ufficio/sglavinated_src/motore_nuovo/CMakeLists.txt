@@ -89,6 +89,7 @@ add_library(sglavinated_core
     src/render/premiazione.cpp
     src/render/partenza.h
     src/render/partenza.cpp
+    src/render/lettering.cpp
     src/render/segnale_personaggi.h
     src/render/segnale_personaggi.cpp
     src/render/scena_personaggi.h

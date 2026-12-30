@@ -9,7 +9,7 @@ class Renderer;
 
 // Partenza della gara (Andrea 08/11): auto ferme in griglia, i gruppi di
 // supporto ai lati che chiacchierano, poi il conto alla rovescia 3, 2, 1,
-// START! al centro in alto. Non fa parte dell'HUD (bloccato): e' un
+// START al centro in alto. Non fa parte dell'HUD (bloccato): e' un
 // sovrimpressione a parte, disegnata sopra la scena solo alla partenza.
 //
 // Tempi (secondi dall'avvio della gara):
@@ -17,7 +17,7 @@ class Renderer;
 //                                   guarda lo scenario, niente scritte (Andrea 29/12)
 //   VISTA .. PARTENZA_ATTESA_S      "GET READY" col semaforo spento, gente in relax
 //   ATTESA + 0, +1, +2              3, 2, 1 (un bip ciascuno, una luce rossa in piu')
-//   PARTENZA_VIA_S                  START! (bip acuto, luci verdi, musica, si parte)
+//   PARTENZA_VIA_S                  START (bip acuto, luci verdi, musica, si parte)
 //   VIA .. VIA + PARTENZA_START_S   la scritta resta un attimo mentre si parte
 constexpr f32 PARTENZA_FADE_S = 0.35f;  // apertura della dissolvenza (DISSOLVENZA_S in fasi.cpp)
 constexpr f32 PARTENZA_SCENA_S = 1.5f;  // scenario libero dopo la dissolvenza (Andrea: 1 o 2 s al massimo)
