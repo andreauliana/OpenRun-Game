@@ -3542,31 +3542,13 @@ void Game::aggiornaGuida(f32 dt) {
             if (!inPartenza()) aggiornaTraffico(dt); // la strada aspetta lo START
             aggiornaRivali();
             aggiungiSpriteTraffico();
-            // V47 V1: scia e sorpasso al pelo (solo aggiunte, nessun cambio a sterzo/curve/derapata/incidenti).
+            // V47 V1: scia dietro un'auto. Il "sorpasso al pelo" (+0,5 s e un suono), nato
+            // qui senza una richiesta di Andrea, e' tolto il 30/12: non scattava mai.
             if (!inPartenza() && !arrivo_ && !playerFlipping_) {
                 bool inScia = false;
-                for (size_t k = 0; k < sprites_.size() && k < spritesFonte_.size(); ++k) {
-                    const f32 dz = sprites_[k].worldZ - road_.playerZ;
-                    const f32 dx = std::abs(sprites_[k].worldX - player_.x);
-                    if (dz > 0.0f && dz < 1500.0f && dx < 350.0f) inScia = true;
-                    // Sorpasso al pelo (Claude 09/11): l'auto era davanti e la
-                    // si passa a meno di ~350 di lato NEL MOMENTO del sorpasso
-                    // (prima bastava averla avuta in corsia davanti: ogni
-                    // sorpasso valeva +0.5 s).
-                    const i32 f = spritesFonte_[k];
-                    bool* davanti = nullptr;
-                    if (f >= 0 && f < RIVALI) davanti = &rivDavantiPelo_[f];
-                    else if (f < 0 && -1 - f < TRAFFICO) davanti = &trafDavantiPelo_[-1 - f];
-                    if (davanti) {
-                        if (dz > 0.0f && dz < 2000.0f) *davanti = true;
-                        if (*davanti && dz <= 0.0f && dz > -1500.0f) {
-                            *davanti = false;
-                            if (dx < 350.0f && !playerBump_) {
-                                tempoResiduoS_ += 0.5f;
-                                mixer_.suonaSorpasso();
-                            }
-                        } else if (dz > 3500.0f || dz < -2500.0f) *davanti = false;
-                    }
+                for (const SpriteInstance& s : sprites_) {
+                    const f32 dz = s.worldZ - road_.playerZ;
+                    if (dz > 0.0f && dz < 1500.0f && std::abs(s.worldX - player_.x) < 350.0f) inScia = true;
                 }
                 sciaS_ = inScia ? sciaS_ + dt : std::max(0.0f, sciaS_ - dt * 2.0f);
                 if (sciaVisibile_) segnaScia(); // V49: soffio all'entrata in scia
