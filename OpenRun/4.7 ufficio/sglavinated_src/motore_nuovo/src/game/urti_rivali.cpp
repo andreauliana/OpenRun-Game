@@ -135,16 +135,19 @@ void Game::bottaPiena(f32 dt) {
         // molto dentro l'una nell'altra, e' un attraversamento: il colpo serve
         // comunque (V53 D1, caso "si attraversano"). Se in un frame si passa
         // proprio attraverso (lato 650, scarto veloce), conta come colpo.
-        const bool sovrapp = std::abs(pxRel) < contattoPx;
+        const bool sovrappSchermo = std::abs(pxRel) < contattoPx;
+        const bool sovrappMondo = std::abs(dxw) < larghezzaUrto();
+        const bool sovrapp = sovrappSchermo || sovrappMondo;
         const bool incrocioSchermo = (dxwPrec * dxw <= 0.0f) && (std::abs(dxwPrec) < larghezzaUrto() * 2.5f);
         const bool incrocio = sovrapp || incrocioSchermo;
         if (!incrocio) continue;
-        const f32 penetra = contattoPx - std::abs(pxRel);
+        const f32 penetra = sovrappSchermo ? (contattoPx - std::abs(pxRel)) : (larghezzaUrto() - std::abs(dxw));
+        const f32 sogliaPenetra = sovrappSchermo ? (contattoPx * 0.35f) : (larghezzaUrto() * 0.35f);
         const bool verso = pxRel * player_.sterzo() > 0.0f || pxRel * player_.vLat > 0.0f || dxw * player_.vLat > 0.0f;
         const bool versoPrec = dxwPrec * player_.sterzo() > 0.0f || dxwPrec * player_.vLat > 0.0f;
         if (!sovrapp) {
             if (!versoPrec) continue;
-        } else if (!verso && penetra < contattoPx * 0.35f) continue;
+        } else if (!verso && penetra < sogliaPenetra) continue;
         urto(fonte, pxRel / std::max(0.01f, proj), false);
         return;
     }
