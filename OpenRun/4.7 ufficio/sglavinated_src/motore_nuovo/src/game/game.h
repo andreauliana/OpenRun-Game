@@ -745,6 +745,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
         bool inCurvaForte = false; // gia' "tirato il dado" per questa curva (errori in curva, 18/11)
         f32 erroreS = 0.0f;        // secondi di curva sbagliata: largo, gomme che stridono, piu' lento
         bool disegnatoOra = false;
+        f32 innestoS = 0.0f; // bivi_realistici: secondi rimasti di ingresso da un'altra strada
         // urti_rivali (Andrea 28/12, game/urti_rivali.cpp)
         f32 spintaX = 0.0f;       // spinta laterale ancora da scaricare
         bool incidenteDaBotta = false; // l'incidente in corso l'ha causato il giocatore
@@ -904,7 +905,18 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     i32 indiceTappa(const std::string& id) const;
     // Lunghezza del tracciato di una tappa (somma dei segmenti di livello.json,
     // stessa regola di ripetizione di caricaLivello), senza costruire la Road.
-    f32 lunghezzaNominaleTappa(const std::string& livelloId) const;
+    f32 lunghezzaNominaleTappa(const std::string& livelloId, std::vector<f32>* curve = nullptr) const;
+    // bivi_realistici (Andrea 30/12, game/bivi_realistici.cpp)
+    void profiloCurve(const JsonValue& radice, const std::vector<Road::SegmentDesc>& pattern, std::vector<f32>& curve) const;
+    f32 curvaTappa(i32 tappa, f32 z) const;       // curva di una tappa qualsiasi dell'albero
+    i32 ramoRivale(i32 rivale, i32 bivio) const;  // -1 / +1
+    f32 distaccoGara(const Rivale& r) const;      // > 0 = il rivale e' davanti
+    bool sceltaChiusa() const;                    // troppo tardi per cambiare ramo
+    void sceltaRamo(const Road::Carreggiate& c, f32 dt);
+    void tieniSulRamo(f32 dt);
+    bool biviRealistici_ = false;
+    f32 versoAltroRamoS_ = 0.0f;                  // da quanto si sterza verso l'altro ramo
+    std::vector<std::vector<f32>> curveTappe_;    // curva ogni PASSO_CURVE segmenti, per tappa
     void avanzaTappaRivale(Rivale& r); // cambio tappa o arrivo del rivale
     // Rivali gia' oltre la check line (Andrea 16/11): quota sulla strada del
     // giocatore (lunghezza tappa + progresso nella nuova), -1 se non visibile.

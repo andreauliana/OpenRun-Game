@@ -53,6 +53,7 @@ add_library(sglavinated_core
     src/game/rivali_sfida.cpp
     src/game/urti_rivali.cpp
     src/game/urti_tra_rivali.cpp
+    src/game/bivi_realistici.cpp
     src/game/danno_a_tempo.cpp
     src/game/scia_visibile.cpp
     src/game/guado.cpp

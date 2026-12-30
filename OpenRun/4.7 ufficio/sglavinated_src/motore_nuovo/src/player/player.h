@@ -41,6 +41,9 @@ public:
     // assoluto; fuoristrada e limite laterale si misurano da centroCorsia.
     f32 centroCorsia = 0.0f;
     f32 larghezzaCorsia = 1.0f; // 1 = strada intera, meno sui rami del bivio
+    // Bivio con l'asfalto ancora unito (bivi_realistici, scritto da Game): mezza
+    // larghezza in strada attorno a x = 0. 0 = conta solo la corsia.
+    f32 asfaltoUnito = 0.0f;
     // Calo dello sterzo alla punta usato in questo frame: Game lo azzera quando
     // si sterza verso un'auto affiancata (Andrea 08/11: la sportellata deve riuscire).
     f32 caloPunta = STEER_CALO_PUNTA;
