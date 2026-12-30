@@ -7,7 +7,7 @@ Unico documento di Andrea che gli agenti leggono. **Precedenza assoluta**.Lo sto
 1. Questo file.
 2. `DIREZIONE_ARTISTICA.md` — documento di Andrea: mood, stili dei 6 livelli (neon, atomico, foglie, cromo, spray, desktop), sponsor finti, regole grafiche. Riferimento per ogni lavoro grafico, di scenario, di nomi e di temi.
 3. `AGENTS.md` — cartelle e chi scrive dove.
-4. `RICHIESTA_APERTA.md` — il vostro blocco (dal 29/12: V52 e, per @grafico, V52-G).
+4. `RICHIESTA_APERTA.md` — il vostro blocco (dal 30/12: solo V53).
 5. La vostra bacheca (`RIASSUNTO.md`, `DIARIO_RECENTE.md`).
 
 Se il tuo lavoro tocca guida, rivali, urti, tempi o fluidita': `REGOLE_AUTO_GIOCATORE.md` (numeri di guida e urti; in fondo il **riferimento di guida** dello studio del 18/11: metro della fisicita', non da copiare). Solo se il blocco lo chiede: `motore_nuovo/dati/tracciati/INDICE_TRACCIATI.md` (tracciati), `UFFICIO/Dipartimento Grafico/INVENTARIO_ASSET.md` (quali PNG e raw usa il gioco, dal 16/11), `CATALOGO_GRAFICO.json`.
@@ -29,6 +29,21 @@ Andrea 08/11: "segna tutto come ok per me". Tutto quello che c'e' oggi nel gioco
 - **Pulizia grafica 16/11 (legacy, v4.7)**: gli originali grafici stanno in **`GRAFICA/`** (alla radice di `sglavinated_src/`, prima `UFFICIO/Dipartimento Grafico/Libreria/assets_originali/`); per livello `GRAFICA/scenari/<livello>/skyline.png` e `oggetti/obj_*.png`. Tolti gli asset e le cartelle che il gioco non usava.
 - **Grafica di Andrea**: auto player, logo OpenRun, sfondi dei livelli e oggetti li ridisegna lui. Se un suo PNG cambia, lo si converte (`png_a_raw.py` o lo script indicato nel catalogo).
 
+### Legacy 4.7 del 30/12 — il punto fermo di oggi
+
+Andrea 30/12: "da oggi in poi segniamo un po' un mark, diciamo, un milestone, e segnaliamo tutto quello che e' fatto, diciamo, come legacy, e teniamo invece una percentuale, diciamo, di operativita' aperta per gli agenti su queste prossime cose molto ben definite". Sul main il punto e' segnato con `legacy-4.7-30dic`. Finito, provato e **non si tocca** (ne' valori, ne' codice, ne' chiavi: restano accese o spente come sono):
+
+| Area | Cosa e' finito | Chiavi e nomi |
+|---|---|---|
+| Guida | sterzo, curve che chiedono di alzare il piede, peso, sovrasterzo, fuori strada al 50%, ciglio, partenza; testacoda tolto | `curve_impegnative`, `fuori_strada_punta`, `testacoda` (spenta), `STEER_*`, `CURVA_*`, `CENTRIFUGA_*`, `PAREGGIO_*`, `SOVRA_*`, `SOLLEVAMENTO_*` |
+| Urti e danni | dove si toccano le auto, tre stati di danno per 30 s, auto pesanti che non volano, scontri leggeri fra rivali | `urti_rivali`, `urti_leggibili`, `urti_a_schermo`, `urti_tra_rivali`, `danno_a_tempo`, `danno_*_s`, `auto_pesanti`, `rivale_fuori`, `RIVALE_INCIDENTE_*`, `VOLA_SPINTA` |
+| Bivi e concorrenti | scelta del ramo, solo frecce ai lati, nessuno sparisce, tempi e posizione veri anche su altre strade | `bivi_realistici`, `game/bivi_realistici.cpp`, `SCELTA_*`, `RIENTRO_*`, `MEZZO_RAMO`, `RIVALE_INNESTO_*`, `RIVALE_TRAFFICO_LONTANO`, `asfaltoUnito` |
+| Percorso | tracciati, rotatorie, incroci, ponte, gallerie, tempi delle tappe (`tempo_limite_s`, `tempo_extra_fattore`) | l'editor dei livelli lo usa solo Andrea |
+| Grafica | livelli, palette, sfondi, oggetti, sponsor, pose, pubblico, UFO, HUD, menu, scritte, transizioni, lontananza | la fa Andrea a mano, conversioni comprese |
+| Suono | musica ed effetti di oggi | nessun suono nuovo |
+
+**Aperto per gli agenti, e solo questo:** il **BLOCCO V53** di `RICHIESTA.md` (controllo di percorso e modalita' di gara, motore in tutti i casi, botta di fianco, difetti dei concorrenti, motore piu' leggero a pixel identici, una prova di animazione facoltativa). Le novita' stanno dietro una chiave nuova, spenta. Un difetto nella parte legacy si scrive in `REVIEW_V53.md`, non si ritocca; fanno eccezione gli errori veri elencati in V53, passo D0.
+
 ## 3. Vocabolario di gioco (azioni definite e testate)
 
 Queste azioni sono il linguaggio del gioco. **Restano come sono.** Una novita' si aggiunge come voce nuova, senza cambiare le voci esistenti.
@@ -43,15 +58,15 @@ Queste azioni sono il linguaggio del gioco. **Restano come sono.** Una novita' s
 | Coda non ripresa | l'auto scivola larga verso il ciglio, senza fermarsi. Il testacoda e' tolto (Andrea 30/12, chiave `testacoda` spenta) | `SOVRA_LARGA_*` |
 | Punta in rettilineo | dopo 1 s l'auto si stacca di 3 px, ombra piu' scura | `SOLLEVAMENTO_*` |
 | Dosso | piccolo salto, atterraggio con sospensioni e polvere | `SALTO_*` |
-| Fuori strada | rallenta e trema; due zone (18/11): vicino al bordo tetto 72% della punta, piu' fuori 30%; incidente solo dopo 2 s e sopra il 30% | `OFFROAD_*`, `ERBA_*`, `RIENTRO_S` |
+| Fuori strada | rallenta fino a meta' della punta e trema, li' si puo' guidare (Andrea 29/12); incidente dopo 2 s solo sopra il 55% | `fuori_strada_punta`, `OFFROAD_*`, `RIENTRO_S` |
 | Pareggio (18/11) | ogni curva ha la sua velocita' giusta: a sterzo pieno vicino al limite le gomme stridono piano, oltre si scivola fuori anche sterzando | `PAREGGIO_*`, `Player::sterzoPieno` |
 | Ciglio | primo tocco rallenta, rimbalza verso la strada e si ricorda, il secondo forte e' incidente (rimbalzo: Andrea 18/11) | `toccaCiglio`, `CIGLIO_RIMBALZO` |
 | Centrifuga (18/11) | curva veloce con lo sterzo mollato: l'auto scivola fuori con fumo e stridio, il muso resta girato dentro; arrivare al bordo cosi' sopra il 55% della punta e' incidente | `CENTRIFUGA_*` |
 | Tamponare il traffico | botta forte, l'auto rimbalza, clacson | `URTO_*_TRAFFICO` |
 | Sportellata a un rivale | sterzando verso l'auto vicina lo scarto e' secco; vale anche su muso e coda del rivale; piu' lo scarto e' veloce piu' viene spostato (11/11 sera) | `AFFIANCATA_DX`, `SPORTELLATA_*`, `URTO_SPINTA_RIVALE` |
 | Sportellate ripetute | memoria dei colpi: a 3.5 sopra il 40% l'auto vola e fa incidente | `colpiMemoria_` |
-| Incidente | sale fino a 30 px girando, atterra, riparte da fermo nello stesso punto | game.cpp |
-| Danni al rivale | tre stati (Andrea 29/12, chiave `urti_rivali`): 1a botta fumo leggero, 2a fumo fitto (-3% di punta ognuna), 3a molto danneggiato: fumo nero e circa -18% di punta fino all'arrivo, senza fermarsi | `MOLTO_DANNEGGIATO*` in `game/urti_rivali.cpp` |
+| Incidente | rotola sull'asfalto senza volare (Andrea 30/12, `auto_pesanti`), riparte da fermo nello stesso punto | game.cpp |
+| Danni al rivale | tre stadi (Andrea 29/12): punta al 92%, 85% e 77%, fumo sempre piu' fitto (nero al terzo); dopo 30 s torna veloce, senza mai fermarsi | `danno_a_tempo`, `game/danno_a_tempo.cpp` |
 | Paletti | si abbattono passandoci sopra all'altezza dell'auto, volano sull'erba (si vedono, 18/11), -3% | `abbattiPali`, `PALO_X`, `PALO_AUTO_Z` |
 | Rivali (18/11) | si disegnano sul ramo che prendono davvero; chi non era in vista entra solo da lontano o da dietro; sbagliano le curve forti secondo carattere (vanno larghi, perdono velocita', a volte incidente); incidente anche prendendo in pieno un'auto dell'incrocio o tamponando il traffico (saltano, girano, si fermano a bordo strada e ripartono) | `aggiornaRivali`, `RIVALE_ERRORE_*`, `RIVALE_INCIDENTE_*` |
 | Cartelloni | sopra meta' punta incidente, sotto botta secca | game.cpp |
@@ -79,7 +94,7 @@ Prove automatiche di `prova_gate` (`UFFICIO/Officina/build/prova_gate <out> <liv
 ## 4. Il vostro raggio d'azione (v4.7)
 
 - **Il BLOCCO MIG1** di `RICHIESTA.md`, poi il **BLOCCO V47** (sezione 6): @grafico G1 ANNULLATO (cartelloni: solo Andrea), G2 resta; @developer paletti che atterrano sull'erba (D1), sportellata efficace con recupero del rivale in ~5 s (D2), rivali con carattere (D3), nomi dei rivali da culture diverse legati ai temi (D4), audio solo extra (D5); @developer-junior prove e review (J1-J4).
-- **Oggi (29/12): BLOCCO V52** di `RICHIESTA.md`, scontri fra rivali dietro la chiave `urti_tra_rivali` e render piu' veloce a pixel identici. La riga qui sopra e' storica.
+- **Oggi (30/12): solo il BLOCCO V53** di `RICHIESTA.md`, vedi "Legacy 4.7 del 30/12" nella sezione 2. La riga qui sopra e quella sotto sulle costanti aperte sono storiche.
 - Costanti aperte: SOLO `AFFIANCATA_DX`, `URTO_SPINTA_RIVALE`, `RIVALE_SORPASSO_DX`, danni/KO/recupero dei rivali, volo dei paletti. Tutto il resto del vocabolario e' in sola lettura.
 - Passi piccoli: dopo ogni passo di codice `ctest` verde e `gate_t1.sh` exit 0. Niente test nuovi per ritocchi grafici.
 

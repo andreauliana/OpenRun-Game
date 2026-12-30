@@ -19,6 +19,9 @@ Regola: si lavora solo sulla tappa del percorso di gara. Una tappa si chiude qua
 |---|---|
 | Agenti (BLOCCO MIG1) | paletti che atterrano sull'erba, sportellate efficaci, rivali con carattere, nomi dei rivali, cartelloni leggibili, audio solo in aggiunta |
 | Andrea (a mano) | sfondi dei livelli, logo, controllo e ridisegno degli oggetti dei livelli (`UFFICIO/Dipartimento Grafico/OGGETTI_LIVELLI.md`), menu piu' ricco (logo, tipografia, sfondo/texture retro-PC) |
+| **Milestone 30/12 (Andrea)** | **legacy 4.7 del 30/12**, segnata sul main con `legacy-4.7-30dic`: tutto quello che c'e' nel gioco e' finito e non si tocca. Elenco in `ANDREA_REVIEW.md`, sezione 2 |
+| Agenti, dal 30/12 (BLOCCO V53) | circa una settimana da soli: percorso e modalita' di gara in tutti i casi, botta di fianco, difetti dei concorrenti, motore piu' leggero |
+| Andrea, dal 30/12 | grafica e percorsi (editor) |
 | Da decidere con Andrea (blocchi futuri) | tasto Start e pausa in gara; animazione se il giocatore resta fermo; ritorno dai risultati al gioco piu' fluido; demo/attract mode nel menu |
 | Sempre | inglese a schermo, 60 Hz, Pi 400 <= 12 ms/frame, solo C++17 + SDL2 + libxmp-lite + PNG, progetto sotto 20-25 MB, tutto dentro `UFFICIO/` e `motore_nuovo/` |
 

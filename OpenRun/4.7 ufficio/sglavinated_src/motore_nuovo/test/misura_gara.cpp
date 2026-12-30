@@ -9,6 +9,11 @@
 //   misura_gara singola [semi] [guida] [dettaglio]   corsa singola, 6 livelli
 //   misura_gara rivali  [semi]                       tempi dei concorrenti per tappa, sparizioni
 //   misura_gara fianco  [semi] [dettaglio]           botta di fianco ai concorrenti
+//   misura_gara rientro [passo]                      da fermo nell'erba si torna sempre in strada?
+//   misura_gara seconda [semi]                       la seconda gara e' uguale alla prima?
+// semi = quanti (4 = da 1 a 4) oppure quali (21-24 = solo quei quattro).
+// In fondo a ogni comando: +chiave o -chiave accende o spegne una chiave di
+// config.json solo in questa prova (es. misura_gara fianco 8 -urti_rivali).
 // guida = tutte (default) oppure una di: pulita tasti distratta lenta freni
 //   avanti destra sinistra caso ferma
 // dettaglio = 1 stampa una riga per ogni anomalia: seme, percorso, fotogramma, tappa, z
@@ -48,6 +53,37 @@ const char* const GUIDE[] = {"pulita", "tasti", "distratta", "lenta", "freni", "
 const char* const PERCORSI[] = {"SS", "SD", "DS", "DD"};
 constexpr i32 FRAME_MAX = 60 * 400;
 std::FILE* uscita = stdout; // il referto; i messaggi di caricamento del gioco vanno a vuoto
+i32 semeDa = 1;             // primo seme (con "21-24" si provano solo quelli)
+std::string radiceProva;    // copia dei dati col config.json cambiato da +chiave / -chiave, vuota = quelli del repo
+
+// "+chiave" accende e "-chiave" spegne una chiave di config.json solo in questa
+// prova: i dati veri sono collegati in una cartella temporanea, il repo non si tocca.
+bool preparaChiavi(const std::vector<std::string>& chiavi) {
+    namespace fs = std::filesystem;
+    const fs::path veri = fs::absolute("motore_nuovo/dati");
+    std::ifstream in(veri / "config.json");
+    std::stringstream testo;
+    testo << in.rdbuf();
+    std::string cfg = testo.str();
+    if (cfg.empty()) return false;
+    for (const std::string& c : chiavi) {
+        const std::string nome = "\"" + c.substr(1) + "\"", valore = c[0] == '+' ? "true" : "false";
+        const size_t k = cfg.find(nome);
+        if (k == std::string::npos) cfg.insert(cfg.find('{') + 1, "\n  " + nome + ": " + valore + ",");
+        else {
+            const size_t da = cfg.find(':', k) + 1;
+            cfg.replace(da, cfg.find_first_of(",\n}", da) - da, " " + valore);
+        }
+    }
+    const fs::path radice = fs::temp_directory_path() / ("misura_gara_" + std::to_string(getpid()));
+    fs::create_directories(radice / "motore_nuovo/dati");
+    for (const auto& voce : fs::directory_iterator(veri))
+        if (voce.path().filename() != "config.json") fs::create_symlink(voce.path(), radice / "motore_nuovo/dati" / voce.path().filename());
+    std::ofstream(radice / "motore_nuovo/dati/config.json") << cfg;
+    radiceProva = radice.string();
+    fs::current_path(radice); // il gioco legge i dati dalla cartella corrente
+    return true;
+}
 
 void caricaAuto(Game& g) {
     const std::string radice = "motore_nuovo/dati/sprite_raw/";
@@ -95,7 +131,7 @@ struct Guidatore {
         if (scelta) obiettivo = (scelte[bivio % 2] == 'S' ? -1.0f : 1.0f) * Road::BIVIO_DIST;
         else if (tipo == "distratta") obiettivo += 450.0f * std::sin((f32)f * 0.011f + (f32)seme);
         const f32 centro = obiettivo;
-        for (size_t k = 0; k < g.sprites_.size(); ++k) { // traffico e avversari davanti
+        for (size_t k = 0; f > 0 && k < g.sprites_.size(); ++k) { // traffico e avversari davanti (al primo fotogramma non ci sono ancora)
             if (tipo == "distratta" && ((size_t)(f / 240) + k + seme) % 3 == 0) continue;
             const SpriteInstance& t = g.sprites_[k];
             const f32 dz = t.worldZ - s.playerZ;
@@ -113,7 +149,12 @@ struct Guidatore {
         if (tipo == "tasti" || tipo == "distratta") {
             if (errore > 0.35f) p.held |= Pad::Right;
             else if (errore < -0.35f) p.held |= Pad::Left;
-        } else p.axisLX = std::clamp(errore, -1.0f, 1.0f);
+        } else {
+            // Come il runner: oltre meta' corsa la levetta vale anche come tasto.
+            p.axisLX = std::clamp(errore, -1.0f, 1.0f);
+            if (p.axisLX > 0.5f) p.held |= Pad::Right;
+            else if (p.axisLX < -0.5f) p.held |= Pad::Left;
+        }
         return p;
     }
 };
@@ -154,7 +195,7 @@ bool corri(const std::string& tipo, u32 seme, const char* scelte, const std::str
     i32 tappa = 1, fermoDa = 0, erbaDa = 0, neroDa = 0;
     std::string tappaPrec = g.tappaId_;
     i32 latoPrec = 0;
-    f32 zPrec = g.player_.z, xPrec = g.player_.x, restoPrec = g.tempoResiduoS();
+    f32 zPrec = g.player_.z, xPrec = g.player_.x, vPrec = 0.0f, restoPrec = g.tempoResiduoS();
     i32 rivFermo[Game::RIVALI] = {};
     f32 rivProg[Game::RIVALI] = {};
     for (i32 i = 0; i < Game::RIVALI; ++i) rivProg[i] = g.rivali_[i].progresso;
@@ -187,7 +228,8 @@ bool corri(const std::string& tipo, u32 seme, const char* scelte, const std::str
             if (z > zPrec + passoMax) r.segna("auto saltata avanti", f);
             if (g.tempoResiduoS() > restoPrec + 0.01f) r.segna("tempo cresciuto da solo", f);
             // Quando il bivio si chiude il centro della strada diventa il ramo scelto.
-            if (!volava && !g.playerFlipping_ && g.latoBivio_ == latoPrec && std::abs(x - xPrec) > 90.0f) {
+            // Una botta (velocita' che crolla in un fotogramma) sposta di lato: li' lo scatto e' giusto.
+            if (!volava && !g.playerFlipping_ && g.latoBivio_ == latoPrec && v > 0.8f * vPrec && std::abs(x - xPrec) > 90.0f) {
                 char b[40]; std::snprintf(b, sizeof(b), "dx %.0f", x - xPrec);
                 r.segna("scatto di lato", f, b);
             }
@@ -197,7 +239,8 @@ bool corri(const std::string& tipo, u32 seme, const char* scelte, const std::str
         fermoDa = gas && v < 0.05f * punta ? fermoDa + 1 : 0;
         if (fermoDa == 60 * 6) r.segna("gas premuto e auto ferma da 6 s", f);
         erbaDa = g.player_.offroad ? erbaDa + 1 : 0;
-        if (erbaDa == 60 * 15 && tipo != "destra" && tipo != "sinistra") r.segna("fuori strada da 15 s", f);
+        const bool guida = tipo != "avanti" && tipo != "destra" && tipo != "sinistra" && tipo != "caso" && tipo != "ferma"; // gli altri non cercano la strada
+        if (erbaDa == 60 * 15 && guida) r.segna("fuori strada da 15 s", f);
         if (g.playerFlipping_ && !ribaltata) ++e.ribaltate;
         ribaltata = g.playerFlipping_;
         const i32 pos = g.posizioneGiocatore();
@@ -223,7 +266,7 @@ bool corri(const std::string& tipo, u32 seme, const char* scelte, const std::str
         }
         ++e.frame;
         e.fuori += g.player_.offroad ? 1.0f : 0.0f;
-        zPrec = z; xPrec = x;
+        zPrec = z; xPrec = x; vPrec = v;
         restoPrec = g.tempoResiduoS();
         tappaPrec = g.tappaId_;
         latoPrec = g.latoBivio_;
@@ -267,7 +310,7 @@ i32 prova(bool singola, i32 semi, const std::string& quale, bool dettaglio) {
             for (const char* sc : PERCORSI) {
                 if (singola && std::strcmp(sc, "SS") != 0) continue; // senza bivi il percorso non conta
                 Esito e;
-                for (i32 s = 1; s <= semi; ++s)
+                for (i32 s = semeDa; s <= semi; ++s)
                     if (!corri(tipo, (u32)s, sc, liv, r, e)) { std::fprintf(uscita, "misura_gara: FALLITO, gara non avviata (lanciare dalla radice sglavinated_src)\n"); return 1; }
                 const f32 a = (f32)std::max(1, e.arrivi), n = (f32)e.gare;
                 std::fprintf(uscita, "%-10s %-14s %5d %7d ", tipo, singola ? liv.c_str() : sc, e.gare, e.arrivi);
@@ -294,7 +337,7 @@ i32 provaRivali(i32 semi) {
     std::string primoSparito, primoComparso, primoStrappo;
     i32 posti[Game::RIVALI + 2] = {};
     f32 distacco = 0.0f; i32 nDistacco = 0;
-    for (i32 seme = 1; seme <= semi; ++seme)
+    for (i32 seme = semeDa; seme <= semi; ++seme)
         for (const char* sc : PERCORSI) {
             Game g((u32)seme);
             caricaAuto(g);
@@ -333,13 +376,13 @@ i32 provaRivali(i32 semi) {
                         if (sparizioni++ == 0) primoSparito = b;
                         sparizioniBivio += bivio || !stessaTappa;
                     }
-                    if (!q[i].visto && ora[i] && f > 60 && dentro(dz[i], dx[i]) && dz[i] < 15000.0f) {
+                    if (!q[i].visto && ora[i] && f > 60 && r.innestoS <= 0.0f && dentro(dz[i], dx[i]) && dz[i] < 15000.0f) { // innestoS: entra di lato dall'altra strada, e' voluto
                         std::snprintf(b, sizeof(b), "seme %d %s f%d %s rivale %d a %.0f unita'%s", seme, sc, f, g.tappaId_.c_str(), i, dz[i], stessaTappa ? "" : " (cambio tappa)");
                         if (comparse++ == 0) primoComparso = b;
                     }
                     // Accanto al giocatore nessuno resta indietro di colpo: in un fotogramma si fa quasi tutto il proprio passo.
                     const f32 fatto = r.progresso - q[i].progresso, atteso = std::min(q[i].velocita, r.passo) / (f32)g.frequenzaHz_;
-                    if (stessaTappa && f > 300 && std::abs(dz[i]) < 2500.0f && ora[i] && atteso > 100.0f && fatto < 0.5f * atteso) {
+                    if (stessaTappa && f > 300 && r.tempoArrivoS < 0.0f && std::abs(dz[i]) < 2500.0f && ora[i] && atteso > 100.0f && fatto < 0.5f * atteso) {
                         std::snprintf(b, sizeof(b), "seme %d %s f%d %s rivale %d a %.0f unita' ne fa %.0f invece di %.0f", seme, sc, f, g.tappaId_.c_str(), i, dz[i], fatto, atteso);
                         if (strappi++ == 0) primoStrappo = b;
                     }
@@ -398,7 +441,7 @@ i32 provaFianco(i32 semi, bool dettaglio) {
     std::vector<std::string> livelli;
     { Game g(1); livelli = g.elencoTappe(); }
     i32 giro = 0;
-    for (i32 seme = 1; seme <= semi; ++seme)
+    for (i32 seme = semeDa; seme <= semi; ++seme)
         for (const std::string& liv : livelli) {
             Game g((u32)seme);
             caricaAuto(g);
@@ -508,19 +551,103 @@ i32 provaFianco(i32 semi, bool dettaglio) {
     return tutto["tutte"].passate ? 2 : 0;
 }
 
+// Auto ferma nell'erba, lungo tutti i livelli, da una parte e dall'altra: con
+// gas e sterzo verso la strada si deve rientrare. passo = un punto ogni tante unita'.
+i32 provaRientro(f32 passo) {
+    i32 lenti = 0, prove = 0;
+    std::fprintf(uscita, "\nmisura_gara rientro\n%-16s %6s %8s %8s %10s\n", "livello", "prove", "media s", "peggio s", "non torna");
+    for (const char* liv : {"lv_01_neon", "lv_02_atomico", "lv_03_foglie", "lv_04_cromo", "lv_05_spray", "lv_06_desktop"}) {
+        f32 somma = 0.0f, peggio = 0.0f; i32 n = 0, no = 0;
+        std::vector<std::string> casi;
+        for (f32 punto = 60000.0f;; punto += passo) {
+            bool finito = false;
+            for (const f32 lato : {-1.0f, 1.0f}) {
+                Game g(1);
+                caricaAuto(g);
+                if (!g.avviaGara("motore_nuovo/dati/percorso_gara.json", true, liv)) return 1;
+                Pad p;
+                i32 f = 0;
+                for (; f < 400; ++f) { g.setInput(p); g.update(); } // via del semaforo
+                if (punto > (f32)g.road_.totalLength() - 60000.0f) { finito = true; break; }
+                g.player_.z = punto; g.player_.speed = 0.0f; g.player_.x = g.player_.centroCorsia + lato * Player::OFFROAD_LIMIT * g.player_.larghezzaCorsia * 1.6f;
+                i32 k = 0;
+                for (; k < 60 * 12; ++k) {
+                    const f32 rel = g.player_.x - g.player_.centroCorsia;
+                    if (k > 0 && !g.playerFlipping_ && std::abs(rel) < Player::OFFROAD_LIMIT * g.player_.larghezzaCorsia * 0.7f) break;
+                    p = Pad{}; p.held = Pad::A | (rel > 0.0f ? Pad::Left : Pad::Right);
+                    g.setInput(p); g.update();
+                }
+                const f32 s = (f32)k / 60.0f;
+                ++n; ++prove; somma += s; peggio = std::max(peggio, s);
+                if (k >= 60 * 12) { ++no; char b[120]; std::snprintf(b, sizeof(b), "  NON TORNA %s z %.0f %s: x %.0f v %.0f", liv, punto, lato < 0 ? "da sinistra" : "da destra", g.player_.x - g.player_.centroCorsia, g.player_.speed); casi.push_back(b); }
+            }
+            if (finito) break;
+        }
+        lenti += no;
+        std::fprintf(uscita, "%-16s %6d %8.1f %8.1f %10d\n", liv, n, somma / (f32)std::max(1, n), peggio, no);
+        for (const std::string& c : casi) std::fprintf(uscita, "%s\n", c.c_str());
+    }
+    return lenti ? 2 : 0;
+}
+
+// Due gare di fila nella stessa partita: la seconda non deve portarsi dietro
+// niente della prima (danni, fumo, tempo, velocita', concorrenti).
+i32 provaSeconda(i32 semi) {
+    i32 diverse = 0;
+    std::fprintf(uscita, "\nmisura_gara seconda\n");
+    for (i32 seme = semeDa; seme <= semi; ++seme)
+        for (const char* prima : {"distratta", "avanti", "sinistra", "caso"}) {
+            struct Fine { f32 tempo = 0.0f, z = 0.0f; i32 posto = 0; std::string tappa; };
+            const auto gara = [&](Game& g, const std::string& tipo, i32 massimo) {
+                Guidatore pilota{tipo, (u32)seme, "SD"};
+                pilota.casoStato = (u32)seme * 2654435761u | 1u;
+                i32 tappa = 1;
+                for (i32 f = 0; f < massimo && !g.state().arrivo && !g.state().tempoScaduto; ++f) {
+                    g.setInput(pilota.guida(g, f)); g.update();
+                    if (g.state().tappa != tappa) { tappa = g.state().tappa; ++pilota.bivio; }
+                }
+                Fine e{g.tempoTotaleS(), g.player_.z, 0, g.tappaId_};
+                for (const auto& v : g.classificaArrivo()) { ++e.posto; if (v.giocatore) break; }
+                return e;
+            };
+            Game nuova((u32)seme), usata((u32)seme);
+            caricaAuto(nuova); caricaAuto(usata);
+            if (!nuova.avviaGara() || !usata.avviaGara()) return 1;
+            gara(usata, prima, 60 * 45);
+            if (!usata.avviaGara()) return 1;
+            const Fine a = gara(nuova, "pulita", FRAME_MAX), b = gara(usata, "pulita", FRAME_MAX);
+            const bool uguale = std::abs(a.tempo - b.tempo) < 0.001f && a.posto == b.posto && a.tappa == b.tappa;
+            diverse += !uguale;
+            std::fprintf(uscita, "seme %d dopo una gara '%s': prima %.2f s posto %d, seconda %.2f s posto %d  %s\n", seme, prima, a.tempo, a.posto, b.tempo, b.posto, uguale ? "uguale" : "DIVERSA");
+        }
+    return diverse ? 2 : 0;
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
     if (std::FILE* f = fdopen(dup(1), "w")) { uscita = f; std::setvbuf(uscita, nullptr, _IOLBF, 0); }
     if (!std::freopen("/dev/null", "w", stdout)) return 1;
-    const std::string cosa = argc > 1 ? argv[1] : "corsa";
-    const i32 semi = argc > 2 ? std::max(1, std::atoi(argv[2])) : 2;
-    const std::string quale = argc > 3 ? argv[3] : "tutte";
-    const bool dettaglio = argc > 4 && std::atoi(argv[4]) != 0;
-    if (cosa == "corsa") return prova(false, semi, quale, dettaglio);
-    if (cosa == "singola") return prova(true, semi, quale, dettaglio);
-    if (cosa == "rivali") return provaRivali(semi);
-    if (cosa == "fianco") return provaFianco(semi, argc > 3 && std::atoi(argv[3]) != 0);
-    std::fprintf(uscita, "uso: misura_gara corsa|singola|rivali|fianco [semi] [guida] [dettaglio]\n");
+    std::vector<std::string> arg, chiavi;
+    for (i32 k = 1; k < argc; ++k) (argv[k][0] == '+' || argv[k][0] == '-' ? chiavi : arg).push_back(argv[k]);
+    if (!chiavi.empty() && !preparaChiavi(chiavi)) { std::fprintf(uscita, "misura_gara: FALLITO, config.json non trovato (lanciare dalla radice sglavinated_src)\n"); return 1; }
+    const auto parola = [&](size_t k, const char* base) { return k < arg.size() ? arg[k] : std::string(base); };
+    const std::string cosa = parola(0, "corsa"), quanti = parola(1, "2"), quale = parola(2, "tutte");
+    // Semi: "4" = da 1 a 4, "21-24" = solo quei quattro.
+    const size_t trattino = quanti.find('-');
+    if (trattino != std::string::npos) semeDa = std::max(1, std::atoi(quanti.c_str()));
+    const i32 semi = std::max(semeDa, std::atoi(quanti.c_str() + (trattino == std::string::npos ? 0 : trattino + 1)));
+    const auto gioca = [&]() -> i32 {
+        if (cosa == "corsa" || cosa == "singola") return prova(cosa == "singola", semi, quale, parola(3, "0") != "0");
+        if (cosa == "rivali") return provaRivali(semi);
+        if (cosa == "fianco") return provaFianco(semi, parola(2, "0") != "0");
+        if (cosa == "rientro") return provaRientro(arg.size() > 1 ? std::max(5000.0f, (f32)std::atof(quanti.c_str())) : 40000.0f);
+        if (cosa == "seconda") return provaSeconda(semi);
+        return -1;
+    };
+    const i32 esito = gioca();
+    if (!radiceProva.empty()) { std::filesystem::current_path("/"); std::filesystem::remove_all(radiceProva); }
+    if (esito >= 0) return esito;
+    std::fprintf(uscita, "uso: misura_gara corsa|singola|rivali|fianco|rientro|seconda [semi] [guida] [dettaglio] [+chiave] [-chiave]\n");
     return 1;
 }
