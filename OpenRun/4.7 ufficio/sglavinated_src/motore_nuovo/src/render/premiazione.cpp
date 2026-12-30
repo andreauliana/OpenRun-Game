@@ -4,6 +4,7 @@
 #include "render/premiazione.h"
 #include "render/framebuffer.h"
 #include "render/renderer.h"
+#include "render/toni.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -522,12 +523,6 @@ void coriandoli(Framebuffer& fb, const Auto& a, const ColoriPremio& p, f32 t, f3
     }
 }
 
-// Lo stesso colore un gradino sotto nella scala del Mega Drive (255 -> 206).
-u32 gradinoGiu(u32 c) {
-    const u32 r = ((c >> 16) & 0xFFu) * 206u / 255u, g = ((c >> 8) & 0xFFu) * 206u / 255u, b = (c & 0xFFu) * 206u / 255u;
-    return 0xFF000000u | (r << 16) | (g << 8) | b;
-}
-
 // Scritta della posizione, senza sottotitolo (Andrea 29/12): lettere che cadono una alla volta; per lo spray le
 // scrive la bomboletta passando da sinistra a destra. Chi vince legge WINNER
 // nel corsivo di Andrea (30/12, lettering.cpp) al posto di "1ST PLACE".
@@ -565,11 +560,11 @@ void scritta(Framebuffer& fb, Renderer& ren, TemaPremio tema, const ColoriPremio
         // lettere di un colore solo; su WINNER, quando ci sono tutte, passa un'onda
         // semplice (Andrea 30/12): una lettera alla volta, un passaggio ogni 2 s
         const f32 dalUltima = t - (da + 0.15f + perLettera * (f32)(n - 1) + 0.22f);
-        // Resta accesa la lettera di turno, le altre scendono di un gradino Mega
-        // Drive nello stesso colore; finito il passaggio tornano tutte piene.
+        // Resta accesa la lettera di turno, le altre scendono al primo gradino
+        // d'ombra di render/toni.h; finito il passaggio tornano tutte piene.
         const i32 accesa = vince && dalUltima >= 0.0f ? (i32)(std::fmod(dalUltima, 2.0f) / 0.1f) : n;
         const u32 pieno = p.c[spray ? 1 : 3];
-        const u32 col = accesa < n && accesa != i ? gradinoGiu(pieno) : pieno;
+        const u32 col = accesa < n && accesa != i ? tonoOmbra(pieno, 1) : pieno;
         if (vince) {
             ren.drawLettering(Renderer::Lettering::Winner, 160, y0 + 2 + dy, col, SCALA_WINNER, i);
             continue;
