@@ -751,6 +751,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
         // urti_rivali (Andrea 28/12, game/urti_rivali.cpp)
         f32 spintaX = 0.0f;       // spinta laterale ancora da scaricare
         bool incidenteDaBotta = false; // l'incidente in corso l'ha causato il giocatore
+        f32 bottaVistaS = 0.0f;   // botta_piena: secondi in cui, colpito, resta accanto al giocatore
         f32 bottaS = 0.0f;        // urti_tra_rivali: pausa rimasta dopo una botta con un altro rivale
         f32 dannoS = 0.0f;        // danno_a_tempo: secondi rimasti prima di riprendersi
         f32 dannoFattore = 1.0f;  // danno_a_tempo: quanto di passoMax torna alla ripresa
@@ -781,9 +782,11 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     void provaRivaleFuori(i32 fonte, f32 lato);
     // urti_rivali (game/urti_rivali.cpp): botte coi rivali riviste
     bool urtiRivali_ = false;
-    // V53 D1 botta_piena: il colpo parte quando le auto si toccano a schermo
+    // V53 D1 botta_piena: sterzando addosso il colpo parte anche in curva
     bool bottaPiena_ = false;
+    std::array<f32, RIVALI> dxPrecBotta_{}; // scarto di lato di ogni rivale nel fotogramma prima
     void bottaPiena(f32 dt);
+    void restaInVista(Rivale& r, f32 dietroLocale, f32 dt); // dopo la botta
     bool rivaleInVolo(i32 fonte) const; // sta saltando sopra la strada: non si tocca
     void urtoRivale(i32 fonte, f32 lato, bool tamponamento, f32 scala);
     void aggiornaBottaRivale(Rivale& r, f32 dt);
