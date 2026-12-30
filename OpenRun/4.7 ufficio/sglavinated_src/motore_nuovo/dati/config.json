@@ -27,6 +27,7 @@
   "rivale_fuori": true,
   "urti_rivali": true,
   "botta_piena": true,
+  "rivali_attenti": false,
   "scia_visibile": true,
   "fondi_variabili": true,
   "fondi_lastricato": false,
