@@ -19,7 +19,7 @@ Regola: si lavora solo sulla tappa del percorso di gara. Una tappa si chiude qua
 |---|---|
 | Agenti (BLOCCO MIG1) | paletti che atterrano sull'erba, sportellate efficaci, rivali con carattere, nomi dei rivali, cartelloni leggibili, audio solo in aggiunta |
 | Andrea (a mano) | sfondi dei livelli, logo, controllo e ridisegno degli oggetti dei livelli (`UFFICIO/Dipartimento Grafico/OGGETTI_LIVELLI.md`), menu piu' ricco (logo, tipografia, sfondo/texture retro-PC) |
-| **Milestone 30/12 (Andrea)** | **legacy 4.7 del 30/12**, commit `706be67c` del main (tag `legacy-4.7-30dic`, lo crea Andrea): tutto quello che c'e' nel gioco e' finito e non si tocca. Elenco in `LEGACY.md` |
+| **Milestone 30/12 (Andrea)** | **legacy 4.7 del 30/12**, commit `706be67c` del main (tag `legacy-4.7-30dic`): tutto quello che c'e' nel gioco e' finito e non si tocca. Elenco in `LEGACY.md` |
 | Agenti, dal 30/12 (BLOCCO V53) | circa una settimana da soli: percorso e modalita' di gara in tutti i casi, botta di fianco, difetti dei concorrenti, motore piu' leggero |
 | Andrea, dal 30/12 | grafica e percorsi (editor) |
 | Da decidere con Andrea | D21 e D22 in `ANDREA_REVIEW.md`, sezione 7 |
