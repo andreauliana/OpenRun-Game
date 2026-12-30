@@ -101,7 +101,7 @@ void disegnaPartenza(Framebuffer& fb, Renderer& ren, f32 t) {
         if (t < PARTENZA_ATTESA_S - 0.2f) testoContornato(ren, cx, PARTENZA_CENTRO_Y, "Get ready", 0xFFFFFFFFu, 2);
         return;
     }
-    // Cifra o START: entra grande e si assesta (6 -> 4, START 7 -> 6), sparisce poco prima del numero dopo.
+    // Cifra o START: entra grande e si assesta (6 -> 4, START 5 -> 4), sparisce poco prima del numero dopo.
     const f32 dal = conto > 0 ? std::fmod(t - PARTENZA_ATTESA_S, PARTENZA_PASSO_S) : t - PARTENZA_VIA_S;
     if (conto > 0) {
         if (dal > 0.82f) return;
@@ -117,7 +117,7 @@ void disegnaPartenza(Framebuffer& fb, Renderer& ren, f32 t) {
         const char cifra[2] = {(char)('0' + conto), 0};
         testoContornato(ren, cx, PARTENZA_CENTRO_Y, cifra, COLORE_CONTO[conto], scala);
     } else {
-        const i32 scala = dal < 0.05f ? 7 : 6;
+        const i32 scala = dal < 0.05f ? 5 : 4;
         // START lampeggia verde/bianco nell'ultimo terzo, poi si spegne.
         const bool bianco = dal > PARTENZA_START_S * 0.66f && std::fmod(dal, 0.16f) < 0.08f;
         // Lettering di Andrea (30/12), alto 5 quadretti, centrato come le cifre.

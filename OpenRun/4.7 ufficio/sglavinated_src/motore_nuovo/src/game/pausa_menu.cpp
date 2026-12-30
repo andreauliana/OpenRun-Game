@@ -19,7 +19,7 @@ PausaMenuAzione aggiornaPausaMenu(PausaMenuStato& st, const Pad& input) {
 
 void disegnaPausaMenu(Renderer& ren, const PausaMenuStato& st) {
     // Stessa scritta della pausa semplice (lettering di Andrea 30/12), voci col font dei titoli.
-    ren.drawLettering(Renderer::Lettering::Pause, 160, 76, 0xFFFFFFFFu, 6);
+    ren.drawLettering(Renderer::Lettering::Pause, 160, 84, 0xFFFFFFFFu, 4);
     const char* voci[2] = {"CONTINUE", "MENU"};
     for (int i = 0; i < 2; ++i) {
         const bool sel = (st.scelta == i);
