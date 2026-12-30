@@ -221,6 +221,7 @@ struct ContoRivali {
     i32 incidenti = 0, incidentiVista = 0;
     i32 dentroDopoVia = 0, saltiDopoVia = 0;             // come sopra, dopo i primi 10 s
     i32 botte = 0, botteVista = 0;                       // auto coinvolte in una botta (urti_tra_rivali)
+    i32 traffico = 0, trafficoVista = 0, frameTraffico = 0; // rivali che attraversano il traffico (|dz|<400,|dx|<200)
 };
 
 bool correRivali(u32 seme, const char* scelte, bool dettaglio, bool urtiTraRivali, ContoRivali& c) {
@@ -229,7 +230,7 @@ bool correRivali(u32 seme, const char* scelte, bool dettaglio, bool urtiTraRival
     if (!g.avviaGara()) return false;
     g.impostaUrtiTraRivali(urtiTraRivali); // V52 S1: dopo avviaGara(), come le altre chiavi
     constexpr i32 N = Game::RIVALI;
-    bool dentro[N][N] = {}, affianca[N][N] = {}, incidente[N] = {};
+    bool dentro[N][N] = {}, affianca[N][N] = {}, incidente[N] = {}, inTraffico[N] = {};
     f32 botta[N] = {};
     i32 nScelta = 0, tappa = 1;
     for (i32 f = 0; f < 60 * 400 && !g.state().arrivo && !g.state().tempoScaduto; ++f) {
@@ -266,6 +267,22 @@ bool correRivali(u32 seme, const char* scelte, bool dettaglio, bool urtiTraRival
                 c.saltoMax = std::max(c.saltoMax, indietro);
                 if (dettaglio) std::fprintf(uscita, "SALTO seme %u %s f%d rivale %d indietro %.0f vista %d\n", seme, scelte, f, i, indietro, (i32)inVista(i));
             }
+            const bool inT = inTappa(i);
+            bool toccaTraffico = false;
+            for (size_t k = 0; k < g.sprites_.size() && k < g.spritesFonte_.size(); ++k) {
+                if (g.spritesFonte_[k] >= 0) continue; // solo traffico
+                const SpriteInstance& t = g.sprites_[k];
+                const f32 dz = std::abs(r.progressoTappa - t.worldZ);
+                const f32 dx = std::abs(r.x - t.worldX);
+                if (dz < 400.0f && dx < 200.0f) { toccaTraffico = true; break; }
+            }
+            if (inT && toccaTraffico) ++c.frameTraffico;
+            if (inT && toccaTraffico && !inTraffico[i]) {
+                ++c.traffico;
+                c.trafficoVista += inVista(i);
+                if (dettaglio) std::fprintf(uscita, "TRAFFICO seme %u %s f%d rivale %d x %.0f z %.0f vista %d\n", seme, scelte, f, i, r.x, r.progressoTappa, (i32)inVista(i));
+            }
+            inTraffico[i] = inT && toccaTraffico;
             for (i32 j = 0; j < i; ++j) {
                 const Game::Rivale& q = g.rivali_[j];
                 const f32 dz = std::abs(r.progressoTappa - q.progressoTappa), dx = std::abs(g.scartoX(r, q)); // come si disegnano, rami del bivio compresi
@@ -317,6 +334,7 @@ int main(int argc, char** argv) {
         std::fprintf(uscita, "auto prese a botte       %d (%d in vista)\n", c.botte, c.botteVista);
         std::fprintf(uscita, "salti indietro           %d frame (%d in vista, %d dopo i primi 10 s), il piu' lungo %.0f unita'\n", c.salti, c.saltiVista, c.saltiDopoVia, c.saltoMax);
         std::fprintf(uscita, "incidenti dei rivali     %d (%d in vista)\n", c.incidenti, c.incidentiVista);
+        std::fprintf(uscita, "attraversa traffico      %d episodi (%d in vista), %d frame\n", c.traffico, c.trafficoVista, c.frameTraffico);
         return 0;
     }
     std::map<std::string, Conto> conti;

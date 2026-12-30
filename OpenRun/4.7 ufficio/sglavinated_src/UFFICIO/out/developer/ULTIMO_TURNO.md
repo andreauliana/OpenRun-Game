@@ -1,10 +1,12 @@
-# ULTIMO_TURNO developer (30/12/2026 14:42)
-- Blocco/passo: V53 D1 (botta_piena) — caso "contatto piccolo in curva/scarto" (soglia penetrazione schermo).
-- File cambiati: `motore_nuovo/src/game/urti_rivali.cpp` (modifica provata poi revertata) -> netto nessun cambio sorgente.
-- Comando: `cmake --build UFFICIO/Officina/build --target misura_gara` -> exit 0.
-- Comando: `./UFFICIO/Officina/build/misura_gara fianco 9-24 +botta_piena` -> exit 2 (82% colpi, 15% mancate, 27 travers; lato650 66%/18/28% mancate; curva 75%/16/20% mancate).
-- Comando: `./UFFICIO/Officina/build/misura_gara corsa 4 +botta_piena` -> exit 2 (16/16 arrivi pulita/tasti/distratta; tempi 119/131/126/116, +4s vs baseline 115/127/122/113; 1 anomalia scatto di lato seme 2 SS f4349).
-- Comando: `cmake --build UFFICIO/Officina/build --target misura_gara` (post-revert) -> exit 0.
-- Esito: D1 NON chiuso (target >=88% colpi e <10 travers). Tentativo soglia 35%->20% scartato (nessun guadagno fianco, regressione tempi/anomalia corsa).
-- Gate: gate_t1.sh non eseguito.
-- Prossimo: D1 indagare caso concreto (dettaglio) per causa mancata/traversata su lato650 o curva.
+# ULTIMO_TURNO developer (max 15 righe)
+- Data/ora: 30/12/2026 16:05 (turno 4). Blocco V53 D1 (botta_piena, casi che mancano).
+- Passo: indagine 2 ATTRAVERSATA seme 9 (da RIASSUNTO). Strumentazione temporanea in `motore_nuovo/src/game/urti_rivali.cpp` (poi rimossa, sorgente netto).
+- Comando prova: `./UFFICIO/Officina/build/misura_gara fianco 9-9 1 +botta_piena` exit 2.
+- Caso lv_02_atomico f2419 (dx+650 v0.50 dz700 curva0.30): dxUrto stabile -528..-685, pxRel -65..-122 vs contatto 44-79, sovrapp=0 incrocio=0 => mai contatto a schermo (curva sposta lato opposto).
+- Caso lv_06_desktop f1383 (dx-650 v0.75 dz1000 curva0.45): dxUrto +1252..+2905 poi candidato dxw -520 stabile (|dxw|>>180, px non sovrapposto) => mai contatto a schermo.
+- Causa: mismatch mondo/schermo in curva (xAutoVista). La prova piazza in mondo e conta ATTRAVERSATA se dxq*lato<-60; ma contatto schermo assente, quindi bottaPiena correttamente non scatta.
+- File cambiati (netto): nessuno (urti_rivali.cpp ripristinato identico).
+- Build conferma ripristino: `cmake --build UFFICIO/Officina/build --target misura_gara` exit 0.
+- Gate: non eseguito.
+- Esito D1: invariato, target >=88%/<10 travers non raggiunto; questi 2 casi sono no-contatto a schermo (non fixabili in bottaPiena senza violare regola).
+- Prossimo: indagare un caso MANCATA con contatto reale (es. lv_06_desktop seme 9 f1111 dx650 v0.50 dz850 curva0.00, o lv_04_cromo f2220 dx-650 v0.75 dz1400 curva0.00) per trovare colpo che non parte.

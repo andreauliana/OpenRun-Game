@@ -1,12 +1,11 @@
-# ULTIMO TURNO — @developer-junior (30/12/2026 14:57)
-
-- Blocco/passo: V53 **C7** (core pari RetroPie) — lv_04_cromo (4/6).
-- File cambiati (codice/test/dati): nessuno. Aggiornati solo file di turno: `UFFICIO/bacheche/developer-junior/diario.md` (1 riga), `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`, `UFFICIO/out/developer-junior/ULTIMO_TURNO.md`, `UFFICIO/out/developer-junior/REVIEW_V53.md`.
-- Comando 1: `cmake --build UFFICIO/Officina/build --target prova_core_pari` — exit 0.
-- Comando 2: `sh UFFICIO/Officina/TOOL/prova_core_pari.sh lv_04_cromo "UFFICIO/Officina/Test area/v53"` — exit 0.
-- Misure: core_pari lv_04_cromo immagine IDENTICA (0 frame diversi), audio IDENTICO (0 frame diversi, 2058000 campioni), frame 1400, hash c148b878, 1/1 IDENTICI.
-- Esito: C7 lv_04_cromo PASS. C7 restano: lv_05_spray, lv_06_desktop.
-- Anomalie: nessuna. `Da correggere: nessuno`.
-- `Controlli a vuoto di fila: 10`.
-- gate non eseguito.
-- Prossimo passo: C7 lv_05_spray.
+# ULTIMO TURNO — @developer-junior (30/12/2026 16:00)
+- Blocco: V53 (C8 conti mancanti in `misura_urti`, parte rivali). Passo: C8-1 traffico attraversato (|dz|<400,|dx|<200).
+- File cambiati: `motore_nuovo/test/misura_urti.cpp` (aggiunto conto `attraversa traffico` in `ContoRivali`/`correRivali` + stampa); `UFFICIO/out/developer-junior/REVIEW_V53.md` (riga C8); `UFFICIO/bacheche/developer-junior/diario.md` (1 riga); `UFFICIO/bacheche/developer-junior/RIASSUNTO.md`; questo file.
+- Comandi:
+  - `cmake --build UFFICIO/Officina/build --target misura_urti` — exit 0.
+  - `./UFFICIO/Officina/build/misura_urti 10 0 0 0 1 1` — exit 0 (40 gare, semi 1-10, urti_tra_rivali=ON). Risultato: attraversa traffico 38 episodi (6 in vista), 165 frame; dentro 0, affianca 93 (2 in vista), salti 0, incidenti 131 (33 in vista).
+  - `./UFFICIO/Officina/build/misura_urti 1 1 0 0 1 1` — exit 0 (dettaglio 1 seme). Primo caso: `TRAFFICO seme 1 DD f5864 rivale 2 x 650 z 361076 vista 0`.
+- Misure C8-1: 38 episodi / 165 frame (6 in vista) su 40 gare. Dato nuovo per D3.
+- Gate: non eseguito.
+- Prossimo passo: C8-2 salti laterali >60/fotogramma (poi fermi >5 s, poi vincitore). Poi C9, C10.
+- Problemi residui: nessuno tecnico; misura_urti usa semi 1..N (non range) — notato. C6 exit 2 storico (passate>0) resta in REVIEW.

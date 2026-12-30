@@ -139,18 +139,25 @@ void Game::bottaPiena(f32 dt) {
         const bool sovrappMondo = std::abs(dxw) < larghezzaUrto();
         const bool sovrapp = sovrappSchermo || sovrappMondo;
         // crossing veloce (lato 650): in un frame si passa attraverso, serve il
-        // colpo; margine largo quanto il massimo scarto di prova (650 unita').
-        // Stima a 2 frame: a scarto alto dxwPrec puo' gia' essere dall'altro lato.
+        // colpo. Il margine scala col salto reale del frame (player + margine per
+        // il rivale che puo' muoversi): a lato 650 lo scarto non arriva se il
+        // limite e' fisso, perche' dxwPrec resta oltre il limite nel frame di crossing.
+        // saltoLat e' in unita' player.x; dxw e' in spazio dxUrto (amplificato dalla
+        // proiezione schermo), quindi il margine usa un fattore 2.5 per coprire il salto reale.
+        const f32 saltoLat = std::abs(player_.vLat) * dt;
+        const f32 saltoLatDx = saltoLat * 2.5f;
         const f32 dxwPrec2 = dxw + player_.vLat * dt * 2.0f;
-        const bool incrocioSchermo = (dxwPrec * dxw <= 0.0f && std::abs(dxwPrec) < larghezzaUrto() * 3.0f)
-                                  || (dxwPrec2 * dxw <= 0.0f && std::abs(dxwPrec2) < larghezzaUrto() * 4.0f);
+        const f32 margineCross = saltoLatDx + larghezzaUrto() + 80.0f; // +80 margine movimento rivale
+        const bool incrocioSchermo = (dxwPrec * dxw <= 0.0f && std::abs(dxwPrec) < std::max(larghezzaUrto() * 3.0f, margineCross))
+                                  || (dxwPrec2 * dxw <= 0.0f && std::abs(dxwPrec2) < std::max(larghezzaUrto() * 4.0f, margineCross + saltoLatDx));
         // Appena passato oltre: in un frame si e' attraversato il rivale (dxw ha
         // cambiato lato rispetto al movimento) ma la stima a 1 frame e' gia' oltre.
         // Sterzo conta anche con vLat alta (in curva sterzo e scivolata possono
-        // essere in disaccordo: senza questo il colpo andava perso).
-        const f32 saltoLat = std::abs(player_.vLat) * dt;
+        // essere in disaccordo: senza questo il colpo andava perso). Margine
+        // largo quanto il salto reale: a lato 650 il post-crossing puo' essere
+        // oltre 1.1*larghezza ma entro il passo del frame.
         const bool passatoOltre = (dxw * player_.vLat < -0.01f || dxw * player_.sterzo() < -0.01f)
-                               && std::abs(dxw) < std::max(larghezzaUrto() * 1.1f, saltoLat + larghezzaUrto() * 0.5f);
+                               && std::abs(dxw) < std::max(larghezzaUrto() * 1.1f, saltoLatDx + larghezzaUrto());
         const bool incrocio = sovrapp || incrocioSchermo || passatoOltre;
         if (!incrocio) continue;
         const f32 penetra = sovrappSchermo ? (contattoPx - std::abs(pxRel)) : (larghezzaUrto() - std::abs(dxw));
@@ -163,7 +170,8 @@ void Game::bottaPiena(f32 dt) {
         const bool versoPrec = dxwPrec * player_.sterzo() > 0.0f || dxwPrec * player_.vLat > 0.0f
                             || dxwPrec2 * player_.sterzo() > 0.0f || dxwPrec2 * player_.vLat > 0.0f;
         if (!sovrapp) {
-            if (!versoPrec && !passatoOltre) continue;
+            // incrocioSchermo = crossing reale (segno cambiato entro margine): e' contatto.
+            if (!versoPrec && !passatoOltre && !incrocioSchermo) continue;
         } else if (!verso && !passatoOltre && penetra < sogliaPenetra && !incrocioSchermo) continue;
         urto(fonte, pxRel / std::max(0.01f, proj), false);
         return;

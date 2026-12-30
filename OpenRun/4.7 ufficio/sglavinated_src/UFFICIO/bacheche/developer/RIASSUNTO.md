@@ -1,9 +1,12 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 30/12/2026 14:42 Turno 3. V53 D1 aperto (botta_piena). D0: "Da correggere: nessuno" (controlli a vuoto 9).
-- Codice: `motore_nuovo/src/game/urti_rivali.cpp` bottaPiena() invariato rispetto a prima del turno (tentativo soglia penetra schermo 35%->20% provato e revertato: nessun guadagno, corsa +4s + 1 anomalia).
-- Misura 14:42 `fianco 9-24 +botta_piena` exit 2: tot 82% colpi, 0% appoggio, 15% mancate, 27 travers. Peggio: lato650 66%/18 trav 28% mancate; curva 75%/16 trav 20% mancate; vel50 79%/12; avanti700 70%/16.
-- `corsa 4 +botta_piena` (con modifica, poi revertata) exit 2: 16/16 arrivi ma SS 119 SD 131 DS 126 DD 116 (+4s vs baseline 115/127/122/113), 1 anomalia scatto di lato (seme 2 SS pulita f4349 lv_02_atomico).
-- Target D1 NON raggiunto: serve >=88% colpi e <10 travers. Gap reale: lato650/curva danno molti "mancate" (non arriva colpo) e molte "travers." (crossing non catturato/accettato).
-- Prossimo D1 (un passo): indagare un caso concreto con dettaglio (es. lato650 dz700/dz1150 traversata o curva mancata) per capire se manca sovrapp, verso o finestra z; fissare UNA causa. Non cambiare costanti legacy.
-- Vincoli: chiave botta_piena resta false nel repo; gate_t1.sh non eseguito; non toccare legacy/urti/tracciati/grafica/audio.
-- D2-D3-E dopo D1 chiuso.
+- Data/ora: 30/12/2026 16:05 Turno 4. V53 D1 aperto (botta_piena). D0: "Da correggere" solo C8 (traffico attraversato, info per D3) — nessun errore D0.
+- Indagine seme 9 (strumentazione temp in `urti_rivali.cpp`, poi ripristinata): `./UFFICIO/Officina/build/misura_gara fianco 9-9 1 +botta_piena` exit 2.
+- Caso 1 lv_02_atomico f2419 (dx+650 v0.50 dz700 curva0.30): dxw stabile -528..-685 (lato opposto a schermo), sovrapp=0 incrocio=0, verso=0 (sterzo/vLat opposti a dxw). Mai a contatto.
+- Caso 2 lv_06_desktop f1383 (dx-650 v0.75 dz1000 curva0.45): dxw +1252..+2905 subito (lato opposto), poi altro candidato dxw -520 stabile (vicino ma |dxw|>>180, pxRel non sovrapposto). Mai a contatto.
+- Causa: mismatch mondo/schermo in curva (xAutoVista/dxUrto sposta molto) => rivale piazzato a ±650 mondo finisce dall'altro lato o accanto ma non a contatto a schermo; la prova conta ATTRAVERSATA perche' dxq*lato<-60 fin dall'inizio.
+- Non e' bug di bottaPiena: colpo correttamente non scatta (contatto schermo assente). Forzare colpo violerebbe "mai prima che si tocchino a schermo".
+- Sorgente netto ripristinato. Build: `cmake --build UFFICIO/Officina/build --target misura_gara` exit 0.
+- Misure invariati (turno precedente): `fianco 9-24 +botta_piena` 82% colpi, 0% appoggio, 16% mancate, 18 travers (lato650 68%/12 28% mancate; curva 70%/10 26% mancate). `corsa 4 +botta_piena` exit 0, anomalie nessuna, SS 115 SD 127 DS 122 DD 113.
+- D1 NON raggiunto (target >=88% colpi e <10 travers). Per scendere le traversate serve o cambiare setup prova (fuori mio perimetro) o accettare che alcuni casi curva/lato650 sono no-contatto a schermo; alternativa: in D1 agire sui casi mancata/appoggio reali (vel50/lato650 dove c'è contatto ma colpo non parte) con diagnosi mirata.
+- Prossimo D1: verificare un caso "mancata" (non attraversata) con contatto reale (es. lv_06_desktop seme 9 f1111 dx650 v0.50 dz850 curva0.00 mancata) e capire perché non scatta; fix solo se contatto schermo reale.
+- Vincoli: chiave botta_piena false; gate_t1.sh non eseguito; non toccare legacy/urti/tracciati/grafica/audio/test. D2-D3-E dopo D1.
