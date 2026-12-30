@@ -16,15 +16,16 @@ namespace {
 constexpr f32 PI = 3.14159265f;
 
 // Colori per tema: solo voci di GRAFICA/scenari/<livello>/palette.json (Andrea
-// 27/12: niente valori nuovi). 0 principale, 1 secondo, 2 accento, 3 luce, 4 scuro.
-struct ColoriPremio { u32 c[5]; };
+// 27/12: niente valori nuovi). 0 principale, 1 secondo, 2 accento, 3 luce, 4 scuro,
+// 5 puntini del nastro dietro la scritta.
+struct ColoriPremio { u32 c[6]; };
 constexpr ColoriPremio COLORI[6] = {
-    {{0xFFCE34ACu, 0xFF34CEFFu, 0xFFFFCE57u, 0xFFF4F1FFu, 0xFF000034u}}, // neon: magenta, ciano, giallo, bianco, notte
-    {{0xFF86D6C0u, 0xFFF0647Cu, 0xFFF79A52u, 0xFFFBE8B0u, 0xFF2E1C28u}}, // atomico: menta, corallo, arancio, crema, prugna
-    {{0xFFB2E85Cu, 0xFFF79A52u, 0xFF8E5CC4u, 0xFFF4F1FFu, 0xFF0F0A19u}}, // foglie: lime, arancio, viola, bianco, fondo
-    {{0xFFB3B4DEu, 0xFF34CEFFu, 0xFF7457FFu, 0xFFF4F1FFu, 0xFF000034u}}, // cromo: lavanda, ciano, viola luce, bianco, notte
-    {{0xFF3474CEu, 0xFFFFCE57u, 0xFFCE3434u, 0xFFF4F1FFu, 0xFF2B2B33u}}, // spray: blu, giallo, rosso, bianco, antracite
-    {{0xFFFF3490u, 0xFF90FF57u, 0xFF3490FFu, 0xFFF4F1FFu, 0xFF003434u}}, // desktop: rosa, lime, azzurro, bianco, inchiostro
+    {{0xFFCE34ACu, 0xFF34CEFFu, 0xFFFFCE57u, 0xFFF4F1FFu, 0xFF000034u, 0xFF343474u}}, // neon: magenta, ciano, giallo, bianco, notte, indaco
+    {{0xFF86D6C0u, 0xFFF0647Cu, 0xFFF79A52u, 0xFFFBE8B0u, 0xFF2E1C28u, 0xFF5E4040u}}, // atomico: menta, corallo, arancio, crema, prugna, marrone
+    {{0xFFB2E85Cu, 0xFFF79A52u, 0xFF8E5CC4u, 0xFFF4F1FFu, 0xFF0F0A19u, 0xFF2B1840u}}, // foglie: lime, arancio, viola, bianco, fondo, viola notte
+    {{0xFFB3B4DEu, 0xFF34CEFFu, 0xFF7457FFu, 0xFFF4F1FFu, 0xFF000034u, 0xFF343474u}}, // cromo: lavanda, ciano, viola luce, bianco, notte, indaco
+    {{0xFF3474CEu, 0xFFFFCE57u, 0xFFCE3434u, 0xFFF4F1FFu, 0xFF2B2B33u, 0xFF575774u}}, // spray: blu, giallo, rosso, bianco, antracite, grigio nebbia
+    {{0xFFFF3490u, 0xFF90FF57u, 0xFF3490FFu, 0xFFF4F1FFu, 0xFF003434u, 0xFF007457u}}, // desktop: rosa, lime, azzurro, bianco, inchiostro, verde scuro
 };
 // Trofeo, medaglie, bandiera, finestra: palette comune (arancio da lv_02/lv_03).
 constexpr u32 ORO = 0xFFFFCE57u, ORO_LUCE = 0xFFFBE8B0u, BRONZO = 0xFFF79A52u, MATTONE = 0xFF93503Au;
@@ -538,14 +539,17 @@ void scritta(Framebuffer& fb, Renderer& ren, TemaPremio tema, const ColoriPremio
     const i32 larg = vince ? Renderer::larghezzaLettering(Renderer::Lettering::Winner, SCALA_WINNER) : n * 6 * scala;
     const i32 passo = larg / n;
     const i32 x0 = 159 - larg / 2, y0 = 70; // sotto il riquadro dell'HUD
-    // nastro scuro dietro la scritta, si apre dal centro: si legge su ogni sfondo
+    // nastro scuro dietro la scritta, si apre dal centro. Pieno, con puntini
+    // regolari di un tono solo (Andrea 30/12): prima i puntini erano fori sullo
+    // sfondo e davanti a un palazzo scuro la trama spariva.
+    const u32 bordo = p.c[lv == 2 ? 1 : 0];
     const f32 kn = std::min(1.0f, (t - da) / 0.15f);
     const i32 mezza = (i32)(kn * (f32)(larg / 2 + 18));
     const i32 ySu = y0 - 6, yGiu = y0 + (vince ? 24 : 23); // lettere da y0+2 a y0+15 (WINNER y0+16): 7 px d'aria
     for (i32 y = ySu; y <= yGiu; ++y)
         for (i32 x = 160 - mezza; x <= 160 + mezza; ++x)
-            if (y == ySu || y == yGiu) fb.put(x, y, p.c[lv == 2 ? 1 : 0]);
-            else if (trama(x, y, 0.8f)) fb.put(x, y, p.c[4]);
+            if (y == ySu || y == yGiu) fb.put(x, y, bordo);
+            else fb.put(x, y, trama(x, y, 0.8f) ? p.c[4] : p.c[5]);
     const f32 perLettera = spray ? 0.1f : 0.05f;
     for (i32 i = 0; i < n; ++i) {
         const f32 ti = da + 0.15f + perLettera * (f32)i;
