@@ -483,17 +483,6 @@ f32 Mixer::sfxCurvaPulita() {
     return 1400.0f * onda * std::max(0.0f, inv);
 }
 
-// V47 V1: sorpasso al pelo, blip breve e leggero (effetto nuovo).
-f32 Mixer::sfxSorpasso() {
-    const f32 t = (f32)sorpassoN_ / (f32)sampleRate_;
-    const f32 durata = 0.09f;
-    const f32 f = 1320.0f + 660.0f * (t / durata); // sweep breve verso l'alto
-    const f32 onda = std::sin(2.0f * PI * f * t);
-    const f32 inv = std::min(1.0f, t / 0.003f) * std::min(1.0f, (durata - t) / 0.02f);
-    if (++sorpassoN_ > (i32)(durata * (f32)sampleRate_)) sorpassoN_ = -1;
-    return 1800.0f * onda * std::max(0.0f, inv);
-}
-
 // MIG1 D5: paletto abbattuto che vola (effetto nuovo, in aggiunta).
 f32 Mixer::sfxPaletto() {
     const f32 t = (f32)palettoN_ / (f32)sampleRate_;
@@ -585,7 +574,6 @@ void Mixer::mix(i16* out, i32 frames, f32 engineRpm) {
         }
         if (bipN_ >= 0) { const f32 b = sfxBip(); l += b; r += b; }
         if (checkN_ >= 0) { const f32 c = sfxCheckpoint(); l += c; r += c; }
-        if (sorpassoN_ >= 0) { const f32 sp = sfxSorpasso(); l += sp; r += sp; }
         if (palettoN_ >= 0) { const f32 pl = sfxPaletto(); l += pl; r += pl; }
         if (posVoce_ >= 0.0) {
             const f32 v = VOCE_STERZO_VOLUME *

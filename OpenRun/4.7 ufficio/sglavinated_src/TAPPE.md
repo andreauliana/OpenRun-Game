@@ -12,17 +12,17 @@ Regola: si lavora solo sulla tappa del percorso di gara. Una tappa si chiude qua
 | 6 | Contenuti | statistiche giocatore, foglia "Gianni" con fumetti, radio | Ganja, testi e tempi di comparsa |
 | 7 | Rifinitura | grafica di Andrea (`ANDREA/`), musica, bilanciamento | test completo su Pi 400 e architettura multipiattaforma |
 
-**v4.6 CHIUSA l'08/11 sera (Andrea: "circa 80-90% del motore e del gioco").** Tutto quello che c'e' oggi e' la base legacy: elenco in `ANDREA_REVIEW.md` "AGGIORNAMENTI SERALI 08/11", non si tocca. La tabella qui sotto e' storica.
+**v4.6 CHIUSA l'08/11 sera (Andrea: "circa 80-90% del motore e del gioco").** Tutto quello che c'e' oggi e' la base legacy: elenco in `LEGACY.md`, non si tocca. La tabella qui sopra e' storica.
 
 ## v4.7 — piccole aggiunte e rifinitura (dal 09/11)
 | Chi | Cosa |
 |---|---|
 | Agenti (BLOCCO MIG1) | paletti che atterrano sull'erba, sportellate efficaci, rivali con carattere, nomi dei rivali, cartelloni leggibili, audio solo in aggiunta |
 | Andrea (a mano) | sfondi dei livelli, logo, controllo e ridisegno degli oggetti dei livelli (`UFFICIO/Dipartimento Grafico/OGGETTI_LIVELLI.md`), menu piu' ricco (logo, tipografia, sfondo/texture retro-PC) |
-| **Milestone 30/12 (Andrea)** | **legacy 4.7 del 30/12**, segnata sul main con `legacy-4.7-30dic`: tutto quello che c'e' nel gioco e' finito e non si tocca. Elenco in `ANDREA_REVIEW.md`, sezione 2 |
+| **Milestone 30/12 (Andrea)** | **legacy 4.7 del 30/12**, commit `706be67c` del main (tag `legacy-4.7-30dic`, lo crea Andrea): tutto quello che c'e' nel gioco e' finito e non si tocca. Elenco in `LEGACY.md` |
 | Agenti, dal 30/12 (BLOCCO V53) | circa una settimana da soli: percorso e modalita' di gara in tutti i casi, botta di fianco, difetti dei concorrenti, motore piu' leggero |
 | Andrea, dal 30/12 | grafica e percorsi (editor) |
-| Da decidere con Andrea (blocchi futuri) | tasto Start e pausa in gara; animazione se il giocatore resta fermo; ritorno dai risultati al gioco piu' fluido; demo/attract mode nel menu |
+| Da decidere con Andrea | D21 e D22 in `ANDREA_REVIEW.md`, sezione 7 |
 | Sempre | inglese a schermo, 60 Hz, Pi 400 <= 12 ms/frame, solo C++17 + SDL2 + libxmp-lite + PNG, progetto sotto 20-25 MB, tutto dentro `UFFICIO/` e `motore_nuovo/` |
 
 Dopo ogni gate:
@@ -30,26 +30,7 @@ Dopo ogni gate:
 2. Andrea prova e corregge a mano, se serve.
 3. Si passa alla tappa successiva in `RICHIESTA.md`.
 
-## Funzioni del genere: dove sono le due versioni
-Stato: **ok** fatto · **logica** calcolata ma non a schermo · **parziale** · **—** da fare
+## Cosa c'e' nel gioco
+Elenco completo, con dove si vede, chiave e PR: `LEGACY.md` (dal 30/12 sostituisce la vecchia tabella delle funzioni, ferma a ottobre).
 
-| Funzione | Tappa | Really Open (C++) | *Enhanced ROM (.md) — sospesa*|
-|---|---|---|---|
-| Guida: accelera, frena, sterza | 1 | ok | — |
-| Strada che scorre, strisce, curve | 1 / 4 | parziale (dritta) | — |
-| Pausa (Start), tutti i tasti | 2 | — | — |
-| Titolo, splash, menu, opzioni | 3 | — | — |
-| Scelta della radio, cambio brano | 3 | parziale (tasto R) | — |
-| HUD: velocità, tempo, punteggio | 3 | — | — |
-| Auto pseudo-3D con pose di sterzata | 4 | — | — |
-| Cartelloni e oggetti a bordo strada | 4 / 5 | parziale (solo cartelloni) | — |
-| Traffico e rivali, collisioni, testacoda | 5 | — | — |
-| Razzo (X / Spazio) | 5 | — | — |
-| Tempo con checkpoint e tempo extra | 5 | — | — |
-| Bivi e percorso ad albero (più tappe) | 5 | — | — |
-| Gianni, Gesù, fumetti, Diere, UFO | 6 | logica | — |
-| Finali diversi a seconda del percorso | 6 | — | — |
-| Classifica e inserimento nome | 6 | — | — |
-| Grafica e musica di Andrea | 7 | — | — |
-
-Regola: una funzione nasce nel C++, Andrea la approva, poi passa alla ROM con gli stessi dati (`livello.json`, frasi, PNG convertiti).
+Regola: una funzione nasce nel C++ quando Andrea la chiede ed entra nella legacy quando Andrea unisce la PR.
