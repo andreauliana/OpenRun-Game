@@ -8,6 +8,7 @@ OpenRun/4.7 ufficio/sglavinated_src/log_agenti/vecchi/
 
 # File di stato runtime (creati dagli script all'avvio)
 OpenRun/4.7 ufficio/sglavinated_src/.ciclo.pid
+OpenRun/4.7 ufficio/sglavinated_src/FINITO
 OpenRun/4.7 ufficio/sglavinated_src/.pannello.pid
 OpenRun/4.7 ufficio/sglavinated_src/.agente_corrente
 OpenRun/4.7 ufficio/sglavinated_src/.marker_giro

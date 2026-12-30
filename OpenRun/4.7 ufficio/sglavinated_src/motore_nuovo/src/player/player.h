@@ -70,6 +70,8 @@ public:
     f32 vSpinta = 0.0f;
     // Ferma (k = 0) o smorza la velocita' laterale (incidenti, testacoda, urti).
     void smorzaLaterale(f32 k) { vSterzo *= k; vSpinta *= k; vLat = vSterzo + vSpinta; }
+    // Nuova gara: volante dritto e piedi alzati, senza lo sterzo della gara prima.
+    void raddrizza() { steer_ = 0.0f; accel_ = 0.0f; smorzaLaterale(0.0f); }
     f32 spintaLat = 0.0f;
     f32 presaSterzo = 1.0f;
     f32 accelMax = 1.0e9f;

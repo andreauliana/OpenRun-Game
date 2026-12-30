@@ -1463,7 +1463,7 @@ void Game::init(const std::string& livelloId) {
     grigliaPrec_ = false;
     lancioS_ = -1.0f;
     lancioPresa_ = 1.0f;
-    player_.smorzaLaterale(0.0f);
+    player_.raddrizza();
     player_.spintaLat = 0.0f;
     player_.presaSterzo = 1.0f;
     player_.accelMax = 1.0e9f;

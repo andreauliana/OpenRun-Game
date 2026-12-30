@@ -16,11 +16,13 @@ sglavinated_src/
 │   │   └── INVENTARIO_ASSET.md      # cosa usa il gioco (riferimento legacy 16/11)
 │   └── Officina/                    # @developer + @developer-junior
 │       ├── TOOL/                    # strumenti di sviluppo
-│       ├── ENGINE COMPILER/         # destinazione dei sorgenti di prodotto
 │       ├── build/                   # output generato, mai modificato a mano
 │       └── Test area/               # test, log e prove
-└── UFFICIO/Checkpoint Revision/     # revisioni aggregate, scrittura del @capo
+├── UFFICIO/Checkpoint Revision/     # revisioni aggregate, scrittura del @capo
+├── motore_nuovo/                    # il motore (la "ENGINE COMPILER"): src/, test/, dati/, strumenti_py/
+└── salvataggi/                      # record di gioco, non si toccano
 ```
+Le cartelle sono queste e bastano (Andrea le ha rimesse in ordine a mano il 30/12). Le prove di un blocco stanno tutte in una sola cartella, `UFFICIO/Officina/Test area/<blocco>/` (oggi `v53/`), che si riscrive: niente cartelle per passo, per data o per livello.
 
 `4.7 ufficio/` e i suoi `comandi/` restano l'area di Claude e revisione 'esterna' AI, fuori dal perimetro operativo degli agenti OpenCode.
 
@@ -46,7 +48,7 @@ Dal 16/11 `GRAFICA/` e' l'unica copia degli originali grafici (prima `UFFICIO/Di
 | Ruolo | Responsabilità | Scrittura |
 |---|---|---|
 | @capo | Assegna task, responsabile, revisore, percorsi e criteri; aggrega esiti; gestisce checkpoint e documenti per Andrea. Non scrive codice/asset e non sostituisce la review tecnica. | `UFFICIO/Checkpoint Revision/`, documenti di coordinamento assegnati |
-| @grafico | Produce, cura e cataloga asset; verifica provenienza/licenza; integra la ricerca di risorse libere. È l'unico ruolo che aggiorna `GRAFICA/`. | Percorsi grafici assegnati; in fase 1 `GRAFICA/`, `libreria/` e dati UI/testo assegnati |
+| @grafico | Produce, cura e cataloga asset; verifica provenienza/licenza; integra la ricerca di risorse libere. È l'unico ruolo che aggiorna `GRAFICA/`. | Percorsi grafici assegnati; in fase 1 `GRAFICA/` e dati UI/testo assegnati |
 | @developer | Guida codice C++, integrazione, CMake e build multipiattaforma; rivede il lavoro del @developer-junior quando designato. | Codice e configurazione assegnati; in fase 1 i percorsi attivi sotto `motore_nuovo/` e `UFFICIO/Officina/TOOL/` |
 | @developer-junior | Contribuisce a codice, test, strumenti e diagnosi delle task; rivede il lavoro del @developer quando designato. | Solo percorsi del task; in fase 1 test in `motore_nuovo/test/` e codice assegnato |
 
@@ -79,11 +81,11 @@ Agenti e modelli sono intercambiabili: le responsabilità seguono il ruolo asseg
 ## Vincoli di progetto
 
 - Motore C++17 deterministico: tempo a contatore di frame, RNG con seed, core indipendente da SDL.
-- Raspberry Pi 400 con RetroPie a 50 fps e 320x224.
+- Raspberry Pi 400 con RetroPie a 60 fps e 320x224.
 - Nessun materiale Sega (ROM, sprite, musica, tracciati, palette o codice 68000). Codice/risorse esterni solo con licenza compatibile, fonte e attribuzione registrate.
 - La musica segue `motore_nuovo/dati/audio/playlist.json`;
 - Quota open almeno 50%. Per verificare il catalogo e la quota, usare gli strumenti esistenti sotto `motore_nuovo/strumenti_py/` solo se assegnati.
-- Non cancellare file, non creare copie di sorgenti e non modificare documenti storici in `archivio_v4/`.
+- Non cancellare file e non creare copie di sorgenti.
 - Documenti (Andrea 05/11): nessun documento nuovo. Ogni ruolo scrive solo una riga di diario, il proprio RIASSUNTO, `UFFICIO/out/<ruolo>/ULTIMO_TURNO.md` riscritto (Grafico: `STATUS_GRAFICO_PER_CAPO.md`; Capo: `STATI_PROPOSTI.md` e `UFFICIO/Checkpoint Revision/`) e `REVIEW_<BLOCCO>.md` solo se il blocco chiede una review. Le direzioni stanno solo nella riga "Tocca a" di `RICHIESTA.md`. `UFFICIO/archivio_per_claude/` non si legge.
 
 ## Build e test
@@ -98,4 +100,4 @@ Il gate configura e compila il sorgente ancora in `motore_nuovo/`; build, log, s
 
 ## Memoria operativa
 
-I materiali v4.5 in `UFFICIO/bacheche/collaudatore/`, `UFFICIO/bacheche/ricercatore/`, `UFFICIO/bacheche/sviluppatore/`, `UFFICIO/bacheche/grafico/`, `UFFICIO/out/collaudatore/`, `UFFICIO/out/sviluppatore/`, `UFFICIO/out/grafico/` e `UFFICIO/out/ricercatore/` sono stati archiviati in `archivio_v4/bacheche/` e `archivio_v4/out/` il 19 ottobre 2026 ( 4.7). Questi percorsi sono storici e non assegnano permessi attuali. `archivio_v4/` è un archivio congelato. Non cancellare o modificare i documenti storici. I nuovi ruoli usano i propri percorsi di consegna (`UFFICIO/bacheche/<ruolo>/`, `UFFICIO/out/<ruolo>/`): `capo`, `developer`, `developer-junior`, `grafico`. `RICHIESTA.md` e `SCAMBIO.md` restano documenti gestiti da Andrea e Claude; gli agenti non li modificano.
+I materiali v4.5 (`archivio_v4/`) non sono piu' nella cartella: stanno nella storia di git, non ricrearli. I nuovi ruoli usano i propri percorsi di consegna (`UFFICIO/bacheche/<ruolo>/`, `UFFICIO/out/<ruolo>/`): `capo`, `developer`, `developer-junior`, `grafico`. `RICHIESTA.md` e `SCAMBIO.md` restano documenti gestiti da Andrea e Claude; gli agenti non li modificano.

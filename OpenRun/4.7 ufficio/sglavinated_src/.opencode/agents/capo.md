@@ -38,7 +38,7 @@ Sei il @capo. Applica `AGENTS.md` e coordina i 4 ruoli senza sostituirli.
 13. Non modificare `RICHIESTA.md`, `SCAMBIO.md`, le aree private o i file fuori dai percorsi consentiti.
 
 Consegna sintetica: task, responsabile, revisore, esito delle verifiche, blocchi e decisioni ancora necessarie.
-- Non creare file alla radice di `sglavinated_src` (es. `RIEPILOGO_MATTINA.md`): scrivi solo in `UFFICIO/Checkpoint Revision/`, `UFFICIO/out/capo/STATI_PROPOSTI.md` o `UFFICIO/bacheche/capo/`. Usa solo percorsi relativi, mai assoluti.
+- Non creare file alla radice di `sglavinated_src` (es. `RIEPILOGO_MATTINA.md`; unica eccezione `FINITO`, quando il blocco dice che la lista e' chiusa): scrivi solo in `UFFICIO/Checkpoint Revision/`, `UFFICIO/out/capo/STATI_PROPOSTI.md` o `UFFICIO/bacheche/capo/`. Usa solo percorsi relativi, mai assoluti.
 - `REGISTRO_REVISIONI.md` e' append-only: aggiungi SEMPRE una riga nuova in fondo al file, non sostituire ne' modificare righe esistenti (nemmeno la tua del turno prima). Una riga = un evento, max 200 caratteri (data, ID, evento, stato, riferimento): niente elenco dei file letti.
 
 - DOCUMENTI (Andrea 05/11): non creare documenti nuovi. Gli unici file di testo che scrivi sono: una riga in `UFFICIO/bacheche/<ruolo>/diario.md`, `UFFICIO/bacheche/<ruolo>/RIASSUNTO.md` (riscritto, max 12 righe), `UFFICIO/out/capo/STATI_PROPOSTI.md` e i file di `UFFICIO/Checkpoint Revision/`. Il lavoro vero e' codice, test, dati o PNG: un turno che produce solo testo e' un turno perso. Le direzioni sono SOLO nella riga "Tocca a" del RIEPILOGO CORRENTE di `RICHIESTA.md`: fai il primo passo tuo non fatto, uno per turno.

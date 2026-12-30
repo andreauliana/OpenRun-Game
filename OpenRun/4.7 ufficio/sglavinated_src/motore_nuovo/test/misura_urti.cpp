@@ -48,6 +48,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include <unistd.h>
 // La misura legge lo stato interno della gara senza aggiungere accessi al gioco.
 #define private public
 #define protected public
@@ -59,6 +60,9 @@
 using namespace sgl;
 
 namespace {
+
+std::FILE* uscita = stdout; // il referto; i messaggi di caricamento del gioco vanno a vuoto
+
 
 constexpr f32 CURVA_MIN = 0.2f;      // da qui un urto conta come "in curva"
 constexpr f32 AUTO_LARGA_PX = 46.0f; // carrozzeria del giocatore a schermo
@@ -197,12 +201,12 @@ bool correGara(u32 seme, const char* scelte, bool dettaglio, bool urtiLeggibili,
             if (spazio > 0.0f) ++c.vuoti;
         }
         if (dettaglio) {
-            std::printf("URTO seme %u %s f%d %s %s curva %.2f x %.0f", seme, scelte, f, g.tappaId_.c_str(), tipo.c_str(),
+            std::fprintf(uscita, "URTO seme %u %s f%d %s %s curva %.2f x %.0f", seme, scelte, f, g.tappaId_.c_str(), tipo.c_str(),
                         curva, g.player_.x - g.player_.centroCorsia);
             if (altra)
-                std::printf(" dz %.0f dx %.0f spazio %.0f px errore %.0f px errore vecchio %.0f px", altra->dz,
+                std::fprintf(uscita, " dz %.0f dx %.0f spazio %.0f px errore %.0f px errore vecchio %.0f px", altra->dz,
                             altra->dx, spazio, errore, erroreVecchio);
-            std::printf("\n");
+            std::fprintf(uscita, "\n");
         }
     }
     return true;
@@ -260,7 +264,7 @@ bool correRivali(u32 seme, const char* scelte, bool dettaglio, bool urtiTraRival
                 c.saltiVista += inVista(i);
                 c.saltiDopoVia += f > 600;
                 c.saltoMax = std::max(c.saltoMax, indietro);
-                if (dettaglio) std::printf("SALTO seme %u %s f%d rivale %d indietro %.0f vista %d\n", seme, scelte, f, i, indietro, (i32)inVista(i));
+                if (dettaglio) std::fprintf(uscita, "SALTO seme %u %s f%d rivale %d indietro %.0f vista %d\n", seme, scelte, f, i, indietro, (i32)inVista(i));
             }
             for (i32 j = 0; j < i; ++j) {
                 const Game::Rivale& q = g.rivali_[j];
@@ -272,7 +276,7 @@ bool correRivali(u32 seme, const char* scelte, bool dettaglio, bool urtiTraRival
                     ++c.dentro;
                     c.dentroVista += vista;
                     c.dentroDopoVia += f > 600;
-                    if (dettaglio) std::printf("DENTRO seme %u %s f%d rivali %d-%d dz %.0f dx %.0f vista %d\n", seme, scelte, f, i, j, dz, dx, (i32)vista);
+                    if (dettaglio) std::fprintf(uscita, "DENTRO seme %u %s f%d rivali %d-%d dz %.0f dx %.0f vista %d\n", seme, scelte, f, i, j, dz, dx, (i32)vista);
                 }
                 if (a && !affianca[i][j]) { ++c.affianca; c.affiancaVista += vista; }
                 dentro[i][j] = d;
@@ -292,6 +296,8 @@ f32 mediana(std::vector<f32> v) {
 } // namespace
 
 int main(int argc, char** argv) {
+    if (std::FILE* f = fdopen(dup(1), "w")) { uscita = f; std::setvbuf(uscita, nullptr, _IOLBF, 0); }
+    if (!std::freopen("/dev/null", "w", stdout)) return 1;
     const i32 semi = argc > 1 ? std::max(1, std::atoi(argv[1])) : 10;
     const bool dettaglio = argc > 2 && std::atoi(argv[2]) != 0;
     const bool urtiLeggibili = argc > 3 && std::atoi(argv[3]) != 0; // V51 U4a: 1=chiave on
@@ -302,33 +308,33 @@ int main(int argc, char** argv) {
         for (i32 s = 1; s <= semi; ++s)
             for (const char* scelte : {"SS", "SD", "DS", "DD"})
                 if (!correRivali((u32)s, scelte, dettaglio, urtiTraRivali, c)) {
-                    std::printf("misura_urti: FALLITO, gara non avviata (lanciare dalla radice sglavinated_src)\n");
+                    std::fprintf(uscita, "misura_urti: FALLITO, gara non avviata (lanciare dalla radice sglavinated_src)\n");
                     return 1;
                 }
-        std::printf("\nmisura_urti rivali: %d gare (urti_tra_rivali=%s)\n", semi * 4, urtiTraRivali ? "ON" : "OFF");
-        std::printf("auto una dentro l'altra  %d episodi (%d in vista, %d dopo i primi 10 s), %d frame\n", c.dentro, c.dentroVista, c.dentroDopoVia, c.frameDentro);
-        std::printf("contatti di fianco       %d (%d in vista)\n", c.affianca, c.affiancaVista);
-        std::printf("auto prese a botte       %d (%d in vista)\n", c.botte, c.botteVista);
-        std::printf("salti indietro           %d frame (%d in vista, %d dopo i primi 10 s), il piu' lungo %.0f unita'\n", c.salti, c.saltiVista, c.saltiDopoVia, c.saltoMax);
-        std::printf("incidenti dei rivali     %d (%d in vista)\n", c.incidenti, c.incidentiVista);
+        std::fprintf(uscita, "\nmisura_urti rivali: %d gare (urti_tra_rivali=%s)\n", semi * 4, urtiTraRivali ? "ON" : "OFF");
+        std::fprintf(uscita, "auto una dentro l'altra  %d episodi (%d in vista, %d dopo i primi 10 s), %d frame\n", c.dentro, c.dentroVista, c.dentroDopoVia, c.frameDentro);
+        std::fprintf(uscita, "contatti di fianco       %d (%d in vista)\n", c.affianca, c.affiancaVista);
+        std::fprintf(uscita, "auto prese a botte       %d (%d in vista)\n", c.botte, c.botteVista);
+        std::fprintf(uscita, "salti indietro           %d frame (%d in vista, %d dopo i primi 10 s), il piu' lungo %.0f unita'\n", c.salti, c.saltiVista, c.saltiDopoVia, c.saltoMax);
+        std::fprintf(uscita, "incidenti dei rivali     %d (%d in vista)\n", c.incidenti, c.incidentiVista);
         return 0;
     }
     std::map<std::string, Conto> conti;
     for (i32 s = 1; s <= semi; ++s)
         for (const char* scelte : {"SS", "SD", "DS", "DD"})
             if (!correGara((u32)s, scelte, dettaglio, urtiLeggibili, urtiASchermo, conti)) {
-                std::printf("misura_urti: FALLITO, gara non avviata (lanciare dalla radice sglavinated_src)\n");
+                std::fprintf(uscita, "misura_urti: FALLITO, gara non avviata (lanciare dalla radice sglavinated_src)\n");
                 return 1;
             }
-    std::printf("\nmisura_urti: %d gare (urti_leggibili=%s, urti_a_schermo=%s)\n", semi * 4,
+    std::fprintf(uscita, "\nmisura_urti: %d gare (urti_leggibili=%s, urti_a_schermo=%s)\n", semi * 4,
                 urtiLeggibili ? "ON" : "OFF", urtiASchermo ? "ON" : "OFF");
-    std::printf("%-34s %6s %14s %14s %14s %14s\n", "tipo", "urti", "senza contatto", "spazio med px", "errore med px",
+    std::fprintf(uscita, "%-34s %6s %14s %14s %14s %14s\n", "tipo", "urti", "senza contatto", "spazio med px", "errore med px",
                 "err vecchio px");
     for (const auto& [nome, c] : conti) {
         if (c.spazi.empty())
-            std::printf("%-34s %6d %14s %14s %14s %14s\n", nome.c_str(), c.n, "-", "-", "-", "-");
+            std::fprintf(uscita, "%-34s %6d %14s %14s %14s %14s\n", nome.c_str(), c.n, "-", "-", "-", "-");
         else
-            std::printf("%-34s %6d %14d %14.0f %14.0f %14.0f\n", nome.c_str(), c.n, c.vuoti, mediana(c.spazi),
+            std::fprintf(uscita, "%-34s %6d %14d %14.0f %14.0f %14.0f\n", nome.c_str(), c.n, c.vuoti, mediana(c.spazi),
                         mediana(c.errori), mediana(c.erroriVecchio));
     }
     return 0;
