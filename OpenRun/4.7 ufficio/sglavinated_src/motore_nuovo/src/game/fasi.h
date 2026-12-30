@@ -54,6 +54,7 @@ private:
     FaseId fasePendente_ = FaseId::Splash;
     // Dissolvenza fra le fasi (V47 V4; a canali dal 29/12, vedi fasi.cpp)
     enum class FadeState { None, Out, In };
+    f32 durataDissolvenza() const;
     FadeState fadeSt_ = FadeState::None;
     f32 fadeT_ = 0.0f;
     FaseId faseProssimaFade_ = FaseId::Menu;
