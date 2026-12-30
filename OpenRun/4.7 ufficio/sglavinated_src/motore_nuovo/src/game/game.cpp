@@ -1340,6 +1340,8 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("uscita_ponte", uscitaPonte_);
         leggiSiNo("curve_impegnative", curveImpegnative_);
         leggiSiNo("bivi_realistici", biviRealistici_); // Andrea 30/12 (game/bivi_realistici.cpp)
+        leggiSiNo("testacoda", testacodaAttivo_); // Andrea 30/12
+        leggiSiNo("auto_pesanti", autoPesanti_); // Andrea 30/12
         leggiSiNo("ponti_cinema", pontiCinema_);
         leggiSiNo("citta_viva", cittaViva_);
         leggiSiNo("coda_traffico", codaTraffico_);
