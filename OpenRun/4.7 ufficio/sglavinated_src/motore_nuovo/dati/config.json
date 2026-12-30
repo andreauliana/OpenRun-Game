@@ -47,6 +47,8 @@
   "fuori_strada_punta": 0.5,
   "curve_impegnative": true,
   "bivi_realistici": true,
+  "testacoda": false,
+  "auto_pesanti": true,
   "cielo_musica": false,
   "palazzi_profondi": true,
   "lontananza_tenue": true,

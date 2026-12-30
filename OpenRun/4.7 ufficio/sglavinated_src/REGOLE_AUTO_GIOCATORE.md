@@ -256,6 +256,24 @@ della rotatoria, e dei possibili incidenti, la guida che sia piu realistica".
   - Chi arriva da un'altra strada entra di lato al checkpoint; chi ha tagliato il traguardo davanti
     al giocatore prosegue invece di sparire.
 
+## Aggiunto il 30/12 (niente testacoda)
+Andrea: "la parte del testacoda è terribile, rimuovi, sembra si fermi per sbaglio".
+- **Testacoda tolto** (chiave `testacoda` in `config.json`, ora `false`): insistendo con sterzo e gas
+  la velocita' non cade piu' al 40%. Dove sopra si legge "testacoda", vale solo a chiave accesa.
+- **Al suo posto l'auto va larga**: da angolo `SOVRA_LARGA_DA` (0.6) il tiro verso l'interno cala fino
+  a `SOVRA_LARGA_RESTA` (0.3) ad angolo pieno, con fumo e stridio. Si riprende alzando il gas o
+  controsterzando; se no si arriva al ciglio.
+- La chiave resta spenta: Andrea 30/12 "direi di rimuoverlo per adesso". Niente nuovi testacoda.
+
+## Aggiunto il 30/12 (auto pesanti)
+Andrea: "non mi piace tanto le macchine quando volano in alto, mi sembra un po' irreale"; belle
+invece quando "sbattono completamente di lato". Chiave `auto_pesanti`, accesa.
+- **Avversari**: nell'incidente si staccano appena (`RIVALE_INCIDENTE_ALZA_PESANTE`) e, se la botta
+  e' del giocatore, scivolano di lato fino al bordo (`VOLA_SPINTA`).
+- **Giocatore**: nel ribaltamento rotola sull'asfalto, mai staccato, dalla parte in cui andava.
+- Il sollevamento di 3 px alla punta resta: toglierlo porta gli incidenti agli incroci da 80 a 104
+  (120 corse simulate).
+
 ## Riferimento di guida (studio del 18/11, Andrea 27/11: resta come metro)
 Riassunto dello studio "Esperienza di guida di riferimento" fatto in sola lettura sul gioco arcade
 del 1991. **E' un metro per la fisicita' della guida, non un modello da copiare**: niente codice,
