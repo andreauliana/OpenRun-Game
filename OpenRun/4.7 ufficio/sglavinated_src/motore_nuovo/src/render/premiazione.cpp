@@ -2,6 +2,7 @@
 // Premiazione all'arrivo (Andrea 07/11): festa intorno all'auto ferma sul
 // traguardo, diversa per tema e per posizione. Vedi premiazione.h.
 #include "render/premiazione.h"
+#include "render/dissolvenza.h"
 #include "render/framebuffer.h"
 #include "render/renderer.h"
 #include "render/toni.h"
@@ -523,9 +524,16 @@ void coriandoli(Framebuffer& fb, const Auto& a, const ColoriPremio& p, f32 t, f3
     }
 }
 
-// Scritta della posizione, senza sottotitolo (Andrea 29/12): lettere che cadono una alla volta; per lo spray le
-// scrive la bomboletta passando da sinistra a destra. Chi vince legge WINNER
-// nel corsivo di Andrea (30/12, lettering.cpp) al posto di "1ST PLACE".
+// Scritta della posizione, senza sottotitolo (Andrea 29/12). Si accende tutta
+// insieme con la dissolvenza del gioco (render/dissolvenza.h), dal fondo del
+// nastro al suo colore: blu, verde, rosso, a 21 scatti; niente lettere che
+// cadono (Andrea 30/12). Per lo spray la scrive la bomboletta. Chi vince legge
+// WINNER nel corsivo di Andrea (lettering.cpp) al posto di "1ST PLACE".
+constexpr f32 SCRITTA_FADE_S = 1.05f;
+constexpr i32 SCRITTA_PASSI = 21;     // 7 per canale, come le palette Mega Drive
+constexpr f32 TRAMA_NASTRO = 0.8f;    // parte piena del nastro, il resto lascia vedere lo sfondo
+inline u32 luce(u32 c) { return ((c >> 16) & 255u) * 54u + ((c >> 8) & 255u) * 183u + (c & 255u) * 19u; }
+
 void scritta(Framebuffer& fb, Renderer& ren, TemaPremio tema, const ColoriPremio& p, i32 lv, i32 pos, f32 t) {
     const f32 da = scrittaDa(tema);
     if (t < da) return;
@@ -534,47 +542,42 @@ void scritta(Framebuffer& fb, Renderer& ren, TemaPremio tema, const ColoriPremio
     char riga1[24];
     std::snprintf(riga1, sizeof(riga1), "%d%s PLACE", pos, SUF[(pos >= 1 && pos <= 3) ? pos : 0]);
     const bool vince = pos == 1;
+    constexpr auto WINNER = Renderer::Lettering::Winner;
     constexpr i32 SCALA_WINNER = 3;
     const i32 scala = 2;
-    const i32 n = vince ? 6 : (i32)std::strlen(riga1);
-    const i32 larg = vince ? Renderer::larghezzaLettering(Renderer::Lettering::Winner, SCALA_WINNER) : n * 6 * scala;
+    const i32 n = vince ? Renderer::lettereLettering(WINNER) : (i32)std::strlen(riga1);
+    const i32 larg = vince ? Renderer::larghezzaLettering(WINNER, SCALA_WINNER) : n * 6 * scala;
     const i32 passo = larg / n;
     const i32 x0 = 159 - larg / 2, y0 = 70; // sotto il riquadro dell'HUD
-    // nastro scuro dietro la scritta, si apre dal centro. Pieno, con puntini
-    // regolari di un tono solo (Andrea 30/12): prima i puntini erano fori sullo
-    // sfondo e davanti a un palazzo scuro la trama spariva.
+    // Nastro scuro: i puntini della trama lasciano vedere lo sfondo (Andrea
+    // 30/12); dove dietro e' piu' scuro resta p.c[5], cosi' la trama non si buca.
     const u32 bordo = p.c[lv == 2 ? 1 : 0];
-    const f32 kn = std::min(1.0f, (t - da) / 0.15f);
-    const i32 mezza = (i32)(kn * (f32)(larg / 2 + 18));
+    const i32 mezza = larg / 2 + 18;
     const i32 ySu = y0 - 6, yGiu = y0 + (vince ? 24 : 23); // lettere da y0+2 a y0+15 (WINNER y0+16): 7 px d'aria
     for (i32 y = ySu; y <= yGiu; ++y)
-        for (i32 x = 160 - mezza; x <= 160 + mezza; ++x)
-            if (y == ySu || y == yGiu) fb.put(x, y, bordo);
-            else fb.put(x, y, trama(x, y, 0.8f) ? p.c[4] : p.c[5]);
-    const f32 perLettera = spray ? 0.1f : 0.05f;
-    for (i32 i = 0; i < n; ++i) {
-        const f32 ti = da + 0.15f + perLettera * (f32)i;
-        if (t < ti) continue;
-        const f32 k = spray ? 1.0f : std::min(1.0f, (t - ti) / 0.22f);
-        const i32 dy = -(i32)((1.0f - k) * (1.0f - k) * 36.0f);
-        // lettere di un colore solo; su WINNER, quando ci sono tutte, passa un'onda
-        // semplice (Andrea 30/12): una lettera alla volta, un passaggio ogni 2 s
-        const f32 dalUltima = t - (da + 0.15f + perLettera * (f32)(n - 1) + 0.22f);
-        // Resta accesa la lettera di turno, le altre scendono al primo gradino
-        // d'ombra di render/toni.h; finito il passaggio tornano tutte piene.
-        const i32 accesa = vince && dalUltima >= 0.0f ? (i32)(std::fmod(dalUltima, 2.0f) / 0.1f) : n;
-        const u32 pieno = p.c[spray ? 1 : 3];
-        const u32 col = accesa < n && accesa != i ? tonoOmbra(pieno, 1) : pieno;
-        if (vince) {
-            ren.drawLettering(Renderer::Lettering::Winner, 160, y0 + 2 + dy, col, SCALA_WINNER, i);
-            continue;
+        for (i32 x = 160 - mezza; x <= 160 + mezza; ++x) {
+            if (y == ySu || y == yGiu) { fb.put(x, y, bordo); continue; }
+            if (trama(x, y, TRAMA_NASTRO)) { fb.put(x, y, p.c[4]); continue; }
+            if (luce(fb.get(x, y)) < luce(p.c[5])) fb.put(x, y, p.c[5]);
         }
+    const f32 perLettera = 0.1f, inizia = da + 0.15f;
+    const f32 fine = t - inizia - (spray ? perLettera * (f32)n : SCRITTA_FADE_S);
+    // Su WINNER, a scritta accesa, passa un'onda semplice ogni 2 s: resta piena
+    // la lettera di turno, le altre scendono al primo gradino d'ombra (toni.h).
+    const i32 accesa = vince && fine >= 0.0f ? (i32)(std::fmod(fine, 2.0f) / 0.1f) : n;
+    const i32 scatto = (i32)std::clamp((t - inizia) / SCRITTA_FADE_S * (f32)SCRITTA_PASSI, 0.0f, (f32)SCRITTA_PASSI);
+    const u32 colore = p.c[spray ? 1 : 3];
+    const u32 pieno = spray ? colore : coloreACanali(p.c[4], colore, (f32)scatto / (f32)SCRITTA_PASSI);
+    for (i32 i = 0; i < n; ++i) {
+        if (spray && t < inizia + perLettera * (f32)i) break;
+        const u32 col = accesa < n && accesa != i ? tonoOmbra(pieno, 1) : pieno;
         const char c[2] = {riga1[i], 0};
-        ren.drawTesto(x0 + i * passo, y0 + dy, c, col, scala, true);
+        if (vince) ren.drawLettering(WINNER, 160, y0 + 2, col, SCALA_WINNER, i);
+        else ren.drawTesto(x0 + i * passo, y0, c, col, scala, true);
     }
     if (spray) {
-        const i32 xb = x0 + (i32)((t - da - 0.15f) / perLettera * (f32)passo) + 10;
-        if (t >= da + 0.15f && xb < 330) bomboletta(fb, p, xb, y0 + 5, p.c[1], t);
+        const i32 xb = x0 + (i32)((t - inizia) / perLettera * (f32)passo) + 10;
+        if (t >= inizia && xb < 330) bomboletta(fb, p, xb, y0 + 5, p.c[1], t);
     }
 }
 

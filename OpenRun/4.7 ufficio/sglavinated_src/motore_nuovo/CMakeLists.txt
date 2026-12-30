@@ -90,6 +90,7 @@ add_library(sglavinated_core
     src/render/partenza.h
     src/render/partenza.cpp
     src/render/lettering.cpp
+    src/render/font_corsivo.h
     src/render/segnale_personaggi.h
     src/render/segnale_personaggi.cpp
     src/render/scena_personaggi.h
@@ -140,6 +141,15 @@ add_library(sglavinated_core
     src/gameplay/testi_frasi.h
     src/gameplay/testi_frasi.cpp
 )
+
+# Corsivo di Andrea (START, PAUSE, WINNER): a ogni compilazione il PNG
+# GRAFICA/ui/font/corsivo/corsivo.png aggiorna src/render/font_corsivo.h, solo se
+# e' cambiato. Senza python3 resta l'header di prima.
+find_program(PYTHON3_CORSIVO python3)
+if(PYTHON3_CORSIVO)
+    add_custom_target(corsivo COMMAND ${PYTHON3_CORSIVO} ${CMAKE_CURRENT_SOURCE_DIR}/strumenti_py/corsivo_a_header.py VERBATIM)
+    add_dependencies(sglavinated_core corsivo)
+endif()
 
 target_include_directories(sglavinated_core PRIVATE src)
 target_link_libraries(sglavinated_core PUBLIC xmp_lite)
