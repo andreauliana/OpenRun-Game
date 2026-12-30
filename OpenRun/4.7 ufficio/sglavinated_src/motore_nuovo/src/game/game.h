@@ -550,6 +550,7 @@ private:
     // Centrifuga (Andrea 18/11): in curva veloce, sterzo mollato, l'auto
     // scivola verso l'esterno (0..1); arrivando al bordo cosi' e' incidente.
     f32 centrifuga_ = 0.0f;
+    f32 sciolto_ = 0.0f;           // 0..1: sterzo mollato in curva (game/curve_impegnative.h)
     f32 avvisoPareggio_ = 0.0f;    // 0..1: stridio leggero vicino alla velocita' giusta della curva
     // Voce dello sterzo (Andrea 18/11): parte quando le gomme cominciano a
     // stridere sterzando forte; si riarma solo quando lo stridio si spegne.

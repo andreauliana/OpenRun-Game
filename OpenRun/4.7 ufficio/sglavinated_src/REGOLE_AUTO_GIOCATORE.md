@@ -267,8 +267,12 @@ rivali, urti o tempi controlla prima che il risultato resti coerente con questi 
 - **Curve che chiedono di alzare il piede** (Andrea 29/12: "e' difficile che il veicolo vada fuori
   strada, basta schiacciare il tasto avanti", anche sul ponte). Chiave config `curve_impegnative`,
   numeri in `game/curve_impegnative.h`; con `false` torna la guida di prima.
-  - Spinta della curva 1550 invece di 1200: le curve 0.5 si tengono giuste giuste alla punta, le
-    0.85 solo fino a circa il 78%, poi si va larghi.
+  - Spinta della curva 1400 invece di 1200 (era 1550 fino al 30/12): le curve 0.55 si tengono
+    giuste giuste alla punta, le 0.85 solo fino a circa l'80%, poi si va larghi.
+  - Curve che non si correggono da sole (Andrea 30/12: "se schiaccio il tasto in avanti, le curve
+    le corregge da solo"): con lo sterzo mollato in curva la spinta sale in 1,2 s fino a 1,6 volte
+    e cala meno andando piano; sterzando dentro sparisce in 0,15 s. Fuori da una curva senza
+    sterzare il ciglio non rimanda piu' l'auto sulla strada: finisce nell'erba. Ai bivi non vale.
   - Strada larga: +50% di spinta dove e' doppia (prima quelle curve si facevano col solo gas).
   - Rampa e discesa del ponte: +30%. L'impalcato e' dritto e resta com'e'.
   - Sollevamento alla punta dal 96% invece del 98%: se no, alzando il piede in curva, l'auto resta
