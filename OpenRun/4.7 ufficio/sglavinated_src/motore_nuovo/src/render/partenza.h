@@ -19,7 +19,7 @@ class Renderer;
 //   ATTESA + 0, +1, +2              3, 2, 1 (un bip ciascuno, una luce rossa in piu')
 //   PARTENZA_VIA_S                  START! (bip acuto, luci verdi, musica, si parte)
 //   VIA .. VIA + PARTENZA_START_S   la scritta resta un attimo mentre si parte
-constexpr f32 PARTENZA_FADE_S = 0.35f;  // apertura della dissolvenza (DISSOLVENZA_S in fasi.cpp)
+constexpr f32 PARTENZA_FADE_S = 2.1f;   // apertura della dissolvenza a scatti (fasi.cpp; Andrea 30/12: 1-3 s)
 constexpr f32 PARTENZA_SCENA_S = 1.5f;  // scenario libero dopo la dissolvenza (Andrea: 1 o 2 s al massimo)
 constexpr f32 PARTENZA_VISTA_S = PARTENZA_FADE_S + PARTENZA_SCENA_S;
 constexpr f32 PARTENZA_ATTESA_S = PARTENZA_VISTA_S + 1.6f;
