@@ -1,11 +1,10 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 30/12/2026 20:00 Turno 6. D0: nessun errore vero in REVIEW_V53. D3 (rivali_attenti, chiave spenta) salti lato OK (6 frame <=17); tentativo traffico attraversato peggiorato e ripristinato. D1/D2 restano aperti; E/A1 non avviati.
-- D3 fatto (netto): clamp salto laterale totale frame in `game/aggiornaRivali` (xPrimaFrame, clamp dopo botta e dopo laterale) + clamp in ramo urto legacy giocatore-rivale (`game.cpp`). Salti lato: 6 (era 34) max 218 residuo raro (sorgente non identificata).
-- D3 tentato 20:00 (ripristinato): separazione rivale-traffico in `rivali_attenti.cpp` (solo con chiave ON) -> traffico 52 episodi (14 in vista, 212 frame) PEGGIO di baseline 38 (6 in vista, 165). Revert completo (game.cpp/game.h/rivali_attenti.cpp), build pulita.
-- Misure 20:00: `cmake --build UFFICIO/Officina/build --target misura_urti` exit 0 (x2). `./UFFICIO/Officina/build/misura_urti 10 0 0 0 1 1` con chiave ON temporanea poi ripristinata exit 0.
-- Residuo D3: traffico attraversato (C8: 38 episodi baseline semi 1-10) ancora aperto; salti lato max 218 residuo raro.
-- D2 invariato (netto): colpi 81% appoggio 0% mancate 17% travers 15; vista 1.2s, sposta 93px; vel50 0.8s curva 0.9s (17:54). D1 invariato (bloccato geometria).
-- Prossimo: D3 traffico attraversato con approccio diverso (rivali_attenti) o D3 chiuso se non c'e' leva sicura; poi D1/D2 se leva sicura; poi E1.
-- Gate: gate_t1.sh non eseguito.
+- Data/ora: 31/12/2026 08:59 Turno 1. D0: nessun errore vero fissabile (D2 bloccato: botta_piena non toccare; C8 sono info per D3). D3 traffico attraversato ancora aperto.
+- D3 salti lato: CHIUSO (turno 30/12 19:39). Clamp totale frame + clamp urto legacy (dietro rivali_attenti): salti lato 6 (target <=17) max 218 residuo raro.
+- D3 traffico attraversato: tentativo 08:59 evitaTrafficoRivale (nudge x fuori corridoio traffico + clamp 60/frame, rivali_attenti) PEGGIO e ripristinato. misura_urti 10 0 0 0 1 1 chiave ON (config temporanea, ripristinata) exit 0: traffico 42 episodi (8 in vista, 182 frame) vs baseline 38 (6 in vista, 165). Revert game.cpp/game.h/rivali_attenti.cpp; rebuild exit 0. Nessun cambio netto.
+- D2 invariato (netto, 17:54): colpi 81% appoggio 0% mancate 17% travers 15; vista 1.2s, sposta 93px; vel50 0.8s curva 0.9s. D1 invariato (bloccato geometria).
+- Residuo D3: traffico attraversato (C8 baseline 38 episodi/165 frame semi 1-10; 23/10 in vista semi 111-120) ancora aperto; salti lato residuo max 218 raro.
+- Prossimo: D3 traffico attraversato con approccio diverso (non separazione/nudge laterale diretto: peggiora) o chiudere D3 se leva sicura manca; poi E1.
+- Verifica 08:59: `cmake --build UFFICIO/Officina/build --target misura_urti` exit 0 (x2). `./UFFICIO/Officina/build/misura_urti 10 0 0 0 1 1` chiave ON temporanea exit 0. gate_t1.sh non eseguito.
 - Vincoli: no legacy/tracciati/grafica/audio/test junior; novita' solo dietro chiave (botta_piena/rivali_attenti) spente; nessuna costante gameplay base cambiata.
-- Config: `rivali_attenti` false (verificato, ripristinato dopo prova).
+- Config: `rivali_attenti` false (verificato, ripristinato).

@@ -1,11 +1,12 @@
-# ULTIMO_TURNO developer (max 15 righe)
-- Data/ora: 30/12/2026 20:00 (Turno 6)
-- Blocco/passo: V53 D3 (rivali_attenti, chiave spenta) — traffico attraversato (C8), tentativo 1.
-- Tentativo: separazione laterale rivale-traffico in `motore_nuovo/src/game/rivali_attenti.cpp` + chiamata in `game.cpp` + dichiarazione in `game.h` (solo dietro chiave). Build OK.
-- Comando: `cmake --build UFFICIO/Officina/build --target misura_urti` — exit 0.
-- Comando: `./UFFICIO/Officina/build/misura_urti 10 0 0 0 1 1` (con chiave ON temporanea, poi ripristinata) — exit 0.
-- Misura (chiave ON): attraversa traffico 52 episodi (14 in vista, 212 frame) PEGGIO di baseline C8 38 (6 in vista, 165); salti lato 6 (invariato), max 218.
-- Esito: tentativo ripristinato (revert `game.cpp`, `game.h`, `rivali_attenti.cpp` al netto precedente). Rebuild misura_urti exit 0.
-- File netti a fine turno: nessuna modifica di codice rispetto a inizio turno (revert completo); config.json invariato (rivali_attenti false).
-- Residuo: traffico attraversato ancora aperto (C8). Salti lato gia' a target.
+# ULTIMO_TURNO (developer)
+- Data/ora: 31/12/2026 08:59 (turno 1)
+- Blocco/passo: V53 D0 (nessun errore vero fissabile: D2 bloccato da vincolo botta_piena, C8 info per D3) -> D3 traffico attraversato (rivali_attenti, chiave spenta).
+- Tentativo (ripristinato, nessun cambio netto): nudge laterale rivale fuori corridoio traffico in `limita/evita` dietro `rivali_attenti_` (game/rivali_attenti.cpp + hook game.cpp + dichiarazione game.h). Misura peggiorata.
+- File cambiati (netti): nessuno (tentativo revertato; config.json ripristinato a `rivali_attenti: false`).
+- Comandi/exit code:
+  - `cmake --build UFFICIO/Officina/build --target misura_urti` exit 0 (build tentativo)
+  - `./UFFICIO/Officina/build/misura_urti 10 0 0 0 1 1` (chiave ON temporanea, poi ripristinata) exit 0 -> traffico 42 episodi (8 in vista, 182 frame), salti lato 8 max 218 (PEGGIO di baseline 38/6/165)
+  - `cmake --build UFFICIO/Officina/build --target misura_urti` exit 0 (rebuild dopo revert)
+- Esito: D3 traffico attraversato NON risolto; approccio nudge laterale diretto peggiora (come tentativo 20:00). Codice lasciato pulito = baseline.
 - Gate: gate_t1.sh non eseguito.
+- Prossimo: D3 traffico attraversato con approccio diverso (es. evitare sterzata verso traffico / scelta corsia), oppure dichiarare leva non sicura; poi E1.
