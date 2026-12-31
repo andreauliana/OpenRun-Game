@@ -1,8 +1,10 @@
-# ULTIMO TURNO — developer (31/12/2026 13:20, Turno 1)
-
-- Blocco/passo: V53 D0 verificato (nessun errore vero fissabile: D2 bloccato Andrea, C8 info D3 chiuso) -> E chiuso (E1-E4, 4 tentativi no-gain) -> A1 bloccato.
-- Blocco A1: richiede "solo come l'auto si vede" con `game/perdita_controllo.cpp` + 1 riga lettura + 1 riga chiamata; la chiamata/hook visivo cade in `drawPlayerCar`/`risolviPosa` (`motore_nuovo/src/render/renderer.cpp`), entrambi REGOLA BLOCCATA/AGENTS (intoccabili). Non realizzabile senza violare vincolo assoluto.
-- File cambiati questo turno: `UFFICIO/bacheche/developer/diario.md` (1 riga), `UFFICIO/bacheche/developer/RIASSUNTO.md` (riscritto), `UFFICIO/out/developer/ULTIMO_TURNO.md` (riscritto). Nessun file codice/test/dati.
-- Comando/exit code: nessun comando build/test eseguito in questo turno (solo lettura). Ultima verifica utile (turno 13:12, E4): `cmake --build UFFICIO/Officina/build --target misura_pi` exit 0; `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v53" 10` exit 0 (x3: 2 prima, 1 dopo) impronte identiche, render 0.52/0.47/0.76/0.53/0.67/0.49/0.61; revert+rebuild exit 0.
+# ULTIMO TURNO — developer (31/12/2026 23:22)
+- Blocco/passo: V53 D0 (gate_t1 exit 14 "gara a tappe non completa").
+- File cambiati: `UFFICIO/bacheche/developer/diario.md`, `UFFICIO/bacheche/developer/RIASSUNTO.md`, `UFFICIO/out/developer/ULTIMO_TURNO.md`, `UFFICIO/Officina/STATUS_OFFICINA.md` (riga report). Nessun cambio a codice/test/dati di gioco.
+- Indagine: riprodotto `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v53" lv_01_neon gara` => exit 14. 4/4 percorsi arrivo si, replay IDENTICO; frameGara corrotto (float -451.0 / 0xC3E0C000 in u32).
+- Causa isolata parzialmente: frameGara_==0 a fine avviaGara() e a inizio update() frame 0; corruzione avviene in `Game::aggiornaRivali()` (`motore_nuovo/src/game/game.cpp`) durante frame 0 (countdown, inPartenza true), dentro il loop principale rivali (prima dell'iterazione/nel corpo iniziale, non nel setup pre-loop). Scrittura out-of-bounds float su `frameGara_`.
+- Fix: nessuno (causa esatta non identificata in questo turno; no hack su prova_gate/test junior, no cambio costanti).
+- Comando: `cmake --build UFFICIO/Officina/build --target prova_gate` => exit 0 (sorgente pulita, senza DBG).
+- Gate gara: `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v53" lv_01_neon gara` => exit 14 (31/12/2026 23:22).
 - gate_t1.sh: non eseguito.
-- Prossimo: A1 solo se Andrea/Claude autorizza esplicitamente la riga di hook in renderer (deroga mirata a REGOLA BLOCCATA) oppure indica via alternativa conforme; altrimenti developer fermo (D0/D3/E chiusi, D2 bloccato).
+- Prossimo: bisect fine dentro `aggiornaRivali()` loop i=0..RIVALI per identificare la scrittura che sovrascrive `frameGara_`, poi fix minimale e riverifica gara.
