@@ -756,10 +756,7 @@ void Game::caricaLivelloPasso(const std::string& livelloId, i32 passo) {
         applicaRitocchi(livelloId); // Andrea 29/12: oggetti sistemati sulla mappa (game/ritocchi.cpp)
         separaIngombri(livelloId); // Andrea 29/12: niente oggetti dentro i palazzi (game/ingombri.cpp)
         break;
-    default:
-        preparaInsegne(); // Andrea 31/12 (game/insegne.cpp)
-        ordinaSpriteFissi();
-        break;
+    default: ordinaSpriteFissi(); break;
     }
     // V8: riga di misura, ms di tutti i passi insieme (solo log, niente logica).
     msLivello_ += std::chrono::duration<f32, std::milli>(std::chrono::steady_clock::now() - cronoInizio).count();
@@ -821,7 +818,6 @@ void Game::caricaTracciato(const std::string& livelloId) {
     // "paesaggio" (base + tratti, "nome#2" = seconda volta che il tratto
     // compare). Senza il campo resta il posizionamento sparso di prima.
     leggiPaesaggio(radiceLivello);
-    leggiInsegne(radiceLivello); // Andrea 31/12 insegne_neon
     // V49 V9 scenografia: il campo nuovo si legge solo con la chiave accesa
     // (game/scenografia.h). Spenta o campo assente: nessuna voce, oggi.
     scenografiaVoci_.clear();
@@ -1364,7 +1360,6 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("palazzi_profondi", palazziProfondi_); // Andrea 20/12
         leggiSiNo("lontananza_tenue", lontananzaTenue_); // Andrea 29/12
         leggiSiNo("traffico_colori", trafficoColori_);   // Andrea 20/12
-        leggiSiNo("insegne_neon", insegneNeon_); // Andrea 31/12
         if (!scenografiaForzata_) leggiSiNo("scenografia", scenografia_); // V49 V9
         // V49 "cordoli": "bianchi" (di sempre), "tema" o "pieni".
         JsonValue vcord;
@@ -3931,7 +3926,6 @@ void Game::render() {
     if (carattereRivali_) aggiungiCarattereRivali(); // V49 V2: nuvoletta del rilassato
     ren_.disegnaOmbreSole(oggettiStrada_, road_.playerZ); // Andrea 29/12: un solo sole per livello
     raccogliLuciNotte(); // Andrea 29/12: niente luci attraverso alberi e palazzi
-    ren_.aggiornaInsegne(insegneNeon_, tempoGiocoS_); // Andrea 31/12: chiave spenta = disegno fermo
     ren_.drawSprites(scenaSprites_, road_.playerZ, (f32)road_.totalLength());
     disegnaNotte(); // Andrea 20/12: notte del livello (prima dell'auto e dell'HUD)
     const bool steeringLeft = !arrivo_ && (input_.held & Pad::Left) != 0;

@@ -470,7 +470,6 @@ public:
     // Andrea 20/12 (video OutRun "finto 3D"): come le chiavi di config.
     void impostaPalazziProfondi(bool c) { palazziProfondi_ = c; ren_.impostaPalazziProfondi(c); }
     void impostaTrafficoColori(bool c) { trafficoColori_ = c; }
-    void impostaInsegneNeon(bool c) { insegneNeon_ = c; }
     // Sprite di traffico (originali, poi VARIANTI_TRAFFICO varianti per ognuno): per i fogli di prova.
     const Sprite* spriteTraffico(i32 i) const { return ren_.trafficoSprite(i); }
     // V49 V9: come la chiave, ma da chiamare PRIMA di init (la disposizione
@@ -642,8 +641,6 @@ private:
     void caricaScenografia(const std::string& livelloId);
     // Paesaggio a zone (Andrea 06/11): livello.json "paesaggio" (paesaggio.h).
     void leggiPaesaggio(const JsonValue* radice);
-    void leggiInsegne(const JsonValue* radice); // insegne_neon (game/insegne.cpp)
-    void preparaInsegne();
     bool paesaggioAttivo_ = false;
     Zona paesaggioBase_ = Zona::Aperto;
     std::map<std::string, Zona> paesaggioTratti_;        // "tratto" o "tratto#n" -> zona
@@ -842,10 +839,6 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // di cielo che seguono la musica. Solo disegno: la guida non cambia.
     bool cieloMusica_ = false;
     bool palazziProfondi_ = false; // Andrea 20/12: parete laterale dei palazzi
-    // Andrea 31/12: insegne che si accendono e si spengono (game/insegne.cpp)
-    struct VoceInsegna { std::string oggetto; i32 area[4] = {0, 0, 0, 0}; f32 ogniS = 0.7f; bool alterna = false; };
-    bool insegneNeon_ = false;
-    std::vector<VoceInsegna> insegneVoci_;
     bool lontananzaTenue_ = false; // Andrea 29/12: toni piu' tenui per gli oggetti lontani
     bool trafficoColori_ = false;  // Andrea 20/12: carrozzerie ricolorate (palette swap)
     i32 nVariantiTraffico_ = 0;    // varianti pronte per ogni sprite di traffico (0 o VARIANTI_TRAFFICO)

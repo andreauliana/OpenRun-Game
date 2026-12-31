@@ -146,54 +146,6 @@ i32 Renderer::aggiungiOggettoSprite(Sprite sprite) {
     return (i32)oggettoSprites_.size() - 1;
 }
 
-void Renderer::aggiungiInsegna(i32 indice, const i32 area[4], f32 ogniS, bool alterna) {
-    if (indice < 0 || indice >= (i32)oggettoSprites_.size()) return;
-    Sprite& s = oggettoSprites_[(size_t)indice];
-    const i32 x0 = std::max(0, area[0]), y0 = std::max(0, area[1]);
-    const i32 x1 = std::min(s.width - 1, area[2]), y1 = std::min(s.height - 1, area[3]);
-    const i32 nPal = (i32)s.palette.size();
-    if (nPal < 2 || nPal > 128) return;
-    // Il colore piu' usato dell'area e' il fondo, gli altri sono le lettere:
-    // contarli qui lascia Andrea libero di ricolorare il disegno.
-    i32 conta[256] = {};
-    for (i32 y = y0; y <= y1; ++y)
-        for (i32 x = x0; x <= x1; ++x) ++conta[s.pixels[(size_t)y * (size_t)s.width + (size_t)x]];
-    conta[0] = 0; // trasparente
-    const i32 fondo = (i32)(std::max_element(conta, conta + 256) - conta);
-    // Lettere spente: il colore piu' scuro del disegno.
-    auto luce = [](u32 c) { return 2 * ((c >> 16) & 255) + 5 * ((c >> 8) & 255) + (c & 255); };
-    u32 spento = s.palette[1];
-    for (i32 i = 2; i < nPal; ++i) if (luce(s.palette[(size_t)i]) < luce(spento)) spento = s.palette[(size_t)i];
-    // Voci di palette solo per l'insegna: il resto del palazzo non cambia.
-    Insegna n{indice, nPal, {}, spento, ogniS, alterna, true};
-    i32 nuova[256] = {};
-    for (i32 i = 1; i < nPal; ++i) {
-        if (i == fondo || conta[i] == 0) continue;
-        nuova[i] = (i32)s.palette.size();
-        n.accesi.push_back(s.palette[(size_t)i]);
-        s.palette.push_back(n.accesi.back());
-    }
-    if (n.accesi.empty()) return;
-    for (i32 y = y0; y <= y1; ++y)
-        for (i32 x = x0; x <= x1; ++x) {
-            u8& p = s.pixels[(size_t)y * (size_t)s.width + (size_t)x];
-            if (nuova[p]) p = (u8)nuova[p];
-        }
-    insegne_.push_back(std::move(n));
-    dimenticaTabelleColori();
-}
-
-void Renderer::aggiornaInsegne(bool attive, f32 tempoS) {
-    for (Insegna& n : insegne_) {
-        const bool accesa = !attive || (((i32)(tempoS / n.ogniS) & 1) != 0) == n.alterna;
-        if (accesa == n.accesa) continue;
-        n.accesa = accesa;
-        std::vector<u32>& pal = oggettoSprites_[(size_t)n.sprite].palette;
-        for (size_t i = 0; i < n.accesi.size(); ++i) pal[(size_t)n.prima + i] = accesa ? n.accesi[i] : n.spento;
-        dimenticaTabelleColori(); // stesso indirizzo, colori nuovi
-    }
-}
-
 void Renderer::impostaSkyline(Sprite sprite) {
     // Skyline della tappa in corso (DECO1 2b). Copia una volta: zero alloc nel
     // ciclo di gioco. Sprite vuoto ripristina il cielo piatto. skylineA_ e' il
@@ -3346,7 +3298,6 @@ void Renderer::proseguiTransizioneTema(const TemaColori& nuovo) {
 void Renderer::prendiTappa(Renderer& r) {
     dimenticaTabelleColori();
     oggettoSprites_ = std::move(r.oggettoSprites_);
-    insegne_ = std::move(r.insegne_);
     impostaGalleriaSprites(r.galleriaParete_, r.galleriaLuce_);
     sole_ = r.sole_;
     meteColSx_ = r.meteColSx_;
