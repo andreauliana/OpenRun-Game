@@ -35,11 +35,6 @@ FasciaAltezza fasciaAltezza(f32 k) {
     const i32 i = std::min(2, (i32)p);
     return {SCALA[i], SCALA[i + 1], p - (f32)i};
 }
-
-u32 coloreAltezza(f32 k, f32 s) {
-    const FasciaAltezza f = fasciaAltezza(k);
-    return f.soglia > s ? f.alto : f.basso;
-}
 } // namespace
 
 void Visualizzatore::aggiorna(const InfoMusica& m, f32 dt) {
@@ -59,9 +54,6 @@ void Visualizzatore::aggiorna(const InfoMusica& m, f32 dt) {
         // cosi' lo spettro non sta mai fermo.
         for (i32 b = 0; b < BARRE; ++b)
             obiettivo[b] += m.energia * (0.12f + 0.10f * std::sin(fase_ - (f32)b * 0.55f));
-        battito_ = m.battito;
-    } else {
-        battito_ = 0.0f;
     }
     // Smussatura con le vicine (1-2-3-2-1): niente denti, una curva continua.
     f32 liscio[BARRE];
@@ -92,11 +84,6 @@ void Visualizzatore::aggiorna(const InfoMusica& m, f32 dt) {
 }
 
 void Visualizzatore::disegna(Framebuffer& fb, i32 x0, i32 yBase) const {
-    // V48 W2 (30/11, Pi 400): battito_ non cambia durante disegna(); il confronto
-    // e il colore del primo tempo venivano rifatti a ogni pixel della linea di
-    // base. Stesso bool e stesso u32 per tutto il disegno, stessa resa/replay.
-    const bool battitoPieno = battito_ > 0.5f;
-    const u32 colBattito = coloreAltezza(0.0f, 1.0f);
     for (i32 b = 0; b < BARRE; ++b) {
         const i32 x = x0 + b * PASSO;
         const i32 h = std::min(ALTEZZA_MAX, (i32)(barra_[b] * (f32)ALTEZZA_MAX + 0.5f));
@@ -124,11 +111,11 @@ void Visualizzatore::disegna(Framebuffer& fb, i32 x0, i32 yBase) const {
         const i32 hp = std::min(ALTEZZA_MAX, (i32)(picco_[b] * (f32)ALTEZZA_MAX + 0.5f));
         if (picco_[b] > 0.03f) fb.fillRect(x, yBase - hp, x + LARGHEZZA - 1, yBase - hp, BIANCO);
         // Linea di base (riga sottile in fondo al gruppo, come contagiri e
-        // tappe): 2 px a puntini, piena sul primo tempo della battuta.
+        // tappe): 2 px a puntini, sempre ferma (Andrea 31/12: non segue il battito).
         for (i32 y = yBase + 3; y <= yBase + 4; ++y)
             for (i32 px = x; px < x + LARGHEZZA + (b < BARRE - 1 ? 1 : 0); ++px)
-                if (((px + y) & 1) == 0 || battitoPieno)
-                    fb.put(px, y, battitoPieno ? colBattito : 0xFF6A6A80u);
+                if (((px + y) & 1) == 0)
+                    fb.put(px, y, 0xFF6A6A80u);
     }
 }
 

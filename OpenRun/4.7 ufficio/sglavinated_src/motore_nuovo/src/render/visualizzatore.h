@@ -37,7 +37,6 @@ private:
     f32 picco_[BARRE] = {};
     f32 vPicco_[BARRE] = {};
     f32 fermoPicco_[BARRE] = {}; // secondi in cui il cappello resta fermo prima di ricadere
-    f32 battito_ = 0.0f;
     f32 fase_ = 0.0f;
 };
 
