@@ -155,9 +155,9 @@ Cose per cui non risulta una richiesta di Andrea, cercata in tutte le PR, nei bl
 | Musica che reagisce: cala, si ovatta | urti, fuori strada, pausa | `Mixer::scuotiMusica` | 71 |
 | Stridio delle gomme e pattinata, registrazioni libere | curve, partenza | `stridio.wav`, `pattinata.wav` | 191 |
 | Voce "wicked" di Andrea | sgommata tenuta al limite | `voce_wicked_chiara` | 120, 121, 152 |
-| Urti, registrazioni libere | urti, incidenti | `botta.wav` | 44, PRNUM |
-| Clacson e bip della partenza, abbassati il 31/12 | traffico, partenza | `CLACSON_*`, `BIP_*` in `audio/mixer.cpp` | 44, 84, PRNUM |
-| Paletto abbattuto, registrazione libera | paletti | `paletto.wav` | 90, PRNUM |
+| Urti, registrazioni libere | urti, incidenti | `botta.wav` | 44, 265 |
+| Clacson e bip della partenza, abbassati il 31/12 | traffico, partenza | `CLACSON_*`, `BIP_*` in `audio/mixer.cpp` | 44, 84, 265 |
+| Paletto abbattuto, registrazione libera | paletti | `paletto.wav` | 90, 265 |
 | Soffio della scia | dopo 1 s dietro un'auto | `scia_visibile` | 152, 153 |
 
 ### Resa
