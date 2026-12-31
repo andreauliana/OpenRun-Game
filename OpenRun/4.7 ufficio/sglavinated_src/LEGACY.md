@@ -60,7 +60,7 @@ Cose per cui non risulta una richiesta di Andrea, cercata in tutte le PR, nei bl
 | Sovrasterzo, controsterzo, fumo e stridio | curve veloci | `SOVRA_*`, `PRESA_*` | 97, 114 |
 | Centrifuga: con lo sterzo mollato si scivola fuori | curve | `CENTRIFUGA_*` | 118, 119 |
 | Curve che non si correggono da sole, si alza il piede | curve e rampe del ponte | `curve_impegnative` | 244, 246 |
-| Senza gas l'auto si ferma in pochi secondi; a tempo scaduto scivola a lungo come prima | sempre, TIME UP | `rilascio_realistico` | NUMPR |
+| Senza gas l'auto si ferma in pochi secondi; a tempo scaduto scivola a lungo come prima | sempre, TIME UP | `rilascio_realistico` | 261 |
 | Fuori strada al 50% della velocita' | erba | `fuori_strada_punta` | 229 |
 | Cambio a 3 marce, volante e stick analogici | sempre | `player.*` | 114, 126 |
 | Salti sui dossi, auto staccata di 3 px alla punta | dossi, rettilinei | `SALTO_*`, `SOLLEVAMENTO_*` | 67 |
