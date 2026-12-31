@@ -29,7 +29,7 @@ Cose per cui non risulta una richiesta di Andrea, cercata in tutte le PR, nei bl
 | **Sorpasso al pelo**: +0,5 s e un suono passando vicino a un'auto (blocco V47 dell'08/11) | **tolto il 30/12**. Per un errore non scattava mai: 0 volte in 80 gare simulate. Toglierlo non cambia niente | 90 |
 | **Scia**: dopo 1 s dietro un'auto si va fino al 2% piu' veloci (stesso blocco) | resta: il 13/12 Andrea ha chiesto di sentirla | 90, 152 |
 | **Due note** passando sotto il portale CHECKPOINT | restano: Andrea aveva chiesto il portale, le note le ha aggiunte Claude. Si tolgono da `suonaCheckpoint` | 103 |
-| **Suono del paletto** che vola (blocco MIG1, 09/11) | resta: il volo l'ha chiesto Andrea, il suono no. Si toglie da `suonaPaletto` | 90 |
+| **Suono del paletto** che vola (blocco MIG1, 09/11) | resta: il volo l'ha chiesto Andrea, il suono no. Il 31/12 Andrea ha chiesto di cambiarlo: ora e' un palo di metallo vero | 90 |
 
 ---
 
@@ -155,8 +155,9 @@ Cose per cui non risulta una richiesta di Andrea, cercata in tutte le PR, nei bl
 | Musica che reagisce: cala, si ovatta | urti, fuori strada, pausa | `Mixer::scuotiMusica` | 71 |
 | Stridio delle gomme e pattinata, registrazioni libere | curve, partenza | `stridio.wav`, `pattinata.wav` | 191 |
 | Voce "wicked" di Andrea | sgommata tenuta al limite | `voce_wicked_chiara` | 120, 121, 152 |
-| Urti, clacson, bip della partenza | urti, partenza | `audio/mixer.cpp` | 44, 84 |
-| Paletto che vola | paletti | `suonaPaletto` | 90 |
+| Urti, registrazioni libere | urti, incidenti | `botta.wav` | 44, PRNUM |
+| Clacson e bip della partenza, abbassati il 31/12 | traffico, partenza | `CLACSON_*`, `BIP_*` in `audio/mixer.cpp` | 44, 84, PRNUM |
+| Paletto abbattuto, registrazione libera | paletti | `paletto.wav` | 90, PRNUM |
 | Soffio della scia | dopo 1 s dietro un'auto | `scia_visibile` | 152, 153 |
 
 ### Resa

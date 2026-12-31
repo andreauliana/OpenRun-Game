@@ -38,6 +38,8 @@ Il file `motore_nuovo/LICENSE` (testo completo MIT) copre tutto il codice.
 | asset varianti | GRAFICA/sprite, skyline, palette/ | CC0-1.0 (manifest) | blocco F |
 | stridio.wav | motore_nuovo/dati/audio/effetti/ | CC0-1.0 | registrazione vera, Freesound 71739 "Chrysler LHS tire squeal 04" di audible-edge (https://freesound.org/s/71739/), modificata il 21/12 |
 | pattinata.wav | motore_nuovo/dati/audio/effetti/ | CC0-1.0 | registrazione vera, Freesound 628044 "palenie_opon" di monosfera (https://freesound.org/s/628044/), modificata il 21/12 |
+| botta.wav | motore_nuovo/dati/audio/effetti/ | CC0-1.0 | registrazioni vere, Freesound 340539 di mickyman5000 (https://freesound.org/s/340539/) e 321482 "Metal Hit 2" di dslrguide (https://freesound.org/s/321482/), unite e modificate il 31/12 |
+| paletto.wav | motore_nuovo/dati/audio/effetti/ | CC0-1.0 | registrazioni vere, Freesound 57918 "metal pole" di denalwa (https://freesound.org/s/57918/) e 340539 di mickyman5000, unite e modificate il 31/12 |
 | Brani radio .bin | shots/pcmr_M.bin, pcmr_A.bin | CC-BY-4.0 (Andrea) | riferimento, sostituibili |
 
 ---

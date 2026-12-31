@@ -61,17 +61,20 @@ public:
     void setPattinata(f32 q) { pattinataVoluta_ = q; }
     bool haPattinata() const { return !pattinataCampione_.dati.empty(); }
     // Partenza (Andrea 08/11): bip del conto alla rovescia 3, 2, 1 (via =
-    // false) e del START (via = true, piu' acuto e lungo). Onda quadra retro.
+    // false) e del START (via = true, un'ottava sopra e piu' lungo). Onda quadra retro.
     void suonaBip(bool via) { bipN_ = 0; bipVia_ = via; }
     // Checkpoint (Andrea 11/11): due note che salgono, passando sotto il portale.
     void suonaCheckpoint() { checkN_ = 0; }
-    // MIG1 D5: paletto abbattuto che vola (effetto nuovo, in aggiunta).
+    // Paletto abbattuto (Andrea 31/12: prima sembrava plastica).
     void suonaPaletto() { palettoN_ = 0; }
     // Voce dello sterzo (Andrea 18/11, effetto nuovo): jingle vocale 8 bit
     // (dati/audio/effetti/voce_sterzo.wav) che suona insieme allo stridio.
     // Se sta gia' suonando non riparte da capo. false = file assente: niente voce.
     bool caricaPattinata(const std::string& path); // WAV in giro continuo
     bool caricaStridio(const std::string& path); // WAV in giro continuo, al posto della sintesi
+    // Botta e paletto (Andrea 31/12): registrazioni vere, un colpo solo. Senza file: sintesi.
+    bool caricaBotta(const std::string& path);
+    bool caricaPaletto(const std::string& path);
     bool caricaVoceSterzo(const std::string& path);
     void suonaVoceSterzo() { if (!voceSterzo_.dati.empty() && posVoce_ < 0.0) posVoce_ = 0.0; }
     bool voceSterzoInCorso() const { return posVoce_ >= 0.0; }
@@ -196,6 +199,7 @@ private:
     // --- MIG1 D5: paletto che vola ---
     i32 palettoN_ = -1;
     f32 sfxPaletto();
+    Campione bottaCampione_, palettoCampione_; // registrazioni (vuote: sintesi)
     // --- Voce dello sterzo (Andrea 18/11) ---
     Campione voceSterzo_;
     f64 posVoce_ = -1.0;     // posizione nel campione (-1 = zitta)

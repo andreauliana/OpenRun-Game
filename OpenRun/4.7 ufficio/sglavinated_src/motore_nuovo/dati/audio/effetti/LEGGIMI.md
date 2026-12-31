@@ -27,3 +27,14 @@ Il gioco legge anche WAV a 16 bit, quindi va bene anche senza convertire.
   rallentato a 0.8, acuti tagliati a 2500 Hz, in giro continuo. Mono, 16 bit,
   22050 Hz, 5.7 s. Andrea ha scelto di usare tutti e due i suoni (21/12).
   Senza il file, chi pattina usa `stridio.wav`.
+- `botta.wav`: urto con un'altra auto e incidenti (Andrea 31/12: quello di
+  sintesi sembrava plastica). Due registrazioni vere sovrapposte, CC0: colpo su
+  una portiera, Freesound 340539 di mickyman5000 (https://freesound.org/s/340539/),
+  e lamiera, Freesound 321482 "Metal Hit 2" di dslrguide (https://freesound.org/s/321482/).
+  Acuti tagliati a 5000 Hz. Mono, 16 bit, 22050 Hz, 0,55 s. Volume: `BOTTA_VOLUME`.
+- `paletto.wav`: paletto abbattuto (Andrea 31/12). Palo di metallo, Freesound
+  57918 "metal pole" di denalwa (https://freesound.org/s/57918/), rallentato a
+  0,8, con sotto un po' della portiera di sopra. CC0. Mono, 16 bit, 22050 Hz,
+  0,4 s. Volume: `PALETTO_VOLUME`.
+  Senza questi due file il gioco usa i suoni di sintesi. Per cambiarli basta un
+  altro WAV mono con lo stesso nome; l'urto si sente per 0,6 s al massimo.
