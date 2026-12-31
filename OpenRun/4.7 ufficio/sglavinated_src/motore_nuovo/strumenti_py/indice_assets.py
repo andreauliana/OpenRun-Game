@@ -10,7 +10,7 @@ livello, variante, dimensioni PNG, byte, sha1, licenza e stato dal manifest piu'
 scelta di Andrea, avvisi) e GRAFICA/INDICE_ASSET.md (riassunto, lacune, avvisi).
 Solo libreria standard. Rilanciare dopo ogni generazione di asset.
 """
-import hashlib, json, os, re, struct, sys, time
+import hashlib, json, os, re, struct, sys, time, zlib
 
 LIBRERIA = "."
 RADICE = "GRAFICA"
@@ -18,26 +18,22 @@ SALTA = {".DS_Store", "__pycache__", "INDICE_ASSET.json", "INDICE_ASSET.md"}
 
 # Scelte gia' prese da Andrea (ANDREA_REVIEW.md).
 SCELTE = [
-    ("scenari/", r"varianteA", "D6: variante A per tutti i livelli"),
     ("ui/", r"varianteB", "D7: UI variante B (Lofi Jungle, bianco e nero)"),
-    ("font/antonio", r".", "D4: Antonio Bold per titoli e fumetti"),
-    ("sprite/auto_gt", r".", "D5: auto GT, 3 colori"),
     ("sponsor/", r".", "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati"),
 ]
 
-# Cosa serve al primo livello giocabile: (nome, prefisso, minimo file PNG).
+# Cosa serve al primo livello giocabile: (nome, prefisso, testo nel percorso, minimo file PNG).
 SERVE = [
-    ("auto giocatore", "sprite/auto_gt/", "", 3),
+    ("auto giocatore", "sprite/giocatore_pose/", "/auto_", 15),
     ("traffico / altri veicoli", "sprite/traffico/", "", 1),
     ("cartelloni sponsor (uno per sponsor)", "sponsor/", "cartellone.png", 7),
-    ("skyline per livello", "scenari/", "skyline.png", 3),
+    ("skyline per livello", "scenari/", "skyline.png", 6),
     ("oggetti bordo strada", "scenari/", "oggetti/obj_", 10),
-    ("HUD", "ui/hud/", "", 1),
-    ("menu", "ui/menu/", "", 1),
+    ("logo", "ui/logo/", "", 1),
     ("font pixel UI", "ui/font/", "", 1),
     ("personaggio Gianni (sprite)", "sprite/personaggi/gianni/", "", 1),
     ("personaggio Gesu' (sprite)", "sprite/personaggi/gesu/", "", 1),
-    ("UFO (sprite)", "sprite/ufo/", "", 1),
+    ("UFO (sprite)", "sprite/personaggi/ufo", "", 1),
 ]
 
 
@@ -50,6 +46,44 @@ def dimensioni_png(p):
     except OSError:
         pass
     return None
+
+
+def png_vuoto(p):
+    """True se il PNG non si legge o se e' tutto trasparente (nessun pixel disegnato).
+
+    Guarda solo i PNG RGBA a 8 bit. Non serve togliere i filtri delle righe: se
+    tutti gli alfa sono 0 lo sono anche i byte filtrati, e viceversa.
+    """
+    try:
+        with open(p, "rb") as f:
+            b = f.read()
+        if b[:8] != b"\x89PNG\r\n\x1a\n":
+            return True
+        w, h, bit, colore, _, _, intreccio = struct.unpack(">IIBBBBB", b[16:29])
+        dati, i = b"", 8
+        while i + 8 <= len(b):
+            n = struct.unpack(">I", b[i:i + 4])[0]
+            if b[i + 4:i + 8] == b"IDAT":
+                dati += b[i + 8:i + 8 + n]
+            i += 12 + n
+        righe = zlib.decompress(dati)
+    except (OSError, struct.error, zlib.error):
+        return True
+    if (bit, colore) != (8, 6):
+        return False
+    # (x0, y0, passo x, passo y) dei 7 passaggi Adam7, o l'immagine intera.
+    passaggi = [(0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4),
+                (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2)] if intreccio else [(0, 0, 1, 1)]
+    i = 0
+    for x0, y0, px, py in passaggi:
+        pw, ph = (w - x0 + px - 1) // px, (h - y0 + py - 1) // py
+        if pw <= 0 or ph <= 0:
+            continue
+        for _ in range(ph):
+            if any(righe[i + 4:i + 1 + pw * 4:4]):
+                return False
+            i += 1 + pw * 4
+    return True
 
 
 def manifest_vicino(rel, cache):
@@ -108,8 +142,8 @@ def main():
             flag = []
             if re.search(r" copy|\(\d+\)|_old|\.bak", nome):
                 flag.append("copia_o_backup")
-            if r["tipo"] == "png" and st.st_size < 200:
-                flag.append("minuscolo_probabile_segnaposto")
+            if r["tipo"] == "png" and png_vuoto(p):
+                flag.append("vuoto_o_rotto")
             if not r["licenza"] and r["tipo"] in ("png", "ttf") :
                 flag.append("senza_licenza")
             for pref, rx, rif in SCELTE:
@@ -152,7 +186,7 @@ def main():
     avvisi = [r for r in record if r["flag"]]
     md = ["# Indice asset (generato da strumenti_py/indice_assets.py — non modificare a mano)", "",
           f"Aggiornato: {adesso} — {len(record)} file in GRAFICA/.", "",
-          "## Cosa serve per il primo livello giocabile", "",
+          "## Cosa serve al gioco", "",
           "| Serve | Trovati | Minimo | Stato |", "|---|---|---|---|"]
     md += [f"| {l['serve']} | {l['trovati']} | {l['minimo']} | {'OK' if l['ok'] else 'MANCA'} |" for l in lacune]
     md += ["", "## Per categoria", "", "| Categoria | File | PNG | Byte | Con avvisi |", "|---|---|---|---|---|"]

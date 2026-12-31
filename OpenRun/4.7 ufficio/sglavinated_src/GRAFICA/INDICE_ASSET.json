@@ -1,12 +1,12 @@
 {
- "generato": "2026-12-31 11:19",
- "n_file": 229,
+ "generato": "2026-11-16 19:20",
+ "n_file": 194,
  "lacune": [
   {
    "serve": "auto giocatore",
-   "trovati": 0,
-   "minimo": 3,
-   "ok": false
+   "trovati": 15,
+   "minimo": 15,
+   "ok": true
   },
   {
    "serve": "traffico / altri veicoli",
@@ -23,7 +23,7 @@
   {
    "serve": "skyline per livello",
    "trovati": 6,
-   "minimo": 3,
+   "minimo": 6,
    "ok": true
   },
   {
@@ -33,16 +33,10 @@
    "ok": true
   },
   {
-   "serve": "HUD",
-   "trovati": 0,
+   "serve": "logo",
+   "trovati": 3,
    "minimo": 1,
-   "ok": false
-  },
-  {
-   "serve": "menu",
-   "trovati": 0,
-   "minimo": 1,
-   "ok": false
+   "ok": true
   },
   {
    "serve": "font pixel UI",
@@ -64,9 +58,9 @@
   },
   {
    "serve": "UFO (sprite)",
-   "trovati": 0,
+   "trovati": 1,
    "minimo": 1,
-   "ok": false
+   "ok": true
   }
  ],
  "file": [
@@ -78,7 +72,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798673140,
+   "mtime": 1794856751,
    "flag": []
   },
   {
@@ -89,7 +83,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798673140,
+   "mtime": 1794856665,
    "flag": []
   },
   {
@@ -100,7 +94,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798711838,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -111,7 +105,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798275380,
+   "mtime": 1794856258,
    "flag": []
   },
   {
@@ -122,7 +116,7 @@
    "licenza": "CC0-1.0 (pubblico dominio)",
    "stato": "generato",
    "originale": false,
-   "mtime": 1797928410,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -133,7 +127,7 @@
    "licenza": "CC0-1.0 (pubblico dominio)",
    "stato": "generato",
    "originale": false,
-   "mtime": 1797928410,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -144,7 +138,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798710328,
+   "mtime": 1794856689,
    "flag": []
   },
   {
@@ -155,7 +149,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798710500,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -166,7 +160,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1797928410,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -177,7 +171,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1797928410,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -188,7 +182,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1797928410,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -199,29 +193,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/palette_nei_disegni.json",
-   "categoria": "scenari",
-   "tipo": "json",
-   "byte": 2942,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "mtime": 1798571982,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/comuni/palette.json",
-   "categoria": "scenari",
-   "tipo": "json",
-   "byte": 1154,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "mtime": 1798568613,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -234,8 +206,8 @@
    "originale": true,
    "w": 64,
    "h": 64,
-   "sha1": "3f05b397220465dd8215d8885f93196d3985584d",
-   "mtime": 1798568613,
+   "sha1": "2b6e7a8a7e985a90191da31796bcfbe9c241a6e3",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -248,8 +220,8 @@
    "originale": true,
    "w": 16,
    "h": 32,
-   "sha1": "e1db0c09a97f452c8203998a42d6f91f869d4d9c",
-   "mtime": 1798556879,
+   "sha1": "5d453ddb4801b599cf9ea4625128e075f02c148f",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -262,8 +234,8 @@
    "originale": true,
    "w": 32,
    "h": 128,
-   "sha1": "1b329a97894ef451a2f419b9c7f4344904323dce",
-   "mtime": 1798568613,
+   "sha1": "17e8c6812a250fb3fb4d747d7393a28cd2c73ca6",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -276,8 +248,8 @@
    "originale": true,
    "w": 32,
    "h": 40,
-   "sha1": "f3fa54b5a49f75914bf370543b4fae5621331bb0",
-   "mtime": 1798556879,
+   "sha1": "b1d725d49f48badbdeb4b8a8530f732ca873f065",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -290,8 +262,8 @@
    "originale": true,
    "w": 32,
    "h": 40,
-   "sha1": "57e2c7650ebbc3dfd05bd63957c9d20fd63e0ae5",
-   "mtime": 1798568613,
+   "sha1": "8cc6ae4ae7c0e4c32c94e19be1c95fd31128cdde",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -304,8 +276,8 @@
    "originale": true,
    "w": 32,
    "h": 40,
-   "sha1": "fa89ce92cf8427b2d38166b76b0ef9299169ff9d",
-   "mtime": 1798568613,
+   "sha1": "1ec31b7c0cbc6d6522f1f305c701fca3babaf2de",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -318,8 +290,8 @@
    "originale": true,
    "w": 32,
    "h": 40,
-   "sha1": "7e3e1ad5ac69cc3640e449d0922c97dfcef12305",
-   "mtime": 1798568613,
+   "sha1": "51658e659617796136ae5b141fc89538ad3128f3",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -332,8 +304,8 @@
    "originale": true,
    "w": 48,
    "h": 32,
-   "sha1": "d0835e897d973be4533a7082883dceb351ea5a26",
-   "mtime": 1798568613,
+   "sha1": "4997fe71d3ac23d349ba105502866a2e7046fe81",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -346,11 +318,9 @@
    "originale": true,
    "w": 16,
    "h": 8,
-   "sha1": "f1b9d59d5c29b4c2f1f230284a1d3d4b8979d5e3",
-   "mtime": 1798568613,
-   "flag": [
-    "minuscolo_probabile_segnaposto"
-   ]
+   "sha1": "96c67e55f283c26bea776780337b140b42690740",
+   "mtime": 1794513963,
+   "flag": []
   },
   {
    "percorso": "GRAFICA/scenari/comuni/oggetti/motoscafo.png",
@@ -362,8 +332,8 @@
    "originale": true,
    "w": 64,
    "h": 32,
-   "sha1": "a12db178bebe7203ba2f39a5b9578f4258b86b90",
-   "mtime": 1798568613,
+   "sha1": "175f8b64021a09c2993ccb4a71fe4b8e65902776",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -376,8 +346,8 @@
    "originale": true,
    "w": 32,
    "h": 32,
-   "sha1": "e1e1de17da5f92d98fc1243b6d0f825c0f65b272",
-   "mtime": 1798568613,
+   "sha1": "05cbc6c87ef495fab86e7fb369ea096316385274",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -390,8 +360,8 @@
    "originale": true,
    "w": 32,
    "h": 32,
-   "sha1": "5423babccb0231d6d4c08f7172ee78247a359242",
-   "mtime": 1798568613,
+   "sha1": "b768f8971475a046f3444406aff6604dfbed651e",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -404,8 +374,8 @@
    "originale": true,
    "w": 48,
    "h": 24,
-   "sha1": "c8adf1328ef0797565e37d40040c7932a62f5da1",
-   "mtime": 1798568613,
+   "sha1": "55c17625d76ca82925b18e2df54a8350cf87ddee",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -417,7 +387,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_01_neon",
-   "mtime": 1798379236,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -429,7 +399,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_01_neon",
-   "mtime": 1798571982,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -443,8 +413,8 @@
    "livello": "lv_01_neon",
    "w": 256,
    "h": 128,
-   "sha1": "4d0a4a5471ef076100873fd1786724b09587a280",
-   "mtime": 1798592062,
+   "sha1": "670af2c24d92913623de14e3d58fbe71bdc07a3d",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -458,8 +428,8 @@
    "livello": "lv_01_neon",
    "w": 48,
    "h": 96,
-   "sha1": "689101b24b7fa35acd1859bb3d4681deabb34fc6",
-   "mtime": 1798556879,
+   "sha1": "7cba1083ac5afbef90dd40a6c25a21b302613cfa",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -473,9 +443,11 @@
    "livello": "lv_01_neon",
    "w": 32,
    "h": 32,
-   "sha1": "9c63aa9c465b09e862c6acef88b4a2c7eec8ebb0",
-   "mtime": 1798571982,
-   "flag": []
+   "sha1": "07b9e7723b3c6bfc43099909f1c563603de6b062",
+   "mtime": 1794513963,
+   "flag": [
+    "minuscolo_probabile_segnaposto"
+   ]
   },
   {
    "percorso": "GRAFICA/scenari/lv_01_neon/oggetti/obj_cassetta.png",
@@ -488,9 +460,11 @@
    "livello": "lv_01_neon",
    "w": 32,
    "h": 32,
-   "sha1": "c6db50c38c42825a0f50f8ba988267694d74fd1c",
-   "mtime": 1798571982,
-   "flag": []
+   "sha1": "8398a26cd3bb692dc9b0459acb01c29225a67ba9",
+   "mtime": 1794513963,
+   "flag": [
+    "minuscolo_probabile_segnaposto"
+   ]
   },
   {
    "percorso": "GRAFICA/scenari/lv_01_neon/oggetti/obj_cespuglio.png",
@@ -503,8 +477,8 @@
    "livello": "lv_01_neon",
    "w": 40,
    "h": 24,
-   "sha1": "3a466b7e81f51e814a559dd2b6d12d7227358236",
-   "mtime": 1798556879,
+   "sha1": "af1b04a858a815aa9777020a5c82522f75b2f8a1",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -518,8 +492,8 @@
    "livello": "lv_01_neon",
    "w": 24,
    "h": 12,
-   "sha1": "5428875f964686bc009ca7710e865240bacf7e26",
-   "mtime": 1798556879,
+   "sha1": "6fd2f903496efb68ae95333c5784160b9f1f511a",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -533,8 +507,8 @@
    "livello": "lv_01_neon",
    "w": 64,
    "h": 128,
-   "sha1": "a343196d5c43ba7adae7afaa39ec4597238acec3",
-   "mtime": 1798556879,
+   "sha1": "b51a002fabf2589dbbec8f18cc89e096c2e1aef3",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -548,8 +522,8 @@
    "livello": "lv_01_neon",
    "w": 96,
    "h": 64,
-   "sha1": "c7c131a750aa275016d1a055ee7faa5646591f84",
-   "mtime": 1798556879,
+   "sha1": "9ee989400bca7d12d274bdf034d98497f62f75ec",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -563,8 +537,8 @@
    "livello": "lv_01_neon",
    "w": 64,
    "h": 96,
-   "sha1": "25035664873b017d5ade873ab8295ee968599ee7",
-   "mtime": 1798571982,
+   "sha1": "6184c1e6cc30d382738f5a741d6b2403003ffd7c",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -578,8 +552,8 @@
    "livello": "lv_01_neon",
    "w": 48,
    "h": 128,
-   "sha1": "132925e7e45d48e5455adf068e8b83887ec73398",
-   "mtime": 1798556879,
+   "sha1": "cac05e8ae4f5bdf4f9b785cb2267013929d8c468",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -593,8 +567,8 @@
    "livello": "lv_01_neon",
    "w": 32,
    "h": 32,
-   "sha1": "3ff7a815244ae54545c0408ebcde622117c6f705",
-   "mtime": 1798556879,
+   "sha1": "38892bf39e8a3a5571067aa697689b1b37254217",
+   "mtime": 1794513963,
    "flag": [
     "minuscolo_probabile_segnaposto"
    ]
@@ -610,9 +584,11 @@
    "livello": "lv_01_neon",
    "w": 32,
    "h": 128,
-   "sha1": "3142a34e58a2269bf9d3c0b3d4a23418e38aa946",
-   "mtime": 1798571982,
-   "flag": []
+   "sha1": "5a3854f90bf0378ba42a54c993361171ebf9d7b6",
+   "mtime": 1794513963,
+   "flag": [
+    "minuscolo_probabile_segnaposto"
+   ]
   },
   {
    "percorso": "GRAFICA/scenari/lv_02_atomico/manifest.json",
@@ -623,7 +599,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_02_atomico",
-   "mtime": 1798379236,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -635,7 +611,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_02_atomico",
-   "mtime": 1798571982,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -649,23 +625,8 @@
    "livello": "lv_02_atomico",
    "w": 256,
    "h": 128,
-   "sha1": "04d79e2335f794466b91722614fd56088d78a924",
-   "mtime": 1798626436,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_02_atomico/skyline_.png",
-   "categoria": "scenari",
-   "tipo": "png",
-   "byte": 5103,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_02_atomico",
-   "w": 256,
-   "h": 128,
-   "sha1": "df6685615a26549de6dc99848c1d8541a0ea7fcf",
-   "mtime": 1798571982,
+   "sha1": "f188723a2a0648e23fa6755ad3c27635b321bb55",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -679,8 +640,8 @@
    "livello": "lv_02_atomico",
    "w": 48,
    "h": 96,
-   "sha1": "0eb709d98ad0bd94b8d07e16d3eec958c0d9ee83",
-   "mtime": 1798568613,
+   "sha1": "2537eda3032d11e6b4334b65aebce444c4278457",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -694,8 +655,8 @@
    "livello": "lv_02_atomico",
    "w": 32,
    "h": 32,
-   "sha1": "4e6255cb1ab289f14fee42f3807d813600e147c3",
-   "mtime": 1798571982,
+   "sha1": "fbc764a01494beba8f018548630a6ad655a00a3e",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -709,8 +670,8 @@
    "livello": "lv_02_atomico",
    "w": 40,
    "h": 24,
-   "sha1": "bf8e22747d0e654a9284496b26c71daf06d14ff8",
-   "mtime": 1798571982,
+   "sha1": "a58ed31f72ed5b02b9ed0c05de431482d9eebcb6",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -724,8 +685,8 @@
    "livello": "lv_02_atomico",
    "w": 24,
    "h": 12,
-   "sha1": "3f933df7c1be0e63da80d141b2665b4782eb68be",
-   "mtime": 1798571982,
+   "sha1": "998574e158ed2827ec91afcb1c5548753aaf8764",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -739,9 +700,11 @@
    "livello": "lv_02_atomico",
    "w": 32,
    "h": 32,
-   "sha1": "68746dbaa05d6a7df3805914e0076e70824e14a9",
-   "mtime": 1798571982,
-   "flag": []
+   "sha1": "f5358d1f7bea1ddf243a337f95af0bca762a48cc",
+   "mtime": 1794513963,
+   "flag": [
+    "minuscolo_probabile_segnaposto"
+   ]
   },
   {
    "percorso": "GRAFICA/scenari/lv_02_atomico/oggetti/obj_edificio_alto.png",
@@ -754,8 +717,8 @@
    "livello": "lv_02_atomico",
    "w": 64,
    "h": 128,
-   "sha1": "f674c03ad870093831d91b353dd7205ac53f132a",
-   "mtime": 1798571982,
+   "sha1": "76eaa62ceee3c26ebec0cf353c503b75b28793b2",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -769,8 +732,8 @@
    "livello": "lv_02_atomico",
    "w": 96,
    "h": 64,
-   "sha1": "26b7bdf94c0d739fe844209bd3a3f67a4cc8f38e",
-   "mtime": 1798568613,
+   "sha1": "d87c58ca0d0c75eb19dc39a8b80aaf8f744db148",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -784,8 +747,8 @@
    "livello": "lv_02_atomico",
    "w": 64,
    "h": 96,
-   "sha1": "fce10e6c7e60ea4288e070eadd6fdea5f6caebe5",
-   "mtime": 1798568613,
+   "sha1": "a0adbe2327be60717ff4c0021c1d196d35ab9969",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -799,8 +762,8 @@
    "livello": "lv_02_atomico",
    "w": 32,
    "h": 32,
-   "sha1": "cb481f3a6debce197a81e9a560f5e0ed41ac930c",
-   "mtime": 1798571982,
+   "sha1": "a2bc2d02774012e9f51a26ae910ecade22eac3ad",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -814,9 +777,11 @@
    "livello": "lv_02_atomico",
    "w": 32,
    "h": 32,
-   "sha1": "0a0f217acf7a8269dca9b2769ff431e27859faf7",
-   "mtime": 1798571982,
-   "flag": []
+   "sha1": "435ca779a686f05e3fa15726dc243a2e2df76286",
+   "mtime": 1794513963,
+   "flag": [
+    "minuscolo_probabile_segnaposto"
+   ]
   },
   {
    "percorso": "GRAFICA/scenari/lv_02_atomico/oggetti/obj_segnale_atomico.png",
@@ -829,9 +794,11 @@
    "livello": "lv_02_atomico",
    "w": 32,
    "h": 32,
-   "sha1": "e588f68f565fa85a4c03e369a72e65c8b3744033",
-   "mtime": 1798571982,
-   "flag": []
+   "sha1": "96464b6f3b4a6a0e460c15617a20823959515d6d",
+   "mtime": 1794513963,
+   "flag": [
+    "minuscolo_probabile_segnaposto"
+   ]
   },
   {
    "percorso": "GRAFICA/scenari/lv_02_atomico/oggetti/obj_torre_razzo.png",
@@ -844,8 +811,8 @@
    "livello": "lv_02_atomico",
    "w": 64,
    "h": 144,
-   "sha1": "5e5dba39ce030fbb862279e15d6b62f82c1ca9b1",
-   "mtime": 1798568613,
+   "sha1": "9a74dd998e3687682175b099078c14921ffb6267",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -857,7 +824,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_03_foglie",
-   "mtime": 1798439254,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -869,7 +836,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_03_foglie",
-   "mtime": 1798568613,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -883,8 +850,8 @@
    "livello": "lv_03_foglie",
    "w": 256,
    "h": 128,
-   "sha1": "ec2debaa910fd5f6ce10be00f1765c7dfe40c841",
-   "mtime": 1798630517,
+   "sha1": "cbf501420ceeba4b0b89c095bd1304f82628055f",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -898,8 +865,8 @@
    "livello": "lv_03_foglie",
    "w": 48,
    "h": 96,
-   "sha1": "fa597cb7fed098a910f8306cf9ed7f1def10ebca",
-   "mtime": 1798568613,
+   "sha1": "f9a0b02a4a0ed5926f75dacc109c1c2f70448e01",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -913,8 +880,8 @@
    "livello": "lv_03_foglie",
    "w": 40,
    "h": 24,
-   "sha1": "2980cb31b9f9ed1061788f397da8595495513ec7",
-   "mtime": 1798568613,
+   "sha1": "b45ad0657e40e8fa93ca2c4de27f00cb65b14a5f",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -928,8 +895,8 @@
    "livello": "lv_03_foglie",
    "w": 24,
    "h": 12,
-   "sha1": "92e697b45c2c0721ae13b4feddb2150bd586df62",
-   "mtime": 1798568613,
+   "sha1": "256c8f71ec77fd24f8d77b4d0b27918fcdac82b7",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -943,8 +910,8 @@
    "livello": "lv_03_foglie",
    "w": 64,
    "h": 128,
-   "sha1": "67bfa9a5df8ca00f6de0ba7f30e52532d86fe809",
-   "mtime": 1798568613,
+   "sha1": "d21e57db7c5a3287a773b40ec885483f7729335b",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -958,8 +925,8 @@
    "livello": "lv_03_foglie",
    "w": 96,
    "h": 64,
-   "sha1": "f3f2927b20ced1f5b9666271f3e69458053b9240",
-   "mtime": 1798568613,
+   "sha1": "4e0e4fef6b7a84fbf9008dacd440db7fc45b3770",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -973,8 +940,8 @@
    "livello": "lv_03_foglie",
    "w": 64,
    "h": 96,
-   "sha1": "0ab594edfbaddb90d8cb203f0a0477ed42358078",
-   "mtime": 1798568613,
+   "sha1": "ba960e6c5462a3fe3e980877aa660569d15cc26b",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -988,8 +955,8 @@
    "livello": "lv_03_foglie",
    "w": 32,
    "h": 32,
-   "sha1": "fcdf227dc97c91ed36288655422fddec7e29c95e",
-   "mtime": 1798568613,
+   "sha1": "988766ae165eb042e0aa32789cfff41584794f0a",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1003,8 +970,8 @@
    "livello": "lv_03_foglie",
    "w": 32,
    "h": 32,
-   "sha1": "d49ecf6bf92dbf0f1ab7adbeae07835404506b14",
-   "mtime": 1798568613,
+   "sha1": "f65643b49fe500a028e128125ab51920c195f2fb",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1016,10 +983,10 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_03_foglie",
-   "w": 64,
-   "h": 108,
-   "sha1": "3dccbb7c99918e086cf6ee7a55ba9338444135b3",
-   "mtime": 1798568613,
+   "w": 32,
+   "h": 32,
+   "sha1": "1498a73852b27d2138ef19618c9e4d55a9eb07c7",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1031,11 +998,13 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_03_foglie",
-   "w": 64,
-   "h": 112,
-   "sha1": "882bbfe65f6d913a531b1d3b01a291a6cc664037",
-   "mtime": 1798568613,
-   "flag": []
+   "w": 32,
+   "h": 32,
+   "sha1": "0169d834e9983557a94cab109e2947bb930628e1",
+   "mtime": 1794513963,
+   "flag": [
+    "minuscolo_probabile_segnaposto"
+   ]
   },
   {
    "percorso": "GRAFICA/scenari/lv_03_foglie/oggetti/obj_viale_albero_spoglio_b.png",
@@ -1046,221 +1015,13 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_03_foglie",
-   "w": 56,
-   "h": 120,
-   "sha1": "6748c7ae852922b99bd52324b6801b5906504ea1",
-   "mtime": 1798568613,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_03_foglie/oggetti/obj_viale_capannone.png",
-   "categoria": "scenari",
-   "tipo": "png",
-   "byte": 328,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_03_foglie",
-   "w": 160,
-   "h": 64,
-   "sha1": "3048799bc5d6ec2a2d76e3f9681786e90128fbdb",
-   "mtime": 1798568613,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_03_foglie/oggetti/obj_viale_cartello_rotatoria.png",
-   "categoria": "scenari",
-   "tipo": "png",
-   "byte": 348,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_03_foglie",
-   "w": 40,
-   "h": 84,
-   "sha1": "bd4d1fe6a127478b367f14820b25d24a5d529fdd",
-   "mtime": 1798568613,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_03_foglie/oggetti/obj_viale_cartello_udine.png",
-   "categoria": "scenari",
-   "tipo": "png",
-   "byte": 337,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_03_foglie",
-   "w": 48,
-   "h": 60,
-   "sha1": "c65536d95057ef74b15ce74e58de23a707ef3df0",
-   "mtime": 1798568613,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_03_foglie/oggetti/obj_viale_casa_colonica.png",
-   "categoria": "scenari",
-   "tipo": "png",
-   "byte": 1167,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_03_foglie",
-   "w": 112,
-   "h": 76,
-   "sha1": "3c675bec7102c811444a839a4b2fba827573dd35",
-   "mtime": 1798568613,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_03_foglie/oggetti/obj_viale_cespuglio_rosso.png",
-   "categoria": "scenari",
-   "tipo": "png",
-   "byte": 727,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_03_foglie",
-   "w": 44,
-   "h": 30,
-   "sha1": "1a8e10caa097fa11cad756454270b2ee7b8d1436",
-   "mtime": 1798568613,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_03_foglie/oggetti/obj_viale_condominio.png",
-   "categoria": "scenari",
-   "tipo": "png",
-   "byte": 700,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_03_foglie",
-   "w": 106,
-   "h": 76,
-   "sha1": "a2bc9dc4f0d0cc9ee61a10e31c9af6013e174f1f",
-   "mtime": 1798568613,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_03_foglie/oggetti/obj_viale_distributore.png",
-   "categoria": "scenari",
-   "tipo": "png",
-   "byte": 684,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_03_foglie",
-   "w": 144,
-   "h": 72,
-   "sha1": "9d9f6a59f8f442180ac620ae909e472281d87d83",
-   "mtime": 1798568613,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_03_foglie/oggetti/obj_viale_freccia_blu.png",
-   "categoria": "scenari",
-   "tipo": "png",
-   "byte": 204,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_03_foglie",
-   "w": 16,
-   "h": 36,
-   "sha1": "78ed84ce83f338a032001e0ad0250fd22a01ccb9",
-   "mtime": 1798568613,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_03_foglie/oggetti/obj_viale_isola_rotatoria.png",
-   "categoria": "scenari",
-   "tipo": "png",
-   "byte": 484,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_03_foglie",
-   "w": 100,
-   "h": 16,
-   "sha1": "df675d8f2978f1ebc0bb707346cf6c15ece41810",
-   "mtime": 1798568613,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_03_foglie/oggetti/obj_viale_lampione_y.png",
-   "categoria": "scenari",
-   "tipo": "png",
-   "byte": 563,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_03_foglie",
-   "w": 72,
-   "h": 150,
-   "sha1": "2c15dc13c1281c2ebdd751656f474e1b44e850e6",
-   "mtime": 1798568613,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_03_foglie/oggetti/obj_viale_pannello.png",
-   "categoria": "scenari",
-   "tipo": "png",
-   "byte": 326,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_03_foglie",
-   "w": 36,
-   "h": 96,
-   "sha1": "44f6aaf0bc38efa9ec2c07676f05cb6ef1283808",
-   "mtime": 1798568613,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_03_foglie/oggetti/obj_viale_sempreverde.png",
-   "categoria": "scenari",
-   "tipo": "png",
-   "byte": 1463,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_03_foglie",
-   "w": 56,
-   "h": 80,
-   "sha1": "ec79cceac8b0b63bdb718faf2d2e4617b6f01fd8",
-   "mtime": 1798568613,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_03_foglie/oggetti/obj_viale_siepe.png",
-   "categoria": "scenari",
-   "tipo": "png",
-   "byte": 1423,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_03_foglie",
-   "w": 128,
-   "h": 48,
-   "sha1": "906922fc3dc0bec072044844949f668c693139c0",
-   "mtime": 1798568613,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_03_foglie/oggetti/obj_viale_triangolo_rotatoria.png",
-   "categoria": "scenari",
-   "tipo": "png",
-   "byte": 384,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_03_foglie",
-   "w": 36,
-   "h": 72,
-   "sha1": "83c1e16e57a8e325c0ac4c091711eabb869e5494",
-   "mtime": 1798568613,
-   "flag": []
+   "w": 32,
+   "h": 32,
+   "sha1": "3d1fb7c51ec53607408d892b63a786e5ad8ed896",
+   "mtime": 1794513963,
+   "flag": [
+    "minuscolo_probabile_segnaposto"
+   ]
   },
   {
    "percorso": "GRAFICA/scenari/lv_04_cromo/manifest.json",
@@ -1271,19 +1032,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_04_cromo",
-   "mtime": 1798379236,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_04_cromo/palette.json",
-   "categoria": "scenari",
-   "tipo": "json",
-   "byte": 1074,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_04_cromo",
-   "mtime": 1798556879,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1297,23 +1046,8 @@
    "livello": "lv_04_cromo",
    "w": 256,
    "h": 128,
-   "sha1": "820cff93ee72158ff8eeeb28f2a2d507c356d4d1",
-   "mtime": 1798673308,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_04_cromo/skyline_.png",
-   "categoria": "scenari",
-   "tipo": "png",
-   "byte": 8778,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_04_cromo",
-   "w": 256,
-   "h": 128,
-   "sha1": "9b4a67cd2c81cf7258cb608cde48f5eb2d0fcae9",
-   "mtime": 1798556879,
+   "sha1": "fb2d0bcbaafa29e95fda55c28ad73bfbfe45e490",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1327,8 +1061,8 @@
    "livello": "lv_04_cromo",
    "w": 48,
    "h": 96,
-   "sha1": "84e85ba679ea6b5aa2346de7910c41c4de2d2fe2",
-   "mtime": 1798556879,
+   "sha1": "05f2a9e39c9f90368d3db08effdd6d6bd04ed251",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1342,8 +1076,8 @@
    "livello": "lv_04_cromo",
    "w": 40,
    "h": 24,
-   "sha1": "e93c822640d37f58601a598d7444b355091fea08",
-   "mtime": 1798556879,
+   "sha1": "20c68168af442630a961b0ad09e7a4518b50d9dd",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1357,8 +1091,8 @@
    "livello": "lv_04_cromo",
    "w": 24,
    "h": 12,
-   "sha1": "1c9446fc6667e8ed7b454a4e65041944857aded6",
-   "mtime": 1798556879,
+   "sha1": "bbda44b0b3d5843541d5517d0f8af13503e707ef",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1372,8 +1106,8 @@
    "livello": "lv_04_cromo",
    "w": 64,
    "h": 128,
-   "sha1": "3f4d291ef235610258d53fe385782b4e30ad424a",
-   "mtime": 1798556879,
+   "sha1": "e353fc148761e711eb83ae360e40e9451730ff3a",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1387,8 +1121,8 @@
    "livello": "lv_04_cromo",
    "w": 96,
    "h": 64,
-   "sha1": "8734758719e94bc3df261b9a60cf9398e43daf1a",
-   "mtime": 1798556879,
+   "sha1": "ab14e9f01bf6ef8dc7a71a29f8761d72774f6b63",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1402,8 +1136,8 @@
    "livello": "lv_04_cromo",
    "w": 64,
    "h": 96,
-   "sha1": "a3eb90d501b0ae6209a7bab5b823dbef24cda7a5",
-   "mtime": 1798556879,
+   "sha1": "f87102ef09cf08641e32ad781348b1b217f02994",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1417,8 +1151,8 @@
    "livello": "lv_04_cromo",
    "w": 48,
    "h": 32,
-   "sha1": "1399cc65fb6af13fc3c7f0033ffed240789f285f",
-   "mtime": 1798556879,
+   "sha1": "9899bef008a991aa921fb6ded664c191329d00d5",
+   "mtime": 1794513963,
    "flag": [
     "minuscolo_probabile_segnaposto"
    ]
@@ -1434,8 +1168,8 @@
    "livello": "lv_04_cromo",
    "w": 40,
    "h": 128,
-   "sha1": "bb5de08f6da9f6aac46a0bbf5642289f75a0dec3",
-   "mtime": 1798556879,
+   "sha1": "dacf81914f3016db4859797f48bee37f534a68ad",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1449,8 +1183,8 @@
    "livello": "lv_04_cromo",
    "w": 48,
    "h": 144,
-   "sha1": "4b85279715992ef95ca08379544e25db3bfb1272",
-   "mtime": 1798556879,
+   "sha1": "a331c2ac03af030ce843b31e9d7dbc33b2fb060d",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1464,8 +1198,8 @@
    "livello": "lv_04_cromo",
    "w": 48,
    "h": 32,
-   "sha1": "7aab3cc20786dd5e2a7be3673d7ff5a8be246689",
-   "mtime": 1798556879,
+   "sha1": "27753670f2b6212a954b6b3720cecdc653c2ad94",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1477,7 +1211,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_05_spray",
-   "mtime": 1798379236,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1489,19 +1223,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_05_spray",
-   "mtime": 1798556879,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_05_spray/palette_sfondo.json",
-   "categoria": "scenari",
-   "tipo": "json",
-   "byte": 1087,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_05_spray",
-   "mtime": 1798568614,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1515,8 +1237,8 @@
    "livello": "lv_05_spray",
    "w": 256,
    "h": 128,
-   "sha1": "d40255a5141f010d528119a04142ea219790a9a8",
-   "mtime": 1798568614,
+   "sha1": "ec80afb59ebfc25e38cbf67b6ddf6e10f1fa5db1",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1530,8 +1252,8 @@
    "livello": "lv_05_spray",
    "w": 48,
    "h": 96,
-   "sha1": "7b8d38f4097e4614f0b09e5f19aedf921710873f",
-   "mtime": 1798556879,
+   "sha1": "e2c504fbe7e34ca61ffbf8eb3be204be0a15d7ae",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1545,8 +1267,8 @@
    "livello": "lv_05_spray",
    "w": 48,
    "h": 32,
-   "sha1": "88047eacf7028f171f07ac047be1833cd1aca8a3",
-   "mtime": 1798556879,
+   "sha1": "9caad876b5c70e2a559d4613a869a5abdc7b2e98",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1560,8 +1282,8 @@
    "livello": "lv_05_spray",
    "w": 48,
    "h": 32,
-   "sha1": "49634ce0fe256cce759debf9505414e06cfa5bf9",
-   "mtime": 1798556879,
+   "sha1": "c197cb83da14057d06932049a55487a8740e4bbe",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1575,8 +1297,8 @@
    "livello": "lv_05_spray",
    "w": 40,
    "h": 24,
-   "sha1": "3ae9afb2325f2055e00c024a7f6f3b8af96a0671",
-   "mtime": 1798556879,
+   "sha1": "895ab009c1c7dd36a92a30a5859ba35f90eff4a7",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1590,8 +1312,8 @@
    "livello": "lv_05_spray",
    "w": 24,
    "h": 12,
-   "sha1": "c780e01f982b77c58d8538a841b9843a41daa743",
-   "mtime": 1798556879,
+   "sha1": "177d2f0fdcc1b600e3a3faf4344963b2cfd1918c",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1605,8 +1327,8 @@
    "livello": "lv_05_spray",
    "w": 64,
    "h": 128,
-   "sha1": "6b42cbde8dd95eb78b1806b8aa34d7323898eedd",
-   "mtime": 1798556879,
+   "sha1": "a19d14ce8c0a6e643d94d5c746449948600c5b37",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1620,8 +1342,8 @@
    "livello": "lv_05_spray",
    "w": 96,
    "h": 64,
-   "sha1": "2fe6a5dd423971fc41b52610bc49b831b12a6a81",
-   "mtime": 1798556879,
+   "sha1": "d7ecfe588a555a655cfdb91f964ab0a5513e8b5a",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1635,8 +1357,8 @@
    "livello": "lv_05_spray",
    "w": 64,
    "h": 96,
-   "sha1": "0616fd5785c36c34c405d11f637f167f2b614f7c",
-   "mtime": 1798556879,
+   "sha1": "0411e21dc97588ed8cf86a58ba55d95998b78fa0",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1650,11 +1372,9 @@
    "livello": "lv_05_spray",
    "w": 48,
    "h": 32,
-   "sha1": "7ad7f53dedb90f193d0ec509da288495c98e69e6",
-   "mtime": 1798556879,
-   "flag": [
-    "minuscolo_probabile_segnaposto"
-   ]
+   "sha1": "bc082f569ee6970f3ee78bca2d947854827793b4",
+   "mtime": 1794513963,
+   "flag": []
   },
   {
    "percorso": "GRAFICA/scenari/lv_05_spray/oggetti/obj_transenna.png",
@@ -1667,8 +1387,8 @@
    "livello": "lv_05_spray",
    "w": 48,
    "h": 32,
-   "sha1": "69e68b1bc1388217cca597632c4c52cd4a982a1e",
-   "mtime": 1798556879,
+   "sha1": "117494e1a4e50d5a374c38294f3c483d0a11e573",
+   "mtime": 1794513963,
    "flag": [
     "minuscolo_probabile_segnaposto"
    ]
@@ -1682,7 +1402,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_06_desktop",
-   "mtime": 1798554294,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1694,19 +1414,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_06_desktop",
-   "mtime": 1798556879,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_06_desktop/palette_sfondo.json",
-   "categoria": "scenari",
-   "tipo": "json",
-   "byte": 1108,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_06_desktop",
-   "mtime": 1798571982,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1720,8 +1428,8 @@
    "livello": "lv_06_desktop",
    "w": 256,
    "h": 128,
-   "sha1": "372b7d09d125c1a04f5ae81e0da529fb6fc2698a",
-   "mtime": 1798571982,
+   "sha1": "141e8edf39bbbf90df6309c7a6eaef026a5cc9f0",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1735,8 +1443,8 @@
    "livello": "lv_06_desktop",
    "w": 48,
    "h": 96,
-   "sha1": "46bf8317aa876b79f7f0da44a7c04c42f1bfaf42",
-   "mtime": 1798556879,
+   "sha1": "a1a9a13a209629ec2757fc02736c5020b8ad3f27",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1750,8 +1458,8 @@
    "livello": "lv_06_desktop",
    "w": 48,
    "h": 96,
-   "sha1": "5a41416144423d3f19315cd7add643aa21c26b5c",
-   "mtime": 1798556879,
+   "sha1": "3a03e5e312a30554b5f2fc195b315d2e2ec7116c",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1765,23 +1473,8 @@
    "livello": "lv_06_desktop",
    "w": 48,
    "h": 96,
-   "sha1": "1ac36aaa9325933dee56f15c29905d219f13f4e4",
-   "mtime": 1798556879,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/scenari/lv_06_desktop/oggetti/obj_bidone.png",
-   "categoria": "scenari",
-   "tipo": "png",
-   "byte": 375,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "livello": "lv_06_desktop",
-   "w": 48,
-   "h": 32,
-   "sha1": "883a4f36dd479979808db41f8baf9cce4c25b61f",
-   "mtime": 1798556879,
+   "sha1": "3fbfd94aba13aa1aeeac62fe2d5ffce3c3641ea7",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1795,9 +1488,11 @@
    "livello": "lv_06_desktop",
    "w": 48,
    "h": 32,
-   "sha1": "4ac74fd0e38b82d3a663d5976b5c1448166f2db0",
-   "mtime": 1798556879,
-   "flag": []
+   "sha1": "a88903cfc7a6253947807964f4e09cf7d6975eef",
+   "mtime": 1794513963,
+   "flag": [
+    "minuscolo_probabile_segnaposto"
+   ]
   },
   {
    "percorso": "GRAFICA/scenari/lv_06_desktop/oggetti/obj_cespuglio.png",
@@ -1810,8 +1505,8 @@
    "livello": "lv_06_desktop",
    "w": 40,
    "h": 24,
-   "sha1": "bb862f024dfd09df01845f1e08a51bafb066f40e",
-   "mtime": 1798556879,
+   "sha1": "df4afcc189e7ecfe4b1b653e32b390cc2fb587ee",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1825,9 +1520,11 @@
    "livello": "lv_06_desktop",
    "w": 24,
    "h": 12,
-   "sha1": "eee95adf959b5e2be4cf070dcf414f35cad41fe6",
-   "mtime": 1798556879,
-   "flag": []
+   "sha1": "f280ae014333cda4dbe23057e6797278907ab01e",
+   "mtime": 1794513963,
+   "flag": [
+    "minuscolo_probabile_segnaposto"
+   ]
   },
   {
    "percorso": "GRAFICA/scenari/lv_06_desktop/oggetti/obj_delfino_cartone.png",
@@ -1840,9 +1537,11 @@
    "livello": "lv_06_desktop",
    "w": 48,
    "h": 32,
-   "sha1": "a344ba13f9df6395462b96f8e7b506e4e71f1dec",
-   "mtime": 1798439188,
-   "flag": []
+   "sha1": "b7bc556f94fe55518859ea7aaa8c43e04199d0ea",
+   "mtime": 1794513963,
+   "flag": [
+    "minuscolo_probabile_segnaposto"
+   ]
   },
   {
    "percorso": "GRAFICA/scenari/lv_06_desktop/oggetti/obj_edificio_alto.png",
@@ -1855,8 +1554,8 @@
    "livello": "lv_06_desktop",
    "w": 64,
    "h": 128,
-   "sha1": "78d8e0dfe8f5b7e89d6e2700f8d84fb8182a2e63",
-   "mtime": 1798556879,
+   "sha1": "8344b0c68d541fe4cfb3662f0b527a82480b66d3",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1870,8 +1569,8 @@
    "livello": "lv_06_desktop",
    "w": 96,
    "h": 64,
-   "sha1": "b2a3ed929caf2009fc0f2bacf4c84460b9524a16",
-   "mtime": 1798556879,
+   "sha1": "384d8732aac1ed258ec56362d76f6f3e531404ae",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1885,8 +1584,8 @@
    "livello": "lv_06_desktop",
    "w": 64,
    "h": 96,
-   "sha1": "0dea1577f53e9fc249ab26239baa011266c947c5",
-   "mtime": 1798556879,
+   "sha1": "3cdd714b974ac8ed1b195b14a05bcdaa9224ad74",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1900,8 +1599,8 @@
    "livello": "lv_06_desktop",
    "w": 48,
    "h": 32,
-   "sha1": "ae2a05ccfc11f6c5f0553936815238574bdba39b",
-   "mtime": 1798556879,
+   "sha1": "08f2d1b07e22c134c4616653610de8115aaa250f",
+   "mtime": 1794513963,
    "flag": [
     "minuscolo_probabile_segnaposto"
    ]
@@ -1917,8 +1616,8 @@
    "livello": "lv_06_desktop",
    "w": 56,
    "h": 128,
-   "sha1": "6bfcd02ccce52b8c3e2e4b5c8265f2aa8b9ae67b",
-   "mtime": 1798556879,
+   "sha1": "29b422a81a713f91a963c3f69c0efc4f1b44e85b",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -1929,7 +1628,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798439436,
+   "mtime": 1794856689,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -1941,10 +1640,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "w": 128,
-   "h": 64,
-   "sha1": "71d022d40ca010ead89348ea662ab0b8e1f72b45",
-   "mtime": 1798439436,
+   "mtime": 1794513963,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -1956,7 +1652,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798439436,
+   "mtime": 1794513963,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -1968,7 +1664,10 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798439436,
+   "w": 128,
+   "h": 64,
+   "sha1": "9477747ea593050a0afb1c52960b0519fc4c8941",
+   "mtime": 1794513963,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -1982,35 +1681,23 @@
    "originale": true,
    "w": 128,
    "h": 64,
-   "sha1": "f6bd94bcdd0ee6907c7071291005e10c2ceb31fa",
-   "mtime": 1798709117,
+   "sha1": "7fa73c657245e9fd676a20b306e484241836568f",
+   "mtime": 1794513963,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
   {
-   "percorso": "GRAFICA/sponsor/brinis_udine/manifest.json",
-   "categoria": "sponsor",
-   "tipo": "json",
-   "byte": 463,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "mtime": 1798439436,
-   "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sponsor/canna_bis/cartellone.png",
+   "percorso": "GRAFICA/sponsor/brinis_udine/cartellone_neon.png",
    "categoria": "sponsor",
    "tipo": "png",
-   "byte": 1892,
+   "byte": 2759,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 128,
    "h": 64,
-   "sha1": "43c44a4b2732e3b299dcd412434f232e17a90dca",
-   "mtime": 1798568614,
+   "sha1": "aae097c43ce2c9b80e1494887240775a18ba4ec6",
+   "mtime": 1794513963,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -2018,26 +1705,113 @@
    "percorso": "GRAFICA/sponsor/canna_bis/manifest.json",
    "categoria": "sponsor",
    "tipo": "json",
-   "byte": 345,
+   "byte": 531,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798439436,
+   "mtime": 1794513963,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
   {
-   "percorso": "GRAFICA/sponsor/curve_pericolose/cartellone.png",
+   "percorso": "GRAFICA/sponsor/canna_bis/cartellone_atomico.png",
    "categoria": "sponsor",
    "tipo": "png",
-   "byte": 1394,
+   "byte": 2783,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 128,
    "h": 64,
-   "sha1": "28d0979748d031f14f6dab08e78db2bc003a2e09",
-   "mtime": 1798580679,
+   "sha1": "1b4f74848ae889f184ee6761afeda10e8127534b",
+   "mtime": 1794513963,
+   "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/sponsor/canna_bis/cartellone_foglie.png",
+   "categoria": "sponsor",
+   "tipo": "png",
+   "byte": 2944,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "w": 128,
+   "h": 64,
+   "sha1": "0bd8328f444b3707f497d38228b29654e60f08d4",
+   "mtime": 1794513963,
+   "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/sponsor/canna_bis/cartellone_neon.png",
+   "categoria": "sponsor",
+   "tipo": "png",
+   "byte": 2786,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "w": 128,
+   "h": 64,
+   "sha1": "eea5b1b049aab6b133b19cf04de35516a24fee2a",
+   "mtime": 1794513963,
+   "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/sponsor/canna_bis/manifest.json",
+   "categoria": "sponsor",
+   "tipo": "json",
+   "byte": 413,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "mtime": 1794513963,
+   "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/sponsor/curve_pericolose/cartellone_atomico.png",
+   "categoria": "sponsor",
+   "tipo": "png",
+   "byte": 2214,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "w": 128,
+   "h": 64,
+   "sha1": "b764bebcff21126683077ac06cb2bae492353779",
+   "mtime": 1794513963,
+   "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/sponsor/curve_pericolose/cartellone_foglie.png",
+   "categoria": "sponsor",
+   "tipo": "png",
+   "byte": 2226,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "w": 128,
+   "h": 64,
+   "sha1": "0fc765b1a744a1bc195280e7f679c257698e7ea6",
+   "mtime": 1794513963,
+   "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/sponsor/curve_pericolose/cartellone_neon.png",
+   "categoria": "sponsor",
+   "tipo": "png",
+   "byte": 2198,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "w": 128,
+   "h": 64,
+   "sha1": "bbae26f39eafb324e85f485f7b9554f72eeec608",
+   "mtime": 1794513963,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -2045,26 +1819,56 @@
    "percorso": "GRAFICA/sponsor/curve_pericolose/manifest.json",
    "categoria": "sponsor",
    "tipo": "json",
-   "byte": 348,
+   "byte": 388,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798439436,
+   "mtime": 1794513963,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
   {
-   "percorso": "GRAFICA/sponsor/erba_medica/cartellone.png",
+   "percorso": "GRAFICA/sponsor/erba_medica/cartellone_atomico.png",
    "categoria": "sponsor",
    "tipo": "png",
-   "byte": 1486,
+   "byte": 2134,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 128,
    "h": 64,
-   "sha1": "4413ad15d4b87e3750c4b7ce572eb713d88be4bf",
-   "mtime": 1798579527,
+   "sha1": "92112dcb06af2338be10cfe7b724bc7d541d5eb2",
+   "mtime": 1794513963,
+   "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/sponsor/erba_medica/cartellone_foglie.png",
+   "categoria": "sponsor",
+   "tipo": "png",
+   "byte": 2246,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "w": 128,
+   "h": 64,
+   "sha1": "e89256457ebc1d42236a8fe9e2f5227437c8184c",
+   "mtime": 1794513963,
+   "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/sponsor/erba_medica/cartellone_neon.png",
+   "categoria": "sponsor",
+   "tipo": "png",
+   "byte": 2153,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "w": 128,
+   "h": 64,
+   "sha1": "f749c43cb64d5c07916987e7708256f78e926173",
+   "mtime": 1794513963,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -2072,26 +1876,56 @@
    "percorso": "GRAFICA/sponsor/erba_medica/manifest.json",
    "categoria": "sponsor",
    "tipo": "json",
-   "byte": 341,
+   "byte": 381,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798439436,
+   "mtime": 1794513963,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
   {
-   "percorso": "GRAFICA/sponsor/green_box/cartellone.png",
+   "percorso": "GRAFICA/sponsor/green_box/cartellone_atomico.png",
    "categoria": "sponsor",
    "tipo": "png",
-   "byte": 2139,
+   "byte": 2203,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 128,
    "h": 64,
-   "sha1": "e14e84bd0bf4ecf3dc6b14379fd7feb3382ef797",
-   "mtime": 1798556879,
+   "sha1": "486f4025acd355fb1a630c5c6f38503e78f5cc61",
+   "mtime": 1794513963,
+   "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/sponsor/green_box/cartellone_foglie.png",
+   "categoria": "sponsor",
+   "tipo": "png",
+   "byte": 2277,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "w": 128,
+   "h": 64,
+   "sha1": "352bcc076ba0e4eea244acf50f77a60fe52dab96",
+   "mtime": 1794513963,
+   "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/sponsor/green_box/cartellone_neon.png",
+   "categoria": "sponsor",
+   "tipo": "png",
+   "byte": 2274,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "w": 128,
+   "h": 64,
+   "sha1": "d3810cdeca6c9e39d2ba9c71966d4ec8c8a285bc",
+   "mtime": 1794513963,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -2099,26 +1933,56 @@
    "percorso": "GRAFICA/sponsor/green_box/manifest.json",
    "categoria": "sponsor",
    "tipo": "json",
-   "byte": 287,
+   "byte": 355,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798439436,
+   "mtime": 1794513963,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
   {
-   "percorso": "GRAFICA/sponsor/piston_high/cartellone.png",
+   "percorso": "GRAFICA/sponsor/piston_high/cartellone_atomico.png",
    "categoria": "sponsor",
    "tipo": "png",
-   "byte": 1467,
+   "byte": 1851,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 128,
    "h": 64,
-   "sha1": "96c2789d9f677b63d5f4554854b9719e1faf1c71",
-   "mtime": 1798682717,
+   "sha1": "efe46627fb2e31dd6982dc16a401e63a30e4a505",
+   "mtime": 1794513963,
+   "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/sponsor/piston_high/cartellone_foglie.png",
+   "categoria": "sponsor",
+   "tipo": "png",
+   "byte": 1911,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "w": 128,
+   "h": 64,
+   "sha1": "c32509b047ef643dfdea98398ff0914e2b507d17",
+   "mtime": 1794513963,
+   "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/sponsor/piston_high/cartellone_neon.png",
+   "categoria": "sponsor",
+   "tipo": "png",
+   "byte": 1878,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "w": 128,
+   "h": 64,
+   "sha1": "db9b5576a337b55dddbf269ecf0c2a499be5108e",
+   "mtime": 1794513963,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -2126,26 +1990,56 @@
    "percorso": "GRAFICA/sponsor/piston_high/manifest.json",
    "categoria": "sponsor",
    "tipo": "json",
-   "byte": 342,
+   "byte": 382,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798439436,
+   "mtime": 1794513963,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
   {
-   "percorso": "GRAFICA/sponsor/slow_down/cartellone.png",
+   "percorso": "GRAFICA/sponsor/slow_down/cartellone_atomico.png",
    "categoria": "sponsor",
    "tipo": "png",
-   "byte": 940,
+   "byte": 2475,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 128,
    "h": 64,
-   "sha1": "56310545c82b8ba7b6c8634768b27dad0b28d138",
-   "mtime": 1798568614,
+   "sha1": "e66e0547b1861f88bfa6aee62d2b2c0af8b22048",
+   "mtime": 1794513963,
+   "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/sponsor/slow_down/cartellone_foglie.png",
+   "categoria": "sponsor",
+   "tipo": "png",
+   "byte": 2621,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "w": 128,
+   "h": 64,
+   "sha1": "6e47b61bc95d0ca5c60c8be59c90e2701ea2dca6",
+   "mtime": 1794513963,
+   "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/sponsor/slow_down/cartellone_neon.png",
+   "categoria": "sponsor",
+   "tipo": "png",
+   "byte": 2558,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "w": 128,
+   "h": 64,
+   "sha1": "82a160d3e0efb8a9e84cf759ac06030e073e42c6",
+   "mtime": 1794513963,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -2153,11 +2047,11 @@
    "percorso": "GRAFICA/sponsor/slow_down/manifest.json",
    "categoria": "sponsor",
    "tipo": "json",
-   "byte": 321,
+   "byte": 361,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798439436,
+   "mtime": 1794513963,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -2169,7 +2063,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1797928410,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -2183,7 +2077,7 @@
    "w": 16,
    "h": 16,
    "sha1": "bcfc4a15e19a1a29dc36e3420b33e029635f213d",
-   "mtime": 1797928410,
+   "mtime": 1794513963,
    "flag": [
     "minuscolo_probabile_segnaposto"
    ]
@@ -2199,7 +2093,7 @@
    "w": 16,
    "h": 16,
    "sha1": "538cb57d6ecf6d449da972e3fbd3b576de191289",
-   "mtime": 1797928410,
+   "mtime": 1794513963,
    "flag": [
     "minuscolo_probabile_segnaposto"
    ]
@@ -2215,7 +2109,7 @@
    "w": 16,
    "h": 16,
    "sha1": "844a425dfcc992eed3b39d50c9c75dd9078f6946",
-   "mtime": 1797928410,
+   "mtime": 1794513963,
    "flag": [
     "minuscolo_probabile_segnaposto"
    ]
@@ -2231,7 +2125,7 @@
    "w": 12,
    "h": 4,
    "sha1": "76319124dc6bd71e9604d0aaaef2519bcfda2749",
-   "mtime": 1797928410,
+   "mtime": 1794513963,
    "flag": [
     "minuscolo_probabile_segnaposto"
    ]
@@ -2247,7 +2141,7 @@
    "w": 12,
    "h": 10,
    "sha1": "9f31d246d32db4f3e664e1033b87c860dbfdf66e",
-   "mtime": 1797928410,
+   "mtime": 1794513963,
    "flag": [
     "minuscolo_probabile_segnaposto"
    ]
@@ -2263,7 +2157,7 @@
    "w": 12,
    "h": 10,
    "sha1": "7c7da442e1d35c58e33af2aa32e4bcea8f09302a",
-   "mtime": 1797928410,
+   "mtime": 1794513963,
    "flag": [
     "minuscolo_probabile_segnaposto"
    ]
@@ -2279,7 +2173,7 @@
    "w": 12,
    "h": 10,
    "sha1": "a9cc8be9646aa81b1b52b04e533a147290b5cec1",
-   "mtime": 1797928410,
+   "mtime": 1794513963,
    "flag": [
     "minuscolo_probabile_segnaposto"
    ]
@@ -2288,146 +2182,78 @@
    "percorso": "GRAFICA/sprite/giocatore_pose/auto_dritta.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 1185,
+   "byte": 1235,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "w": 52,
-   "h": 30,
-   "sha1": "453fa4cacf071a90bf5fce4684c565c6e3442bba",
-   "mtime": 1798568614,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/giocatore_pose/auto_dritta_b.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 1236,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 52,
-   "h": 30,
-   "sha1": "b29d2488559b4321622aff3b88d3dba75738e1b1",
-   "mtime": 1798568614,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/giocatore_pose/auto_dx2.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 1578,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 52,
-   "h": 30,
-   "sha1": "5b42e81a6146cdba3c34cf45e76f72c9f11b0d54",
-   "mtime": 1798568614,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/giocatore_pose/auto_dx2_b.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 1590,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 52,
-   "h": 30,
-   "sha1": "f8506753472378149e3658b59909da982004035b",
-   "mtime": 1798568614,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/giocatore_pose/auto_dx4.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 1671,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 52,
-   "h": 30,
-   "sha1": "02cb701001606dda6c08cb78b3e32ae44eedd327",
-   "mtime": 1798568614,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/giocatore_pose/auto_dx4_b.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 1736,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 52,
-   "h": 30,
-   "sha1": "2b4c418812a651783540217651e159249d009f33",
-   "mtime": 1798568614,
+   "w": 42,
+   "h": 25,
+   "sha1": "616b1d3389ea29b9ee94533043aa90e93215570c",
+   "mtime": 1794513963,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/giocatore_pose/auto_stop.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 160,
+   "byte": 164,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "w": 52,
-   "h": 30,
-   "sha1": "22f9eb7d52f0abac75af1d292fd1ac344c02ca74",
-   "mtime": 1798568614,
+   "w": 42,
+   "h": 25,
+   "sha1": "e72998ace7159b595e967a96ab2a81b6151a36d9",
+   "mtime": 1794513963,
    "flag": [
-    "minuscolo_probabile_segnaposto"
+    "minuscolo_probabile_segnaposto",
+    "duplicato_di:GRAFICA/sprite/giocatore_pose/auto_stop_sx1.png"
    ]
   },
   {
-   "percorso": "GRAFICA/sprite/giocatore_pose/auto_stop_dx2.png",
+   "percorso": "GRAFICA/sprite/giocatore_pose/auto_stop_sx1.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 148,
+   "byte": 164,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "w": 52,
-   "h": 30,
-   "sha1": "6353cc26a333bcbed3f2c0e22e84086abc40adca",
-   "mtime": 1798568614,
+   "w": 42,
+   "h": 25,
+   "sha1": "e72998ace7159b595e967a96ab2a81b6151a36d9",
+   "mtime": 1794513963,
    "flag": [
-    "minuscolo_probabile_segnaposto"
-   ]
-  },
-  {
-   "percorso": "GRAFICA/sprite/giocatore_pose/auto_stop_dx4.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 146,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 52,
-   "h": 30,
-   "sha1": "b4c2378e9044f9a9a1fe73fe6572db10ade74e09",
-   "mtime": 1798568614,
-   "flag": [
-    "minuscolo_probabile_segnaposto"
+    "minuscolo_probabile_segnaposto",
+    "duplicato_di:GRAFICA/sprite/giocatore_pose/auto_stop.png"
    ]
   },
   {
    "percorso": "GRAFICA/sprite/giocatore_pose/auto_stop_sx2.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 146,
+   "byte": 167,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "w": 52,
-   "h": 30,
-   "sha1": "c1b801669aad21335e314735957539ffd7e3c2bf",
-   "mtime": 1798568614,
+   "w": 42,
+   "h": 25,
+   "sha1": "a1e726ee9f924b5f08469457392ae0cb000662fe",
+   "mtime": 1794513963,
+   "flag": [
+    "minuscolo_probabile_segnaposto"
+   ]
+  },
+  {
+   "percorso": "GRAFICA/sprite/giocatore_pose/auto_stop_sx3.png",
+   "categoria": "sprite",
+   "tipo": "png",
+   "byte": 164,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "w": 42,
+   "h": 25,
+   "sha1": "171346e1fcff1e8810f30d136a4b1190c15e9f48",
+   "mtime": 1794513963,
    "flag": [
     "minuscolo_probabile_segnaposto"
    ]
@@ -2436,279 +2262,58 @@
    "percorso": "GRAFICA/sprite/giocatore_pose/auto_stop_sx4.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 144,
+   "byte": 165,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "w": 52,
-   "h": 30,
-   "sha1": "cb4a5be857c29968a8c748fd674dfbef8499999b",
-   "mtime": 1798568614,
+   "w": 42,
+   "h": 25,
+   "sha1": "727b33ca0519130d652195ce1ea4700156bab9c6",
+   "mtime": 1794513963,
    "flag": [
     "minuscolo_probabile_segnaposto"
    ]
   },
   {
+   "percorso": "GRAFICA/sprite/giocatore_pose/auto_sx1.png",
+   "categoria": "sprite",
+   "tipo": "png",
+   "byte": 906,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "w": 42,
+   "h": 25,
+   "sha1": "ffad23dad4e51136b64e4ebd2bf98fca97adb467",
+   "mtime": 1794513963,
+   "flag": []
+  },
+  {
    "percorso": "GRAFICA/sprite/giocatore_pose/auto_sx2.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 1544,
+   "byte": 910,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "w": 52,
-   "h": 30,
-   "sha1": "ba4566cd92f558843340c669bf5d7bc1a9796976",
-   "mtime": 1798568614,
+   "w": 42,
+   "h": 25,
+   "sha1": "84db0d897ce569c5df6ec4f705e932f491f7a816",
+   "mtime": 1794513963,
    "flag": []
   },
   {
-   "percorso": "GRAFICA/sprite/giocatore_pose/auto_sx2_b.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 1575,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 52,
-   "h": 30,
-   "sha1": "cc61561518e5e291476ae651da4af874029e81fc",
-   "mtime": 1798568614,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/giocatore_pose/auto_sx4.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 1659,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 52,
-   "h": 30,
-   "sha1": "ed415ff415918b456ddcd4d63e991b1efb6eceb9",
-   "mtime": 1798568614,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/giocatore_pose/auto_sx4_b.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 1674,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 52,
-   "h": 30,
-   "sha1": "10b4a5725958f57885b5c5cfb0ed443d142694ed",
-   "mtime": 1798568614,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/giocatore_pose/car-custom-dx.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 6064,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 52,
-   "h": 30,
-   "sha1": "8c8f9ccb93aebaa3f39d3a1fd826003c415b8877",
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/giocatore_pose/car-custom-sx.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 5966,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 52,
-   "h": 30,
-   "sha1": "2038a2595e783d2821b1451d8b2c989b75436eac",
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/giocatore_pose/car-custom.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 5586,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 52,
-   "h": 30,
-   "sha1": "1135a851f19b9b7a1b782fcd236b51211b7ff5a2",
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/giocatore_pose/palette.json",
-   "categoria": "sprite",
-   "tipo": "json",
-   "byte": 1342,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "mtime": 1798568614,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/personaggi/gesu_4_frame.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 2474,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 576,
-   "h": 208,
-   "sha1": "4a3e86edf8abe79d413ade86c8367cd55c527f38",
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/personaggi/gianni_8_pose_foglio.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 7390,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 2176,
-   "h": 272,
-   "sha1": "6f7e71f08348f38d9fcce0c613f0b9dec19403f3",
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/personaggi/gianni_pose_sorgente.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 11436,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 1536,
-   "h": 192,
-   "sha1": "d72a1d3d83e0adc9d0694c47769bf0e08b3532df",
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/personaggi/ufo_2_frame.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 1030,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 132,
-   "h": 32,
-   "sha1": "41216fadb54fba83222a212d95395e16584833a7",
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/personaggi/gesu/pose_00.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 480,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 24,
-   "h": 36,
-   "sha1": "050391c67ee781aa6b7fafca40ba160a199e01e2",
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/personaggi/gesu/pose_01.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 502,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 24,
-   "h": 36,
-   "sha1": "f780c51bffa434c7a17628b6aedbca5fc2cf5c5c",
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/personaggi/gesu/pose_02.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 485,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 24,
-   "h": 36,
-   "sha1": "d6ee8b25ecdd3c2b86cf254a6a24c1abbfb509ac",
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/personaggi/gesu/pose_03.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 495,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 24,
-   "h": 36,
-   "sha1": "0209af67c4ab141dda6958b2a460c6589de08141",
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/personaggi/gianni/pose_00.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 905,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 46,
-   "h": 44,
-   "sha1": "6b4da64c68117ec392991c18dd4c62f03f28fb3b",
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/personaggi/gianni/pose_01.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 901,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 46,
-   "h": 44,
-   "sha1": "fafc6af8eac611883cc0b4d92a42334c3340e541",
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/personaggi/gianni/pose_02.png",
+   "percorso": "GRAFICA/sprite/giocatore_pose/auto_sx3.png",
    "categoria": "sprite",
    "tipo": "png",
    "byte": 909,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "w": 46,
-   "h": 44,
-   "sha1": "60f82d8f39eb2d21e6f208450d5aeb829da54853",
-   "mtime": 1797928410,
+   "w": 42,
+   "h": 25,
+   "sha1": "5dda3cbfbf69a9aa65122da00dcbc25ca9295353",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -2719,66 +2324,10 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "w": 46,
-   "h": 44,
-   "sha1": "b6fe0024b938134c890b1554e1fd5373350cb0ac",
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/personaggi/gianni/pose_04.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 933,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 46,
-   "h": 44,
-   "sha1": "b96753662db4a1cae10d821d128fae234d0a11bb",
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/personaggi/gianni/pose_05.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 963,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 46,
-   "h": 44,
-   "sha1": "90e39a772be552a583d31c9c4abe411665348cbf",
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/personaggi/gianni/pose_06.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 770,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 46,
-   "h": 44,
-   "sha1": "ac67ceb315bfadcb37126031e13b0d151bcfcded",
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/personaggi/gianni/pose_07.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 696,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 46,
-   "h": 44,
-   "sha1": "0eff989bddd0651b0113cb39fc2a944cc596370e",
-   "mtime": 1797928410,
+   "w": 42,
+   "h": 25,
+   "sha1": "8d1af903212c3c0f5cbd4b456806edfe4e794aff",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -2789,10 +2338,10 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "w": 80,
-   "h": 52,
-   "sha1": "1bbdd8d73451409385c4ae5f7cc6490944c1ba04",
-   "mtime": 1798568614,
+   "w": 40,
+   "h": 26,
+   "sha1": "3289325520a4b1e842c02394b9bc9c267e0af3b0",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -2803,10 +2352,10 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "w": 80,
-   "h": 52,
-   "sha1": "6e353e0d3a5d5824cf50f9e24210639141a93660",
-   "mtime": 1798568614,
+   "w": 40,
+   "h": 26,
+   "sha1": "769b2f369605e551c0189131c522602cd291cf50",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -2817,10 +2366,10 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "w": 80,
-   "h": 52,
-   "sha1": "ae03d9d609efba289a9972a8771047b3471d0c8f",
-   "mtime": 1798568614,
+   "w": 40,
+   "h": 26,
+   "sha1": "ddbfecb53dbbf5677cb76a39f54cca181d57ce26",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -2831,38 +2380,10 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "w": 80,
-   "h": 52,
-   "sha1": "a6a3ed17d6cbe6f72575e0cf24be664a8bb1bd1e",
-   "mtime": 1798568614,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/pubblico/rapito_fuma.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 372,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 24,
-   "h": 36,
-   "sha1": "bf9cc471d64d2aa07e6146d9aa1d2680b9321cee",
-   "mtime": 1798568614,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/pubblico/rapito_su.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 379,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 24,
-   "h": 36,
-   "sha1": "136dcab55658b51617f5d7ab782f34d53cc7c087",
-   "mtime": 1798568614,
+   "w": 40,
+   "h": 26,
+   "sha1": "eb3310236dad7bc5e7b8eff67e862aa5c4b16dff",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -2873,10 +2394,10 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "w": 80,
-   "h": 52,
-   "sha1": "8b51c9d8413e119f80a9f06f34f9ff2f9805a158",
-   "mtime": 1798568614,
+   "w": 40,
+   "h": 26,
+   "sha1": "359c9fc4b2a1e63eb17a6768d6b385eea818eb1c",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -2887,10 +2408,10 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "w": 80,
-   "h": 52,
-   "sha1": "0fbd07e01ea1acfa979451a264ee31c020a941bd",
-   "mtime": 1798568614,
+   "w": 40,
+   "h": 26,
+   "sha1": "8512067ad01b5912b9ce474c1439ad43ebbcf82e",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -2901,10 +2422,10 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "w": 80,
-   "h": 52,
-   "sha1": "a624789a391aabe959820b3f3d9d9b11f7852691",
-   "mtime": 1798568614,
+   "w": 40,
+   "h": 26,
+   "sha1": "69838521004e47f302ac77e716de66d2665f50da",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -2915,10 +2436,10 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "w": 80,
-   "h": 52,
-   "sha1": "ce2532e1c863a62b500237b554559e85f754507a",
-   "mtime": 1798568614,
+   "w": 40,
+   "h": 26,
+   "sha1": "5f2f82178e5ef61c8b7122325dc00fa1b7e4e335",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -2929,10 +2450,10 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "w": 80,
-   "h": 52,
-   "sha1": "0dc6dbbf9817c09e0fca6ac3f45d62b2b78a0fa6",
-   "mtime": 1798568614,
+   "w": 40,
+   "h": 26,
+   "sha1": "2c7a60b2ad60f885e6ed75d911c6090b9287e984",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -2943,10 +2464,10 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "w": 80,
-   "h": 52,
-   "sha1": "669fd63b0d65b006a7a681fe3a2755dbc768121c",
-   "mtime": 1798568614,
+   "w": 40,
+   "h": 26,
+   "sha1": "8ea4cd52c6991b5f2fecff0d6455edc8cfd2d879",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -2960,7 +2481,7 @@
    "w": 48,
    "h": 24,
    "sha1": "d3544bc8423ad2f2d38d34cb2355b8f7d0463bab",
-   "mtime": 1797928410,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -2974,7 +2495,7 @@
    "w": 48,
    "h": 24,
    "sha1": "ee2a513f54ee7b264d59bd993c8e5f16e9a491f2",
-   "mtime": 1797928410,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -2987,8 +2508,8 @@
    "originale": true,
    "w": 48,
    "h": 24,
-   "sha1": "dd38000eca1e261d94656871a75a151a056e8567",
-   "mtime": 1797928410,
+   "sha1": "b33796481babbae8c2d79c9e71d27d509bf9f4bf",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -3001,8 +2522,8 @@
    "originale": true,
    "w": 48,
    "h": 24,
-   "sha1": "9044de39111f6c404f0a6a0269666bebdf975afa",
-   "mtime": 1797928410,
+   "sha1": "356e85e4f5141fa341f201f4dc7359bba5a372f3",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -3015,8 +2536,8 @@
    "originale": true,
    "w": 48,
    "h": 24,
-   "sha1": "42e4745509d5f7a8eda7fb8c00f03ffef8857eb3",
-   "mtime": 1797928410,
+   "sha1": "0da4b2122c37819136a94d782510184340bfaf40",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -3029,8 +2550,8 @@
    "originale": true,
    "w": 48,
    "h": 24,
-   "sha1": "9f10a55574a45524f0fbbdc84e16886990dda88d",
-   "mtime": 1797928410,
+   "sha1": "82f1fe1a0995300070badf41d766ab18500e4c3c",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -3043,8 +2564,8 @@
    "originale": true,
    "w": 48,
    "h": 24,
-   "sha1": "2fdbca13691e747756cb9bd7eb58abf9a33d7900",
-   "mtime": 1797928410,
+   "sha1": "5e744ac69ce7f97979593bccff20e68c9377f70c",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -3058,7 +2579,7 @@
    "w": 40,
    "h": 22,
    "sha1": "005d2a66485043f78a44afe5bb1b43bbcaf57874",
-   "mtime": 1797928410,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -3071,8 +2592,8 @@
    "originale": true,
    "w": 42,
    "h": 28,
-   "sha1": "fcb8ddc76b7af3f0b5c97142eb03c38c6e43c697",
-   "mtime": 1797928410,
+   "sha1": "4097a9fe04ccea9b19fb0d90aa2038ab40be0a71",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -3085,8 +2606,8 @@
    "originale": true,
    "w": 40,
    "h": 32,
-   "sha1": "f518c3a75fc713571cfac051d2e65d6b42c65754",
-   "mtime": 1797928410,
+   "sha1": "087cc19a3af97dcca102d4b9f44a3b4ea05545f4",
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -3100,7 +2621,18 @@
    "w": 34,
    "h": 26,
    "sha1": "3d8d28335ee51c7681caa8c243e0994923d14b24",
-   "mtime": 1797928410,
+   "mtime": 1794513963,
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/sprite/traffico_incrocio/genera_traffico_incrocio.py",
+   "categoria": "sprite",
+   "tipo": "py",
+   "byte": 4103,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "mtime": 1794856728,
    "flag": []
   },
   {
@@ -3113,9 +2645,11 @@
    "originale": true,
    "w": 48,
    "h": 15,
-   "sha1": "313f14c497b1fbe93eba5c9fe14f188ea2f3f58a",
-   "mtime": 1797928410,
-   "flag": []
+   "sha1": "655faf0c18c39461483ac8e56457da951af285c7",
+   "mtime": 1794513963,
+   "flag": [
+    "da_rigenerare"
+   ]
   },
   {
    "percorso": "GRAFICA/sprite/traffico_incrocio/lato_berlina_verde.png",
@@ -3127,9 +2661,11 @@
    "originale": true,
    "w": 48,
    "h": 15,
-   "sha1": "1ee8baaa1774e669be2d0a385ae9246af36f95ae",
-   "mtime": 1797928410,
-   "flag": []
+   "sha1": "ecc438c3c066024400e2048f94c08a9982ce0ec4",
+   "mtime": 1794513963,
+   "flag": [
+    "da_rigenerare"
+   ]
   },
   {
    "percorso": "GRAFICA/sprite/traffico_incrocio/lato_bus_rosso.png",
@@ -3141,9 +2677,11 @@
    "originale": true,
    "w": 64,
    "h": 29,
-   "sha1": "829dacb3918aa4cd629c86b0a3b91c87f4568307",
-   "mtime": 1797928410,
-   "flag": []
+   "sha1": "d47d1a18c80b98d26ff169f415e022cee8812837",
+   "mtime": 1794513963,
+   "flag": [
+    "da_rigenerare"
+   ]
   },
   {
    "percorso": "GRAFICA/sprite/traffico_incrocio/lato_furgone_bianco.png",
@@ -3155,9 +2693,11 @@
    "originale": true,
    "w": 52,
    "h": 19,
-   "sha1": "90c31b9e76683a519cad1ec99ba0f5e59eafefa1",
-   "mtime": 1797928410,
-   "flag": []
+   "sha1": "2dc7eff3682915c30a2b210aa0a7338452f2c366",
+   "mtime": 1794513963,
+   "flag": [
+    "da_rigenerare"
+   ]
   },
   {
    "percorso": "GRAFICA/ui/genera_ui_b.py",
@@ -3167,7 +2707,7 @@
    "licenza": "MIT",
    "stato": "generato",
    "originale": true,
-   "mtime": 1797928410,
+   "mtime": 1794856728,
    "flag": []
   },
   {
@@ -3178,32 +2718,7 @@
    "licenza": "MIT",
    "stato": "generato",
    "originale": true,
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/ui/font/corsivo/corsivo.png",
-   "categoria": "ui",
-   "tipo": "png",
-   "byte": 335,
-   "licenza": "CC-BY-4.0",
-   "stato": "in uso",
-   "originale": null,
-   "w": 48,
-   "h": 24,
-   "sha1": "89589b04af4b84e2f882f5e14e4fb55d06b1a61d",
-   "mtime": 1798674476,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/ui/font/corsivo/manifest.json",
-   "categoria": "ui",
-   "tipo": "json",
-   "byte": 603,
-   "licenza": "CC-BY-4.0",
-   "stato": "in uso",
-   "originale": null,
-   "mtime": 1798673140,
+   "mtime": 1794513963,
    "flag": []
   },
   {
@@ -3215,7 +2730,7 @@
    "stato": "bozza",
    "originale": null,
    "variante": "B",
-   "mtime": 1798362778,
+   "mtime": 1794856689,
    "scelta": "D7: UI variante B (Lofi Jungle, bianco e nero)",
    "flag": []
   },
@@ -3230,8 +2745,8 @@
    "variante": "B",
    "w": 60,
    "h": 56,
-   "sha1": "40a75faa5d32a31be5f5654cbdadebc7ef7f2bad",
-   "mtime": 1798270294,
+   "sha1": "41c3aeb774de92982525526fdcbd9ad0e1a92ee4",
+   "mtime": 1794513963,
    "scelta": "D7: UI variante B (Lofi Jungle, bianco e nero)",
    "flag": []
   },
@@ -3244,7 +2759,7 @@
    "stato": "bozza",
    "originale": null,
    "variante": "B",
-   "mtime": 1798362690,
+   "mtime": 1794856689,
    "scelta": "D7: UI variante B (Lofi Jungle, bianco e nero)",
    "flag": []
   },
@@ -3256,7 +2771,7 @@
    "licenza": "MIT",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798573325,
+   "mtime": 1796371825,
    "flag": []
   },
   {
@@ -3270,7 +2785,7 @@
    "w": 160,
    "h": 96,
    "sha1": "efb04971b69d7998edb2d1a5745668c3ffb68586",
-   "mtime": 1798571982,
+   "mtime": 1796371825,
    "flag": []
   },
   {
@@ -3284,7 +2799,7 @@
    "w": 227,
    "h": 136,
    "sha1": "0137758873dc5723d43e3f6c0f971ed1e89d4de3",
-   "mtime": 1798573325,
+   "mtime": 1796371825,
    "flag": []
   },
   {
@@ -3298,7 +2813,7 @@
    "w": 460,
    "h": 303,
    "sha1": "3191aa199dd5ba37b0f74f5b9a79ac7da7dfdc6d",
-   "mtime": 1797928410,
+   "mtime": 1796371825,
    "flag": []
   }
  ]
