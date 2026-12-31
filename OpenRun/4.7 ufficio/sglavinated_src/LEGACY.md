@@ -73,7 +73,7 @@ Cose per cui non risulta una richiesta di Andrea, cercata in tutte le PR, nei bl
 | Tre stati di danno, con fumo sempre piu' fitto | auto dei rivali | `urti_rivali` | 215, 216 |
 | Il danno passa dopo 30 s, anche al giocatore | in gara | `danno_a_tempo`, `danno_giocatore_s`, `danno_rivali_s` | 229 |
 | Botta di fianco | accanto a un rivale | `game/urti_rivali.cpp` | 78, 106, 249 |
-| Chi prende la botta rallenta subito e scivola indietro restando a schermo circa un secondo; il colpo parte solo a contatto, sterzando addosso | accanto a un rivale | `botta_piena` | 255, 256 |
+| Chi prende la botta rallenta subito e scivola indietro restando a schermo circa un secondo; il colpo parte solo a contatto, sterzando addosso | accanto a un rivale | `botta_piena` | 255, 256, 266 |
 | Rivale spinto fuori strada | sportellata sul bordo | `rivale_fuori` | 152 |
 | Botte leggere fra rivali | in gara | `urti_tra_rivali` | 226, 229 |
 | Scintille, fumo e polvere dei rivali | urti | `effetti_rivali` | 152 |
@@ -91,8 +91,8 @@ Cose per cui non risulta una richiesta di Andrea, cercata in tutte le PR, nei bl
 | Traffico nei colori del livello | in gara | `traffico_colori` | 182, 183 |
 | Coda di auto agli incroci | citta' | `coda_traffico` | 152 |
 | Scelta, tempi e posizione dei rivali ai bivi | bivi | `bivi_realistici` | 247 |
-| Rivali mai piu' veloci di un giocatore pulito a tutto gas, anche quando rincorrono | in gara | `rivali_realistici` | NUM |
-| Tre rivali su sette ondeggiano se li tallini | in gara | `rivali_nervosi` | NUM |
+| Rivali mai piu' veloci di un giocatore pulito a tutto gas, anche quando rincorrono | in gara | `rivali_realistici` | 266 |
+| Tre rivali su sette ondeggiano se li tallini | in gara | `rivali_nervosi` | 266 |
 
 ### Strada e percorso
 | Cosa | Dove si vede | Chiave o file | PR |
