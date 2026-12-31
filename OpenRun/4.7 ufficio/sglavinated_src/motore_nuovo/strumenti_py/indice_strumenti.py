@@ -80,7 +80,6 @@ for a in avvisi:
     print(a)
 print(f"strumenti registrati: {len(righe)}, avvisi: {len(avvisi)} -> {USCITA}")
 
-
 def indice_cartella(radice, titolo, uscita, salta=()):
     """Una riga per file: ruolo o sezione (prima sottocartella), percorso, data, byte."""
     righe = []

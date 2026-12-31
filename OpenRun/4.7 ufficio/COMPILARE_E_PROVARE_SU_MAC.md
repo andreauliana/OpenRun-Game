@@ -54,8 +54,11 @@ python3 motore_nuovo/strumenti_py/png_a_raw.py
 ```
 
 
+## 5. Indice asset 
+Aggiorna l'indice Asset grafici in uso attraverso strumenti_py/indice_assets.py — non modificare a mano)
 
 
+motore_nuovo/strumenti_py/indice_assets.py
 
 ## Se qualcosa non va
 - `SDL2 non trovata`: rilancia `brew install sdl2` e poi rifai il passo 2.

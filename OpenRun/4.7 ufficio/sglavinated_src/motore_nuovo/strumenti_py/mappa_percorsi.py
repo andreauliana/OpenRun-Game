@@ -50,7 +50,7 @@ BIVIO_DIST = 1900.0
 SCALA = [(0, 0.0), (900, 0.32), (2500, 0.62), (6000, 0.84), (24000, 1.0)]
 
 LIVELLI = ["lv_01_neon", "lv_02_atomico", "lv_03_foglie", "lv_04_cromo", "lv_05_spray", "lv_06_desktop"]
-NOMI = {3: "UDINE BY NIGHT"}  # dove il nome del livello non e' quello della cartella
+NOMI = {3: "UDINE"}  # dove il nome del livello non e' quello della cartella
 SPONSOR = {  # codice, colore (palette verificata per daltonismo; il codice resta sempre scritto)
     "curve_pericolose": ("CP", "#2a6fd6"), "brinis_udine": ("BU", "#c2410c"),
     "piston_high": ("PH", "#0f8a5f"), "canna_bis": ("CB", "#b0208c"),
@@ -74,16 +74,14 @@ TRATTI = {
 PORTALI = {1: "porta del ponte", 2: "portale autostrada", 3: "arco della città", 4: "portale galleria",
            5: "cartello del bivio", 6: "punta del bivio", 7: "checkpoint"}
 
-
 ANGOLO = 9.0  # centro dei quadratini neri dal bordo della pagina
 TIPI = [("edifici", "#2a6fd6"), ("verde", "#2e8b3d"), ("oggetti", "#c2610c"), ("sponsor", "#b0208c")]
 VICINO = 6000  # oltre questa distanza dal bordo un oggetto e' sfondo: non conta per la densita'
 MASSIMO = 3    # livello con piu' elementi ammessi (Andrea 27/12)
 FASCIA = 100   # segmenti per ogni barra della densita'
 
-
 def tipo_di(nome):
-    """Edificio, verde, oggetto o sponsor. I ciuffi d'erba non contano (None)."""
+    """Edificio, verde, oggetto o sponsor."""
     if nome.startswith("sponsor/"):
         return "sponsor"
     corto = nome.split("/")[-1]
@@ -93,18 +91,15 @@ def tipo_di(nome):
         return "edifici"
     return "verde" if re.search("albero|cespuglio|siepe|sempreverde|foglia|fungo", corto) else "oggetti"
 
-
 def nome_tratto(t):
     return TRATTI.get(t, t.replace("_", " ").capitalize())
-
 
 def raccordo(t):
     t = min(1.0, max(0.0, t))
     return t * t * (3 - 2 * t)
 
-
 class Tappa:
-    """Dati di un livello e conversione fra mondo e foglio."""
+    """Dati di un livello e conversione fra mondo (sfondo) e foglio (frontale, player)."""
 
     def __init__(self, numero, d):
         self.n, self.d = numero, d
@@ -159,7 +154,7 @@ class Tappa:
         return foglio * self.passo + (y - Y0) / (Y1 - Y0) * self.passo
 
     def densita(self):
-        """Per ogni FASCIA di segmenti, quante cose di ogni tipo ci sono vicino alla strada."""
+        """Per ogni FASCIA di segmenti, quante cose di ogni tipo ci sono vicino alla strada. Poi gestito da Editor creato il 30 Dicembre)"""
         fasce = [collections.Counter() for _ in range(math.ceil(self.segmenti / FASCIA))]
         for s, wx, nome, _ in self.oggetti():
             if 0 <= s < self.segmenti and tipo_di(nome) and abs(wx) - self.bordo(s)[0] < VICINO:
@@ -181,7 +176,7 @@ class Tappa:
 
 
 def carica_livello(lid, d):
-    """Aggiunge ai dati del gioco quelli di livello.json: tratti e cartelloni scritti a mano."""
+    """Aggiunge ai dati del gioco quelli di livello.json: tratti e Banner sponsor."""
     livello = json.loads((DATI / "livelli" / lid / "livello.json").read_text(encoding="utf-8"))
     libreria = json.loads((DATI / "tracciati" / "tratti.json").read_text(encoding="utf-8"))["tratti"]
     tratti, seg = [], 0
@@ -195,7 +190,6 @@ def carica_livello(lid, d):
     d["tratti"] = tratti
     d["sponsor_scritti"] = sorted({c["segmento"] for c in livello.get("cartelloni_sponsor", [])})
     return d
-
 
 # ------------------------------------------------------------------ disegno
 def genera(gioco, cartella):
@@ -233,7 +227,7 @@ def genera(gioco, cartella):
     immagini = {}
 
     def immagine(nome):
-        """Sprite del gioco ingrandito a pixel netti."""
+        """Sprite del gioco ingrandito a pixel netti coerenti alla risoluzione."""
         if nome not in immagini:
             if nome.startswith("sponsor/"):
                 file = sorted((RADICE / "GRAFICA" / "sponsor" / nome.split("/")[1]).glob("*.png"))[-1]

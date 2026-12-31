@@ -21,11 +21,11 @@ SCELTE = [
     ("scenari/", r"varianteA", "D6: variante A per tutti i livelli"),
     ("ui/", r"varianteB", "D7: UI variante B (Lofi Jungle, bianco e nero)"),
     ("font/antonio", r".", "D4: Antonio Bold per titoli e fumetti"),
-    ("sprite/auto_gt", r".", "D5: auto GT europea anni 70-90, 3 colori"),
+    ("sprite/auto_gt", r".", "D5: auto GT, 3 colori"),
     ("sponsor/", r".", "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati"),
 ]
 
-# Cosa serve al primo livello giocabile: (nome, prefisso, testo nel percorso, minimo file PNG).
+# Cosa serve al primo livello giocabile: (nome, prefisso, minimo file PNG).
 SERVE = [
     ("auto giocatore", "sprite/auto_gt/", "", 3),
     ("traffico / altri veicoli", "sprite/traffico/", "", 1),

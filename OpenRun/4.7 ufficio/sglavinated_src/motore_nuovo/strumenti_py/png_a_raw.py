@@ -47,11 +47,9 @@ PUBBLICO_FILES = ["pubblico_a_giu", "pubblico_a_su", "pubblico_b_giu", "pubblico
                   # lo spettatore rapito dall'UFO (Andrea 29/12)
                   "rapito_fuma", "rapito_su"]
 
-
 # Passate Adam7 (x0, y0, dx, dy): Sketch e altri programmi salvano PNG interlacciati.
 ADAM7 = [(0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4),
          (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2)]
-
 
 def leggi_png(path):
     data = Path(path).read_bytes()
@@ -132,7 +130,7 @@ def main():
         n += 1
 
     # Auto rivali (blocco RIV punto b): 7 modelli, uno per rivale (Andrea 29/10),
-    # disegnati da UFFICIO/Dipartimento Grafico/TOOLS/disegna_rivali.py.
+    # disegnati da @grafico e utente supremo Andrea in UFFICIO/Dipartimento Grafico/TOOLS/disegna_rivali.py.
     OUTDIR_RIVALE = PROJECT / "motore_nuovo" / "dati" / "sprite_raw" / "rivali"
     RIVALE_FILES = [
         "auto_rivale_rosso_retro", "auto_rivale_azzurro_retro",
@@ -155,7 +153,7 @@ def main():
             f.write(rgba)
         print(f"scritto {dst} ({w}x{h})")
         n += 1
-    # Traffico comune (Andrea 27/10): 4 veicoli, disegnati da
+    # Traffico comune (Andrea 27/10): 4 veicoli, disegnati da @grafico e utente supremo Andrea
     # UFFICIO/Dipartimento Grafico/TOOLS/disegna_traffico.py.
     OUTDIR_TRAFFICO = PROJECT / "motore_nuovo" / "dati" / "sprite_raw" / "traffico"
     ASSETS_TRAFFICO = PROJECT / "GRAFICA" / "sprite" / "traffico"
@@ -173,7 +171,7 @@ def main():
             f.write(rgba)
         print(f"scritto {dst} ({w}x{h})")
         n += 1
-    # Pubblico all'arrivo (Andrea 29/10), disegnato da
+    # Pubblico all'arrivo (Andrea 29/10), disegnato da @grafico e utente supremo Andrea
     # UFFICIO/Dipartimento Grafico/TOOLS/disegna_pubblico.py.
     OUTDIR_PUBBLICO = PROJECT / "motore_nuovo" / "dati" / "sprite_raw" / "pubblico"
     ASSETS_PUBBLICO = PROJECT / "GRAFICA" / "sprite" / "pubblico"
@@ -193,7 +191,6 @@ def main():
         n += 1
     print(f"convertiti {n} sprite in raw (sponsor {OUTDIR}, rivali {OUTDIR_RIVALE}, traffico {OUTDIR_TRAFFICO}, "
           f"pubblico {OUTDIR_PUBBLICO})")
-
 
 if __name__ == "__main__":
     main()
