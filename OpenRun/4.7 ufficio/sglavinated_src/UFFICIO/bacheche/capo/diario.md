@@ -33,3 +33,7 @@
 2026-12-29 T4@capo: nuovi handoff dev02:05 U7 cb410a8c misura non affidabile(sovrapposta ctest) jr02:02 UJ1 36/36 f3dde2e6 gate_ciclo non riprodotto gf01:53 UG3 0PNG. Aggiornati STATI_PROPOSTI/STATO_CORRENTE. 0CP.
 2026-12-29 T4b@capo: dev02:09 U7 r5/r6 macchina scarica conferma regresso p99 +0.11..+0.46ms vs b6cbccc5 su 7/7 piste (lv03 1.74); jr02:02/gf02:07 no-op. V51[~] 0CP. Aggiorno stati.
 2026-12-29 T5@capo: dev02:35 U6 pausa_menu scheda parziale (misura off/on e0,shot off; manca foto ON+garaON, spec U6). U7 regresso confermato. 0CP chiudibili. Aggiornati STATI/REG/STATO_CORRENTE.
+2026-12-31 T1(0/168)@capo: V53 riallineato. Dev31/12 D3 tentativo nudge revertito (peggio), no netto. Jr C10 vuoto=6 fermo fino nuovo D/E. D1/2 fatti (D2 nota C9, no ritocco). 0CP.
+2026-12-31 T2(0/168)@capo: nuovo dev12:41 D3 leva non sicura dichiarata(no fix)->prossimo E1. Jr/gf invariati, vuoto=6 fermo. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO. 0CP.
+2026-12-31 T3(0/168)@capo: nuovo dev13:04 E3 drawFiancoPalazzo tentato+revert (no -3%,impronta=) netto invariato, prossimo E4. Jr vuoto=6 fermo, gf no-op. 0CP.
+2026-12-31 T4(0/168)@capo: dev13:20 E chiuso (E1-E4 no-gain,revert) A1 bloccato REGOLA BLOCCATA drawPlayerCar. Vuoto=6, no errori veri fissabili => condizione stop V53 soddisfatta. FINITO creato. 0CP.
