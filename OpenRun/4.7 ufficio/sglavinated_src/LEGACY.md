@@ -136,7 +136,7 @@ Cose per cui non risulta una richiesta di Andrea, cercata in tutte le PR, nei bl
 ### HUD
 | Cosa | Dove si vede | Chiave o file | PR |
 |---|---|---|---|
-| Tre gruppi in alto, spettro della radio | in gara | `dati/ui/hud.json` | 69, 75 |
+| Tre gruppi in alto, spettro della radio (linea di base ferma, non segue il battito) | in gara | `dati/ui/hud.json` | 69, 75 |
 | Contagiri pulito | in gara | `contagiri_pulito` | 176 |
 | POS che si accende dopo un sorpasso | in gara | `SORPASSO_S` | 47 |
 | PAUSE nel corsivo di Andrea | in pausa | `GRAFICA/ui/font/corsivo/` | 252 |
