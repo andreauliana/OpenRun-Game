@@ -1,12 +1,8 @@
-# ULTIMO_TURNO (developer)
-- Data/ora: 31/12/2026 08:59 (turno 1)
-- Blocco/passo: V53 D0 (nessun errore vero fissabile: D2 bloccato da vincolo botta_piena, C8 info per D3) -> D3 traffico attraversato (rivali_attenti, chiave spenta).
-- Tentativo (ripristinato, nessun cambio netto): nudge laterale rivale fuori corridoio traffico in `limita/evita` dietro `rivali_attenti_` (game/rivali_attenti.cpp + hook game.cpp + dichiarazione game.h). Misura peggiorata.
-- File cambiati (netti): nessuno (tentativo revertato; config.json ripristinato a `rivali_attenti: false`).
-- Comandi/exit code:
-  - `cmake --build UFFICIO/Officina/build --target misura_urti` exit 0 (build tentativo)
-  - `./UFFICIO/Officina/build/misura_urti 10 0 0 0 1 1` (chiave ON temporanea, poi ripristinata) exit 0 -> traffico 42 episodi (8 in vista, 182 frame), salti lato 8 max 218 (PEGGIO di baseline 38/6/165)
-  - `cmake --build UFFICIO/Officina/build --target misura_urti` exit 0 (rebuild dopo revert)
-- Esito: D3 traffico attraversato NON risolto; approccio nudge laterale diretto peggiora (come tentativo 20:00). Codice lasciato pulito = baseline.
-- Gate: gate_t1.sh non eseguito.
-- Prossimo: D3 traffico attraversato con approccio diverso (es. evitare sterzata verso traffico / scelta corsia), oppure dichiarare leva non sicura; poi E1.
+# ULTIMO TURNO — developer (31/12/2026 13:20, Turno 1)
+
+- Blocco/passo: V53 D0 verificato (nessun errore vero fissabile: D2 bloccato Andrea, C8 info D3 chiuso) -> E chiuso (E1-E4, 4 tentativi no-gain) -> A1 bloccato.
+- Blocco A1: richiede "solo come l'auto si vede" con `game/perdita_controllo.cpp` + 1 riga lettura + 1 riga chiamata; la chiamata/hook visivo cade in `drawPlayerCar`/`risolviPosa` (`motore_nuovo/src/render/renderer.cpp`), entrambi REGOLA BLOCCATA/AGENTS (intoccabili). Non realizzabile senza violare vincolo assoluto.
+- File cambiati questo turno: `UFFICIO/bacheche/developer/diario.md` (1 riga), `UFFICIO/bacheche/developer/RIASSUNTO.md` (riscritto), `UFFICIO/out/developer/ULTIMO_TURNO.md` (riscritto). Nessun file codice/test/dati.
+- Comando/exit code: nessun comando build/test eseguito in questo turno (solo lettura). Ultima verifica utile (turno 13:12, E4): `cmake --build UFFICIO/Officina/build --target misura_pi` exit 0; `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v53" 10` exit 0 (x3: 2 prima, 1 dopo) impronte identiche, render 0.52/0.47/0.76/0.53/0.67/0.49/0.61; revert+rebuild exit 0.
+- gate_t1.sh: non eseguito.
+- Prossimo: A1 solo se Andrea/Claude autorizza esplicitamente la riga di hook in renderer (deroga mirata a REGOLA BLOCCATA) oppure indica via alternativa conforme; altrimenti developer fermo (D0/D3/E chiusi, D2 bloccato).

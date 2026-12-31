@@ -4771,7 +4771,9 @@ void Game::scansaDaDietro(i32 fonte, f32 worldZ, f32 dx) {
     const f32 f = std::max(0.5f, road_.carreggiate(worldZ, latoBivio_).fattore);
     if (fonte >= 0 && fonte < RIVALI) {
         Rivale& r = rivali_[fonte];
+        const f32 xPrimaFrame = r.x;
         r.x += lato * manca / f;
+        limitaSaltoLatoRivale(r, xPrimaFrame); // V53 D3: niente teletrasporto laterale
         r.xObiettivo = r.x;
         r.passo = std::min(r.passo, passoGiocatore_ * (f32)frequenzaHz_);
     } else if (fonte < 0 && -1 - fonte < TRAFFICO) {

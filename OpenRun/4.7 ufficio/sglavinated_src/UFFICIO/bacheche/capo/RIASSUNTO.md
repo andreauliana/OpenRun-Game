@@ -1,11 +1,7 @@
 # RIASSUNTO CAPO
-- Turno T4b 29/12: dev02:09 U7 r5/r6 macchina scarica conferma REGRESSO p99 cb410a8c su 7/7 (+0.11..+0.46ms vs b6cbccc5; r6 max lv03 1.74/gara 1.50, 0%>budget). Prima misura 02:05 era contaminata.
-- V51 [~]. CP-002/003/004 APERTI, CP-008 CHIUSO. Nessun CP chiudibile.
-- U4a: UJ2 POS, gara ON/OFF IDENTICO; chiave repo spenta, attesa prova Andrea.
-- U4b: misura_urti ok + gara OFF 4/4 ID ma MANCA gara ON/OFF urti_a_schermo; poi UJ2.
-- U5: gara 4/4 IDENTICO + misura_urti e0; manca p99/frame esplicito e UJ2.
-- U6: pausa_menu/carattere_rivali/curva_pulita UJ2 POS; menu_radio manca UJ2; restano guida_leggibile,cielo_musica + foto/garaON urti_leg/urti_schermo.
-- U7: regresso confermato (sotto 16.7ms, sopra soglia +0.10). Serve attribuzione/fix dev, poi UJ2.
-- D22 PRONTA (DEFAULT 0,8) ma capo non puo' editare ANDREA_REVIEW. D21 bloccata (U6 incompleto, DEFAULT tutte spente).
-- Deleghe: dev fix U7 poi gara ON/OFF urti_a_schermo poi U6 schede; jr UJ2 U5+menu_radio poi U4b poi U7; gf UG3 solo su PNG nuovi.
-- Blocchi: perm ANDREA_REVIEW (capo), Pi 400 assente, gate auto non peer, `../pi/` fuori perimetro.
+- Turno T4 (31/12, ora 0/168): V53 condizione stop soddisfatta. Dev 31/12 13:20: D0 ok, D3 chiuso leva non sicura, E chiuso (E1-E4 no-gain, revert, impronta identica), A1 bloccato (hook in drawPlayerCar/risolviPosa = REGOLA BLOCCATA). Jr vuoto=6 fermo. Gf no-op.
+- "Da correggere" senza errori veri fissabili: D2 bloccato prova Andrea; C8 info D3 non sicura. D1/D2 FATTI (vincolo no ritocco botta_piena).
+- D2 C9 NEGATIVA: in vista 1.1s<1.2s (curva 0.9s, vel50 0.8s), foto mancanti; colpi 82%, traversate 2.8%.
+- Pronto per Andrea: provare D2 botta_piena; decidere D21 (DEFAULT A) e D22 (DEFAULT 0,8); decidere A1 (serve deroga REGOLA BLOCCATA o via alternativa).
+- Deleghe: dev/jr/gf fermi. Riavvio solo su nuova richiesta Andrea.
+- CP-008 CHIUSO; 002/003/004 APERTI. Nessun CP chiudibile. FINITO creato (ciclo fermo). Gate auto 31/12 09:27 OK non peer.

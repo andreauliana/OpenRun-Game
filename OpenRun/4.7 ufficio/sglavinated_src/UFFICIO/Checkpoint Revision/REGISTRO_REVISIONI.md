@@ -231,3 +231,7 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-29 | — | T3@capo V51: dev01:40 U7 b6cbccc5 p99 0.94-1.28/gara1.10 calo vs 5a520d0 no-op; jr01:26 UJ1 36/36 e0; gf01:37 UG3 0PNG. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-29 | — | T4@capo V51: dev02:09 U7 r5/r6 scarica conferma regresso p99 +0.11..+0.46 vs b6cbccc5 (7/7); jr02:02 36/36; gf02:07 0PNG. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-29 | — | T5@capo V51: dev02:35 U6 pausa_menu scheda parziale (misura off/on e0,shot off; manca on+garaON) U7 regresso confermato. 0CP. | APERTO (V51 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-31 | — | T1@capo V53(0/168): dev31/12 D3 revertito(no netto), jr C10 vuoto=6 fermo; D1/2 fatti ma D2 nota C9. 0CP. | APERTO (V53 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-31 | — | T2@capo V53: dev12:41 D3 leva non sicura(no fix), prossimo E1; jr vuoto=6 fermo. D2 nota C9. 0CP. | APERTO (V53 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-31 | — | T3@capo V53: dev13:04 E3 drawFiancoPalazzo tentato+revert(no -3%,impronta=),prossimo E4; jr vuoto=6 fermo. 0CP. | APERTO (V53 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2026-12-31 | — | T4@capo V53: dev13:20 E chiuso(E1-E4 no-gain) A1 bloccato REGOLA BLOCCATA; vuoto=6 no err.veri fix => stop V53, FINITO. 0CP. | APERTO (V53 [~] stop) | STATI_PROPOSTI.md;STATO_CORRENTE.md;FINITO |
