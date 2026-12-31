@@ -71,6 +71,8 @@ void Player::update(f32 dt) {
     else {
         speed *= std::pow(COAST_PER_SEC, dt); // attrito naturale (gas rilasciato)
         if (sulBordo) speed *= std::pow(BORDO_SLOW_PER_SEC, dt); // il bordo frena un po' di piu'
+        if (frenoMotore)
+            speed = std::max(0.0f, speed - FRENO_MOTORE * std::max(0.0f, 1.0f - speed / (FRENO_MOTORE_SOTTO * MAX_SPEED)) * dt);
     }
     // Rallentamento fuori strada: l'erba/terra frena l'auto.
     if (offroad) {

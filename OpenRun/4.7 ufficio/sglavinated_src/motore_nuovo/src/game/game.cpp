@@ -1343,6 +1343,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("curve_impegnative", curveImpegnative_);
         leggiSiNo("bivi_realistici", biviRealistici_); // Andrea 30/12 (game/bivi_realistici.cpp)
         leggiSiNo("testacoda", testacodaAttivo_); // Andrea 30/12
+        leggiSiNo("rilascio_realistico", rilascioRealistico_); // Andrea 31/12
         leggiSiNo("auto_pesanti", autoPesanti_); // Andrea 30/12
         leggiSiNo("ponti_cinema", pontiCinema_);
         leggiSiNo("citta_viva", cittaViva_);
@@ -3234,6 +3235,9 @@ void Game::aggiornaGuida(f32 dt) {
         if (arrivo_ || tempoScaduto_) comandi = Pad{}; // dopo arrivo o tempo scaduto l'auto va per inerzia
         if (inPartenza()) comandi = Pad{};             // in griglia fino allo START (il gas fa solo rombare)
         player_.input(comandi, dt);
+        // Andrea 31/12: senza gas l'auto si ferma in pochi secondi; a tempo scaduto
+        // e all'arrivo resta lo scivolamento lungo di sempre.
+        player_.frenoMotore = rilascioRealistico_ && !arrivo_ && !tempoScaduto_;
         // Sportellata (Andrea 08/11): sterzando verso un'auto affiancata lo
         // sterzo resta pieno anche alla punta, cosi' la si puo' colpire di lato.
         player_.caloPunta = Player::caloPuntaNormale();

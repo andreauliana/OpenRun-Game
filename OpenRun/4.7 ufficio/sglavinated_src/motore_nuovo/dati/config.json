@@ -50,6 +50,7 @@
   "curve_impegnative": true,
   "bivi_realistici": true,
   "testacoda": false,
+  "rilascio_realistico": true,
   "auto_pesanti": true,
   "cielo_musica": false,
   "palazzi_profondi": true,

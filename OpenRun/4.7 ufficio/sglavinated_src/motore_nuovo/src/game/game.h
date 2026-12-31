@@ -858,6 +858,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     bool autoPesanti_ = false;    // Andrea 30/12: negli incidenti le auto restano sull'asfalto e vanno di lato
     f32 ribaltaVerso_ = 1.0f;     // lato verso cui rotola il giocatore (auto_pesanti)
     bool testacodaAttivo_ = true; // Andrea 30/12: spenta nel config, in curva l'auto va larga invece di fermarsi
+    bool rilascioRealistico_ = false; // Andrea 31/12: senza gas l'auto si ferma in pochi secondi (Player::frenoMotore)
     bool curveImpegnative_ = false; // Andrea 29/12 (game/curve_impegnative.h): curve che chiedono di alzare il piede
     bool uscitaPonte_ = false; // V49 uscita_ponte (game/paesaggio.cpp disponiUscitaPonte), dal prossimo caricaLivello
     std::vector<u8> uscitaSeg_; // V49 uscita_ponte: discesa dopo il ponte per segmento (road/uscita_ponte.h)

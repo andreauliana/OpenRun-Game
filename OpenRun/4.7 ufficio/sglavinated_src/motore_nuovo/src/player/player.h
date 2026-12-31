@@ -32,6 +32,9 @@ public:
     // config fuori_strada_punta (Andrea 29/12: "fuori strada puo' andare al 50%"):
     // una sola punta in tutta l'erba, scritta da Game. 0 = i due tetti ERBA_TETTO_*.
     f32 erbaPunta = 0.0f;
+    // Freno motore a gas rilasciato (Andrea 31/12, config "rilascio_realistico"):
+    // Game lo accende solo mentre si guida; a tempo scaduto e all'arrivo e' false.
+    bool frenoMotore = false;
     // Comando di sterzo corrente -1 (sinistra) .. +1 (destra), con rampa
     // (player.cpp). Serve alla scelta del fotogramma dell'auto (RIV punto 3);
     // sola lettura, non cambia la fisica.
@@ -108,6 +111,13 @@ private:
     static constexpr f32 BRAKE = 120.0f;       // 120 unita'/secondo^2
     // Gas rilasciato: decadimento al secondo. pow(0.995,50) ~ 0.778 = perde ~22% al secondo.
     static constexpr f32 COAST_PER_SEC = 0.7782f;
+    // Quel calo in percentuale non arriva mai a zero: dopo un colpetto di gas
+    // l'auto strisciava per 15-25 s. Sotto meta' della punta il freno motore
+    // toglie anche una quota fissa, che cresce fino a FRENO_MOTORE da quasi
+    // fermi. Sopra meta' punta non cambia niente: alzare il piede in curva
+    // costa quanto prima.
+    static constexpr f32 FRENO_MOTORE = 15.0f;         // unita'/s^2
+    static constexpr f32 FRENO_MOTORE_SOTTO = 0.5f;    // quota della punta sotto cui lavora
     // Sterzo: spostamento laterale massimo STEER_MAX unita'/secondo, zero da
     // fermi, pieno a STEER_V_PIENA * MAX_SPEED, -5% alla punta (~800 unita'/s:
     // la strada, 1400 unita', si attraversa in meno di 2 s). Tiene a gas pieno
