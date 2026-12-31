@@ -29,8 +29,11 @@
       "oggetti/obj_cespuglio.png",
       "oggetti/obj_ciuffo.png",
       "oggetti/obj_edificio_alto.png",
+      "oggetti/obj_edificio_alto_senza_insegna.png",
       "oggetti/obj_edificio_basso.png",
-      "oggetti/obj_edificio_medio.png"
+      "oggetti/obj_edificio_basso_senza_insegna.png",
+      "oggetti/obj_edificio_medio.png",
+      "oggetti/obj_edificio_medio_senza_insegna.png"
     ],
     "misure_oggetti": {
       "oggetti/obj_lampione.png": [48, 128],
@@ -42,8 +45,11 @@
       "oggetti/obj_cespuglio.png": [40, 24],
       "oggetti/obj_ciuffo.png": [24, 12],
       "oggetti/obj_edificio_alto.png": [64, 128],
+      "oggetti/obj_edificio_alto_senza_insegna.png": [64, 128],
       "oggetti/obj_edificio_basso.png": [96, 64],
-      "oggetti/obj_edificio_medio.png": [64, 96]
+      "oggetti/obj_edificio_basso_senza_insegna.png": [96, 64],
+      "oggetti/obj_edificio_medio.png": [64, 96],
+      "oggetti/obj_edificio_medio_senza_insegna.png": [64, 96]
     }
   },
   "note": "Elenco dei PNG convertiti per il gioco (.sglraw), con le misure (23/12/2026). Colori di riferimento in palette.json. Nessun elemento Sega."

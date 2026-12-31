@@ -158,8 +158,11 @@
     ],
     "edifici": [
       "oggetto.lv_01_neon.edificio_alto",
+      "oggetto.lv_01_neon.edificio_alto_senza_insegna",
       "oggetto.lv_01_neon.edificio_medio",
-      "oggetto.lv_01_neon.edificio_basso"
+      "oggetto.lv_01_neon.edificio_medio_senza_insegna",
+      "oggetto.lv_01_neon.edificio_basso",
+      "oggetto.lv_01_neon.edificio_basso_senza_insegna"
     ],
     "densita_alberi": 0.8
   },

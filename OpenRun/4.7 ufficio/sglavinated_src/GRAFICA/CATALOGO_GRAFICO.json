@@ -1023,6 +1023,17 @@
          "nota": "Paesaggio a zone (06/11): segnaposto 64x128 da TOOLS/disegna_paesaggio.py, originale, nessun materiale Sega. Andrea lo ridisegna con lo stesso nome e la stessa misura."
       },
       {
+         "id": "oggetto.lv_01_neon.edificio_alto_senza_insegna",
+         "tipo": "oggetto_paesaggio",
+         "stato": "pronto",
+         "file": "GRAFICA/scenari/lv_01_neon/oggetti/obj_edificio_alto_senza_insegna.png",
+         "raw": "motore_nuovo/dati/sprite_raw/scenari/lv_01_neon/edificio_alto_senza_insegna.sglraw",
+         "livelli": [
+            "lv_01_neon"
+         ],
+         "nota": "Copia di obj_edificio_alto.png senza la scritta (Andrea 31/12: meno hotel in citta'). Andrea la puo' ridisegnare con lo stesso nome e la stessa misura."
+      },
+      {
          "id": "oggetto.lv_01_neon.edificio_medio",
          "tipo": "oggetto_paesaggio",
          "stato": "pronto",
@@ -1034,6 +1045,17 @@
          "nota": "Paesaggio a zone (06/11): segnaposto 64x96 da TOOLS/disegna_paesaggio.py, originale, nessun materiale Sega. Andrea lo ridisegna con lo stesso nome e la stessa misura."
       },
       {
+         "id": "oggetto.lv_01_neon.edificio_medio_senza_insegna",
+         "tipo": "oggetto_paesaggio",
+         "stato": "pronto",
+         "file": "GRAFICA/scenari/lv_01_neon/oggetti/obj_edificio_medio_senza_insegna.png",
+         "raw": "motore_nuovo/dati/sprite_raw/scenari/lv_01_neon/edificio_medio_senza_insegna.sglraw",
+         "livelli": [
+            "lv_01_neon"
+         ],
+         "nota": "Copia di obj_edificio_medio.png senza la scritta (Andrea 31/12: meno hotel in citta'). Andrea la puo' ridisegnare con lo stesso nome e la stessa misura."
+      },
+      {
          "id": "oggetto.lv_01_neon.edificio_basso",
          "tipo": "oggetto_paesaggio",
          "stato": "pronto",
@@ -1043,6 +1065,17 @@
             "lv_01_neon"
          ],
          "nota": "Paesaggio a zone (06/11): segnaposto 96x64 da TOOLS/disegna_paesaggio.py, originale, nessun materiale Sega. Andrea lo ridisegna con lo stesso nome e la stessa misura."
+      },
+      {
+         "id": "oggetto.lv_01_neon.edificio_basso_senza_insegna",
+         "tipo": "oggetto_paesaggio",
+         "stato": "pronto",
+         "file": "GRAFICA/scenari/lv_01_neon/oggetti/obj_edificio_basso_senza_insegna.png",
+         "raw": "motore_nuovo/dati/sprite_raw/scenari/lv_01_neon/edificio_basso_senza_insegna.sglraw",
+         "livelli": [
+            "lv_01_neon"
+         ],
+         "nota": "Copia di obj_edificio_basso.png senza la scritta (Andrea 31/12: meno hotel in citta'). Andrea la puo' ridisegnare con lo stesso nome e la stessa misura."
       },
       {
          "id": "oggetto.lv_02_atomico.ciuffo",
