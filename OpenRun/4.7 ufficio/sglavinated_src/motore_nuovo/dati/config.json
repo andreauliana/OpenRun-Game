@@ -28,6 +28,8 @@
   "urti_rivali": true,
   "botta_piena": true,
   "rivali_attenti": false,
+  "rivali_nervosi": true,
+  "rivali_realistici": true,
   "scia_visibile": true,
   "fondi_variabili": true,
   "fondi_lastricato": false,

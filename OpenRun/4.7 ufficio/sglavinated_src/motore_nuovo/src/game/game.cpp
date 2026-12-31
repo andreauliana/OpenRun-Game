@@ -321,6 +321,12 @@ constexpr f32 RIVALE_ELASTICO_RAMPA_S = 5.0f;
 // troppo in fretta).
 constexpr f32 RIVALE_PUNTA_TETTO = 0.96f;
 constexpr f32 RIVALE_RINCORSA = 0.15f;
+// rivali_realistici (Andrea 31/12: "in qualche caso i rivali superano il player
+// correndo molto, questo risulta irreale"): con la rincorsa arrivavano al 112%
+// della punta del giocatore e lo passavano cosi'. Ora nemmeno chi rincorre va
+// piu' forte di un giocatore pulito a tutto gas.
+constexpr f32 RIVALE_TETTO_VERO = 0.98f;
+constexpr f32 NERVOSO_PER_S = 720.0f; // rivali_nervosi: chi ondeggia si sposta piu' svelto
 // bivi_realistici: chi corre su un'altra strada non incontra il traffico e gli
 // incroci (ci sono solo sulla tappa del giocatore); misurato in 32 gare, quel
 // tempo vale circa il 3% del passo.
@@ -1337,6 +1343,8 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("urti_rivali", urtiRivali_); // Andrea 28/12
         leggiSiNo("botta_piena", bottaPiena_); // V53 D1
         leggiSiNo("rivali_attenti", rivaliAttenti_); // V53 D3
+        leggiSiNo("rivali_nervosi", rivaliNervosi_); // Andrea 31/12
+        leggiSiNo("rivali_realistici", rivaliRealistici_); // Andrea 31/12
         leggiSiNo("scia_visibile", sciaVisibile_);
         leggiSiNo("fondi_variabili", fondiVariabili_);
         leggiSiNo("fondi_lastricato", fondiLastricato_);
@@ -1928,6 +1936,7 @@ void Game::preparaBivio() {
 void Game::inizializzaRivali() {
     scintilleRiv_.fill(ScintilleRivale{}); // V49 effetti_rivali: niente scintille di una gara prima
     rivaliFuori_ = 0;                       // V49 rivale_fuori
+    colpiDati_ = 0;
     sciaSentita_ = false;
     nelGuado_ = false; spruzziS_ = 0.0f;   // V49 fondi_variabili
     // Griglia di partenza: gli avversari partono davanti, in due file, e hanno
@@ -1943,6 +1952,7 @@ void Game::inizializzaRivali() {
         const i32 j = (i32)rndCar.next((u32)(i + 1));
         std::swap(caratteri[i], caratteri[j]);
     }
+    i32 normali = 0; // rivali_nervosi: chi sbaglia le curve e i primi due senza carattere
     for (i32 i = 0; i < RIVALI; ++i) {
         Rivale& r = rivali_[i];
         r.progresso = 900.0f + (f32)(i / 2) * 1200.0f + (f32)(i % 2) * 400.0f;
@@ -1981,6 +1991,8 @@ void Game::inizializzaRivali() {
         r.sbandataS = 0.0f;
         r.carattere = caratteri[i];
         r.vendettaS = 0.0f;
+        r.nervoso = r.carattere == RIV_CAR_SBAGLIA_CURVA || (r.carattere == RIV_CAR_NORMALE && normali++ < 2);
+        r.nervosoS = r.nervosoFase = 0.0f;
         // Spunto proprio (Andrea 08/11), da una sorgente a parte per non
         // cambiare le altre estrazioni del seme: 1.5..2.5 s.
         Rng rndSpunto(seed_ ^ 0x53505554u ^ (u32)(i * 7919));
@@ -2408,8 +2420,10 @@ void Game::aggiornaRivali() {
         if (moltoDanneggiato(r) || r.dannoS > 0.0f) elastico = std::min(elastico, 1.0f); // niente rincorsa finche' e' danneggiato
         r.ritmoFase += r.ritmoVel * dt;
         const f32 ritmo = 1.0f + RIVALE_RITMO * std::sin(r.ritmoFase);
-        if (lancioRivale) r.passo = std::min(r.passoMax * elastico * ritmo * lentaCurva, passoLancio);
-        else r.passo += (r.passoMax * elastico * ritmo * lentaCurva - r.passo) * avvicina;
+        f32 vuole = r.passoMax * elastico * ritmo * lentaCurva;
+        if (rivaliRealistici_) vuole = std::min(vuole, puntaGiocatore * RIVALE_TETTO_VERO);
+        if (lancioRivale) r.passo = std::min(vuole, passoLancio);
+        else r.passo += (vuole - r.passo) * avvicina;
         if (r.koS > 0.0f) {
             // KO (4a botta): quasi fermo a bordo strada, poi riparte piano.
             r.koS = std::max(0.0f, r.koS - dt);
@@ -2461,7 +2475,7 @@ void Game::aggiornaRivali() {
     for (i32 i = 0; i < RIVALI; ++i) {
         Rivale& r = rivali_[i];
         if (urtiTraRivali_ && r.bottaS > 0.0f) r.bottaS = std::max(0.0f, r.bottaS - dt);
-        const f32 xPrimaFrame = r.x;
+        const f32 xPrimaFrame = r.x, obiettivoPrima = r.xObiettivo;
         if (urtiRivali_ || urtiTraRivali_) aggiornaBottaRivale(r, dt);
         limitaSaltoLatoRivale(r, xPrimaFrame);
         aggiornaDannoRivale(r, dt);
@@ -2707,6 +2721,8 @@ void Game::aggiornaRivali() {
             }
         }
         if (urtiTraRivali_ && !schiva && !fuoriGioco) cercaContatto(i);
+        nervosismoRivale(r, dietroLocale, dxGiocatore, !schiva && !fuoriGioco && !fermi && r.xObiettivo == obiettivoPrima && r.sbandataS <= 0.0f && r.erroreS <= 0.0f &&
+                         !(bivioAttivoFrame && zLocale >= bivioInizioFrame), dt);
         erroriInCurva(r, i, zLocale, curvaForte);
         if (r.bottaVistaS > 0.0f) restaInVista(r, dietroLocale, dt); // botta_piena
         if (fermi) r.passo = 0.0f;
@@ -2747,7 +2763,7 @@ void Game::aggiornaRivali() {
         // 10% di velocita' e partiva da sola prima dello START.
         if (fermi) r.xObiettivo = r.x;
         const f32 xPrimaLato = r.x;
-        const f32 laterale = (schiva ? RIVALE_SCHIVA_PER_S : RIVALE_LATERALE_PER_S) * dt;
+        const f32 laterale = (schiva ? RIVALE_SCHIVA_PER_S : r.nervosoFase > 0.0f ? NERVOSO_PER_S : RIVALE_LATERALE_PER_S) * dt;
         if (urtiTraRivali_ && !fermi) spostaRivale(i, r.x + std::clamp(r.xObiettivo - r.x, -laterale, laterale), dt, true); // V52 S1
         else if (r.x < r.xObiettivo) r.x = std::min(r.xObiettivo, r.x + laterale);
         else if (r.x > r.xObiettivo) r.x = std::max(r.xObiettivo, r.x - laterale);

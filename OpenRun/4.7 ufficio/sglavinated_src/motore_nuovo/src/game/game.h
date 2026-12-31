@@ -751,10 +751,12 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
         // urti_rivali (Andrea 28/12, game/urti_rivali.cpp)
         f32 spintaX = 0.0f;       // spinta laterale ancora da scaricare
         bool incidenteDaBotta = false; // l'incidente in corso l'ha causato il giocatore
-        f32 bottaVistaS = 0.0f;   // botta_piena: secondi in cui, colpito, resta accanto al giocatore
+        f32 bottaVistaS = 0.0f;   // botta_piena: secondi di reazione rimasti a chi e' stato colpito
         f32 bottaS = 0.0f;        // urti_tra_rivali: pausa rimasta dopo una botta con un altro rivale
         f32 dannoS = 0.0f;        // danno_a_tempo: secondi rimasti prima di riprendersi
         f32 dannoFattore = 1.0f;  // danno_a_tempo: quanto di passoMax torna alla ripresa
+        bool nervoso = false;     // rivali_nervosi: e' uno di quelli che ondeggiano se tallonati
+        f32 nervosoS = 0.0f, nervosoX = 0.0f, nervosoFase = 0.0f; // da quanto e' seguito, centro e fase dell'onda
     };
     static constexpr i32 RIVALI = 7;
     // V49 effetti_rivali (game/effetti_rivali.cpp): scintille dell'ultima
@@ -796,6 +798,11 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // V53 D3 rivali_attenti: difetti C8 (salti lato / traffico / fermi), uno per turno
     bool rivaliAttenti_ = false;
     void limitaSaltoLatoRivale(Rivale& r, f32 xPrima) const;
+    // rivali_nervosi (Andrea 31/12, game/rivali_nervosi.cpp): chi e' tallonato ondeggia
+    bool rivaliNervosi_ = false;
+    bool rivaliRealistici_ = false; // Andrea 31/12: nessun rivale oltre la punta del giocatore
+    i32 colpiDati_ = 0; // botte di fianco date dal giocatore in questa gara: conteggio interno
+    void nervosismoRivale(Rivale& r, f32 davanti, f32 dxGiocatore, bool puo, f32 dt);
     // V49 scia_visibile (game/scia_visibile.cpp)
     bool sciaVisibile_ = false, sciaSentita_ = false;
     void segnaScia();
