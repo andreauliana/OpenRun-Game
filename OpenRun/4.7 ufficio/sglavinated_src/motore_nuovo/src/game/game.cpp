@@ -1162,6 +1162,8 @@ void Game::caricaMusica() {
     mixer_.caricaMotore(percorsoDati("motore_nuovo/dati/audio/motore/"));
     // Stridio delle gomme registrato (Andrea 21/12): senza il file resta la sintesi.
     mixer_.caricaStridio(percorsoDati("motore_nuovo/dati/audio/effetti/stridio.wav"));
+    mixer_.caricaBotta(percorsoDati("motore_nuovo/dati/audio/effetti/botta.wav"));
+    mixer_.caricaPaletto(percorsoDati("motore_nuovo/dati/audio/effetti/paletto.wav"));
     mixer_.caricaPattinata(percorsoDati("motore_nuovo/dati/audio/effetti/pattinata.wav"));
     // Voce dello sterzo (Andrea 18/11): senza il file si gioca senza voce.
     mixer_.caricaVoceSterzo(percorsoDati("motore_nuovo/dati/audio/effetti/voce_sterzo.wav"));
@@ -4893,8 +4895,8 @@ void Game::abbattiPali(f32 zPrima) {
     }
     player_.speed *= 0.97f;
     rientroS_ = 0.0f; // piccolo sobbalzo, niente scodata: l'auto resta dritta
-    mixer_.suonaUrto(false);
-    mixer_.suonaPaletto(); // MIG1 D5: effetto nuovo in aggiunta
+    mixer_.scuotiMusica(Mixer::URTO_FORZA_LEGGERO); // la musica reagisce come prima
+    mixer_.suonaPaletto(); // solo il palo (Andrea 31/12): la botta tra auto copriva il metallo
 }
 
 void Game::segnaBotta(i32 lato) {

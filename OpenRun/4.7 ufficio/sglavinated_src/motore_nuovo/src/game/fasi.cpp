@@ -165,11 +165,11 @@ private:
 
 namespace {
 // Livello della corsa singola scelto nel menu (Andrea 11/11): resta fino
-// alla chiusura del gioco, cosi' "SINGLE RACE" a fine gara rifa' lo stesso.
+// alla chiusura del gioco, cosi' tornando al menu si ritrova la stessa ROUTE.
 // Vuoto = la partenza solita dell'albero (il tragitto iniziale, per pratica).
 std::string g_tappaSingola;
 
-// Le due partenze del menu, usate anche dalla scelta a fine gara.
+// Le due partenze del menu.
 void avviaSerie(Game& gioco) {
     if (!gioco.avviaGara()) gioco.init("lv_01_neon"); // senza percorso: giro libero
 }
@@ -353,7 +353,8 @@ private:
 //   1. RANKING (solo all'arrivo): la classifica del 09/11, invariata; passa
 //      da sola dopo il verdetto, o con START/A;
 //   2. NOME: fino a sei lettere da sala giochi (A-Z e '.'), una alla volta;
-//   3. HIGH SCORES + scelta: rigiocare la stessa corsa, l'altra, o il menu.
+//   3. HIGH SCORES + MAIN MENU, unica voce (Andrea 31/12): corsa e percorso
+//      si scelgono solo nel menu principale.
 // Il nome si salva in salvataggi/giocatore.json con la classifica Top-10.
 // Se il file manca o e' vuoto la tabella si riempie con dati/classifica_finta.json.
 
@@ -422,7 +423,6 @@ public:
         timerS_ = 0.0f; passoS_ = 0.0f; fermoS_ = 0.0f; finita_ = false;
         nomePos_ = 0;
         singola_ = gioco.corsaSingola();
-        sel_ = singola_ ? 1 : 0; // la corsa appena fatta gia' scelta
         // Nome di partenza: quello salvato l'ultima volta; al primo giro
         // "PLAYER" (Andrea 11/11 sera: chi non vuole scriverlo preme START
         // e prosegue col nome generico).
@@ -503,15 +503,7 @@ public:
             }
             case Passo::Scelta: {
                 if (passoS_ < 0.3f) break; // il tasto del nome non sceglie anche qui
-                if (p.pressed & Pad::Up)   sel_ = (sel_ + 2) % 3;
-                if (p.pressed & Pad::Down) sel_ = (sel_ + 1) % 3;
-                if (p.pressed & (Pad::Start | Pad::A)) {
-                    // Stesse voci e stesse partenze del menu principale.
-                    if (sel_ == 0) avviaSerie(gioco);
-                    else if (sel_ == 1) avviaSingola(gioco);
-                    finita_ = true; // sel 2: menu (prossima()); 0/1: la gara ha gia' chiesto il cambio
-                }
-                if (fermoS_ >= ATTESA_MAX_S) { sel_ = 2; finita_ = true; }
+                if ((p.pressed & (Pad::Start | Pad::A)) || fermoS_ >= ATTESA_MAX_S) finita_ = true; // -> menu
                 break;
             }
         }
@@ -633,10 +625,10 @@ private:
         testoCentrato(ren, 117, "A: NEXT   B: BACK", TONO_TESTO);
     }
 
-    // Passo 3: tabella HIGH SCORES (la nostra riga evidenziata) e sotto le
-    // stesse voci del menu principale, la corsa appena fatta gia' scelta.
+    // Passo 3: tabella HIGH SCORES (la nostra riga evidenziata) e sotto
+    // MAIN MENU, gia' scelto.
     void disegnaScelta(Renderer& ren, Framebuffer& fb) const {
-        pannello(fb, PAN_SU, 211);
+        pannello(fb, PAN_SU, 183);
         const char* titolo = "HIGH SCORES";
         titoloSpaziato(ren, 160, TITOLO_Y, titolo, BIANCO, 1, 2);
         const char* quale = singola_ ? "SINGLE RACE" : "MAIN RACE";
@@ -660,13 +652,10 @@ private:
             scriviTesto(ren, xPunti, y, buf, col);
         }
         fb.fillRect(56, 155, 263, 155, TONO_CHIARO);
-        static const char* voci[3] = { "START RACE", "SINGLE RACE", "MAIN MENU" };
-        for (i32 i = 0; i < 3; ++i) {
-            const i32 wi = ren.larghezzaTitolo(voci[i], 1);
-            const u32 colore = (i == sel_) ? BIANCO : TONO_TESTO;
-            scriviTitolo(ren, 160 - wi / 2, 162 + i * 14, voci[i], colore);
-            if (i == sel_) scriviTitolo(ren, 160 - wi / 2 - 12, 162 + i * 14, ">", BIANCO);
-        }
+        const char* voce = "MAIN MENU";
+        const i32 x = 160 - ren.larghezzaTitolo(voce, 1) / 2;
+        scriviTitolo(ren, x, 162, voce, BIANCO);
+        scriviTitolo(ren, x - 12, 162, ">", BIANCO);
     }
 public:
     // Classifica d'arrivo sopra la scena della strada (auto ferma, pubblico):
@@ -785,7 +774,6 @@ private:
     std::string nomeVis_ = "PLAYER"; // il nome scritto (salvato in salvataggi/giocatore.json)
     i32 nomePos_ = 0;    // lettera in uso 0..5
     bool singola_ = false; // corsa singola (titolo della classifica)
-    i32 sel_ = 0;        // scelta finale: serie, singola, menu
     std::vector<PunteggioEntry> tabella_;
     std::vector<Game::Classificato> arrivo_; // classifica sul tempo, solo dopo l'arrivo
 };
@@ -830,7 +818,7 @@ void GestoreFasi::cambia(FaseId id, Game& gioco) {
     // rivela subito dal nero, e verso il menu la strada va al nero e basta.
     const bool sfuma =
         (attuale_ == FaseId::FineTempo && id == FaseId::Risultati) ||
-        (attuale_ == FaseId::Risultati && (id == FaseId::Menu || id == FaseId::Gara)) || // menu o rigioca (11/11)
+        (attuale_ == FaseId::Risultati && id == FaseId::Menu) || // dalla classifica si va solo al menu (31/12)
         (attuale_ == FaseId::Gara && id == FaseId::Menu) || // V49 V1 pausa_menu
         (gioco.inDemo() && id == FaseId::Menu);             // uscita dalla demo (Andrea 04/12)
     if (fadeSt_ == FadeState::Out) {
