@@ -38,3 +38,5 @@
 2026-12-31 T3(0/168)@capo: nuovo dev13:04 E3 drawFiancoPalazzo tentato+revert (no -3%,impronta=) netto invariato, prossimo E4. Jr vuoto=6 fermo, gf no-op. 0CP.
 2026-12-31 T4(0/168)@capo: dev13:20 E chiuso (E1-E4 no-gain,revert) A1 bloccato REGOLA BLOCCATA drawPlayerCar. Vuoto=6, no errori veri fissabili => condizione stop V53 soddisfatta. FINITO creato. 0CP.
 2026-12-31 T5(0/168)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev13:20,jr19:55,gf02:42). V53 fermo, FINITO presente. 0CP. Mi fermo.
+2026-12-31 T1(0/168)b@capo: nessun cambio (dev13:20 jr19:55 gf28/12, no gate/CP nuovo). V53 fermo, FINITO presente (ricreato). 0CP. Mi fermo.
+2026-12-31 T4c@capo: riepilogo mattina in STATI_PROPOSTI.md (root vietato). V53 fermo; decisioni aperte D21/D22 + A1 deroga REGOLA BLOCCATA.

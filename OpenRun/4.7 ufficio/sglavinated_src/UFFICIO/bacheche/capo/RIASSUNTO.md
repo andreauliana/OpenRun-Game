@@ -1,7 +1,7 @@
 # RIASSUNTO CAPO
-- Turno T4 (31/12, ora 0/168): V53 condizione stop soddisfatta. Dev 31/12 13:20: D0 ok, D3 chiuso leva non sicura, E chiuso (E1-E4 no-gain, revert, impronta identica), A1 bloccato (hook in drawPlayerCar/risolviPosa = REGOLA BLOCCATA). Jr vuoto=6 fermo. Gf no-op.
-- "Da correggere" senza errori veri fissabili: D2 bloccato prova Andrea; C8 info D3 non sicura. D1/D2 FATTI (vincolo no ritocco botta_piena).
-- D2 C9 NEGATIVA: in vista 1.1s<1.2s (curva 0.9s, vel50 0.8s), foto mancanti; colpi 82%, traversate 2.8%.
-- Pronto per Andrea: provare D2 botta_piena; decidere D21 (DEFAULT A) e D22 (DEFAULT 0,8); decidere A1 (serve deroga REGOLA BLOCCATA o via alternativa).
-- Deleghe: dev/jr/gf fermi. Riavvio solo su nuova richiesta Andrea.
-- CP-008 CHIUSO; 002/003/004 APERTI. Nessun CP chiudibile. FINITO creato (ciclo fermo). Gate auto 31/12 09:27 OK non peer.
+- Turno 31/12 (riepilogo mattina): V53 stop soddisfatto. Dev 13:20 D0 ok, D3 chiuso (leva non sicura, revert), E chiuso (E1-E4 no-gain, revert), A1 bloccato REGOLA BLOCCATA. Jr vuoto=6 fermo. Gf 28/12 no-op.
+- Fatto/non toccato: legacy 4.7 30/12 intatto. D1/D2 FATTI ma D2 non provato da Andrea (C9 negativa: in vista 1.1s<1.2s, foto mancanti).
+- Non funziona: D3 traffico incrocio peggiora (revert); E senza gain misurabile; nessuna prova Pi 400; gate ultimo dev non rieseguito (auto-gate 09:27 OK ma non peer).
+- Decisioni Andrea aperte: D21 (chiavi spente, DEFAULT A) | D22 (tempo_extra_fattore 0,8, DEFAULT A) | A1 gomme-asfalto (serve deroga REGOLA BLOCCATA o via alternativa).
+- Prossimo passo: Andrea prova D2 e risponde D21/D22/A1. Team fermo (FINITO) fino a nuova indicazione; se D2 bocciato fix mirato+review+gate.
+- CP: 008 CHIUSO; 002/003/004 APERTI. Nessun CP chiudibile. Dir repo: creare file doc fuori percorsi capo vietato.
