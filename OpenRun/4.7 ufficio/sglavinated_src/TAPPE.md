@@ -1,8 +1,8 @@
-# Tappe del progetto (una alla volta, ognuna con il suo controllo)
+# Tappe del progetto (doc obsoleto)
 
 Regola: si lavora solo sulla tappa del percorso di gara. Una tappa si chiude quando passa il suo **gate**; poi review, poi interventi di Andrea, poi la tappa dopo.
 
-| # | Tappa | Gate (quando è chiusa) | Debug |
+| # | Tappa | Gate (chiusa) | Debug |
 |---|---|---|---|
 | **1** | **Il gioco parte, si visualizza il payer che si muove, si pilota** | strada che scorre, auto che accelera (A), frena (B), sterza (sinistra/destra) | build pulita, nessun crash in 5 minuti |
 | 2 | Input completi | pad e tastiera rispondono a tutti i tasti; Start mette in pausa | test di ogni tasto |
@@ -14,7 +14,7 @@ Regola: si lavora solo sulla tappa del percorso di gara. Una tappa si chiude qua
 
 **v4.6 CHIUSA l'08/11 sera (Andrea: "circa 80-90% del motore e del gioco").** Tutto quello che c'e' oggi e' la base legacy: elenco in `LEGACY.md`, non si tocca. La tabella qui sopra e' storica.
 
-## v4.7 — piccole aggiunte e rifinitura (dal 09/11)
+## v4.7 — aggiunte (dal 09/11)
 | Chi | Cosa |
 |---|---|
 | Agenti (BLOCCO MIG1) | paletti che atterrano sull'erba, sportellate efficaci, rivali con carattere, nomi dei rivali, cartelloni leggibili, audio solo in aggiunta |
@@ -26,7 +26,7 @@ Regola: si lavora solo sulla tappa del percorso di gara. Una tappa si chiude qua
 | Sempre | inglese a schermo, 60 Hz, Pi 400 <= 12 ms/frame, solo C++17 + SDL2 + libxmp-lite + PNG, progetto sotto 20-25 MB, tutto dentro `UFFICIO/` e `motore_nuovo/` |
 
 Dopo ogni gate:
-1. Review (@developer-junior o Claude, breve).
+1. Review (@developer o Claude, breve).
 2. Andrea prova e corregge a mano, se serve.
 3. Si passa alla tappa successiva in `RICHIESTA.md`.
 

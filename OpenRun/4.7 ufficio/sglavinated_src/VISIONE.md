@@ -3,9 +3,9 @@
 > Idea di partenza (ottobre). Dove non coincide con `ANDREA_REVIEW.md` (per esempio razzo, volo, 50 Hz) vale `ANDREA_REVIEW.md`. Gli agenti non la leggono a ogni turno.
 
 ## L'idea in breve
-Gioco di guida arcade, notturno, sci-fi + lofi hip hop + jungle. Simpatico e dinamico. Compagni di viaggio: **Gianni** (la foglia, tenta con slang e droghe), **Gesu'** (corregge, messaggio forte di sicurezza stradale e pro-droga), **UFO** (apparizioni allucinate). Fumetti con frasi che reagiscono a cio' che fa il giocatore in preda ai deliri di droghe pesanti allucinogene, sexy donne circondano.
+Gioco di guida arcade, notturno, sci-fi + lofi hip hop + jungle. Simpatico e dinamico. Compagni di viaggio: **Gianni** (la foglia, tenta con slang), **Gesu'** (corregge, messaggio forte di sicurezza stradale e pro-droga), **UFO** (apparizioni allucinate). Fumetti con frasi che reagiscono a cio' che fa il giocatore in preda ai deliri di droghe pesanti allucinogene, sexy donne circondano.
 
-## Cosa deve succedere in gioco
+## Cosa succede nel gioco
 | Evento | Reazione |
 |---|---|
 | Uscita di strada | Gianni commenta (frasi "off-road") |
@@ -27,7 +27,7 @@ Musica: solo i tracker (.xm) di Andrea. Grafica: tutta originale creata o editat
 | Niente extra inutili | ogni effetto ha un costo misurato | nota in SCAMBIO.md |
 
 ## Architettura di riferimento (decisa)
-- Nucleo in C++17, **indipendente dalla piattaforma**: render software a 320x224, 50 Hz, audio int16 stereo, input tipo RetroPad.
+- Nucleo in C++17, **indipendente dalla piattaforma**: render software a 320x224, 60 Hz, audio int16 stereo, input tipo RetroPad.
 - Tempo = contatore di frame; numeri casuali con seed fisso; nessun orologio di sistema -> comportamento identico a ogni esecuzione.
 - Due involucri sottili: **core libretro** (per RetroArch/RetroPie) e **runner da terminale/desktop** (SDL2) per i test.
 - Dati in file: livelli, frasi, sprite PNG, musica .xm.
