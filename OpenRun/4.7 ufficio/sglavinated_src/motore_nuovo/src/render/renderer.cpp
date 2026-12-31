@@ -146,6 +146,49 @@ i32 Renderer::aggiungiOggettoSprite(Sprite sprite) {
     return (i32)oggettoSprites_.size() - 1;
 }
 
+void Renderer::aggiungiInsegna(i32 indice, const i32 area[4], f32 ogniS) {
+    if (indice < 0 || indice >= (i32)oggettoSprites_.size()) return;
+    Sprite& s = oggettoSprites_[(size_t)indice];
+    const i32 x0 = std::max(0, area[0]), y0 = std::max(0, area[1]);
+    const i32 x1 = std::min(s.width - 1, area[2]), y1 = std::min(s.height - 1, area[3]);
+    if (s.palette.empty() || s.palette.size() > 254) return;
+    // Colori dell'area dal piu' usato: fondo, poi i due delle lettere. Contarli
+    // qui lascia Andrea libero di ricolorare il disegno.
+    i32 conta[256] = {};
+    for (i32 y = y0; y <= y1; ++y)
+        for (i32 x = x0; x <= x1; ++x) ++conta[s.pixels[(size_t)y * (size_t)s.width + (size_t)x]];
+    conta[0] = 0; // trasparente
+    i32 primi[3];
+    for (i32& p : primi) {
+        p = (i32)(std::max_element(conta, conta + 256) - conta);
+        if (conta[p] == 0) return; // meno di tre colori: niente da scambiare
+        conta[p] = 0;
+    }
+    // Voci di palette solo per l'insegna: il resto del palazzo non cambia.
+    const u8 a = (u8)s.palette.size(), b = (u8)(a + 1);
+    const u32 ca = s.palette[(size_t)primi[1]], cb = s.palette[(size_t)primi[2]];
+    s.palette.push_back(ca);
+    s.palette.push_back(cb);
+    for (i32 y = y0; y <= y1; ++y)
+        for (i32 x = x0; x <= x1; ++x) {
+            u8& p = s.pixels[(size_t)y * (size_t)s.width + (size_t)x];
+            if (p == primi[1]) p = a; else if (p == primi[2]) p = b;
+        }
+    insegne_.push_back({indice, a, b, ogniS, false});
+    dimenticaTabelleColori();
+}
+
+void Renderer::aggiornaInsegne(f32 tempoS) {
+    for (Insegna& n : insegne_) {
+        const bool scambiata = ((i32)(tempoS / n.ogniS) & 1) != 0;
+        if (scambiata == n.scambiata) continue;
+        n.scambiata = scambiata;
+        std::vector<u32>& pal = oggettoSprites_[(size_t)n.sprite].palette;
+        std::swap(pal[n.a], pal[n.b]);
+        dimenticaTabelleColori(); // stesso indirizzo, colori nuovi
+    }
+}
+
 void Renderer::impostaSkyline(Sprite sprite) {
     // Skyline della tappa in corso (DECO1 2b). Copia una volta: zero alloc nel
     // ciclo di gioco. Sprite vuoto ripristina il cielo piatto. skylineA_ e' il
@@ -3298,6 +3341,7 @@ void Renderer::proseguiTransizioneTema(const TemaColori& nuovo) {
 void Renderer::prendiTappa(Renderer& r) {
     dimenticaTabelleColori();
     oggettoSprites_ = std::move(r.oggettoSprites_);
+    insegne_ = std::move(r.insegne_);
     impostaGalleriaSprites(r.galleriaParete_, r.galleriaLuce_);
     sole_ = r.sole_;
     meteColSx_ = r.meteColSx_;

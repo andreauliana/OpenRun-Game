@@ -55,5 +55,6 @@
   "cielo_musica": false,
   "palazzi_profondi": true,
   "lontananza_tenue": true,
-  "traffico_colori": true
+  "traffico_colori": true,
+  "insegne_neon": true
 }

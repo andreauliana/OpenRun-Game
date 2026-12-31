@@ -63,6 +63,7 @@ add_library(sglavinated_core
     src/game/passaggio_tappa.cpp
     src/game/ritocchi.cpp
     src/game/ingombri.cpp
+    src/game/insegne.cpp
     src/render/fondi_variabili.cpp
     src/render/ponti_cinema.cpp
     src/render/uscita_ponte.cpp

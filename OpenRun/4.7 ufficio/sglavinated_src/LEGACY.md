@@ -118,6 +118,7 @@ Cose per cui non risulta una richiesta di Andrea, cercata in tutte le PR, nei bl
 | Oggetti a zone: campagna, periferia, citta', autostrada | tutti | `game/paesaggio.cpp` | 62 |
 | Oggetti che non si toccano e non si trapassano | tutti | `game/ingombri.cpp` | 174, 189, 222 |
 | Palazzi con il fianco, ombre da un solo sole | tutti, sole non di notte | `palazzi_profondi`, `render/sole.cpp` | 182, 183, 222 |
+| HOTEL in verticale che lampeggia: il giallo e il rosso delle lettere si scambiano ogni mezzo secondo | lv_01, palazzo alto | `insegne_neon`, `insegne` in `livello.json` | 262 |
 | Udine by Night: notte, lampioni, fari | lv_03 | blocco `notte` in `livello.json` | 184, 208 |
 | Viale, rotatorie, castello con l'angelo, cartello UDINE | lv_03 | blocco `viale` in `livello.json` | 185, 187, 191, 214, 245 |
 | Sponsor, due per livello | cartelloni | `GRAFICA/sponsor/` | 88, 210 |
