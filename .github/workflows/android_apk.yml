@@ -21,6 +21,9 @@ jobs:
     timeout-minutes: 40
     env:
       ANDROID_DIR: OpenRun/4.7 ufficio/sglavinated_src/motore_nuovo/android
+      # Cartella della chiave di prova: senza questa riga la build la crea altrove,
+      # la cache qui sotto non la salva e ogni APK esce con una firma diversa.
+      ANDROID_USER_HOME: /home/runner/.android
     steps:
       - uses: actions/checkout@v4
 
