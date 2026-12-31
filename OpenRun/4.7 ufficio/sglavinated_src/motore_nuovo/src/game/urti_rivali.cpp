@@ -50,10 +50,11 @@ constexpr f32 BOTTA_STERZO = 0.5f;         // sterzo deciso verso l'altra auto (
 constexpr f32 BOTTA_MARGINE = 10.0f;       // chi sta appoggiato e' esattamente alla larghezza d'urto
 constexpr f32 BOTTA_SALTO_MAX = 600.0f;    // oltre, non e' un incrocio: e' un altro punto della strada
 constexpr f32 BOTTA_Z_OLTRE = 250.0f;      // = SPORTELLATA_Z_DIETRO / _DAVANTI (game.cpp)
-constexpr f32 BOTTA_VISTA_S = 1.4f;        // quanto resta accanto chi e' stato colpito
-constexpr f32 BOTTA_VISTA_Z = 1350.0f;     // dove: appena davanti all'auto del giocatore, tutto a schermo
+constexpr f32 BOTTA_VISTA_S = 1.4f;        // quanto dura la reazione di chi e' stato colpito
+constexpr f32 BOTTA_CEDE_SUBITO = 0.01f;   // quanto e' piu' lento del giocatore appena colpito
+constexpr f32 BOTTA_CEDE = 0.05f;          // e quanto in piu' alla fine
+constexpr f32 BOTTA_CEDE_FUORI = 0.10f;    // se il colpo l'ha mandato fuori strada
 constexpr f32 BOTTA_VISTA_Z_MAX = 4000.0f; // piu' lontano non lo si richiama
-constexpr f32 BOTTA_VISTA_RICHIAMO = 4.0f; // al secondo
 constexpr f32 DANNO = 0.03f;               // = RIVALE_DANNO (game.cpp)
 
 } // namespace
@@ -95,6 +96,7 @@ void Game::urtoRivale(i32 fonte, f32 lato, bool tamponamento, f32 scala) {
     r.segnalinoS = std::max(r.segnalinoS, 2.5f); // = SEGNALINO_DURATA_S
     if (effettiRivali_) segnaScintilleRivale(fonte, tamponamento ? 0 : (i32)lato);
     if (giaFuori) return;
+    if (sperona && !tamponamento) ++colpiDati_; // contati e basta: mai a schermo, mai nei punti (Andrea 31/12)
 
     if (bottaPiena_ && !tamponamento) r.bottaVistaS = BOTTA_VISTA_S;
     r.sbandataS = std::max(r.sbandataS, tamponamento ? TAMPONA_SBANDATA_S : FIANCO_SBANDATA_S);
@@ -154,15 +156,18 @@ void Game::bottaPiena(f32 dt) {
 
 void Game::restaInVista(Rivale& r, f32 dietroLocale, f32 dt) {
     // Andrea 30/12 ("la botta di fianco ancora non la vedo molto bene"): chi
-    // prendeva il colpo usciva dallo schermo in 0,2-0,5 s, dietro o in fuga.
-    // Per poco piu' di un secondo tiene il passo del giocatore, appena davanti,
-    // cosi' si vede scivolare di lato o ribaltarsi; poi torna alla sua andatura
-    // (danno compreso), o si ferma se il colpo l'ha mandato fuori.
+    // prendeva il colpo usciva dallo schermo in 0,2-0,5 s. Andrea 31/12 ("lui
+    // resta veloce per un secondo, e poi 'si accorge' di aver subito un colpo"):
+    // tenerlo al passo del giocatore e poi lasciarlo era peggio. Ora cede dal
+    // primo fotogramma, sempre di piu', e scivola indietro restando a schermo
+    // circa un secondo; poi vale la sua andatura (danno compreso), o si ferma
+    // se il colpo l'ha mandato fuori.
     r.bottaVistaS = std::max(0.0f, r.bottaVistaS - dt);
     if ((r.incidenteS > 0.0f && !r.incidenteDaBotta) || std::abs(dietroLocale) > BOTTA_VISTA_Z_MAX || dt <= 0.0f) return;
     const f32 mio = passoGiocatore_ / dt;
-    const f32 vuole = mio + std::clamp((BOTTA_VISTA_Z - dietroLocale) * BOTTA_VISTA_RICHIAMO, -0.15f * r.passoMax, 0.15f * r.passoMax);
-    r.passo = std::max(vuole, 0.0f);
+    const f32 t = 1.0f - r.bottaVistaS / BOTTA_VISTA_S; // 0 al colpo, 1 alla fine
+    const f32 cede = r.incidenteS > 0.0f ? BOTTA_CEDE_FUORI : BOTTA_CEDE;
+    r.passo = mio * (1.0f - BOTTA_CEDE_SUBITO - cede * t * t);
 }
 
 void Game::aggiornaBottaRivale(Rivale& r, f32 dt) {
