@@ -27,6 +27,13 @@ constexpr f32 OVATTATO_FC_CHIUSA = 650.0f;  // Hz: tutto ovattato
 constexpr f32 OVATTATO_TEMPO_S = 0.12f;     // quanto ci mette ad aprirsi/chiudersi
 constexpr f32 STRIDIO_VOLUME = 3600.0f;     // stridio pieno: si sente sopra il motore, sotto la musica
 constexpr f32 STRIDIO_CAMPIONE_VOLUME = 0.20f; // registrazione dello stridio: sotto il motore
+constexpr f32 BOTTA_VOLUME = 0.60f;         // registrazione della botta
+constexpr f32 PALETTO_VOLUME = 0.65f;       // registrazione del paletto: sotto la botta tra auto
+// Clacson (Andrea 31/12: "troppo alto"): re-fa# (era sol-si, una quarta sopra) e meta' volume.
+constexpr f32 CLACSON_NOTA_A = 294.0f, CLACSON_NOTA_B = 370.0f; // Hz
+constexpr f32 CLACSON_VOLUME = 1300.0f;
+// Conto alla rovescia (Andrea 31/12: "troppo alto di tono"): un'ottava sotto, era 880 e 1760.
+constexpr f32 BIP_CONTO_HZ = 440.0f, BIP_VIA_HZ = 880.0f;
 constexpr f32 VOCE_STERZO_VOLUME = 0.35f;   // voce dello sterzo: picco ~10000, sopra lo stridio
 } // namespace
 
@@ -156,6 +163,20 @@ bool Mixer::caricaPattinata(const std::string& path) {
     if (!leggiWav(path, v.dati, v.rate) || v.rate == 0) return false;
     pattinataCampione_ = std::move(v);
     posPattinata_ = 0.0;
+    return true;
+}
+
+bool Mixer::caricaBotta(const std::string& path) {
+    Campione v;
+    if (!leggiWav(path, v.dati, v.rate) || v.rate == 0) return false;
+    bottaCampione_ = std::move(v);
+    return true;
+}
+
+bool Mixer::caricaPaletto(const std::string& path) {
+    Campione v;
+    if (!leggiWav(path, v.dati, v.rate) || v.rate == 0) return false;
+    palettoCampione_ = std::move(v);
     return true;
 }
 
@@ -345,20 +366,27 @@ void Mixer::renderMusica(i32 frames) {
 }
 
 f32 Mixer::sfxUrto() {
-    // Botta: rumore e tonfo grave che si spengono in un attimo. Col traffico
-    // segue il clacson (due note in onda quadra); coi rivali un colpo di lamiera.
+    // Botta: la registrazione di botta.wav (carrozzeria e lamiera); senza il
+    // file, rumore e tonfo grave. Col traffico segue il clacson (due note).
     const f32 t = (f32)urtoN_ / (f32)sampleRate_;
-    rumore_ = rumore_ * 1664525u + 1013904223u;
-    const f32 n = (f32)((rumore_ >> 16) & 0xFFFFu) / 32768.0f - 1.0f;
-    f32 s = (n * 9000.0f + 7000.0f * std::sin(2.0f * PI * 70.0f * t)) * std::exp(-t / 0.08f);
+    const bool campione = !bottaCampione_.dati.empty();
+    f32 s;
+    if (campione) {
+        f64 pos = (f64)urtoN_ * (f64)bottaCampione_.rate / (f64)sampleRate_;
+        s = BOTTA_VOLUME * leggiCampione(bottaCampione_.dati, pos, 0.0, false);
+    } else {
+        rumore_ = rumore_ * 1664525u + 1013904223u;
+        const f32 n = (f32)((rumore_ >> 16) & 0xFFFFu) / 32768.0f - 1.0f;
+        s = (n * 9000.0f + 7000.0f * std::sin(2.0f * PI * 70.0f * t)) * std::exp(-t / 0.08f);
+    }
     if (clacson_) {
         if (t > 0.08f && t < 0.6f) {
             const f32 inv = std::min(1.0f, (t - 0.08f) / 0.01f) * std::min(1.0f, (0.6f - t) / 0.04f);
-            const f32 a = std::fmod(t * 392.0f, 1.0f) < 0.5f ? 1.0f : -1.0f;
-            const f32 b = std::fmod(t * 494.0f, 1.0f) < 0.5f ? 1.0f : -1.0f;
-            s += inv * 2600.0f * (a + b);
+            const f32 a = std::fmod(t * CLACSON_NOTA_A, 1.0f) < 0.5f ? 1.0f : -1.0f;
+            const f32 b = std::fmod(t * CLACSON_NOTA_B, 1.0f) < 0.5f ? 1.0f : -1.0f;
+            s += inv * CLACSON_VOLUME * (a + b);
         }
-    } else {
+    } else if (!campione) {
         s += 3500.0f * std::sin(2.0f * PI * 880.0f * t) * std::exp(-t / 0.05f);
     }
     if (++urtoN_ > (i32)(0.6f * (f32)sampleRate_)) urtoN_ = -1;
@@ -366,11 +394,11 @@ f32 Mixer::sfxUrto() {
 }
 
 // Bip della partenza: onda quadra con un attacco breve (niente click) e una
-// coda che cala. 3, 2, 1: La (880 Hz) corto; START: ottava sopra, piu' lungo.
+// coda che cala. 3, 2, 1: La (440 Hz) corto; START: ottava sopra, piu' lungo.
 f32 Mixer::sfxBip() {
     const f32 t = (f32)bipN_ / (f32)sampleRate_;
     const f32 durata = bipVia_ ? 0.55f : 0.16f;
-    const f32 f = bipVia_ ? 1760.0f : 880.0f;
+    const f32 f = bipVia_ ? BIP_VIA_HZ : BIP_CONTO_HZ;
     const f32 onda = std::fmod(t * f, 1.0f) < 0.5f ? 1.0f : -1.0f;
     const f32 inv = std::min(1.0f, t / 0.004f) * std::min(1.0f, (durata - t) / 0.03f) *
                     (bipVia_ ? std::exp(-t / 0.35f) : 1.0f);
@@ -483,8 +511,15 @@ f32 Mixer::sfxCurvaPulita() {
     return 1400.0f * onda * std::max(0.0f, inv);
 }
 
-// MIG1 D5: paletto abbattuto che vola (effetto nuovo, in aggiunta).
+// Paletto abbattuto: la registrazione di paletto.wav (palo di metallo); senza
+// il file, un colpo di sintesi che scende di tono.
 f32 Mixer::sfxPaletto() {
+    if (!palettoCampione_.dati.empty()) {
+        f64 pos = (f64)palettoN_ * (f64)palettoCampione_.rate / (f64)sampleRate_;
+        const f32 s = PALETTO_VOLUME * leggiCampione(palettoCampione_.dati, pos, 0.0, false);
+        if (pos >= (f64)palettoCampione_.dati.size()) palettoN_ = -1; else ++palettoN_;
+        return s;
+    }
     const f32 t = (f32)palettoN_ / (f32)sampleRate_;
     const f32 durata = 0.18f;
     rumore_ = rumore_ * 1664525u + 1013904223u;
