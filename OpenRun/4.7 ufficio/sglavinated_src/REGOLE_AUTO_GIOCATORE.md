@@ -315,3 +315,21 @@ rivali, urti o tempi controlla prima che il risultato resti coerente con questi 
   - Sollevamento alla punta dal 96% invece del 98%: se no, alzando il piede in curva, l'auto resta
     a terra e prende piu' spesso quelle che attraversano gli incroci.
   - Sterzo, peso, sovrasterzo, incidenti, rivali e tempi non cambiano.
+
+## Aggiunto il 31/12 (urti a bordo strada)
+Andrea: "player reagisce a urto paletti rallentando durante impatto. Se insisto allora vado fuori
+strada, o riparto dal centro del percorso [...] se non ci sono i paletti allora puo' uscire
+leggermente dal percorso [...] e poter urtare su edifici e elementi decorativi". Chiave `urti_bordo`,
+numeri in `game/bordo_strada.cpp`; con `false` torna tutto com'era. Dove sotto non e' detto altro,
+le regole di sopra su ciglio, fuori strada e incidenti restano.
+- **Cordolo**: uscendo dall'asfalto dove ci sono i paletti l'auto perde circa 30 unita'/s in 0,15 s
+  (prima -30% in un fotogramma, senza toccare niente).
+- **Paletto**: il tocco del ciglio arriva quando la carrozzeria, dove si vede, tocca la fila. L'auto
+  frena a 200 unita'/s^2 per 0,35 s a paletto, fino al 45% della punta, e rimbalza dentro come prima.
+  Il secondo tocco forte entro 6 s resta un incidente: si riparte dal centro.
+- **Chi insiste** 0,45 s con lo sterzo verso fuori passa la fila.
+- **Fuori**: oltre la fila, o dove non ci sono paletti (5-13% del percorso), si esce fino a 550 unita'
+  in piu'. Palazzi, alberi, lampioni, cartelli e sponsor sono solidi: velocita' x quanto si prende di
+  fronte >= 0,40 incidente, sotto botta e si scivola verso la strada. Cespugli e siepi frenano.
+- Ponte, gallerie, incroci, bivio, partenza e arrivo non cambiano. A sinistra nel viale di lv_03 non
+  si esce (c'e' l'altra carreggiata), ma alberi e lampioni dello spartitraffico sono solidi.

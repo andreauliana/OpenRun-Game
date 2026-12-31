@@ -47,6 +47,7 @@ public:
     // Bivio con l'asfalto ancora unito (bivi_realistici, scritto da Game): mezza
     // larghezza in strada attorno a x = 0. 0 = conta solo la corsia.
     f32 asfaltoUnito = 0.0f;
+    f32 uscitaExtra = 0.0f; // urti_bordo: quanto oltre X_LIMIT si puo' andare adesso (scritto da Game)
     // Calo dello sterzo alla punta usato in questo frame: Game lo azzera quando
     // si sterza verso un'auto affiancata (Andrea 08/11: la sportellata deve riuscire).
     f32 caloPunta = STEER_CALO_PUNTA;
@@ -93,6 +94,7 @@ public:
     void vincolaAllaCorsia();
     static constexpr f32 OFFROAD_LIMIT = 700.0f; // |x| oltre cui si e' offroad
     static constexpr f32 X_LIMIT = 900.0f; // clamp laterale: |x| oltre questo valore l'auto esce dallo schermo
+    f32 fuoriOltre = 0.0f; // quanto oltre il limite della corsia (unita'), 0 in strada
     static constexpr f32 MEZZA_STRADA = 1200.0f; // = Road::ROAD_HALF_WORLD: bordo che si sposta quando la strada si allarga
 
 private:
@@ -159,7 +161,6 @@ private:
     static constexpr f32 ERBA_CALO_VICINO = 100.0f;     // unita'/s^2 (~2 km/h per frame a 60 Hz)
     static constexpr f32 ERBA_CALO_PROFONDO = 150.0f;   // ~3 km/h per frame
     static constexpr f32 ERBA_ATTRITO_PER_S = 0.92f;    // sotto il tetto
-    f32 fuoriOltre = 0.0f; // quanto oltre il limite della corsia (unita'), 0 in strada
     // Bordo: ultimo 15% prima del fuori strada (feedback Andrea 23/10). Spinta
     // dimezzata, punta all'88%; a gas rilasciato perde un 15% in piu' al secondo.
     static constexpr f32 BORDO_INIZIO = 0.85f;

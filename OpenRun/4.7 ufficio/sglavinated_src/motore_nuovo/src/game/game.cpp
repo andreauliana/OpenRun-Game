@@ -1363,6 +1363,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("curva_pulita", curvaPulita_); // V49 V4
         leggiSiNo("guida_leggibile", guidaLeggibile_); // V49 V5
         leggiSiNo("urti_leggibili", urtiLeggibili_); // V51 U4a
+        leggiSiNo("urti_bordo", urtiBordo_); // Andrea 31/12 (game/bordo_strada.cpp)
         leggiSiNo("urti_a_schermo", urtiASchermo_);  // V51 U4b
         leggiSiNo("urti_tra_rivali", urtiTraRivali_); // V52 S1
         leggiSiNo("danno_a_tempo", dannoATempo_); // Andrea 29/12
@@ -1513,6 +1514,7 @@ void Game::init(const std::string& livelloId) {
     latoUrto_ = 0;
     offroadPrec_ = false;
     ciglioMemoriaS_ = 0.0f;
+    azzeraBordo();
     showManager_.reset(seed_); // stesso seed = stessi show (determinismo)
     ufoVisivo_.reset();
     ufoGaraS_ = 0.0f;
@@ -3182,6 +3184,7 @@ void Game::aggiornaGuida(f32 dt) {
             playerFlipping_ = false;
             playerFlipFrame_ = 0;
             offroadFrames_ = 0;
+            azzeraBordo(); // qui e non in ribalta(): l'auto resta dov'e' finche' rotola
             player_.x = xRipartenza;
             player_.speed = 0.0f;
             player_.offroad = false;
@@ -3322,6 +3325,7 @@ void Game::aggiornaGuida(f32 dt) {
                 player_.speed = std::max(0.05f * player_.maxSpeed(), std::min(player_.speed, vDavanti));
             }
         }
+        passoGiocatore_ = fermaSuOstacoli(passoGiocatore_, dt); // urti_bordo (game/bordo_strada.cpp)
         // Contachilometri coerente con il tachimetro: a 290 km/h ~80 m al secondo.
         km_ += player_.speed / player_.maxSpeed() * VELOCITA_MAX_KMH / 3600.0f * dt;
         road_.advance(passoGiocatore_);
@@ -3559,6 +3563,7 @@ void Game::aggiornaGuida(f32 dt) {
             if (road_.playerZ - d.z > PALO_PASSO * 2.0f || d.z - road_.playerZ > PALO_PASSO * 4.0f) d.t = -1.0f;
         }
         abbattiPali(zPrima);
+        aggiornaBordo(dt); // urti_bordo (game/bordo_strada.cpp)
 
         // Fuori strada a lungo e ancora forte: incidente. Piano nell'erba
         // l'auto rallenta e basta (Andrea 06/11 sera), il conteggio riparte.
@@ -3596,7 +3601,7 @@ void Game::aggiornaGuida(f32 dt) {
         // decorativo a bordo strada). Il ribaltamento resta solo per fuori strada
         // prolungato.
         const bool toccaRivale = assistenzaBivio_ <= 0.0f && collisioneRivaleVicino();
-        const bool toccaCartellone = assistenzaBivio_ <= 0.0f && collisioneCartelloneVicino();
+        const bool toccaCartellone = !urtiBordo_ && assistenzaBivio_ <= 0.0f && collisioneCartelloneVicino();
         const bool toccaQualcosa = toccaRivale || toccaCartellone;
         if (toccaCartellone && !cartelloneToccato_ && !playerFlipping_ && !arrivo_) {
             // Cartellone (Andrea 06/11 sera: gli oggetti reagiscono): forte = incidente,
@@ -3718,6 +3723,8 @@ void Game::aggiornaGuida(f32 dt) {
                 if (!urtiLeggibili_) mixer_.suonaUrto(true);
                 centrifuga_ = 0.0f;
                 ribalta();
+            } else if (bordoAperto(road_.playerZ + PALO_AUTO_Z)) {
+                urtoCordolo(); // urti_bordo: il tocco arriva col paletto
             } else {
                 toccaCiglio();
             }
@@ -4879,7 +4886,10 @@ void Game::abbattiPali(f32 zPrima) {
         (road_.bivioAttivo() && z >= road_.bivioInizioZ() && (latoBivio_ == 0 || z < road_.bivioPalettiZ())) ||
         (road_.bivioAttivo() && z >= (f32)road_.totalLength())) return;
     const f32 xRel = player_.x - player_.centroCorsia;
-    if (std::abs(xRel) < PALO_X * std::max(1.0f, player_.larghezzaCorsia)) return;
+    const bool aperto = bordoAperto(z);
+    if (aperto) {
+        if (!toccaFilaPaletti(xRel > 0.0f ? 1 : -1)) return; // urti_bordo: dove si vedono, e non da oltre la fila
+    } else if (std::abs(xRel) < PALO_X * std::max(1.0f, player_.larghezzaCorsia)) return;
     if (discesa && latoBarrieraUscita(road_, uscitaSeg_, iUscita) == (xRel > 0.0f ? 1 : -1)) return;
     zPrima += PALO_AUTO_Z;
     if (z <= zPrima) return;
@@ -4909,7 +4919,9 @@ void Game::abbattiPali(f32 zPrima) {
         d.x1 = d.lato * (bordo + 480.0f);
         break;
     }
-    player_.speed *= 0.97f;
+    if (aperto) urtoPaletto(); // frena finche' dura l'urto, non di colpo
+    else player_.speed *= 0.97f;
+    if (playerFlipping_) return;
     rientroS_ = 0.0f; // piccolo sobbalzo, niente scodata: l'auto resta dritta
     mixer_.scuotiMusica(Mixer::URTO_FORZA_LEGGERO); // la musica reagisce come prima
     mixer_.suonaPaletto(); // solo il palo (Andrea 31/12): la botta tra auto copriva il metallo
@@ -4935,7 +4947,7 @@ void Game::toccaCiglio() {
     }
     // Primo tocco (o abbastanza piano): botta secca e si perde velocita';
     // nessuna scritta (Andrea 29/10): bastano sobbalzo, scintille e ammaccatura.
-    player_.speed *= ciglioRallenta_;
+    if (!bordoAperto(road_.playerZ + PALO_AUTO_Z)) player_.speed *= ciglioRallenta_; // urti_bordo: rallenta urtoPaletto
     // Rimbalzo verso la strada (Andrea 18/11): la ruota sbatte sul cordolo e
     // l'auto torna dentro, con un sobbalzo; non resta a strisciare nell'erba.
     // curve_impegnative (Andrea 30/12): fuori da una curva senza sterzare l'auto
