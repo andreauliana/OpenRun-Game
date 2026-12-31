@@ -8,7 +8,7 @@
     {
       "id": "lv_01_neon",
       "tema": "Autostrada di neon di notte",
-      "stile": "synthwave / C-wave",
+      "stile": "synthwave",
       "scenario": "scenario_neon_01_varianteA",
       "palette": ["ciano", "magenta", "giallo acido", "fondo scuro"],
       "segmenti": 7650,
@@ -29,8 +29,8 @@
     },
     {
       "id": "lv_03_foglie",
-      "tema": "Viale delle foglie",
-      "stile": "psichedelico / Udine / Notte",
+      "tema": "Udine",
+      "stile": "Udine",
       "scenario": "scenario_foglie_03_varianteA",
       "palette": ["verde acido", "viola", "arancio", "fondo scuro"],
       "segmenti": 5900,
@@ -51,25 +51,25 @@
     },
     {
       "id": "lv_05_spray",
-      "tema": "periferia industriale con muri a spray: incroci a 90 gradi, rettilinei corti, frenate",
+      "tema": "periferia industriale con muri a spray: incroci, rettilinei brevi",
       "stile": "punk",
       "scenario": "scenario_spray_05 (da fare)",
       "palette": ["nero", "rosso", "giallo", "grigio cemento"],
       "segmenti": 4950,
       "seme": 8812,
       "sponsor": ["green_box", "slow_down"],
-      "atmosfera": "periferia industriale con muri a spray: incroci a 90 gradi, rettilinei corti, frenate"
+      "atmosfera": "London, Crouch End, periferia industriale con muri a spray: incroci, rettilinei brevi"
     },
     {
       "id": "lv_06_desktop",
-      "tema": "prato verde e cielo con nuvole da sfondo del desktop: colline continue, saliscendi e curve medie",
+      "tema": "prato verde e cielo con nuvole: colline, saliscendi e curve",
       "stile": "Windows 95 vibe",
       "scenario": "scenario_desktop_06 (da fare)",
       "palette": ["verde prato", "blu cielo", "grigio bevel", "bianco"],
       "segmenti": 5450,
       "seme": 9595,
       "sponsor": ["green_box", "curve_pericolose"],
-      "atmosfera": "prato verde e cielo con nuvole da sfondo del desktop: colline continue, saliscendi e curve medie"
+      "atmosfera": "prato verde e cielo con nuvole: colline, saliscendi e curve"
     }
   ],
   "distribuzione_cartelloni": {

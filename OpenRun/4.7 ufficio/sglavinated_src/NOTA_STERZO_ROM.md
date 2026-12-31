@@ -11,7 +11,7 @@ Studio solo in lettura, 18 nov. Nessun codice, dato o grafica Sega va nel repo O
 - Spostamento laterale per scatto (non lineare): 1→2, 2→4, 3→4, 4→8, 5→8, 6→16, 7→16, 8→24 u. I tocchi brevi muovono pochissimo, lo sterzo pieno dà uno scatto deciso.
 
 ## 2. Sterzo e velocità
-- Velocità interna = km/h, punta 293.
+- Velocità interna = km/h, punta 295.
 - Tetto allo spostamento laterale totale: <20 km/h 4 u, <40: 8, <60: 12, <80: 16, <120: 20, da 120 km/h in su 32 u (24 di sterzo + spinta della curva).
 - **Sopra i 120 km/h la presa non cala mai, nemmeno alla punta.** Da fermi lo sterzo torna al centro e l'auto non si sposta.
 
