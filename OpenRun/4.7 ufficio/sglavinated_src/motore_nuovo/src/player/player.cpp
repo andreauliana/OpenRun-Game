@@ -124,7 +124,7 @@ void Player::vincolaAllaCorsia() {
     }
     const f32 extra = larghezzaCorsia > 1.0f ? (larghezzaCorsia - 1.0f) * MEZZA_STRADA : 0.0f;
     const f32 limite = larghezzaCorsia > 1.0f ? OFFROAD_LIMIT + extra : OFFROAD_LIMIT * larghezzaCorsia;
-    const f32 limiteX = X_LIMIT + extra;
+    const f32 limiteX = X_LIMIT + extra + uscitaExtra;
     const f32 rel = x - centroCorsia;
     offroad = (rel < -limite) || (rel > limite);
     fuoriOltre = offroad ? std::abs(rel) - limite : 0.0f;

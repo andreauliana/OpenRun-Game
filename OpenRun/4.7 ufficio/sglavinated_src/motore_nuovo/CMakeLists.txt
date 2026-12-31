@@ -49,6 +49,7 @@ add_library(sglavinated_core
     src/game/citta_viva.cpp
     src/game/auto_visibili.cpp
     src/game/urti_schermo.cpp
+    src/game/bordo_strada.cpp
     src/game/effetti_rivali.cpp
     src/game/rivali_sfida.cpp
     src/game/urti_rivali.cpp

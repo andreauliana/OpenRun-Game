@@ -81,6 +81,7 @@ Cose per cui non risulta una richiesta di Andrea, cercata in tutte le PR, nei bl
 | Suono della botta a ogni incidente | incidenti | `botto_incidente` | 152 |
 | Contatto contato dove le auto si toccano a schermo | urti | `urti_a_schermo`, `urti_leggibili` | 245 |
 | Paletti che saltano e cadono sull'erba | bordo strada | `abbattiPali` | 90, 118 |
+| Il paletto frena l'auto finche' dura l'urto; chi insiste passa oltre; fuori strada palazzi, alberi e cartelli sono solidi | bordo strada | `urti_bordo`, `game/bordo_strada.cpp` | 268 |
 
 ### Traffico e rivali
 | Cosa | Dove si vede | Chiave o file | PR |

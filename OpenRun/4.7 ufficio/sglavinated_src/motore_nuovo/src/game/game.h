@@ -293,6 +293,23 @@ private:
     f32 ciglioMemoriaS_ = 0.0f;  // > 0: il tocco precedente e' ancora "ricordato"
     void toccaCiglio();
     void abbattiPali(f32 zPrima); // paletti del bordo abbattuti (Andrea 06/11 sera)
+    // urti_bordo (Andrea 31/12, game/bordo_strada.cpp): paletti che frenano,
+    // uscita leggera dalla strada, palazzi e decorazioni solidi.
+    bool urtiBordo_ = false;
+    f32 contattoPaliS_ = 0.0f, insisteS_ = 0.0f, frenoBordoS_ = 0.0f, uscitaExtra_ = 0.0f;
+    bool ostacoloToccato_ = false;
+    bool bordoAperto(f32 z) const;
+    bool uscitaLibera() const;
+    bool palettiVicini(f32 z) const;
+    bool toccaFilaPaletti(i32 lato) const;
+    void urtoCordolo();
+    void urtoPaletto();
+    void aggiornaBordo(f32 dt);
+    f32 fermaSuOstacoli(f32 passo, f32 dt);
+    void azzeraBordo() {
+        contattoPaliS_ = insisteS_ = frenoBordoS_ = uscitaExtra_ = player_.uscitaExtra = 0.0f;
+        ostacoloToccato_ = false;
+    }
     f32 colpiMemoria_ = 0.0f;     // memoria delle sportellate (incidente a COLPI_INCIDENTE)
     f32 serieUrti_ = 0.0f;        // V49 19/12: urti di fianco di fila (Gianni consigliere)
     bool consiglioDato_ = false;  // Gianni ha gia' parlato in questa serie

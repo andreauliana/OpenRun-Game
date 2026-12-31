@@ -44,6 +44,7 @@
   "guida_leggibile": false,
   "urti_leggibili": true,
   "urti_a_schermo": true,
+  "urti_bordo": true,
   "urti_tra_rivali": true,
   "danno_a_tempo": true,
   "danno_giocatore_s": 30,

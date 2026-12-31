@@ -62,16 +62,16 @@ Queste azioni sono il linguaggio del gioco. **Restano come sono.** Una novita' c
 | Dosso | piccolo salto, atterraggio con sospensioni e polvere | `SALTO_*` |
 | Fuori strada | rallenta fino a meta' della punta e trema, li' si puo' guidare (Andrea 29/12); incidente dopo 2 s solo sopra il 55% | `fuori_strada_punta`, `OFFROAD_*`, `RIENTRO_S` |
 | Pareggio (18/11) | ogni curva ha la sua velocita' giusta: a sterzo pieno vicino al limite le gomme stridono piano, oltre si scivola fuori anche sterzando | `PAREGGIO_*`, `Player::sterzoPieno` |
-| Ciglio | primo tocco rallenta, rimbalza verso la strada e si ricorda, il secondo forte e' incidente (rimbalzo: Andrea 18/11) | `toccaCiglio`, `CIGLIO_RIMBALZO` |
+| Ciglio | (dal 31/12 il tocco arriva col paletto) primo tocco rallenta, rimbalza verso la strada e si ricorda, il secondo forte e' incidente (rimbalzo: Andrea 18/11) | `toccaCiglio`, `CIGLIO_RIMBALZO` |
 | Centrifuga (18/11) | curva veloce con lo sterzo mollato: l'auto scivola fuori con fumo e stridio, il muso resta girato dentro; arrivare al bordo cosi' sopra il 55% della punta e' incidente | `CENTRIFUGA_*` |
 | Tamponare il traffico | botta forte, l'auto rimbalza, clacson | `URTO_*_TRAFFICO` |
 | Sportellata a un rivale | sterzando verso l'auto vicina lo scarto e' secco; vale anche su muso e coda del rivale; piu' lo scarto e' veloce piu' viene spostato (11/11 sera) | `AFFIANCATA_DX`, `SPORTELLATA_*`, `URTO_SPINTA_RIVALE` |
 | Sportellate ripetute | memoria dei colpi: a 3.5 sopra il 40% l'auto rotola e fa incidente | `colpiMemoria_` |
 | Incidente | rotola sull'asfalto senza volare (Andrea 30/12, `auto_pesanti`), riparte da fermo nello stesso punto | game.cpp |
 | Danni al rivale | tre stadi (Andrea 29/12): punta al 92%, 85% e 77%, fumo sempre piu' fitto (nero al terzo); dopo 30 s torna veloce, senza mai fermarsi | `danno_a_tempo`, `game/danno_a_tempo.cpp` |
-| Paletti | si abbattono passandoci sopra all'altezza dell'auto, volano sull'erba (si vedono, 18/11), -3% | `abbattiPali`, `PALO_X`, `PALO_AUTO_Z` |
+| Paletti | si abbattono passandoci sopra all'altezza dell'auto, volano sull'erba (si vedono, 18/11); dal 31/12 frenano l'auto finche' dura l'urto e chi insiste passa oltre | `urti_bordo`, `abbattiPali`, `PALO_X`, `PALO_AUTO_Z` |
 | Rivali (18/11) | si disegnano sul ramo che prendono davvero; chi non era in vista entra solo da lontano o da dietro; sbagliano le curve forti secondo carattere (vanno larghi, perdono velocita', a volte incidente); incidente anche prendendo in pieno un'auto dell'incrocio o tamponando il traffico (saltano, girano, si fermano a bordo strada e ripartono) | `aggiornaRivali`, `RIVALE_ERRORE_*`, `RIVALE_INCIDENTE_*` |
-| Cartelloni | sopra meta' punta incidente, sotto botta secca | game.cpp |
+| Cartelloni, palazzi, alberi, lampioni | solidi dal 31/12: presi forte e di fronte incidente, piano o di striscio botta e si scivola verso la strada; cespugli e siepi frenano | `urti_bordo`, `game/bordo_strada.cpp` |
 | Incrocio | semaforo regolare: le auto di lato passano regolarmente. Prenderne una: sopra meta' punta incidente, sotto botta di traffico. Anche i rivali ci possono sbattere rallentando | `aggiornaIncroci`, `urtoIncrocio` |
 | Pausa | Start da solo sul pad, o Invio (anche del tastierino): tutto fermo, scritta PAUSE (lettering di Andrea 30/12, `render/lettering.cpp`), musica ovattata; Start di nuovo riprende | `Game::update` |
 | Bivio | si sceglie il ramo, la tappa dopo cambia tema gradualmente in 2.5 s | road, `percorso_gara.json` |
