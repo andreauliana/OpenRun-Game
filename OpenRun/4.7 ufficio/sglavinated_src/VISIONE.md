@@ -20,8 +20,8 @@ Musica: solo i tracker (.xm) di Andrea. Grafica: tutta originale creata o editat
 ## Vincoli duri (gate)
 | Vincolo | Soglia | Come si misura |
 |---|---|---|
-| Fluidita' | 50 fps stabili (PAL) sul Pi 400 | tempo di frame <= 20 ms, obiettivo <= 12 ms; nessun picco ripetuto |
-| Nessun lavoro nascosto | niente allocazioni nel ciclo di gioco | revisione codice |
+| Fluidita' | 60 fps | tempo di frame <= 20 ms, obiettivo <= 12 ms; nessun picco ripetuto |
+| Nessun lavoro nascosto | niente allocazioni nel ciclo | revisione codice |
 | Riproducibilita' | stesso input = stesso risultato | replay di input -> hash del frame ogni 60 frame identico su due esecuzioni |
 | Emulatore | gira come core libretro in RetroArch/RetroPie | caricamento del core e partita di prova |
 | Niente extra inutili | ogni effetto ha un costo misurato | nota in SCAMBIO.md |
@@ -33,7 +33,7 @@ Musica: solo i tracker (.xm) di Andrea. Grafica: tutta originale creata o editat
 - Dati in file: livelli, frasi, sprite PNG, musica .xm.
 
 ## Ordine di sviluppo
-1. Strada a segmenti + auto + 50 fps nel core libretro e nel runner.
+1. Strada a segmenti + auto + 60 fps nel core libretro e nel runner.
 2. Replay deterministico e hash di test.
 3. Gianni/Gesu'/UFO e fumetti (dati + modulo gameplay).
 4. Razzo (B) e auto che si alza.

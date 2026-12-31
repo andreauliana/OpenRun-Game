@@ -6,7 +6,7 @@ Queste regole si applicano agli agenti OpenCode avviati da `sglavinated_src/`. L
 
 ```text
 sglavinated_src/
-├── GRAFICA/                         # originali grafici usati dal gioco (PNG + catalogo), dal 16/11
+├── GRAFICA/                         # Main folder per grafici usati dal gioco (PNG & catalogo), (16/11)
 │   ├── scenari/<livello>/           # skyline.png + oggetti/obj_*.png; scenari/comuni/oggetti/
 │   ├── sprite/  sponsor/  ui/  font/
 │   └── CATALOGO_GRAFICO.json

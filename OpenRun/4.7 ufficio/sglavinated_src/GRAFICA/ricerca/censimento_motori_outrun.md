@@ -1,11 +1,11 @@
-# Censimento motori OutRun open source (anche pseudo-3D) — licenza
+# Censimento motori OpenRun — licenza (prima analisi Ottobre, poi non utilizzata)
 # SPDX-License-Identifier: CC0-1.0 (solo il testo di questo rapporto di ricerca)
-# Richiesta: voce 2 SCAMBIO.md (capo->@cercaasset) + PIANO_V3 BLOCCO 9 (setup e avvio).
-# Nota: licenza di progetto da decidere (voce D1). Nessun motore e' stato scaricato o usato; solo analisi di riferimento.
+# Richiesta: voce 2 SCAMBIO.md (capo->@grafico) + PIANO_V3 BLOCCO 9 (setup e avvio).
+# Nota: licenza di progetto da decidere (voce D1). Nessun motore e' stato scaricato o usato; analisi di riferimento.
 
 ## Metodo
-Per ciascun motore: licenza, richiede asset originali?, gira su Pi 4/400 a 50 fps?, cosa sostituire.
-Fonti: pagine GitHub lette (verificato dove indicato) + PIANO_V3 (BLOCCO 4, 8, 9, 11, Decisione "il meglio da piu' fonti").
+Per ciascun motore: licenza, richiede asset?, gira su RetroPie/Pi?, cosa sostituire.
+Fonti: pagine GitHub lette + PIANO_V3 (BLOCCO 4, 8, 9, 11, Decisione "trova il meglio").
 Licenze distinte: "VERIFICATA" = letta sulla pagina/fonte; "PRESUNTA" = riportata da PIANO_V3/Andrea, da confermare.
 
 ## Tabella censimento
@@ -20,8 +20,8 @@ Licenze distinte: "VERIFICATA" = letta sulla pagina/fonte; "PRESUNTA" = riportat
 
 ## Conclusioni per la pista C (motore nuovo C++/SDL2)
 - Nessuna fonte e' adottabile come-is per una "versione libera con asset originali":
-  - Cannonball e' vincolata dalle ROM originali Sega e da licenza non libera/commerciale vietata.
-  - ZgzInfinity e' GPL-3.0 (compatibile open source ma vincolante: rende GPL l'intera opera se usata come base) e richiede comunque la sostituzione di tutti gli asset.
+  - Cannonball e' vincolata dalle ROM originali Sega e da licenza non libera o commerciale vietata.
+  - ZgzInfinity e' GPL-3.0  e richiede comunque la sostituzione di tutti gli asset.
 - Raccomandazione (già decisa da Andrea, PIANO_V3 Decisione): pista C = motore nuovo in C++/SDL2, indipendente dalla piattaforma, render software 320x224 a 50 Hz, deterministico. Si prendono IDEE e TECNIChe da queste fonti (matematica strada, ciclo di gioco, traffico), MAI codice, asset, dati ROM o sprite.
 - Per il Pi 4/400 a 50 fps: nessun motore censito e' stato testato qui; il nuovo motore C dovra' essere misurato sul Pi da @debugger (BLOCCO H).
 
