@@ -19,6 +19,10 @@ Dal telefono: pagina Releases del repository > "OpenRun Android (anteprima)" >
 scarica il file `.apk` > aprilo (Android chiede di permettere l'installazione
 da quella app, una volta sola).
 
+Firma: `app/openrun-prova.keystore` (password `android`) e' una chiave di prova pubblica,
+uguale per tutte le build, cosi' l'APK nuovo si installa sopra il vecchio e tiene i record.
+Per il Play Store serve un'altra chiave, privata.
+
 ## Comandi touch (prima versione)
 
 - terzo sinistro dello schermo: volante, il dito a destra o a sinistra del centro sterza (analogico);
