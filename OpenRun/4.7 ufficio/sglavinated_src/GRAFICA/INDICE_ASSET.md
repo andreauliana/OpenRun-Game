@@ -1,6 +1,6 @@
 # Indice asset (generato da strumenti_py/indice_assets.py — non modificare a mano)
 
-Aggiornato: 2026-12-31 11:39 — 229 file in GRAFICA/.
+Aggiornato: 2026-12-31 11:41 — 229 file in GRAFICA/.
 
 ## Cosa serve al gioco
 
