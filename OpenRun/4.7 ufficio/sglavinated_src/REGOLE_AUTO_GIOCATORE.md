@@ -209,6 +209,11 @@ sembra richiederlo, l'agente si ferma e lo scrive in PER_CLAUDE.md. Solo Andrea
   dentro, stridio leggero d'avviso (`PAREGGIO_AVVISO`, `PAREGGIO_STRIDIO`); oltre,
   centrifuga anche a sterzo pieno (piena al +30%, `PAREGGIO_MARGINE`). Col gas il
   sovrasterzo resta come prima.
+- **Gas rilasciato** (Andrea 31/12: "non e' che vado avanti per 35/25 secondi 'da solo'";
+  chiave `rilascio_realistico` in config.json, `FRENO_MOTORE` in player.h): sotto meta' della
+  punta il freno motore ferma l'auto; un colpetto dura circa 4 s, da 228 km/h circa 7 s (prima
+  20-24 s). Sopra meta' punta non cambia niente, quindi alzare il piede in curva costa quanto
+  prima. A tempo scaduto resta lo scivolamento lungo di prima.
 - **Fuori strada al 50%** (Andrea 29/12, `fuori_strada_punta` 0.5 in config.json):
   in tutta l'erba la velocita' scende a meta' della punta e li' si puo' guidare;
   l'incidente dopo 2 s vale solo sopra il 55%. Con 0 tornano le due zone qui sotto.

@@ -35,7 +35,7 @@ Andrea 30/12: "da oggi in poi segniamo un po' un mark, diciamo, un milestone, e 
 
 | Area | Cosa e' finito | Chiavi e nomi |
 |---|---|---|
-| Guida | sterzo, curve che chiedono di alzare il piede, peso, sovrasterzo, fuori strada al 50%, ciglio, partenza; testacoda tolto | `curve_impegnative`, `fuori_strada_punta`, `testacoda` (spenta), `STEER_*`, `CURVA_*`, `CENTRIFUGA_*`, `PAREGGIO_*`, `SOVRA_*`, `SOLLEVAMENTO_*` |
+| Guida | sterzo, curve che chiedono di alzare il piede, peso, sovrasterzo, fuori strada al 50%, ciglio, partenza; testacoda tolto; senza gas ci si ferma in pochi secondi | `curve_impegnative`, `rilascio_realistico`, `fuori_strada_punta`, `testacoda` (spenta), `STEER_*`, `CURVA_*`, `CENTRIFUGA_*`, `PAREGGIO_*`, `SOVRA_*`, `SOLLEVAMENTO_*` |
 | Urti e danni | dove si toccano le auto, tre stati di danno per 30 s, auto pesanti che non volano, scontri leggeri fra rivali | `urti_rivali`, `botta_piena`, `urti_leggibili`, `urti_a_schermo`, `urti_tra_rivali`, `danno_a_tempo`, `danno_*_s`, `auto_pesanti`, `rivale_fuori`, `RIVALE_INCIDENTE_*`, `VOLA_SPINTA` |
 | Bivi e concorrenti | scelta del ramo, solo frecce ai lati, nessuno sparisce, tempi e posizione veri anche su altre strade | `bivi_realistici`, `game/bivi_realistici.cpp`, `SCELTA_*`, `RIENTRO_*`, `MEZZO_RAMO`, `RIVALE_INNESTO_*`, `RIVALE_TRAFFICO_LONTANO`, `asfaltoUnito` |
 | Percorso | tracciati, rotatorie, incroci, ponte, gallerie, tempi delle tappe (`tempo_limite_s`, `tempo_extra_fattore`) | l'editor dei livelli lo usa solo Andrea |
