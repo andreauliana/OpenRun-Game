@@ -3562,7 +3562,7 @@ bool verificaTratti(const std::string& outDir) {
 //   avviaGara() + mostraMenu() -> Splash -> Start -> Menu -> Start
 //   (gara a tappe, prima voce dall'11/11) -> Gara (5 s di gas, poi senza gas)
 //   -> tempo scaduto -> FineTempo -> Risultati (nome: Su + Start, poi
-//   scelta: Su = MAIN MENU + Start) -> Menu.
+//   HIGH SCORES: Start sull'unica voce MAIN MENU) -> Menu.
 // Verifica: sequenza esatta delle fasi, la guida parte (velocita' > 0),
 // nessun ribaltamento, determinismo (due run identici: stessa sequenza,
 // stesse misure, stesso frameHash). Poi due controlli brevi del menu:
@@ -3676,10 +3676,10 @@ static bool verificaCiclo(const std::string& outDir) {
                 case FaseId::FineTempo:
                     break;
                 case FaseId::Risultati:
-                    if (tickInFase == 0) pressed = Pad::Up;                 // ARC1: prima lettera P -> Q (uguale nelle due run)
-                    if (tickInFase == 60) pressed = Pad::Start;             // conferma e salva
-                    if (tickInFase == 90) pressed = Pad::Up;                // scelta: RACE SERIES -> MAIN MENU
-                    if (tickInFase == 100) pressed = Pad::Start;
+                    // La classifica si accende in 1,05 s e intanto non legge i tasti: si parte dopo.
+                    if (tickInFase == 80) pressed = Pad::Up;                // ARC1: prima lettera P -> Q (uguale nelle due run)
+                    if (tickInFase == 100) pressed = Pad::Start;            // conferma e salva
+                    if (tickInFase == 140) pressed = Pad::Start;            // HIGH SCORES: MAIN MENU, unica voce (31/12)
                     break;
             }
             passoCiclo(game, held, pressed);
