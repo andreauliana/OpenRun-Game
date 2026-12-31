@@ -842,8 +842,8 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // di cielo che seguono la musica. Solo disegno: la guida non cambia.
     bool cieloMusica_ = false;
     bool palazziProfondi_ = false; // Andrea 20/12: parete laterale dei palazzi
-    // Andrea 31/12: insegne che lampeggiano scambiando due colori (game/insegne.cpp)
-    struct VoceInsegna { std::string oggetto; i32 area[4] = {0, 0, 0, 0}; f32 ogniS = 0.5f; };
+    // Andrea 31/12: insegne che si accendono e si spengono (game/insegne.cpp)
+    struct VoceInsegna { std::string oggetto; i32 area[4] = {0, 0, 0, 0}; f32 ogniS = 0.7f; bool alterna = false; };
     bool insegneNeon_ = false;
     std::vector<VoceInsegna> insegneVoci_;
     bool lontananzaTenue_ = false; // Andrea 29/12: toni piu' tenui per gli oggetti lontani

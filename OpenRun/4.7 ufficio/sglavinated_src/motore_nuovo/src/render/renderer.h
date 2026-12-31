@@ -473,9 +473,10 @@ public:
     bool haLogo() const { return logo_.width > 0; }
     void drawLogo(i32 cx, i32 y, bool grande = false);
     // Insegna al neon (Andrea 31/12): dentro l'area (x0, y0, x1, y1 in pixel del
-    // disegno) i due colori piu' usati dopo il fondo si scambiano ogni ogniS secondi.
-    void aggiungiInsegna(i32 indice, const i32 area[4], f32 ogniS);
-    void aggiornaInsegne(f32 tempoS);
+    // disegno) le lettere si accendono e si spengono ogni ogniS secondi; con alterna
+    // partono spente. attive = false: tutte accese, come nel disegno.
+    void aggiungiInsegna(i32 indice, const i32 area[4], f32 ogniS, bool alterna);
+    void aggiornaInsegne(bool attive, f32 tempoS);
     void clearOggettoSprites() { insegne_.clear(); oggettoSprites_.clear(); dimenticaTabelleColori(); galleriaParete_ = galleriaLuce_ = -1; texGalleriaOk_ = false; }
     // Imposta lo skyline della tappa in corso (DECO1 2b): sprite vuoto = cielo piatto.
     // Il Renderer conserva una copia (skylineSprite_ e skylineA_); va invocato in
@@ -895,8 +896,8 @@ private:
     Segnalino segnalini_[SEGNALINI_MAX];
     void drawSegnalino(const Segnalino& e);
     std::vector<Sprite> sponsorSprites_;    // cartelloni 128x64, caricati una volta (zero alloc in gioco)
-    struct Insegna { i32 sprite; u8 a, b; f32 ogniS; bool scambiata; };
-    std::vector<Insegna> insegne_;            // voci di palette da scambiare in oggettoSprites_
+    struct Insegna { i32 sprite, prima; std::vector<u32> accesi; u32 spento; f32 ogniS; bool alterna, accesa; };
+    std::vector<Insegna> insegne_;            // voci di palette accese o spente in oggettoSprites_
     std::vector<Sprite> oggettoSprites_;      // oggetti decorativi bordo strada (DECO1 2c)
     Sprite stopSprites_[POSA_GIOCATORE_COUNT];      // stop accesi per posa (facoltativi)
     Sprite capelliSprites_[POSA_GIOCATORE_COUNT];   // posa con i capelli mossi (facoltativa, Andrea 18/11)

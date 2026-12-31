@@ -3931,7 +3931,7 @@ void Game::render() {
     if (carattereRivali_) aggiungiCarattereRivali(); // V49 V2: nuvoletta del rilassato
     ren_.disegnaOmbreSole(oggettiStrada_, road_.playerZ); // Andrea 29/12: un solo sole per livello
     raccogliLuciNotte(); // Andrea 29/12: niente luci attraverso alberi e palazzi
-    ren_.aggiornaInsegne(insegneNeon_ ? tempoGiocoS_ : 0.0f); // Andrea 31/12: chiave spenta = disegno fermo
+    ren_.aggiornaInsegne(insegneNeon_, tempoGiocoS_); // Andrea 31/12: chiave spenta = disegno fermo
     ren_.drawSprites(scenaSprites_, road_.playerZ, (f32)road_.totalLength());
     disegnaNotte(); // Andrea 20/12: notte del livello (prima dell'auto e dell'HUD)
     const bool steeringLeft = !arrivo_ && (input_.held & Pad::Left) != 0;

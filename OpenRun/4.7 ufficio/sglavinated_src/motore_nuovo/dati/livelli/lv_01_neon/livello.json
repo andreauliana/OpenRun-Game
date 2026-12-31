@@ -164,7 +164,8 @@
     "densita_alberi": 0.8
   },
   "insegne": [
-    { "oggetto": "oggetto.lv_01_neon.edificio_alto", "area": [3, 29, 12, 64], "ogni_s": 0.5 }
+    { "oggetto": "oggetto.lv_01_neon.edificio_alto", "area": [3, 29, 12, 65], "ogni_s": 0.7 },
+    { "oggetto": "oggetto.lv_01_neon.edificio_alto", "area": [10, 10, 52, 23], "ogni_s": 0.7, "alterna": true }
   ],
   "cartelloni_sponsor": [
     {
