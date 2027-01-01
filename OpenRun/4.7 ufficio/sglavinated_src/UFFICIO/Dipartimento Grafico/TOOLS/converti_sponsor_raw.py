@@ -3,7 +3,7 @@
 # G4 (V49): riconverte i cartelloni sponsor di GRAFICA nei raw che il motore
 # legge (motore_nuovo/dati/sprite_raw/sponsor/<id>.sglraw) quando Andrea
 # cambia un PNG in GRAFICA/sponsor/. Stesso formato di png_a_raw.py:
-# "SGLR" + u32 LE w + u32 LE h + RGBA8888.
+# SGL4 (16 colori, vedi raw_a_16_colori.py), o SGLR sopra i 15 colori.
 # Riscrive solo i raw il cui contenuto differisce dal PNG: i file gia' in regola
 # non vengono toccati (mtime invariato). Scrittura atomica (tmp + os.replace),
 # poi rilettura e confronto: VERIFICA-FALLITA -> exit 1.
@@ -12,6 +12,7 @@
 #   python3 "UFFICIO/Dipartimento Grafico/TOOLS/converti_sponsor_raw.py"
 import os
 import struct
+import sys
 import tempfile
 from pathlib import Path
 from PIL import Image
@@ -32,12 +33,23 @@ ID_SPONSOR = [
 ]
 
 
+# 16 colori, mezzo byte per pixel (SGL4): stessa funzione di raw_a_16_colori.py.
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "motore_nuovo" / "strumenti_py"))
+from raw_a_16_colori import impacca  # noqa: E402
+
+
+def formato_raw(sglr):
+    """SGL4 se il disegno sta in 15 colori, altrimenti il formato SGLR di prima."""
+    dati = impacca(sglr)
+    return sglr if isinstance(dati, int) else dati
+
+
 def leggi_png(png):
-    """Byte SGLR attesi per il PNG, o (None, None) se PIL non lo legge."""
+    """Byte raw attesi per il PNG, o (None, None) se PIL non lo legge."""
     try:
         with Image.open(png) as im:
             rgba = im.convert("RGBA")
-            return b"SGLR" + struct.pack("<II", rgba.width, rgba.height) + rgba.tobytes(), rgba.size
+            return formato_raw(b"SGLR" + struct.pack("<II", rgba.width, rgba.height) + rgba.tobytes()), rgba.size
     except (OSError, ValueError):
         return None, None
 
