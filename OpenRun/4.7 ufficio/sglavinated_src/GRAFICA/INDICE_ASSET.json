@@ -1,10 +1,10 @@
 {
- "generato": "2026-12-31 11:41",
- "n_file": 229,
+ "generato": "2027-01-01 18:44",
+ "n_file": 233,
  "lacune": [
   {
    "serve": "auto giocatore",
-   "trovati": 15,
+   "trovati": 17,
    "minimo": 15,
    "ok": true
   },
@@ -72,7 +72,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798673140,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -83,7 +83,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798673140,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -94,7 +94,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798711838,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -105,7 +105,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798275380,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -116,7 +116,7 @@
    "licenza": "CC0-1.0 (pubblico dominio)",
    "stato": "generato",
    "originale": false,
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -127,7 +127,7 @@
    "licenza": "CC0-1.0 (pubblico dominio)",
    "stato": "generato",
    "originale": false,
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -138,7 +138,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798710328,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -149,7 +149,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798710500,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -160,7 +160,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -171,7 +171,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -182,7 +182,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -193,18 +193,18 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
    "percorso": "GRAFICA/scenari/palette_nei_disegni.json",
    "categoria": "scenari",
    "tipo": "json",
-   "byte": 2942,
+   "byte": 3027,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798571982,
+   "mtime": 1798828013,
    "flag": []
   },
   {
@@ -215,7 +215,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -229,7 +229,7 @@
    "w": 64,
    "h": 64,
    "sha1": "3f05b397220465dd8215d8885f93196d3985584d",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -243,7 +243,7 @@
    "w": 16,
    "h": 32,
    "sha1": "e1db0c09a97f452c8203998a42d6f91f869d4d9c",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -257,7 +257,7 @@
    "w": 32,
    "h": 128,
    "sha1": "1b329a97894ef451a2f419b9c7f4344904323dce",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -271,7 +271,7 @@
    "w": 32,
    "h": 40,
    "sha1": "f3fa54b5a49f75914bf370543b4fae5621331bb0",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -285,7 +285,7 @@
    "w": 32,
    "h": 40,
    "sha1": "57e2c7650ebbc3dfd05bd63957c9d20fd63e0ae5",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -299,7 +299,7 @@
    "w": 32,
    "h": 40,
    "sha1": "fa89ce92cf8427b2d38166b76b0ef9299169ff9d",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -313,7 +313,7 @@
    "w": 32,
    "h": 40,
    "sha1": "7e3e1ad5ac69cc3640e449d0922c97dfcef12305",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -327,7 +327,7 @@
    "w": 48,
    "h": 32,
    "sha1": "d0835e897d973be4533a7082883dceb351ea5a26",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -341,7 +341,7 @@
    "w": 16,
    "h": 8,
    "sha1": "f1b9d59d5c29b4c2f1f230284a1d3d4b8979d5e3",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -355,7 +355,7 @@
    "w": 64,
    "h": 32,
    "sha1": "a12db178bebe7203ba2f39a5b9578f4258b86b90",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -369,7 +369,7 @@
    "w": 32,
    "h": 32,
    "sha1": "e1e1de17da5f92d98fc1243b6d0f825c0f65b272",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -383,7 +383,7 @@
    "w": 32,
    "h": 32,
    "sha1": "5423babccb0231d6d4c08f7172ee78247a359242",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -397,7 +397,7 @@
    "w": 48,
    "h": 24,
    "sha1": "c8adf1328ef0797565e37d40040c7932a62f5da1",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -409,7 +409,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_01_neon",
-   "mtime": 1798379236,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -421,7 +421,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_01_neon",
-   "mtime": 1798571982,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -436,7 +436,7 @@
    "w": 256,
    "h": 128,
    "sha1": "4d0a4a5471ef076100873fd1786724b09587a280",
-   "mtime": 1798592062,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -451,7 +451,7 @@
    "w": 48,
    "h": 96,
    "sha1": "689101b24b7fa35acd1859bb3d4681deabb34fc6",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -466,7 +466,7 @@
    "w": 32,
    "h": 32,
    "sha1": "9c63aa9c465b09e862c6acef88b4a2c7eec8ebb0",
-   "mtime": 1798571982,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -481,7 +481,7 @@
    "w": 32,
    "h": 32,
    "sha1": "c6db50c38c42825a0f50f8ba988267694d74fd1c",
-   "mtime": 1798571982,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -496,7 +496,7 @@
    "w": 40,
    "h": 24,
    "sha1": "3a466b7e81f51e814a559dd2b6d12d7227358236",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -511,22 +511,22 @@
    "w": 24,
    "h": 12,
    "sha1": "5428875f964686bc009ca7710e865240bacf7e26",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
    "percorso": "GRAFICA/scenari/lv_01_neon/oggetti/obj_edificio_alto.png",
    "categoria": "scenari",
    "tipo": "png",
-   "byte": 1064,
+   "byte": 1004,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "livello": "lv_01_neon",
    "w": 64,
    "h": 128,
-   "sha1": "a343196d5c43ba7adae7afaa39ec4597238acec3",
-   "mtime": 1798556879,
+   "sha1": "ae88e7af469704f113c71997cf2c96dd2b05795e",
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -541,7 +541,7 @@
    "w": 96,
    "h": 64,
    "sha1": "c7c131a750aa275016d1a055ee7faa5646591f84",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -556,7 +556,7 @@
    "w": 64,
    "h": 96,
    "sha1": "25035664873b017d5ade873ab8295ee968599ee7",
-   "mtime": 1798571982,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -571,7 +571,7 @@
    "w": 48,
    "h": 128,
    "sha1": "132925e7e45d48e5455adf068e8b83887ec73398",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -586,7 +586,7 @@
    "w": 32,
    "h": 32,
    "sha1": "3ff7a815244ae54545c0408ebcde622117c6f705",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -601,7 +601,7 @@
    "w": 32,
    "h": 128,
    "sha1": "3142a34e58a2269bf9d3c0b3d4a23418e38aa946",
-   "mtime": 1798571982,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -613,7 +613,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_02_atomico",
-   "mtime": 1798379236,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -625,7 +625,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_02_atomico",
-   "mtime": 1798571982,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -640,7 +640,7 @@
    "w": 256,
    "h": 128,
    "sha1": "04d79e2335f794466b91722614fd56088d78a924",
-   "mtime": 1798626436,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -655,7 +655,7 @@
    "w": 256,
    "h": 128,
    "sha1": "df6685615a26549de6dc99848c1d8541a0ea7fcf",
-   "mtime": 1798571982,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -670,7 +670,7 @@
    "w": 48,
    "h": 96,
    "sha1": "0eb709d98ad0bd94b8d07e16d3eec958c0d9ee83",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -685,7 +685,7 @@
    "w": 32,
    "h": 32,
    "sha1": "4e6255cb1ab289f14fee42f3807d813600e147c3",
-   "mtime": 1798571982,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -700,7 +700,7 @@
    "w": 40,
    "h": 24,
    "sha1": "bf8e22747d0e654a9284496b26c71daf06d14ff8",
-   "mtime": 1798571982,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -715,7 +715,7 @@
    "w": 24,
    "h": 12,
    "sha1": "3f933df7c1be0e63da80d141b2665b4782eb68be",
-   "mtime": 1798571982,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -730,7 +730,7 @@
    "w": 32,
    "h": 32,
    "sha1": "68746dbaa05d6a7df3805914e0076e70824e14a9",
-   "mtime": 1798571982,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -745,7 +745,7 @@
    "w": 64,
    "h": 128,
    "sha1": "f674c03ad870093831d91b353dd7205ac53f132a",
-   "mtime": 1798571982,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -760,7 +760,7 @@
    "w": 96,
    "h": 64,
    "sha1": "26b7bdf94c0d739fe844209bd3a3f67a4cc8f38e",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -775,7 +775,7 @@
    "w": 64,
    "h": 96,
    "sha1": "fce10e6c7e60ea4288e070eadd6fdea5f6caebe5",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -790,7 +790,7 @@
    "w": 32,
    "h": 32,
    "sha1": "cb481f3a6debce197a81e9a560f5e0ed41ac930c",
-   "mtime": 1798571982,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -805,7 +805,7 @@
    "w": 32,
    "h": 32,
    "sha1": "0a0f217acf7a8269dca9b2769ff431e27859faf7",
-   "mtime": 1798571982,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -820,7 +820,7 @@
    "w": 32,
    "h": 32,
    "sha1": "e588f68f565fa85a4c03e369a72e65c8b3744033",
-   "mtime": 1798571982,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -835,7 +835,7 @@
    "w": 64,
    "h": 144,
    "sha1": "5e5dba39ce030fbb862279e15d6b62f82c1ca9b1",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -847,7 +847,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_03_foglie",
-   "mtime": 1798439254,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -859,7 +859,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_03_foglie",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -874,7 +874,7 @@
    "w": 256,
    "h": 128,
    "sha1": "ec2debaa910fd5f6ce10be00f1765c7dfe40c841",
-   "mtime": 1798630517,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -889,7 +889,7 @@
    "w": 48,
    "h": 96,
    "sha1": "fa597cb7fed098a910f8306cf9ed7f1def10ebca",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -904,7 +904,7 @@
    "w": 40,
    "h": 24,
    "sha1": "2980cb31b9f9ed1061788f397da8595495513ec7",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -919,7 +919,7 @@
    "w": 24,
    "h": 12,
    "sha1": "92e697b45c2c0721ae13b4feddb2150bd586df62",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -934,7 +934,7 @@
    "w": 64,
    "h": 128,
    "sha1": "67bfa9a5df8ca00f6de0ba7f30e52532d86fe809",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -949,7 +949,7 @@
    "w": 96,
    "h": 64,
    "sha1": "f3f2927b20ced1f5b9666271f3e69458053b9240",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -964,7 +964,7 @@
    "w": 64,
    "h": 96,
    "sha1": "0ab594edfbaddb90d8cb203f0a0477ed42358078",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -979,7 +979,7 @@
    "w": 32,
    "h": 32,
    "sha1": "fcdf227dc97c91ed36288655422fddec7e29c95e",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -994,7 +994,7 @@
    "w": 32,
    "h": 32,
    "sha1": "d49ecf6bf92dbf0f1ab7adbeae07835404506b14",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1009,7 +1009,7 @@
    "w": 64,
    "h": 108,
    "sha1": "3dccbb7c99918e086cf6ee7a55ba9338444135b3",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1024,7 +1024,7 @@
    "w": 64,
    "h": 112,
    "sha1": "882bbfe65f6d913a531b1d3b01a291a6cc664037",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1039,7 +1039,7 @@
    "w": 56,
    "h": 120,
    "sha1": "6748c7ae852922b99bd52324b6801b5906504ea1",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1054,7 +1054,7 @@
    "w": 160,
    "h": 64,
    "sha1": "3048799bc5d6ec2a2d76e3f9681786e90128fbdb",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1069,7 +1069,7 @@
    "w": 40,
    "h": 84,
    "sha1": "bd4d1fe6a127478b367f14820b25d24a5d529fdd",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1084,7 +1084,7 @@
    "w": 48,
    "h": 60,
    "sha1": "c65536d95057ef74b15ce74e58de23a707ef3df0",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1099,7 +1099,7 @@
    "w": 112,
    "h": 76,
    "sha1": "3c675bec7102c811444a839a4b2fba827573dd35",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1114,7 +1114,7 @@
    "w": 44,
    "h": 30,
    "sha1": "1a8e10caa097fa11cad756454270b2ee7b8d1436",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1129,7 +1129,7 @@
    "w": 106,
    "h": 76,
    "sha1": "a2bc9dc4f0d0cc9ee61a10e31c9af6013e174f1f",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1144,7 +1144,7 @@
    "w": 144,
    "h": 72,
    "sha1": "9d9f6a59f8f442180ac620ae909e472281d87d83",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1159,7 +1159,7 @@
    "w": 16,
    "h": 36,
    "sha1": "78ed84ce83f338a032001e0ad0250fd22a01ccb9",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1174,7 +1174,7 @@
    "w": 100,
    "h": 16,
    "sha1": "df675d8f2978f1ebc0bb707346cf6c15ece41810",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1189,7 +1189,7 @@
    "w": 72,
    "h": 150,
    "sha1": "2c15dc13c1281c2ebdd751656f474e1b44e850e6",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1204,7 +1204,7 @@
    "w": 36,
    "h": 96,
    "sha1": "44f6aaf0bc38efa9ec2c07676f05cb6ef1283808",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1219,7 +1219,7 @@
    "w": 56,
    "h": 80,
    "sha1": "ec79cceac8b0b63bdb718faf2d2e4617b6f01fd8",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1234,7 +1234,7 @@
    "w": 128,
    "h": 48,
    "sha1": "906922fc3dc0bec072044844949f668c693139c0",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1249,7 +1249,7 @@
    "w": 36,
    "h": 72,
    "sha1": "83c1e16e57a8e325c0ac4c091711eabb869e5494",
-   "mtime": 1798568613,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1261,7 +1261,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_04_cromo",
-   "mtime": 1798379236,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1273,7 +1273,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_04_cromo",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1288,7 +1288,7 @@
    "w": 256,
    "h": 128,
    "sha1": "820cff93ee72158ff8eeeb28f2a2d507c356d4d1",
-   "mtime": 1798673308,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1303,7 +1303,7 @@
    "w": 256,
    "h": 128,
    "sha1": "9b4a67cd2c81cf7258cb608cde48f5eb2d0fcae9",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1318,7 +1318,7 @@
    "w": 48,
    "h": 96,
    "sha1": "84e85ba679ea6b5aa2346de7910c41c4de2d2fe2",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1333,7 +1333,7 @@
    "w": 40,
    "h": 24,
    "sha1": "e93c822640d37f58601a598d7444b355091fea08",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1348,7 +1348,7 @@
    "w": 24,
    "h": 12,
    "sha1": "1c9446fc6667e8ed7b454a4e65041944857aded6",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1363,7 +1363,7 @@
    "w": 64,
    "h": 128,
    "sha1": "3f4d291ef235610258d53fe385782b4e30ad424a",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1378,7 +1378,7 @@
    "w": 96,
    "h": 64,
    "sha1": "8734758719e94bc3df261b9a60cf9398e43daf1a",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1393,7 +1393,7 @@
    "w": 64,
    "h": 96,
    "sha1": "a3eb90d501b0ae6209a7bab5b823dbef24cda7a5",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1408,7 +1408,7 @@
    "w": 48,
    "h": 32,
    "sha1": "1399cc65fb6af13fc3c7f0033ffed240789f285f",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1423,7 +1423,7 @@
    "w": 40,
    "h": 128,
    "sha1": "bb5de08f6da9f6aac46a0bbf5642289f75a0dec3",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1438,7 +1438,7 @@
    "w": 48,
    "h": 144,
    "sha1": "4b85279715992ef95ca08379544e25db3bfb1272",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1453,7 +1453,7 @@
    "w": 48,
    "h": 32,
    "sha1": "7aab3cc20786dd5e2a7be3673d7ff5a8be246689",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1465,7 +1465,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_05_spray",
-   "mtime": 1798379236,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1477,23 +1477,50 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_05_spray",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
    "percorso": "GRAFICA/scenari/lv_05_spray/palette_sfondo.json",
    "categoria": "scenari",
    "tipo": "json",
-   "byte": 1087,
+   "byte": 1346,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "livello": "lv_05_spray",
-   "mtime": 1798568614,
+   "mtime": 1798828013,
    "flag": []
   },
   {
    "percorso": "GRAFICA/scenari/lv_05_spray/skyline.png",
+   "categoria": "scenari",
+   "tipo": "png",
+   "byte": 9608,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "livello": "lv_05_spray",
+   "w": 256,
+   "h": 128,
+   "sha1": "efdcf3cc09b398d5aafb0a26861e23f8beb38ed7",
+   "mtime": 1798828013,
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/scenari/lv_05_spray/skyline.png.pxo",
+   "categoria": "scenari",
+   "tipo": "pxo",
+   "byte": 15148,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "livello": "lv_05_spray",
+   "mtime": 1798758857,
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/scenari/lv_05_spray/skyline_bk.png",
    "categoria": "scenari",
    "tipo": "png",
    "byte": 5623,
@@ -1504,7 +1531,22 @@
    "w": 256,
    "h": 128,
    "sha1": "d40255a5141f010d528119a04142ea219790a9a8",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/scenari/lv_05_spray/skyline_bk2.png",
+   "categoria": "scenari",
+   "tipo": "png",
+   "byte": 7536,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "livello": "lv_05_spray",
+   "w": 256,
+   "h": 128,
+   "sha1": "4fa082edb22c38c50a60bb861edeb576ef297c75",
+   "mtime": 1798828013,
    "flag": []
   },
   {
@@ -1519,7 +1561,7 @@
    "w": 48,
    "h": 96,
    "sha1": "7b8d38f4097e4614f0b09e5f19aedf921710873f",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1534,7 +1576,7 @@
    "w": 48,
    "h": 32,
    "sha1": "88047eacf7028f171f07ac047be1833cd1aca8a3",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1549,7 +1591,7 @@
    "w": 48,
    "h": 32,
    "sha1": "49634ce0fe256cce759debf9505414e06cfa5bf9",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1564,7 +1606,7 @@
    "w": 40,
    "h": 24,
    "sha1": "3ae9afb2325f2055e00c024a7f6f3b8af96a0671",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1579,7 +1621,7 @@
    "w": 24,
    "h": 12,
    "sha1": "c780e01f982b77c58d8538a841b9843a41daa743",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1594,7 +1636,7 @@
    "w": 64,
    "h": 128,
    "sha1": "6b42cbde8dd95eb78b1806b8aa34d7323898eedd",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1609,7 +1651,7 @@
    "w": 96,
    "h": 64,
    "sha1": "2fe6a5dd423971fc41b52610bc49b831b12a6a81",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1624,7 +1666,7 @@
    "w": 64,
    "h": 96,
    "sha1": "0616fd5785c36c34c405d11f637f167f2b614f7c",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1639,7 +1681,7 @@
    "w": 48,
    "h": 32,
    "sha1": "7ad7f53dedb90f193d0ec509da288495c98e69e6",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1654,7 +1696,7 @@
    "w": 48,
    "h": 32,
    "sha1": "69e68b1bc1388217cca597632c4c52cd4a982a1e",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1666,7 +1708,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_06_desktop",
-   "mtime": 1798554294,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1678,7 +1720,7 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_06_desktop",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1690,37 +1732,37 @@
    "stato": "generato",
    "originale": true,
    "livello": "lv_06_desktop",
-   "mtime": 1798571982,
+   "mtime": 1798758857,
    "flag": []
   },
   {
    "percorso": "GRAFICA/scenari/lv_06_desktop/skyline.png",
    "categoria": "scenari",
    "tipo": "png",
-   "byte": 5649,
+   "byte": 7444,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "livello": "lv_06_desktop",
    "w": 256,
    "h": 128,
-   "sha1": "372b7d09d125c1a04f5ae81e0da529fb6fc2698a",
-   "mtime": 1798571982,
+   "sha1": "71c66ed269baab620cce90f6a9840624a77a4507",
+   "mtime": 1798758857,
    "flag": []
   },
   {
    "percorso": "GRAFICA/scenari/lv_06_desktop/oggetti/obj_albero.png",
    "categoria": "scenari",
    "tipo": "png",
-   "byte": 557,
+   "byte": 645,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "livello": "lv_06_desktop",
    "w": 48,
    "h": 96,
-   "sha1": "46bf8317aa876b79f7f0da44a7c04c42f1bfaf42",
-   "mtime": 1798556879,
+   "sha1": "225a07a22cf0008d47e1a43340accc5d25fb5317",
+   "mtime": 1798828013,
    "flag": []
   },
   {
@@ -1735,7 +1777,7 @@
    "w": 48,
    "h": 96,
    "sha1": "5a41416144423d3f19315cd7add643aa21c26b5c",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1750,7 +1792,7 @@
    "w": 48,
    "h": 96,
    "sha1": "1ac36aaa9325933dee56f15c29905d219f13f4e4",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1765,7 +1807,7 @@
    "w": 48,
    "h": 32,
    "sha1": "883a4f36dd479979808db41f8baf9cce4c25b61f",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1780,7 +1822,7 @@
    "w": 48,
    "h": 32,
    "sha1": "4ac74fd0e38b82d3a663d5976b5c1448166f2db0",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1795,7 +1837,7 @@
    "w": 40,
    "h": 24,
    "sha1": "bb862f024dfd09df01845f1e08a51bafb066f40e",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1810,7 +1852,7 @@
    "w": 24,
    "h": 12,
    "sha1": "eee95adf959b5e2be4cf070dcf414f35cad41fe6",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1825,7 +1867,7 @@
    "w": 48,
    "h": 32,
    "sha1": "a344ba13f9df6395462b96f8e7b506e4e71f1dec",
-   "mtime": 1798439188,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1840,7 +1882,7 @@
    "w": 64,
    "h": 128,
    "sha1": "78d8e0dfe8f5b7e89d6e2700f8d84fb8182a2e63",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1855,7 +1897,7 @@
    "w": 96,
    "h": 64,
    "sha1": "b2a3ed929caf2009fc0f2bacf4c84460b9524a16",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1870,7 +1912,7 @@
    "w": 64,
    "h": 96,
    "sha1": "0dea1577f53e9fc249ab26239baa011266c947c5",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1885,7 +1927,7 @@
    "w": 48,
    "h": 32,
    "sha1": "ae2a05ccfc11f6c5f0553936815238574bdba39b",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1900,7 +1942,7 @@
    "w": 56,
    "h": 128,
    "sha1": "6bfcd02ccce52b8c3e2e4b5c8265f2aa8b9ae67b",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -1911,7 +1953,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798439436,
+   "mtime": 1798758857,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -1926,7 +1968,7 @@
    "w": 128,
    "h": 64,
    "sha1": "71d022d40ca010ead89348ea662ab0b8e1f72b45",
-   "mtime": 1798439436,
+   "mtime": 1798758857,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -1938,7 +1980,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798439436,
+   "mtime": 1798758857,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -1950,7 +1992,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798439436,
+   "mtime": 1798758857,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -1965,7 +2007,7 @@
    "w": 128,
    "h": 64,
    "sha1": "f6bd94bcdd0ee6907c7071291005e10c2ceb31fa",
-   "mtime": 1798709117,
+   "mtime": 1798758857,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -1977,7 +2019,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798439436,
+   "mtime": 1798758857,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -1992,7 +2034,7 @@
    "w": 128,
    "h": 64,
    "sha1": "43c44a4b2732e3b299dcd412434f232e17a90dca",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -2004,7 +2046,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798439436,
+   "mtime": 1798758857,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -2019,7 +2061,7 @@
    "w": 128,
    "h": 64,
    "sha1": "28d0979748d031f14f6dab08e78db2bc003a2e09",
-   "mtime": 1798580679,
+   "mtime": 1798758857,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -2031,7 +2073,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798439436,
+   "mtime": 1798758857,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -2046,7 +2088,7 @@
    "w": 128,
    "h": 64,
    "sha1": "4413ad15d4b87e3750c4b7ce572eb713d88be4bf",
-   "mtime": 1798579527,
+   "mtime": 1798758857,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -2058,7 +2100,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798439436,
+   "mtime": 1798758857,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -2073,7 +2115,7 @@
    "w": 128,
    "h": 64,
    "sha1": "e14e84bd0bf4ecf3dc6b14379fd7feb3382ef797",
-   "mtime": 1798556879,
+   "mtime": 1798758857,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -2085,7 +2127,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798439436,
+   "mtime": 1798758857,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -2100,7 +2142,7 @@
    "w": 128,
    "h": 64,
    "sha1": "96c2789d9f677b63d5f4554854b9719e1faf1c71",
-   "mtime": 1798682717,
+   "mtime": 1798758857,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -2112,7 +2154,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798439436,
+   "mtime": 1798758857,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -2127,7 +2169,7 @@
    "w": 128,
    "h": 64,
    "sha1": "56310545c82b8ba7b6c8634768b27dad0b28d138",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -2139,7 +2181,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798439436,
+   "mtime": 1798758857,
    "scelta": "D2b: Curve Pericolose, Brinis Udine e altri sponsor inventati",
    "flag": []
   },
@@ -2151,7 +2193,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2165,7 +2207,7 @@
    "w": 16,
    "h": 16,
    "sha1": "bcfc4a15e19a1a29dc36e3420b33e029635f213d",
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2179,7 +2221,7 @@
    "w": 16,
    "h": 16,
    "sha1": "538cb57d6ecf6d449da972e3fbd3b576de191289",
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2193,7 +2235,7 @@
    "w": 16,
    "h": 16,
    "sha1": "844a425dfcc992eed3b39d50c9c75dd9078f6946",
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2207,7 +2249,7 @@
    "w": 12,
    "h": 4,
    "sha1": "76319124dc6bd71e9604d0aaaef2519bcfda2749",
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2221,7 +2263,7 @@
    "w": 12,
    "h": 10,
    "sha1": "9f31d246d32db4f3e664e1033b87c860dbfdf66e",
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2235,7 +2277,7 @@
    "w": 12,
    "h": 10,
    "sha1": "7c7da442e1d35c58e33af2aa32e4bcea8f09302a",
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2249,25 +2291,39 @@
    "w": 12,
    "h": 10,
    "sha1": "a9cc8be9646aa81b1b52b04e533a147290b5cec1",
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/giocatore_pose/auto_dritta.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 1185,
+   "byte": 1082,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 52,
    "h": 30,
-   "sha1": "453fa4cacf071a90bf5fce4684c565c6e3442bba",
-   "mtime": 1798568614,
+   "sha1": "d930858954a4673651e21f73cd7507777747094f",
+   "mtime": 1798828876,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/giocatore_pose/auto_dritta_b.png",
+   "categoria": "sprite",
+   "tipo": "png",
+   "byte": 1097,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "w": 52,
+   "h": 30,
+   "sha1": "5cf38f2ffb6fd346de8aa72ec13f3043ac9468f3",
+   "mtime": 1798828876,
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/sprite/giocatore_pose/auto_dritta_b_bk.png",
    "categoria": "sprite",
    "tipo": "png",
    "byte": 1236,
@@ -2277,63 +2333,77 @@
    "w": 52,
    "h": 30,
    "sha1": "b29d2488559b4321622aff3b88d3dba75738e1b1",
-   "mtime": 1798568614,
+   "mtime": 1798828013,
+   "flag": []
+  },
+  {
+   "percorso": "GRAFICA/sprite/giocatore_pose/auto_dritta_bk.png",
+   "categoria": "sprite",
+   "tipo": "png",
+   "byte": 1185,
+   "licenza": "CC0-1.0",
+   "stato": "generato",
+   "originale": true,
+   "w": 52,
+   "h": 30,
+   "sha1": "453fa4cacf071a90bf5fce4684c565c6e3442bba",
+   "mtime": 1798828013,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/giocatore_pose/auto_dx2.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 1578,
+   "byte": 1451,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 52,
    "h": 30,
-   "sha1": "5b42e81a6146cdba3c34cf45e76f72c9f11b0d54",
-   "mtime": 1798568614,
+   "sha1": "7765bf3f9a011aa47fc8f5f39a6fddf00cb3bc29",
+   "mtime": 1798828876,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/giocatore_pose/auto_dx2_b.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 1590,
+   "byte": 1462,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 52,
    "h": 30,
-   "sha1": "f8506753472378149e3658b59909da982004035b",
-   "mtime": 1798568614,
+   "sha1": "75e4ea31ec04685bfc64bf533ece9595e3ea7247",
+   "mtime": 1798828876,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/giocatore_pose/auto_dx4.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 1671,
+   "byte": 1518,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 52,
    "h": 30,
-   "sha1": "02cb701001606dda6c08cb78b3e32ae44eedd327",
-   "mtime": 1798568614,
+   "sha1": "ce5a13931ffaff66cdc28f441b451e7a38defce9",
+   "mtime": 1798828876,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/giocatore_pose/auto_dx4_b.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 1736,
+   "byte": 1522,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 52,
    "h": 30,
-   "sha1": "2b4c418812a651783540217651e159249d009f33",
-   "mtime": 1798568614,
+   "sha1": "49243bebebd6de2e577bec49a870c2aea0966a7d",
+   "mtime": 1798828876,
    "flag": []
   },
   {
@@ -2347,7 +2417,7 @@
    "w": 52,
    "h": 30,
    "sha1": "22f9eb7d52f0abac75af1d292fd1ac344c02ca74",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2361,7 +2431,7 @@
    "w": 52,
    "h": 30,
    "sha1": "6353cc26a333bcbed3f2c0e22e84086abc40adca",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2375,7 +2445,7 @@
    "w": 52,
    "h": 30,
    "sha1": "b4c2378e9044f9a9a1fe73fe6572db10ade74e09",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2389,7 +2459,7 @@
    "w": 52,
    "h": 30,
    "sha1": "c1b801669aad21335e314735957539ffd7e3c2bf",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2403,63 +2473,63 @@
    "w": 52,
    "h": 30,
    "sha1": "cb4a5be857c29968a8c748fd674dfbef8499999b",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/giocatore_pose/auto_sx2.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 1544,
+   "byte": 1358,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 52,
    "h": 30,
-   "sha1": "ba4566cd92f558843340c669bf5d7bc1a9796976",
-   "mtime": 1798568614,
+   "sha1": "1edf7f3ed5e8daf663afa82d4ca611b71b709884",
+   "mtime": 1798828876,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/giocatore_pose/auto_sx2_b.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 1575,
+   "byte": 1386,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 52,
    "h": 30,
-   "sha1": "cc61561518e5e291476ae651da4af874029e81fc",
-   "mtime": 1798568614,
+   "sha1": "ecef301ac6f71b1761d849c93d9ac86ec10d8d48",
+   "mtime": 1798828876,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/giocatore_pose/auto_sx4.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 1659,
+   "byte": 1463,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 52,
    "h": 30,
-   "sha1": "ed415ff415918b456ddcd4d63e991b1efb6eceb9",
-   "mtime": 1798568614,
+   "sha1": "b2b450e4fe0484f4b944b60166757f96f45cc124",
+   "mtime": 1798828876,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/giocatore_pose/auto_sx4_b.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 1674,
+   "byte": 1461,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 52,
    "h": 30,
-   "sha1": "10b4a5725958f57885b5c5cfb0ed443d142694ed",
-   "mtime": 1798568614,
+   "sha1": "916d6398a4e7700008cda8ce3948ec2e8997bb8f",
+   "mtime": 1798828876,
    "flag": []
   },
   {
@@ -2473,7 +2543,7 @@
    "w": 52,
    "h": 30,
    "sha1": "8c8f9ccb93aebaa3f39d3a1fd826003c415b8877",
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2487,7 +2557,7 @@
    "w": 52,
    "h": 30,
    "sha1": "2038a2595e783d2821b1451d8b2c989b75436eac",
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2501,7 +2571,7 @@
    "w": 52,
    "h": 30,
    "sha1": "1135a851f19b9b7a1b782fcd236b51211b7ff5a2",
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2512,7 +2582,7 @@
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2526,21 +2596,7 @@
    "w": 576,
    "h": 208,
    "sha1": "4a3e86edf8abe79d413ade86c8367cd55c527f38",
-   "mtime": 1797928410,
-   "flag": []
-  },
-  {
-   "percorso": "GRAFICA/sprite/personaggi/gianni_8_pose_foglio.png",
-   "categoria": "sprite",
-   "tipo": "png",
-   "byte": 7390,
-   "licenza": "CC0-1.0",
-   "stato": "generato",
-   "originale": true,
-   "w": 2176,
-   "h": 272,
-   "sha1": "6f7e71f08348f38d9fcce0c613f0b9dec19403f3",
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2554,189 +2610,189 @@
    "w": 1536,
    "h": 192,
    "sha1": "d72a1d3d83e0adc9d0694c47769bf0e08b3532df",
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/personaggi/ufo_2_frame.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 1030,
+   "byte": 920,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 132,
    "h": 32,
-   "sha1": "41216fadb54fba83222a212d95395e16584833a7",
-   "mtime": 1797928410,
+   "sha1": "ac8ebfc02c8d1dac7a28e6554cfd212e9cff15e3",
+   "mtime": 1798829058,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/personaggi/gesu/pose_00.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 480,
+   "byte": 499,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 24,
    "h": 36,
-   "sha1": "050391c67ee781aa6b7fafca40ba160a199e01e2",
-   "mtime": 1797928410,
+   "sha1": "346858f63775d91c65e24b330152bc73a90256e6",
+   "mtime": 1798829058,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/personaggi/gesu/pose_01.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 502,
+   "byte": 479,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 24,
    "h": 36,
-   "sha1": "f780c51bffa434c7a17628b6aedbca5fc2cf5c5c",
-   "mtime": 1797928410,
+   "sha1": "3ab351d7b1cf4ee002b4be05dcae8bfb4b00a0f8",
+   "mtime": 1798829058,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/personaggi/gesu/pose_02.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 485,
+   "byte": 505,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 24,
    "h": 36,
-   "sha1": "d6ee8b25ecdd3c2b86cf254a6a24c1abbfb509ac",
-   "mtime": 1797928410,
+   "sha1": "76313d4a8704456b4c0397a4f6d9ae97bce2e378",
+   "mtime": 1798829058,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/personaggi/gesu/pose_03.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 495,
+   "byte": 520,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 24,
    "h": 36,
-   "sha1": "0209af67c4ab141dda6958b2a460c6589de08141",
-   "mtime": 1797928410,
+   "sha1": "6197e8e3a6585cea5052139ec83ea9483c6e9765",
+   "mtime": 1798829058,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/personaggi/gianni/pose_00.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 905,
+   "byte": 1007,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 46,
    "h": 44,
-   "sha1": "6b4da64c68117ec392991c18dd4c62f03f28fb3b",
-   "mtime": 1797928410,
+   "sha1": "bfcccaa98248d6361827c85f8f150dc498adf610",
+   "mtime": 1798829058,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/personaggi/gianni/pose_01.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 901,
+   "byte": 1010,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 46,
    "h": 44,
-   "sha1": "fafc6af8eac611883cc0b4d92a42334c3340e541",
-   "mtime": 1797928410,
+   "sha1": "df8be3fdb1f7896eb5d17099906b5997ca36a986",
+   "mtime": 1798829058,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/personaggi/gianni/pose_02.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 909,
+   "byte": 1007,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 46,
    "h": 44,
-   "sha1": "60f82d8f39eb2d21e6f208450d5aeb829da54853",
-   "mtime": 1797928410,
+   "sha1": "7b4518e2dd8899d1706bfd49d0b2a7297306ebb4",
+   "mtime": 1798829058,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/personaggi/gianni/pose_03.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 899,
+   "byte": 995,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 46,
    "h": 44,
-   "sha1": "b6fe0024b938134c890b1554e1fd5373350cb0ac",
-   "mtime": 1797928410,
+   "sha1": "40303b4e67e9f8ae645cfe628af784c74cece064",
+   "mtime": 1798829058,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/personaggi/gianni/pose_04.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 933,
+   "byte": 1009,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 46,
    "h": 44,
-   "sha1": "b96753662db4a1cae10d821d128fae234d0a11bb",
-   "mtime": 1797928410,
+   "sha1": "c9cebfd67d55d24ae3e9951d8fd1ee9b493ccd5b",
+   "mtime": 1798829058,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/personaggi/gianni/pose_05.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 963,
+   "byte": 1077,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 46,
    "h": 44,
-   "sha1": "90e39a772be552a583d31c9c4abe411665348cbf",
-   "mtime": 1797928410,
+   "sha1": "d348cfb8a5c0c42e2c72d2cb6243145980a2b29c",
+   "mtime": 1798829058,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/personaggi/gianni/pose_06.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 770,
+   "byte": 840,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 46,
    "h": 44,
-   "sha1": "ac67ceb315bfadcb37126031e13b0d151bcfcded",
-   "mtime": 1797928410,
+   "sha1": "21e510435f0b739bb7849b17fdf48a0bca7b8974",
+   "mtime": 1798829058,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/personaggi/gianni/pose_07.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 696,
+   "byte": 760,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 46,
    "h": 44,
-   "sha1": "0eff989bddd0651b0113cb39fc2a944cc596370e",
-   "mtime": 1797928410,
+   "sha1": "543e40dc38c8c09ac8032d12754a6d5c38989521",
+   "mtime": 1798829058,
    "flag": []
   },
   {
@@ -2750,7 +2806,7 @@
    "w": 80,
    "h": 52,
    "sha1": "1bbdd8d73451409385c4ae5f7cc6490944c1ba04",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2764,7 +2820,7 @@
    "w": 80,
    "h": 52,
    "sha1": "6e353e0d3a5d5824cf50f9e24210639141a93660",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2778,7 +2834,7 @@
    "w": 80,
    "h": 52,
    "sha1": "ae03d9d609efba289a9972a8771047b3471d0c8f",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2792,7 +2848,7 @@
    "w": 80,
    "h": 52,
    "sha1": "a6a3ed17d6cbe6f72575e0cf24be664a8bb1bd1e",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2806,7 +2862,7 @@
    "w": 24,
    "h": 36,
    "sha1": "bf9cc471d64d2aa07e6146d9aa1d2680b9321cee",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2820,7 +2876,7 @@
    "w": 24,
    "h": 36,
    "sha1": "136dcab55658b51617f5d7ab782f34d53cc7c087",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2834,7 +2890,7 @@
    "w": 80,
    "h": 52,
    "sha1": "8b51c9d8413e119f80a9f06f34f9ff2f9805a158",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2848,7 +2904,7 @@
    "w": 80,
    "h": 52,
    "sha1": "0fbd07e01ea1acfa979451a264ee31c020a941bd",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2862,7 +2918,7 @@
    "w": 80,
    "h": 52,
    "sha1": "a624789a391aabe959820b3f3d9d9b11f7852691",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2876,7 +2932,7 @@
    "w": 80,
    "h": 52,
    "sha1": "ce2532e1c863a62b500237b554559e85f754507a",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2890,7 +2946,7 @@
    "w": 80,
    "h": 52,
    "sha1": "0dc6dbbf9817c09e0fca6ac3f45d62b2b78a0fa6",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -2904,217 +2960,217 @@
    "w": 80,
    "h": 52,
    "sha1": "669fd63b0d65b006a7a681fe3a2755dbc768121c",
-   "mtime": 1798568614,
+   "mtime": 1798758857,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/rivali/auto_rivale_arancio_retro.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 513,
+   "byte": 519,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 48,
    "h": 24,
-   "sha1": "d3544bc8423ad2f2d38d34cb2355b8f7d0463bab",
-   "mtime": 1797928410,
+   "sha1": "729a83b1b92695158cd56453571ce928197c0b9d",
+   "mtime": 1798828876,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/rivali/auto_rivale_azzurro_retro.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 486,
+   "byte": 439,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 48,
    "h": 24,
-   "sha1": "ee2a513f54ee7b264d59bd993c8e5f16e9a491f2",
-   "mtime": 1797928410,
+   "sha1": "ae1a27f5ae7eb3e504e841e591f69e28e3e17d75",
+   "mtime": 1798828876,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/rivali/auto_rivale_bianco_retro.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 706,
+   "byte": 592,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 48,
    "h": 24,
-   "sha1": "dd38000eca1e261d94656871a75a151a056e8567",
-   "mtime": 1797928410,
+   "sha1": "0e238fba8bc9936abe4545e8b0013c8701c4c8ea",
+   "mtime": 1798828876,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/rivali/auto_rivale_giallo_retro.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 770,
+   "byte": 542,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 48,
    "h": 24,
-   "sha1": "9044de39111f6c404f0a6a0269666bebdf975afa",
-   "mtime": 1797928410,
+   "sha1": "804c8be0221e1526819bbbd59888969a0ac94933",
+   "mtime": 1798828876,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/rivali/auto_rivale_rosso_retro.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 730,
+   "byte": 559,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 48,
    "h": 24,
-   "sha1": "42e4745509d5f7a8eda7fb8c00f03ffef8857eb3",
-   "mtime": 1797928410,
+   "sha1": "c8dbffb8860d7a7a1560467a7a3ccaee9da2bb43",
+   "mtime": 1798828876,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/rivali/auto_rivale_verde_retro.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 607,
+   "byte": 438,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 48,
    "h": 24,
-   "sha1": "9f10a55574a45524f0fbbdc84e16886990dda88d",
-   "mtime": 1797928410,
+   "sha1": "9908b51b18da800368376c9d24af616a0166fa91",
+   "mtime": 1798828876,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/rivali/auto_rivale_viola_retro.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 632,
+   "byte": 511,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 48,
    "h": 24,
-   "sha1": "2fdbca13691e747756cb9bd7eb58abf9a33d7900",
-   "mtime": 1797928410,
+   "sha1": "bffa62e669a0ca769f69eefe7d002e2b0af9571c",
+   "mtime": 1798828876,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/traffico/traffico_berlina_blu_retro.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 318,
+   "byte": 297,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 40,
    "h": 22,
-   "sha1": "005d2a66485043f78a44afe5bb1b43bbcaf57874",
-   "mtime": 1797928410,
+   "sha1": "a0cd7fbe1bc984c721c4b26a75c98201f7b4cd28",
+   "mtime": 1798828876,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/traffico/traffico_camioncino_beige_retro.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 701,
+   "byte": 640,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 42,
    "h": 28,
-   "sha1": "fcb8ddc76b7af3f0b5c97142eb03c38c6e43c697",
-   "mtime": 1797928410,
+   "sha1": "2fdbf56287ebf80c76229899acbe933ab01685e2",
+   "mtime": 1798829058,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/traffico/traffico_furgone_grigio_retro.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 565,
+   "byte": 534,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 40,
    "h": 32,
-   "sha1": "f518c3a75fc713571cfac051d2e65d6b42c65754",
-   "mtime": 1797928410,
+   "sha1": "c56951e06ed2a89dbd1f65bf191cfe8da9f34a71",
+   "mtime": 1798829058,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/traffico/traffico_utilitaria_bianca_retro.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 340,
+   "byte": 307,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 34,
    "h": 26,
-   "sha1": "3d8d28335ee51c7681caa8c243e0994923d14b24",
-   "mtime": 1797928410,
+   "sha1": "4eb5bff1e39106af3dd24da372132f00fcc8b17d",
+   "mtime": 1798828876,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/traffico_incrocio/lato_berlina_gialla.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 674,
+   "byte": 462,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 48,
    "h": 15,
-   "sha1": "313f14c497b1fbe93eba5c9fe14f188ea2f3f58a",
-   "mtime": 1797928410,
+   "sha1": "5ad6beebea1804d5ba709ffb886502ede7b4faff",
+   "mtime": 1798828876,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/traffico_incrocio/lato_berlina_verde.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 676,
+   "byte": 489,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 48,
    "h": 15,
-   "sha1": "1ee8baaa1774e669be2d0a385ae9246af36f95ae",
-   "mtime": 1797928410,
+   "sha1": "952c5b293f110bc9566bd154128d742bfdcbe476",
+   "mtime": 1798828876,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/traffico_incrocio/lato_bus_rosso.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 1273,
+   "byte": 1038,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 64,
    "h": 29,
-   "sha1": "829dacb3918aa4cd629c86b0a3b91c87f4568307",
-   "mtime": 1797928410,
+   "sha1": "a9ba2c4a472913216e4bc28e50d81c70281bdb64",
+   "mtime": 1798828876,
    "flag": []
   },
   {
    "percorso": "GRAFICA/sprite/traffico_incrocio/lato_furgone_bianco.png",
    "categoria": "sprite",
    "tipo": "png",
-   "byte": 796,
+   "byte": 518,
    "licenza": "CC0-1.0",
    "stato": "generato",
    "originale": true,
    "w": 52,
    "h": 19,
-   "sha1": "90c31b9e76683a519cad1ec99ba0f5e59eafefa1",
-   "mtime": 1797928410,
+   "sha1": "e21d2802df3ae7aeb9b82b6d326d2ed8bd36d4c2",
+   "mtime": 1798828876,
    "flag": []
   },
   {
@@ -3125,7 +3181,7 @@
    "licenza": "MIT",
    "stato": "generato",
    "originale": true,
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -3136,7 +3192,7 @@
    "licenza": "MIT",
    "stato": "generato",
    "originale": true,
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -3150,7 +3206,7 @@
    "w": 48,
    "h": 24,
    "sha1": "89589b04af4b84e2f882f5e14e4fb55d06b1a61d",
-   "mtime": 1798674476,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -3161,7 +3217,7 @@
    "licenza": "CC-BY-4.0",
    "stato": "in uso",
    "originale": null,
-   "mtime": 1798673140,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -3173,7 +3229,7 @@
    "stato": "bozza",
    "originale": null,
    "variante": "B",
-   "mtime": 1798362778,
+   "mtime": 1798758857,
    "scelta": "D7: UI variante B (Lofi Jungle, bianco e nero)",
    "flag": []
   },
@@ -3189,7 +3245,7 @@
    "w": 60,
    "h": 56,
    "sha1": "40a75faa5d32a31be5f5654cbdadebc7ef7f2bad",
-   "mtime": 1798270294,
+   "mtime": 1798758857,
    "scelta": "D7: UI variante B (Lofi Jungle, bianco e nero)",
    "flag": []
   },
@@ -3202,7 +3258,7 @@
    "stato": "bozza",
    "originale": null,
    "variante": "B",
-   "mtime": 1798362690,
+   "mtime": 1798758857,
    "scelta": "D7: UI variante B (Lofi Jungle, bianco e nero)",
    "flag": []
   },
@@ -3214,7 +3270,7 @@
    "licenza": "MIT",
    "stato": "generato",
    "originale": true,
-   "mtime": 1798573325,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -3228,7 +3284,7 @@
    "w": 160,
    "h": 96,
    "sha1": "efb04971b69d7998edb2d1a5745668c3ffb68586",
-   "mtime": 1798571982,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -3242,7 +3298,7 @@
    "w": 227,
    "h": 136,
    "sha1": "0137758873dc5723d43e3f6c0f971ed1e89d4de3",
-   "mtime": 1798573325,
+   "mtime": 1798758857,
    "flag": []
   },
   {
@@ -3256,7 +3312,7 @@
    "w": 460,
    "h": 303,
    "sha1": "3191aa199dd5ba37b0f74f5b9a79ac7da7dfdc6d",
-   "mtime": 1797928410,
+   "mtime": 1798758857,
    "flag": []
   }
  ]
