@@ -48,6 +48,22 @@
     ]
   },
   {
+    "nome": "terra_scura",
+    "rgb": [
+      116,
+      87,
+      52
+    ]
+  },
+  {
+    "nome": "terra_tracciato",
+    "rgb": [
+      144,
+      116,
+      87
+    ]
+  },
+  {
     "nome": "cemento",
     "rgb": [
       168,
@@ -61,6 +77,14 @@
       47,
       174,
       78
+    ]
+  },
+  {
+    "nome": "verde_siepe",
+    "rgb": [
+      39,
+      88,
+      58
     ]
   },
   {
