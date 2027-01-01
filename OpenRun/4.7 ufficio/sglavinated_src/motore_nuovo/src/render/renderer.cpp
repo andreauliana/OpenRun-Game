@@ -1549,155 +1549,136 @@ void Renderer::drawSegmentTrapezoid(const Road::ProjectedSeg& cur,
             return coloreGraffito(mg, mx, my, px, py, riempi, contorno,
                                   contornoScuro, luceGraff, scuroGraff); // V9 ∞ giro 38: toni precalcolati
         };
-        // V9 ∞ (22/11, lv_05_spray giro 30): bayerRiga dipende solo da y
-        // (riga schermo), non dal pixel x ne' dalla singola chiamata parete/soffitto.
-        // Prima ricalcolato dentro parete e dentro soffittoRiga; hoistato una volta
-        // per riga e catturato per riferimento dalle lambda. Stesso puntatore, resa
-        // e replay IDENTICI.
-        const u8* bayerRiga = nullptr;
-        auto parete = [&](f32 xa, f32 xb, f32 xBordoN, f32 xBordoF, i32 y) {
+        // Galleria veloce (01/01/2027): su una parete distanza, buio, trama e luce
+        // dipendono solo dalla colonna x, non dalla riga. Si calcolano una volta
+        // per colonna (Muro::prepara, solo dove serve) e per pixel resta l'altezza
+        // v. Stesse espressioni nello stesso ordine: immagine identica.
+        if (!texGalleriaOk_ || texGalleriaTema_ != tema_.rumbleAlt) preparaTexGalleria();
+        const u32* lutTex = texGalleriaLut_.data();
+        const i32 wTex = texGalleriaW_, hTex = texGalleriaH_;
+        const i32 passoRiga = wTex * TEX_GALLERIA_LIVELLI;
+        auto modulo = [](i32 a, i32 n) { const i32 r = (a >= 0 && a < n) ? a : a % n; return r < 0 ? r + n : r; };
+        struct Colonna {
+            f32 cieloY, altezza, t, buio, sogliaLuce;
+            i32 off[4]; // colonna della trama + livello di buio, per riga Bayer
+        };
+        struct Muro {
+            f32 bordoN, bordoF;
+            bool sinistra, grafOk, alone;
+            u32 tubo, neon;
+            i32 lo, hi; // colonne gia' pronte
+            Colonna col[Framebuffer::WIDTH];
+        };
+        Muro muri[2];
+        auto apriMuro = [&](Muro& m, f32 bordoN, f32 bordoF) {
+            m.bordoN = bordoN;
+            m.bordoF = bordoF;
+            m.sinistra = bordoF > bordoN;
+            const bool acceso = m.sinistra ? neonSxOn : neonDxOn;
+            m.neon = m.sinistra ? neonSx : neonDx;
+            m.tubo = acceso ? m.neon : tuboSpento;
+            m.alone = tratto && acceso;
+            m.grafOk = grafQui && (m.sinistra ? grafLato < 0 : grafLato > 0);
+            m.lo = 0;
+            m.hi = -1;
+        };
+        apriMuro(muri[0], xLn, xLf);
+        apriMuro(muri[1], xRn, xRf);
+        auto preparaColonna = [&](Muro& m, i32 x) {
+            Colonna& k = m.col[x];
+            const f32 den = m.bordoF - m.bordoN;
+            const f32 t = std::abs(den) > 0.5f ? std::clamp(((f32)x - m.bordoN) / den, 0.0f, 1.0f) : 0.0f;
+            k.t = t;
+            k.cieloY = ceilN + ceilDelta * t;
+            k.altezza = (cur.screenY + terraDelta * t) - k.cieloY;
+            k.buio = buioN + buioDelta * t;
+            k.sogliaLuce = (giornoN + giornoDelta * t) * 12.0f;
+            const i32 u = (i32)(baseU + 8.0f * t);
+            const i32 tx = modulo(u, wTex) * TEX_GALLERIA_LIVELLI;
+            const f32 q = std::clamp(k.buio, 0.0f, 0.95f) * 6.0f; // due livelli vicini mescolati con la Bayer
+            const i32 base = (i32)q;
+            for (i32 r = 0; r < 4; ++r)
+                k.off[r] = tx + base + ((f32)BAYER4[r][u & 3] / 16.0f < q - (f32)base ? 1 : 0);
+        };
+        // Dipinge la parete fra xa e xb sulla riga y; segnaTubo lo fa chi chiama.
+        auto parete = [&](Muro& m, f32 xa, f32 xb, i32 y) {
             const i32 a0 = std::max(0, (i32)xa), b0 = std::min(Framebuffer::WIDTH - 1, (i32)xb);
-            // V9 ∞ (23/11, lv_06_desktop giro 31): a0/b0 sono gia' clampati a
-            // [0,WIDTH) e y arriva dal loop galleria clampato a [0,HEIGHT);
-            // i due controlli di bounds di fb_.put a ogni pixel sono ridondanti.
-            // Precalcolo la base della riga e scrivo direttamente (come per
-            // hline/incrocio piu' sopra): stessi pixel, resa e replay IDENTICI.
+            if (a0 > b0) return;
+            if (m.hi < m.lo) {
+                for (i32 x = a0; x <= b0; ++x) preparaColonna(m, x);
+                m.lo = a0;
+                m.hi = b0;
+            } else {
+                while (m.lo > a0) preparaColonna(m, --m.lo);
+                while (m.hi < b0) preparaColonna(m, ++m.hi);
+            }
             u32* riga = fb_.data() + (size_t)y * Framebuffer::WIDTH;
-            // V9 ∞ (23/11, lv_04_cromo giro 31): (f32)y serve per la coordinata V
-            // del muro a ogni pixel, ma y e' costante per questa chiamata parete.
-            // Prima il cast veniva rifatto a ogni pixel del muro; hoistato una
-            // volta per parete: stesso float, resa e replay IDENTICI.
+            const u8* bayerRiga = BAYER4[y & 3];
             const f32 yf = (f32)y;
-            const f32 den = xBordoF - xBordoN;
-            // V9 ∞ (20/11, lv_02_atomico giro 25): sinistra e neonOn dipendono
-            // solo dai bordi della parete e dallo stato dei neon del trapezio,
-            // non dal pixel x. Prima venivano ricalcolati a ogni pixel del muro
-            // della galleria (fino a 320 pixel per riga, piu' righe per fetta);
-            // calcolandoli una volta per parete si risparmiano un confronto e
-            // una selezione per pixel. Stessi bool -> stessi pixel, resa e
-            // replay IDENTICI, frameHash invariato.
-            const bool sinistra = xBordoF > xBordoN;
-            const bool neonOn = sinistra ? neonSxOn : neonDxOn;
-            // V9 ∞ (21/11, lv_05_spray giro 26): il colore del neon dipende solo
-            // dal lato della parete (neonSx/neonDx sono costanti del trapezio),
-            // non dal pixel x. Prima la selezione `sinistra ? neonSx : neonDx`
-            // veniva rifatta in due punti dentro il ciclo per pixel (tubo e
-            // alone); calcolandola una volta per parete si risparmiano due
-            // selezioni per pixel nel tubo della galleria. Stesso u32 -> stessi
-            // pixel, resa e replay IDENTICI, frameHash invariato.
-            const u32 neonColore = sinistra ? neonSx : neonDx;
-            // V9 ∞ (22/11, lv_03_foglie giro 30): colore tubo e flag "neon acceso
-            // in questo tratto" dipendono solo da tratto/neonOn/neonColore/tuboSpento
-            // (trapezio/parete), non dal pixel x. Prima il ternario del tubo era
-            // valutato nel ramo tubo e `tratto && neonOn` veniva ricomposto nell'alone;
-            // hoistati una volta per parete: stessi valori, resa e replay IDENTICI.
-            const u32 tuboColore = neonOn ? neonColore : tuboSpento;
-            const bool trattoNeonOn = tratto && neonOn;
-            // V9 ∞ (21/11, lv_02_atomico giro 28; giro 30: buioDelta/giornoDelta
-            // saliti a livello trapezio): il test su den e le differenze usate
-            // per interpolare lungo la parete dipendono solo dal trapezio/bordi,
-            // non dal pixel x. Calcolati una volta per parete/trapezio: stessi
-            // operandi e stesso ordine -> stessi float, resa e replay IDENTICI.
-            const bool denValido = std::abs(den) > 0.5f;
-            // V9 ∞ (23/11, lv_02_atomico giro 31): ceilDelta/terraDelta saliti
-            // a livello trapezio (vedi sopra); qui si usano gia' hoistati.
-            // V9 ∞ (22/11, lv_05_spray giro 29): il test "questo graffito sta su
-            // questa parete?" dipende da grafQui/grafLato (trapezio) e sinistra
-            // (parete), non dal pixel x. Prima veniva rivalutato a ogni pixel del
-            // muro; hoistato una volta per parete: stesso bool, resa e replay IDENTICI.
-            const bool grafLatoOk = grafQui && (sinistra ? grafLato < 0 : grafLato > 0);
             for (i32 x = a0; x <= b0; ++x) {
-                const f32 t = denValido ? std::clamp(((f32)x - xBordoN) / den, 0.0f, 1.0f) : 0.0f;
-                const f32 cieloY = ceilN + ceilDelta * t;
-                const f32 terraY = cur.screenY + terraDelta * t;
-                const f32 v = terraY > cieloY ? (yf - cieloY) / (terraY - cieloY) : 0.0f;
-                const f32 buio = buioN + buioDelta * t;
-                // V9 ∞ (22/11, lv_04_cromo giro 30): |v-0.16f| serve sia per il tubo
-                // sia per l'alone (quando tratto e' attivo). Prima ricalcolato nel
-                // ramo alone dopo texGalleria; calcolato una volta per pixel nel
-                // tratto attivo. Stesso valore, resa e replay IDENTICI.
-                const f32 dvNeon = tratto ? std::abs(v - 0.16f) : 0.0f;
+                const Colonna& k = m.col[x];
+                const f32 v = k.altezza > 0.0f ? (yf - k.cieloY) / k.altezza : 0.0f;
+                const f32 dvNeon = tratto ? std::abs(v - 0.16f) : 1.0f;
                 if (tratto && dvNeon < spessN) {
-                    riga[x] = tuboColore; // V9 ∞ lv_06 giro 31: scrittura diretta (bounds gia' noti)
+                    riga[x] = m.tubo;
                     continue;
                 }
-                u32 c = texGalleria((i32)(baseU + 8.0f * t), (i32)(v * 48.0f), buio);
-                // V9 ∞ (22/11, lv_01_neon giro 31): bayerVal hoistato una volta per pixel
-                // (prima letto in alone e in luceEsterna); luce esterna inline. Stessi
-                // valori, resa e replay IDENTICI.
+                const i32 tv = (i32)(v * 48.0f);
+                u32 c = lutTex[modulo(tv, hTex) * passoRiga + k.off[tv & 3]];
                 const u8 bayerVal = bayerRiga[x & 3];
                 // Alone del neon sul cemento: mezza luce a trama sotto e sopra il tubo.
-                // V48 W2 (28/11): lerpColore(c, neonColore, 0.35f) via LUT per
-                // canale (stesso u32, resa e replay IDENTICI, niente 3 mul float
-                // per pixel dell'alone).
-                if (trattoNeonOn && dvNeon < aloneSpess && bayerVal < 8)
-                    c = lerpAloneGalleria(c, neonColore);
-                if (grafLatoOk && v > 0.03f && v < 0.97f) {
+                if (m.alone && dvNeon < aloneSpess && bayerVal < 8) c = lerpAloneGalleria(c, m.neon);
+                if (m.grafOk && v > 0.03f && v < 0.97f) {
                     // Sul muro di destra chi legge ha davanti il fondo alla sua
                     // sinistra: la scritta comincia dal lontano.
-                    const f32 gu = ((f32)gPos + t) / (f32)GRAF_LUNGO;
-                    const u32 g = graffito(sinistra ? gu : 1.0f - gu, (v - 0.03f) / 0.94f, x, y);
-                    if (g) c = lerpColore(g, 0xFF000000u, std::min(0.7f, buio * 0.8f));
+                    const f32 gu = ((f32)gPos + k.t) / (f32)GRAF_LUNGO;
+                    const u32 g = graffito(m.sinistra ? gu : 1.0f - gu, (v - 0.03f) / 0.94f, x, y);
+                    if (g) c = lerpColore(g, 0xFF000000u, std::min(0.7f, k.buio * 0.8f));
                 }
-                const f32 gLuce = giornoN + giornoDelta * t;
-                // V48 W2 (28/11): lerpColore(c, cieloChiaro, 0.30f) via LUT per canale
-                // (stesso u32, resa e replay IDENTICI, niente 3 mul float per pixel).
-                if ((f32)bayerVal < gLuce * 12.0f) c = lerpLuceGalleria(c, cieloChiaro);
-                riga[x] = c; // V9 ∞ lv_06 giro 31: scrittura diretta (bounds gia' noti)
+                if ((f32)bayerVal < k.sogliaLuce) c = lerpLuceGalleria(c, cieloChiaro);
+                riga[x] = c;
             }
-            // V9 ∞ (23/11, lv_05_spray giro 31): segnaTubo(x,x,y) veniva chiamato
-            // una volta per pixel (sia nel ramo tubo "continue" sia a fondo loop):
-            // ogni x in [a0,b0] restava marcato esattamente una volta. Equivalente
-            // a una sola chiamata sull'intero intervallo dopo il loop (se a0>b0 e'
-            // no-op in entrambi i casi): stessa tubo_, stessi pixel di clip, resa e
-            // replay IDENTICI, frameHash invariato. Risparmia una chiamata con
-            // bounds-check e write per pixel nel tubo della galleria.
-            segnaTubo(a0, b0, y);
         };
+        // Soffitto: sulla riga sono costanti la v della trama, il buio e la luce.
         auto soffittoRiga = [&](f32 xl, f32 xr, f32 t, i32 y) {
             const i32 a0 = std::max(0, (i32)xl), b0 = std::min(Framebuffer::WIDTH - 1, (i32)xr);
-            // V9 ∞ (23/11, lv_06_desktop giro 31): come in parete, a0/b0 e y sono
-            // gia' in bounds; scrittura diretta invece di fb_.put per pixel:
-            // stessi pixel, resa e replay IDENTICI.
-            u32* rigaSoff = fb_.data() + (size_t)y * Framebuffer::WIDTH;
+            if (a0 > b0) return;
+            u32* riga = fb_.data() + (size_t)y * Framebuffer::WIDTH;
+            const u8* bayerRiga = BAYER4[y & 3];
             const f32 larg = std::max(1.0f, xr - xl);
             const f32 buio = std::min(0.9f, buioN + buioDelta * t + 0.18f);
-            const f32 g = giornoN + giornoDelta * t;
-            // V9 ∞ (22/11, lv_06_desktop giro 29): la coordinata V della texture
-            // soffitto dipende solo da baseU e t (parametri della chiamata), non
-            // dal pixel x. Prima veniva ricalcolata a ogni pixel; hoistata una
-            // volta per riga: stesso valore, resa e replay IDENTICI.
+            const f32 sogliaLuce = (giornoN + giornoDelta * t) * 12.0f;
             const i32 texV = (i32)(baseU + 8.0f * t);
-            // V9 ∞ (22/11, lv_06_desktop giro 30): soglia luce esterna = g*12.0f
-            // dipende solo da g (costante per questa riga soffitto), non dal pixel x.
-            // Prima ricalcolata dentro luceEsterna a ogni pixel; hoistata una volta
-            // per riga: stesso valore, resa e replay IDENTICI.
-            const f32 sogliaLuceG = g * 12.0f;
+            const f32 q = std::clamp(buio, 0.0f, 0.95f) * 6.0f;
+            const i32 base = (i32)q;
+            const u32* trama = lutTex + modulo(texV, hTex) * passoRiga;
+            i32 liv[4];
+            for (i32 r = 0; r < 4; ++r)
+                liv[r] = base + ((f32)BAYER4[texV & 3][r] / 16.0f < q - (f32)base ? 1 : 0);
             for (i32 x = a0; x <= b0; ++x) {
-                u32 c = texGalleria((i32)(((f32)x - xl) / larg * 48.0f) + 100, texV, buio);
-                // V48 W2 (28/11): stessa LUT della parete, stessi pixel.
-                if ((f32)bayerRiga[x & 3] < sogliaLuceG) c = lerpLuceGalleria(c, cieloChiaro);
-                rigaSoff[x] = c; // V9 ∞ lv_06 giro 31: scrittura diretta (bounds gia' noti)
+                const i32 u = (i32)(((f32)x - xl) / larg * 48.0f) + 100;
+                u32 c = trama[modulo(u, wTex) * TEX_GALLERIA_LIVELLI + liv[u & 3]];
+                if ((f32)bayerRiga[x & 3] < sogliaLuce) c = lerpLuceGalleria(c, cieloChiaro);
+                riga[x] = c;
             }
-            segnaTubo(a0, b0, y);
         };
         for (i32 y = y0; y <= y1; ++y) {
-            bayerRiga = BAYER4[y & 3];
             if ((f32)y < ceilF) {
                 // Sopra il soffitto lontano: soffitto al centro, cima delle pareti ai lati.
-                // V9 ∞ (23/11, lv_03_foglie giro 31): (ceilF - ceilN) e' lo stesso
-                // ceilDelta hoistato una volta per trapezio (vedi sopra); prima
-                // ricalcolato a ogni riga del soffitto. Stessi operandi e stesso
-                // ordine -> stesso float, resa e replay IDENTICI.
                 const f32 t = ceilF > ceilN ? ((f32)y - ceilN) / ceilDelta : 1.0f;
                 const f32 xl = xLn + xLDelta * t, xr = xRn + xRDelta * t; // V48 W2: delta parete precalcolato
                 soffittoRiga(xl, xr, t, y);
-                parete(xLn, xl, xLn, xLf, y);
-                parete(xr, xRn + 1.0f, xRn, xRf, y);
+                parete(muri[0], xLn, xl, y);
+                parete(muri[1], xr, xRn + 1.0f, y);
+                segnaTubo((i32)xl, (i32)xr, y);
+                segnaTubo((i32)xLn, (i32)xl, y);
+                segnaTubo((i32)xr, (i32)(xRn + 1.0f), y);
             } else {
                 // Un pixel di sovrapposizione fra fette: niente fessure chiare.
-                parete(xLn, xLf + 1.0f, xLn, xLf, y);
-                parete(xRf - 1.0f, xRn + 1.0f, xRn, xRf, y);
+                parete(muri[0], xLn, xLf + 1.0f, y);
+                parete(muri[1], xRf - 1.0f, xRn + 1.0f, y);
+                segnaTubo((i32)xLn, (i32)(xLf + 1.0f), y);
+                segnaTubo((i32)(xRf - 1.0f), (i32)(xRn + 1.0f), y);
             }
         }
         // Plafoniera del grafico ogni 10 segmenti, al centro del soffitto, e
@@ -2447,29 +2428,6 @@ void Renderer::preparaTexGalleria() const {
                 dst[k] = lerpColore(c, 0xFF000000u, (f32)k / 6.0f);
         }
     texGalleriaOk_ = true;
-}
-
-u32 Renderer::texGalleria(i32 u, i32 v, f32 buio) const {
-    if (!texGalleriaOk_ || texGalleriaTema_ != tema_.rumbleAlt) preparaTexGalleria();
-    // V9 ∞ (23/11, lv_05_spray giro 33): il wrap `((u % W) + W) % W` faceva
-    // DUE divisioni intere per coordinata, quattro per texel, e qui parete e
-    // soffitto della galleria campionano decine di migliaia di texel al frame.
-    // Per ogni intero vale esattamente `r = u % W; r < 0 ? r + W : r`: per
-    // r in [0,W) la somma W non cambia il resto, per r < 0 la somma cade in
-    // (0,W) e il secondo resto la restituisce identica. Con il ramo rapido
-    // quando l'indice e' gia' nel range si scende a una divisione per
-    // coordinata (spesso zero): stessi tx/ty, stesso indice in LUT, resa e
-    // replay IDENTICI, frameHash invariato.
-    const i32 wTex = texGalleriaW_, hTex = texGalleriaH_;
-    i32 tx = (u >= 0 && u < wTex) ? u : u % wTex;
-    if (tx < 0) tx += wTex;
-    i32 ty = (v >= 0 && v < hTex) ? v : v % hTex;
-    if (ty < 0) ty += hTex;
-    // Buio a trama: due livelli vicini mescolati con la Bayer (niente sfumature piene).
-    const f32 q = std::clamp(buio, 0.0f, 0.95f) * 6.0f;
-    const i32 base = (i32)q;
-    const bool su = (f32)BAYER4[v & 3][u & 3] / 16.0f < q - (f32)base;
-    return texGalleriaLut_[((size_t)ty * (size_t)texGalleriaW_ + (size_t)tx) * TEX_GALLERIA_LIVELLI + (size_t)(base + (su ? 1 : 0))];
 }
 
 u32 Renderer::lerpLuceGalleria(u32 c, u32 cielo) const {

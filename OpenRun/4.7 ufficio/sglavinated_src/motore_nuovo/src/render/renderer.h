@@ -692,9 +692,6 @@ private:
     }
     f32 occhiGalleria_ = 0.0f;    // 1 appena entrati (occhi non abituati), 0 dopo ~40 segmenti
     i32 galleriaParete_ = -1, galleriaLuce_ = -1;
-    // Colore della trama della galleria in (u, v) (unita' texel, si ripete),
-    // gia' tinta del tema e scurita di `buio` (0 = piena luce, 1 = nero).
-    u32 texGalleria(i32 u, i32 v, f32 buio) const;
     // V48 W2 (28/11): `lerpColore(c, cieloChiaro, 0.30f)` e' identico per tutti i
     // pixel della galleria (cieloChiaro = tema_.cielo, t fissato). Tabella a 3 canali
     // per valore di canale di `c`, costruita con gli STESSI conti di lerpColore:

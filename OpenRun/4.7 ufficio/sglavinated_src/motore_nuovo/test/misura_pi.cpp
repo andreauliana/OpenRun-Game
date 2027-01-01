@@ -17,6 +17,10 @@
 //   update  = logica (Game::update)
 //   render  = disegno del framebuffer 320x224 (Game::render)
 //   crt     = sbavatura del filtro CRT (crtSbava), come fa il runner col filtro acceso
+// In fondo al riassunto c'e' il render diviso per scena (strada, ponte, galleria
+// in vista, dentro la galleria): la media della pista non fa vedere un tratto di
+// 2 secondi. ATTENZIONE: il ponte arriva dopo 18 s, la galleria dopo 27 s (lv_02)
+// e 40 s (lv_05): con meno di 60 s per pista non sono ne' misurati ne' nell'impronta.
 // Scrive <out>/misura.txt (riassunto) e <out>/frame_ms.csv (tutti i frame).
 // Non apre finestre e non usa SDL: misura la CPU del gioco, non la GPU ne' lo
 // schermo. Per quelli c'e' il runner con --misura (vedi pi/LEGGIMI.md).
@@ -80,9 +84,26 @@ struct Serie {
     }
 };
 
+// Dove si trova l'auto, per non annegare galleria e ponte nella media della pista.
+enum Scena { STRADA, PONTE, GALLERIA_VISTA, GALLERIA, N_SCENE };
+const char* const kScene[N_SCENE] = { "strada", "ponte e rampe", "galleria in vista", "dentro la galleria" };
+
+Scena scenaDi(const Game& game) {
+    const auto& segs = game.road().segments();
+    if (segs.empty()) return STRADA;
+    const size_t n = segs.size();
+    const size_t qui = (size_t)std::max(0.0f, game.road().playerZ / (f32)Road::SEG_LEN) % n;
+    if (segs[qui].galleria) return GALLERIA;
+    if (segs[qui].acqua || segs[qui].sospeso) return PONTE;
+    for (size_t k = 1; k < (size_t)Road::DRAW_DIST; ++k)
+        if (segs[(qui + k) % n].galleria) return GALLERIA_VISTA;
+    return STRADA;
+}
+
 struct Risultato {
     std::string nome;
     Serie update, render, crt, totale; // totale = update + render + crt
+    Serie scena[N_SCENE];              // render diviso per scena
     double tempC0 = -1.0, tempC1 = -1.0;
     long mhz0 = -1, mhz1 = -1;
     double velocitaMedia = 0.0; // controllo: l'auto deve correre davvero
@@ -213,10 +234,11 @@ Risultato misura(const std::string& nome, const std::string& livello, int frames
             r.impronta = (r.impronta ^ game->fb().data()[i]) * 16777619u;
 
         const double u = msDa(t0, t1), d = msDa(t1, t2), c = msDa(t2, t3);
-        if (csv) std::fprintf(csv, "%s,%d,%.3f,%.3f,%.3f\n", nome.c_str(), f, u, d, c);
+        if (csv) std::fprintf(csv, "%s,%d,%.3f,%.3f,%.3f,%s\n", nome.c_str(), f, u, d, c, kScene[scenaDi(*game)]);
         if (f < FRAME_RISCALDAMENTO) continue;
         r.update.v.push_back(u);
         r.render.v.push_back(d);
+        r.scena[scenaDi(*game)].v.push_back(d);
         r.crt.v.push_back(c);
         r.totale.v.push_back(u + d + c);
         r.velocitaMedia += game->state().playerSpeed;
@@ -279,7 +301,7 @@ int main(int argc, char** argv) {
     const int frames = secondi * hz;
 
     std::FILE* csv = std::fopen((outDir + "/frame_ms.csv").c_str(), "w");
-    if (csv) std::fprintf(csv, "pista,frame,update_ms,render_ms,crt_ms\n");
+    if (csv) std::fprintf(csv, "pista,frame,update_ms,render_ms,crt_ms,scena\n");
 
     std::vector<std::pair<std::string, std::string>> prove; // (nome, livello; vuoto = gara)
     static const char* kLivelli[6] = { "lv_01_neon", "lv_02_atomico", "lv_03_foglie",
@@ -320,6 +342,15 @@ int main(int argc, char** argv) {
                   peggiore.nome.c_str(), peggiore.totale.percentile(99),
                   100.0 * peggiore.totale.percentile(99) / budget);
     o << buf;
+    o << "\nrender per scena (ms)                    media    p99     max | frame\n";
+    for (const auto& r : ris)
+        for (int s = 0; s < N_SCENE; ++s) {
+            if (r.scena[s].v.empty()) continue;
+            std::snprintf(buf, sizeof buf, "%-16s %-20s %7.3f %6.2f %7.2f | %zu\n", r.nome.c_str(), kScene[s],
+                          r.scena[s].media(), r.scena[s].percentile(99), r.scena[s].massimo(), r.scena[s].v.size());
+            o << buf;
+        }
+    o << "\n";
     o << "impronta: a parita' di secondi, uguale prima e dopo una modifica = stessi pixel.\n";
     o << "Lettura: media e p99 sotto ~10 ms lasciano margine al runner (copia texture, CRT, vsync).\n"
          "p99 oltre il budget = scatti visibili su quella pista.\n";
