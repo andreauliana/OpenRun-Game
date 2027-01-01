@@ -110,13 +110,12 @@ void Visualizzatore::disegna(Framebuffer& fb, i32 x0, i32 yBase) const {
         // Cappello: 1 px bianco sopra la barra (con 1 px d'aria quando e' staccato).
         const i32 hp = std::min(ALTEZZA_MAX, (i32)(picco_[b] * (f32)ALTEZZA_MAX + 0.5f));
         if (picco_[b] > 0.03f) fb.fillRect(x, yBase - hp, x + LARGHEZZA - 1, yBase - hp, BIANCO);
-        // Linea di base (riga sottile in fondo al gruppo, come contagiri e
-        // tappe): 2 px a puntini, sempre ferma (Andrea 31/12: non segue il battito).
-        for (i32 y = yBase + 3; y <= yBase + 4; ++y)
-            for (i32 px = x; px < x + LARGHEZZA + (b < BARRE - 1 ? 1 : 0); ++px)
-                if (((px + y) & 1) == 0)
-                    fb.put(px, y, 0xFF6A6A80u);
     }
+    // Linea di base (riga sottile in fondo al gruppo): 2 px a trama alternata,
+    // bianca, fissa e senza ombra; nei vuoti si vede lo sfondo (Andrea 1/1).
+    for (i32 y = yBase + 3; y <= yBase + 4; ++y)
+        for (i32 px = x0; px < x0 + LARGHEZZA_TOT; ++px)
+            if (((px + y) & 1) == 0) fb.put(px, y, BIANCO);
 }
 
 } // namespace sgl
