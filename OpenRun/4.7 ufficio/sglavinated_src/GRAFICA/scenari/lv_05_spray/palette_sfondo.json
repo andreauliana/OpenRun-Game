@@ -72,6 +72,14 @@
     ]
   },
   {
+    "nome": "verde_siepe",
+    "rgb": [
+      39,
+      88,
+      58
+    ]
+  },
+  {
     "nome": "giallo",
     "rgb": [
       255,
