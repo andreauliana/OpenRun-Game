@@ -219,6 +219,7 @@ public:
 
     // Disegna il frame corrente nel framebuffer interno.
     void render();
+    void impostaColoriMegadrive(bool attivo) { coloriMegadrive_ = attivo; }
 
     // Scena show del frame corrente (dopo update()): posizioni e visibilita'
     // di personaggio, fumetto e UFO. Finche' mancano gli sprite veri non si
@@ -327,6 +328,8 @@ private:
     f32 ciglioRallenta_ = 0.7f;      // config.json ciglio_rallenta
     // V49 VELOCITA (Andrea 13/12): chiavi bool di config.json, spente = come sempre.
     bool bandeLunghe_ = false;       // config.json bande_lunghe (bande da 3 segmenti)
+    void disegna();                  // tutto il fotogramma, prima di colori_megadrive
+    bool coloriMegadrive_ = false;   // config.json colori_megadrive (512 colori della console)
     bool contagiriPulito_ = false;   // config.json contagiri_pulito (tacche a colore pieno)
     bool paliVariabili_ = false;     // config.json pali_variabili (road/paletti_variabili.h)
     i32 cordoli_ = 0;                // config.json cordoli: "bianchi" 0, "tema" 1, "pieni" 2
