@@ -338,12 +338,48 @@ Un controllo per turno, sempre con **semi mai usati** (segna nel RIASSUNTO l'ult
 - Scrivi solo quando un passo cambia stato. A ogni giro controlla che i due developer abbiano un passo non fatto e indicalo per nome in `STATI_PROPOSTI.md`. Domande per Andrea nella sezione "Decisioni per Andrea" di quel file, sempre con un DEFAULT.
 - **Quando fermarsi.** Se `REVIEW_V53.md` dice `Controlli a vuoto di fila: 6` o piu', "Da correggere" e' vuoto e il @developer ha chiuso D1, D2, D3 ed E: scrivi in `STATI_PROPOSTI.md` cosa e' pronto da provare e crea il file `FINITO` (e' l'unico file permesso alla radice). Il ciclo si ferma da solo invece di girare a vuoto; riparte con `V3 Aggiorna e riavvia`.
 
-| Chi tocca adesso | (Claude 30/12) @developer D0 se c'e' qualcosa, poi **D3**, E1-E5, A1 · @developer-junior **C1**-C8, C9 appena c'e' un passo finito, poi C10 · @capo una riga solo quando cambia qualcosa |
+| Chi tocca adesso | (Claude 01/01) nessuno: V53 chiuso, lista completa. Si aspetta un blocco nuovo di Andrea. |
 |---|---|
-| Stato | [~] | (Claude 30/12, chiesto da Andrea) |
+| Stato | [x] | (Claude 01/01) C1-C7 senza anomalie, C8 misurato (resta il traffico attraversato dai rivali: 38 casi in 40 gare, 13 in vista, due tentativi peggiorativi annullati); D1-D2 fatti il 30/12; D3 fatto, `rivali_attenti` accesa; E1-E4 provati senza guadagno, motore chiuso; A1 non fatto: serve toccare le pose, che sono bloccate. **D0 RISOLTO, non cercarlo ancora:** il `gate_t1` exit 14 del 31/12 (tempo di 65 milioni di secondi) non era un errore del codice ma un pezzo compilato vecchio, `urti_tra_rivali.cpp.o` fatto col `game.h` di prima della PR 268. Compilando da zero: ctest 36/36. |
+
+---
+
+## BLOCCO V54 — motore piu' leggero, tre lavori precisi @developer @developer-junior @capo
+
+**Andrea 01/01:** "ok dai suggerimenti per agenti per ottimizzazione in base al tuo report per prossimo ciclo". La galleria, la voce piu' pesante, l'ha gia' fatta Claude: **non toccarla**. Qui sotto c'e' la sola parte aperta, in ordine di priorita'.
+
+**Regole (ANDREA_REVIEW.md ha la precedenza):**
+1. **Un passo per turno, in ordine.** Nessun passo aspetta un altro ruolo, Claude o Andrea.
+2. **Aperto:** solo i passi P e C qui sotto. **Chiuso:** galleria, strada, guida, urti, bivi, tempi, tracciati, grafica, HUD, menu, audio, paletti, sponsor, `drawPlayerCar` e pose, `../pi/`, `.github/`. Un difetto li' = una riga in `REVIEW_V54.md`, nessun ritocco.
+3. **P1 e P2 non cambiano un pixel:** niente chiave, colonna `impronta` uguale prima e dopo su tutte le piste. **P3 cambia il gioco:** chiave nuova di `config.json`, spenta.
+4. **Dove si salva.** Prove e csv solo in `UFFICIO/Officina/Test area/v54/`, che si riscrive. Testi: solo diario, RIASSUNTO, ULTIMO_TURNO e `UFFICIO/out/developer-junior/REVIEW_V54.md`.
+5. Niente test ctest nuovi, niente script nuovi, nessun suono nuovo, solo 60 Hz, nessuna allocazione nel ciclo di gioco.
+
+**Come si misura.** `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v54" 60`. **Sempre 60 secondi, mai 10:** il ponte arriva dopo 18 s e la galleria dopo 27-40 s, quindi le prove di V53 a 10 s non li vedevano, ne' nei tempi ne' nell'`impronta`. In fondo a `misura.txt` c'e' il `render` diviso per scena: si guarda la riga della scena su cui si lavora, non la media della pista. Il computer fa oscillare i tempi anche del 20%: tieni due programmi compilati, prima e dopo, lanciali **alternati, 5 volte ciascuno**, e confronta la media piu' bassa di ognuno.
+
+**Gia' provati senza guadagno, non rifarli:** `drawSprite` con prima e ultima colonna piena per riga; `applicaNotte` con cache piu' grande; `drawFiancoPalazzo` con puntatori spostati fuori dal ciclo; `drawSegmentTrapezoid` con le soglie del bivio spostate fuori dal ciclo; galleria con la mappa dei pixel nascosti (i nascosti sono meno di un terzo e la mappa costa quanto fa risparmiare). Spostare una moltiplicazione fuori da un ciclo non basta piu': serve fare meno lavoro.
+
+### @developer
+- **P1 (priorita' alta) Mare sotto il ponte.** `drawTerraSospesa` in `render/renderer.cpp`. Ogni fetta dipinge righe larghe tutto lo schermo e le fette lontane cadono sulle stesse righe: molte vengono dipinte piu' volte e resta solo l'ultima. In `drawRoad`, prima del ciclo, segna per ogni riga dello schermo quale fetta la dipinge per ultima (un array fisso di `Framebuffer::HEIGHT` numeri, stesse condizioni `entrambiSospesi` e stessi limiti `a0..a1`), poi ogni fetta salta le righe che non sono sue. **Fine:** `impronta` uguale su tutte le piste e riga `ponte e rampe` piu' bassa almeno del 30% su lv_01, lv_04 e lv_06. Claude l'ha provato il 01/01 su PC cloud: circa la meta' del tempo (da 0,6-0,7 a 0,3-0,4 ms) con la stessa `impronta`. Se il risultato e' molto minore, c'e' un errore nella scelta delle righe.
+- **P2 (priorita' media) Copia dello schermo solo quando serve.** `Game::fotoPrimaDelloShow()` in `game/auto_visibili.cpp` copia tutto lo schermo a ogni fotogramma, anche senza Gianni, Gesu' o UFO in vista. Va fatta solo quando uno di loro sta per essere disegnato, con la stessa condizione che usano `disegnaUfo()` e `disegnaShowPersonaggi()`. **Fine:** `impronta` uguale e una prova con l'auto ferma oltre 3 s (arriva il personaggio) e una col passaggio dell'UFO identiche a prima. Il guadagno sul PC e' piccolo (circa 0,01 ms) e `misura_pi` non lo distingue: non serve la soglia, basta che la copia non avvenga.
+- **P3 (separato, non e' velocita') Rivali che attraversano il traffico.** 38 casi in 40 gare, 13 in vista (`misura_urti 10 0 0 0 1 1`; primo caso: seme 1, percorso DD, fotogramma 5864, rivale 2). Due tentativi in V53 hanno peggiorato i conti e sono stati annullati: leggi nel diario il perche' prima di iniziare. Chiave nuova `rivali_schivano`, spenta, file nuovo `game/rivali_schivano.cpp`. **Fine:** con la chiave accesa i casi scendono almeno della meta', i salti di lato restano a 0 e in `misura_gara rivali 13-24 +rivali_schivano` i secondi per tappa cambiano meno di 1 s; con la chiave spenta tutto identico. Massimo due tentativi, poi si scrive cosa non ha funzionato e il passo e' chiuso.
+- **Dopo P3 basta.** Sprite gia' rimpiccioliti in memoria, notte di lv_03 e altri lavori grossi **non si iniziano**: aspettano la misura vera sul Pi 400, che fa Andrea.
+
+### @developer-junior
+- **C1 Numeri di partenza**, prima di P1: il comando qui sopra 5 volte sul main; in `REVIEW_V54.md` la tabella per scena (media piu' bassa) e le `impronta`.
+- **C2 Review** di ogni passo P finito: rifai i numeri della sua "Fine" e scrivi POSITIVA o NEGATIVA col motivo. `run_tests.sh` una volta dopo ogni commit che tocca `motore_nuovo/`.
+- **C3 Una volta sola, a lista finita:** `misura_gara corsa 201-204` e `misura_gara singola 201-204`. Atteso: nessuna anomalia.
+
+### @capo
+- Scrivi solo quando un passo cambia stato. Domande per Andrea in `STATI_PROPOSTI.md`, sempre con un DEFAULT.
+- **Quando fermarsi.** P1, P2 e P3 chiusi (fatti o annullati), C2 e C3 scritti: riassumi in `STATI_PROPOSTI.md` e crea il file `FINITO` (l'unico permesso alla radice). Il ciclo si ferma da solo invece di consumare il limite gratuito a vuoto.
+
+| Chi tocca adesso | @developer-junior C1, @developer P1 |
+|---|---|
+| Stato | [~] | (Claude 01/01) aperto. |
 
 ---
 
 ## RIEPILOGO CORRENTE — tenuto da Andrea/Claude, un solo blocco
-Stato (30/12, Claude con Andrea): un solo blocco aperto, **V53** [~] (la corsa regge in tutti i casi, circa una settimana). V52 e V52-G [x] chiusi il 30/12, V51, V49 e V48 [x], V47 [-]. **Legacy 4.7 del 30/12:** tutto quello che c'e' oggi nel gioco (`ANDREA_REVIEW.md`, sezione 2). ctest -j1 36/36.
-Tocca a (Claude 30/12): @developer D0, D3, E1-E5, A1 · @developer-junior C1-C10 · @capo una riga solo quando cambia qualcosa, e `FINITO` a lista chiusa · @grafico fermo: la grafica la fa Andrea. Lo storico dei vecchi "Tocca a" e' in `UFFICIO/archivio_per_claude/RICHIESTA_TOCCA_A_FINO_08NOV.md` (non leggerlo).
+Stato (01/01, Claude): **BLOCCO V54 aperto**, l'unico. V53 [x] chiuso il 01/01; V52 e V52-G [x] il 30/12, V51, V49 e V48 [x], V47 [-]. Legacy 4.7 del 30/12: `ANDREA_REVIEW.md`, sezione 2. ctest 36/36.
+Tocca a: @developer-junior C1, @developer P1, poi in ordine. @grafico fermo: la grafica la fa Andrea. Lo storico dei vecchi "Tocca a" e' in `UFFICIO/archivio_per_claude/RICHIESTA_TOCCA_A_FINO_08NOV.md` (non leggerlo).
