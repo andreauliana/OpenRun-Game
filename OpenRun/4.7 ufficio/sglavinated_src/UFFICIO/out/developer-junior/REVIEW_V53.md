@@ -23,7 +23,7 @@ Controlli a vuoto di fila: 6
 - 30/12 19:34 C10/C1: `cmake --build UFFICIO/Officina/build --target misura_gara` exit 0; `./UFFICIO/Officina/build/misura_gara corsa 125-128` exit 0 — Anomalie: nessuna; pulita/tasti/distratta 48/48 arrivi (tempo 109-126s, resto min 11s distratta, 16s pulita, 14s tasti). Semi corsa 125-128.
 - 30/12 19:55 C10/C2: `cmake --build UFFICIO/Officina/build --target misura_gara` exit 0; `./UFFICIO/Officina/build/misura_gara singola 125-128` exit 0 — Anomalie: nessuna; pulita/tasti/distratta 72/72 arrivi (resto min 7s pulita, 9s tasti, 4s distratta). Semi singola 125-128.
 
-Da correggere:
+Da correggere (chiuso il 01/01 da Claude: D0 era un pezzo compilato vecchio, non il codice; i salti di lato li toglie `rivali_attenti`; il resto sono note, non errori):
 - C8 traffico attraversato: 38 episodi (6 in vista, semi 1-10) / 23 (10 in vista, semi 111-120) — primo caso `TRAFFICO seme 1 DD f5864 rivale 2 x 650 z 361076 vista 0` (info per D3).
 - C8 salti di lato >60: 34 frame (34 in vista, max 690, semi 1-10) / 9 frame (9 in vista, max 723, semi 111-120) — primo caso `SALTO_LATO seme 1 SS f101 rivale 5 dx 81 vista 1` (info per D3).
 - D2 (C9 30/12 17:28): in vista media 1.1s < 1.2s (curva 0.9s, vel50 0.8s); mancano foto specifiche della botta.

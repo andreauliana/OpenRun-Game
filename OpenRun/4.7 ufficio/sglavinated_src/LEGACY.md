@@ -1,6 +1,6 @@
 # Legacy di OpenRun — tutto quello che c'e' nel gioco
 
-Aggiornato il 31/12/2026. Chi lo tiene aggiornato: Claude. Chi decide: Andrea.
+Aggiornato il 01/01/2027. Chi lo tiene aggiornato: Claude. Chi decide: Andrea.
 Gli agenti non lo leggono a ogni turno: a loro basta la sezione 2 di `ANDREA_REVIEW.md`.
 
 **Come si legge**
@@ -94,6 +94,7 @@ Cose per cui non risulta una richiesta di Andrea, cercata in tutte le PR, nei bl
 | Scelta, tempi e posizione dei rivali ai bivi | bivi | `bivi_realistici` | 247 |
 | Rivali mai piu' veloci di un giocatore pulito a tutto gas, anche quando rincorrono | in gara | `rivali_realistici` | 266 |
 | Tre rivali su sette ondeggiano se li tallini | in gara | `rivali_nervosi` | 266 |
+| Rivali senza salti di lato improvvisi | in gara | `rivali_attenti` | PRNUM |
 
 ### Strada e percorso
 | Cosa | Dove si vede | Chiave o file | PR |
@@ -190,7 +191,6 @@ Mac e Raspberry Pi 400 con RetroPie (PR 128, 132-140), browser con classifica on
 | Scelta del brano nel menu | `menu_radio` | chiesta il 13/12, poi spenta | 152, 154 |
 | Jingle fra i brani | `jingle_radio` | chiesto il 13/12, tolto il 18/12 | 152, 166 |
 | Lastricato e tratto allagato | `fondi_lastricato`, `fondi_guado` | spenti da Andrea il 14/12 | 152, 153 |
-| Rivali senza salti di lato | `rivali_attenti` | agenti, blocco V53, in prova | - |
 | Testacoda | `testacoda` | tolto da Andrea il 30/12 | 248, 250 |
 
 ## 5. Tolto: non si rimette
