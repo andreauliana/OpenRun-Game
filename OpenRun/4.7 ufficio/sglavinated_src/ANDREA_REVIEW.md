@@ -7,7 +7,7 @@ Unico documento di Andrea che gli agenti leggono. **Precedenza assoluta**.Lo sto
 1. Questo file.
 2. `DIREZIONE_ARTISTICA.md` — documento di Andrea: mood, stili dei 6 livelli (neon, atomico, foglie, cromo, spray, desktop), sponsor finti, regole grafiche. Riferimento per ogni lavoro grafico, di scenario, di nomi e di temi.
 3. `AGENTS.md` — cartelle e chi scrive dove.
-4. `RICHIESTA_APERTA.md` — il vostro blocco (dal 01/01 nessuno: V53 e' chiuso).
+4. `RICHIESTA_APERTA.md` — il vostro blocco (dal 01/01: V54).
 5. La vostra bacheca (`RIASSUNTO.md`, `DIARIO_RECENTE.md`).
 
 Se il tuo lavoro tocca guida, rivali, urti, tempi o fluidita': `REGOLE_AUTO_GIOCATORE.md` (numeri di guida e urti; in fondo il **riferimento di guida** dello studio del 18/11: metro della fisicita', non da copiare). Solo se il blocco lo chiede: `motore_nuovo/dati/tracciati/INDICE_TRACCIATI.md` (tracciati), `UFFICIO/Dipartimento Grafico/INVENTARIO_ASSET.md` (quali PNG e raw usa il gioco, dal 16/11), `CATALOGO_GRAFICO.json`.
@@ -44,7 +44,7 @@ Andrea 30/12: "da oggi in poi segniamo un po' un mark, diciamo, un milestone, e 
 
 Elenco completo, voce per voce (dove si vede, chiave, PR): `LEGACY.md`. Lo tiene Claude per Andrea; gli agenti non lo leggono a ogni turno.
 
-**Aperto per gli agenti:** niente. Il BLOCCO V53 e' chiuso dal 01/01; si riparte quando Andrea apre un blocco nuovo in `RICHIESTA.md`.
+**Aperto per gli agenti:** solo i passi del BLOCCO V54 in `RICHIESTA.md` (mare sotto il ponte, copia dello schermo, rivali che attraversano il traffico). La galleria l'ha alleggerita Claude il 01/01: non si tocca.
 
 ## 3. Vocabolario di gioco (azioni definite e testate)
 
@@ -95,7 +95,7 @@ Prove automatiche di `prova_gate` (`UFFICIO/Officina/build/prova_gate <out> <liv
 
 ## 4. Il vostro raggio d'azione (v4.7)
 
-- **Solo il blocco aperto** in `RICHIESTA.md`. Dal 01/01 non ce n'e' nessuno (V53 chiuso).
+- **Solo il blocco aperto** in `RICHIESTA.md`: dal 01/01 e' V54.
 - Numeri e costanti del vocabolario sono in sola lettura.
 - Passi piccoli: dopo ogni passo di codice `ctest` verde e `gate_t1.sh` exit 0. Niente test nuovi per ritocchi grafici.
 
