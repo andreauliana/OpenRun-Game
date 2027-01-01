@@ -279,6 +279,19 @@ invece quando "sbattono completamente di lato". Chiave `auto_pesanti`, accesa.
 - Il sollevamento di 3 px alla punta resta: toglierlo porta gli incidenti agli incroci da 80 a 104
   (120 corse simulate).
 
+## Aggiunto l'1/1 (fisica dei rivali)
+Andrea: "devono essere molto piu' simili a come reagisco io", tenendo il carattere di ogni macchina.
+Chiave `fisica_rivali`, codice in `game/fisica_rivali.cpp`; con `false` torna tutto com'era.
+- **Stessi limiti del giocatore**: spinta, freno, sterzo e velocita' massima in curva. I caratteri
+  cambiano solo quanto ognuno si avvicina a quei limiti. Resta la reazione alla botta di fianco.
+- **Sorpassi**: se il giocatore e' lento, chi passa va al massimo il 16% della punta piu' forte di
+  lui, mai sotto il 40% della punta, e sceglie una corsia libera.
+- **Niente elastico**: la velocita' non dipende piu' dalla distanza dal giocatore.
+- **Tempi**: chi non e' arrivato quando il giocatore taglia il traguardo corre davvero il resto
+  della gara. Resta approssimato il traffico sulle strade non viste: 3% in meno di passo.
+- **Bivi**: la scelta del giocatore puo' attirare solo chi gli sta dietro, mai chi e' davanti.
+- **Ingombro**: fra rivali vale la larghezza disegnata (`CARROZZERIA_X`), non piu' i due terzi.
+
 ## Riferimento di guida (studio del 18/11, Andrea 27/11: resta come metro)
 Riassunto dello studio "Esperienza di guida di riferimento" fatto in sola lettura sul gioco arcade
 del 1991. **E' un metro per la fisicita' della guida, non un modello da copiare**: niente codice,

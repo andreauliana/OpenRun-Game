@@ -32,6 +32,7 @@
   "rivali_schivano": false,
   "rivali_nervosi": true,
   "rivali_realistici": true,
+  "fisica_rivali": true,
   "scia_visibile": true,
   "fondi_variabili": true,
   "fondi_lastricato": false,

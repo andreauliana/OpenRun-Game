@@ -825,6 +825,19 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // rivali_nervosi (Andrea 31/12, game/rivali_nervosi.cpp): chi e' tallonato ondeggia
     bool rivaliNervosi_ = false;
     bool rivaliRealistici_ = false; // Andrea 31/12: nessun rivale oltre la punta del giocatore
+    // fisica_rivali (Andrea 01/01/2027, game/fisica_rivali.cpp): motore, freni e sterzo del giocatore
+    bool fisicaRivali_ = false;
+    f32 velocitaDaPasso(f32 passo) const;
+    f32 frenataRivale(f32 passo) const;
+    void spingiRivale(Rivale& r, f32 vuole, f32 dt) const;
+    f32 passoPerFermarsi(f32 passoDavanti, f32 spazio) const;
+    void sorpassaPiano(Rivale& r, f32 davanti, f32 dt) const;
+    f32 sterzataRivale(const Rivale& r) const;
+    bool scegliCorsia(i32 i, f32 larga, f32 dxGiocatore, f32 velocitaGiocatore);
+    f32 passoInCurva(f32 curva) const;
+    void inseguiAlBivio();
+    f32 corriFinoAlTraguardo(i32 i) const;
+    void limitaFrenataRivale(Rivale& r, f32 passoPrima, f32 dt) const;
     i32 colpiDati_ = 0; // botte di fianco date dal giocatore in questa gara: conteggio interno
     void nervosismoRivale(Rivale& r, f32 davanti, f32 dxGiocatore, bool puo, f32 dt);
     // V49 scia_visibile (game/scia_visibile.cpp)
@@ -864,7 +877,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     void aggiornaDannoGiocatore(f32 dt);
     bool fumaGiocatore() const;
     void danneggiaRivale(Rivale& r);
-    void aggiornaDannoRivale(Rivale& r, f32 dt);
+    void aggiornaDannoRivale(Rivale& r, f32 dt) const;
     bool fumaRivale(const Rivale& r) const { return r.urti > 0 && (!dannoATempo_ || r.dannoS > 0.0f); }
     // V49 V6 cielo_musica (chiave config, spenta di serie): finestre e fascia
     // di cielo che seguono la musica. Solo disegno: la guida non cambia.

@@ -95,6 +95,7 @@ Cose per cui non risulta una richiesta di Andrea, cercata in tutte le PR, nei bl
 | Rivali mai piu' veloci di un giocatore pulito a tutto gas, anche quando rincorrono | in gara | `rivali_realistici` | 266 |
 | Tre rivali su sette ondeggiano se li tallini | in gara | `rivali_nervosi` | 266 |
 | Rivali senza salti di lato improvvisi | in gara | `rivali_attenti` | 272 |
+| Rivali con motore, freni, sterzo e tenuta in curva del giocatore; sorpassi senza scatti, tempi corsi davvero | in gara | `fisica_rivali` | PRNUM |
 
 ### Strada e percorso
 | Cosa | Dove si vede | Chiave o file | PR |
