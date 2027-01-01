@@ -5748,3 +5748,72 @@ screenshot P1: curva frame 2803 (scarto 208 px), sponsor frame 2469 (70808 px), 
 GATE SCREENSHOT P1 OK
 > developer-junior · iceman-free
 CORREGGI: gate_t1.sh exit 14 (FALLITO: gara a tappe non completa) -> @developer.
+
+### CHECKPOINT 1 | REVIEWER | 2027-01-01 01:29 | [APERTA]
+OK      sintassi ciclo.sh
+OK      sintassi modelli.sh
+OK      sintassi modo_locale.sh
+OK      sintassi run.sh
+OK      sintassi set_model.sh
+OK      sintassi start_process_brains.sh
+OK      sintassi verifica.sh
+OK      sintassi vivo.sh
+OK      nessuna ROM Sega presente
+OK      opencode installato
+OK      comando claude presente (review automatica possibile)
+== TUTTO OK ==
+gara DD: lv_01_neon -> lv_03_foglie -> lv_06_desktop, arrivo si in 65726096.0 s, posizione 1/8, incidenti 0, sovrapposizioni 0, replay IDENTICO
+FALLITO: gara a tappe non completa
+GATE SCREENSHOT P1 OK
+GATE T1: FALLITO (exit 14)
+catalogo: 11 righe, 2 cartelle
+  senza licenza aperta: GRAFICA/font/born2bsporty/Born2bSportyV2.ttf (CC0-1.0 (pubblico dominio))
+quota open: 99.5% (10361073 di 10416605 byte), soglia 50.0%
+bacheche controllate, limite 5.0 MB
+blocchi fatti [x]: 5 · in corso [~]: 1 · da fare [ ]: 0
+
+[0m
+> developer-junior · mimo-v2.6-flash-free
+[0m$ [0mtail -n 40 "UFFICIO/Officina/Test area/gate_t1.log"
+FALLITO: gara a tappe non completa
+paesaggio lv_01_neon: 2558 oggetti a zone
+distanza oggetti lv_01_neon: 180 spostati, 14 tolti
+ritocchi lv_01_neon: 1498 fra oggetti e cartelloni, 2 nomi sconosciuti
+ingombri: 36 spostati (al massimo di 780), 0 tolti
+CARICAMENTO livello lv_01_neon 5.9 ms
+CARICAMENTO init lv_01_neon 16.4 ms
+paesaggio lv_01_neon: 2558 oggetti a zone
+distanza oggetti lv_01_neon: 180 spostati, 14 tolti
+ritocchi lv_01_neon: 1498 fra oggetti e cartelloni, 2 nomi sconosciuti
+ingombri: 36 spostati (al massimo di 780), 0 tolti
+CARICAMENTO livello lv_01_neon 5.1 ms
+CARICAMENTO init lv_01_neon 12.2 ms
+frequenza 60 Hz: runA=33.67 s (ms/frame medio=0.67 max=3.23) runB=33.67 s (ms/frame medio=0.66 max=2.71) replay IDENTICO diff=0.00%
+GATE FREQUENZA 60 Hz OK
+paesaggio lv_01_neon: 2558 oggetti a zone
+distanza oggetti lv_01_neon: 180 spostati, 14 tolti
+ritocchi lv_01_neon: 1498 fra oggetti e cartelloni, 2 nomi sconosciuti
+ingombri: 36 spostati (al massimo di 780), 0 tolti
+CARICAMENTO livello lv_01_neon 6.0 ms
+CARICAMENTO init lv_01_neon 16.1 ms
+paesaggio lv_01_neon: 2558 oggetti a zone
+distanza oggetti lv_01_neon: 180 spostati, 14 tolti
+ritocchi lv_01_neon: 1498 fra oggetti e cartelloni, 2 nomi sconosciuti
+ingombri: 36 spostati (al massimo di 780), 0 tolti
+CARICAMENTO livello lv_01_neon 6.6 ms
+CARICAMENTO init lv_01_neon 14.9 ms
+frequenza 50 Hz: runA=33.62 s (ms/frame medio=0.70 max=3.54) runB=33.62 s (ms/frame medio=0.70 max=2.98) replay IDENTICO diff=0.00%
+GATE FREQUENZA 50 Hz OK
+prova_gate: cartelloni sponsor 7/7 caricati
+sprite rivali caricati: 7/7
+cartelloni sulla pista: 419 (da file sì, densita ~9.2% del percorso)
+paesaggio lv_01_neon: 2558 oggetti a zone
+distanza oggetti lv_01_neon: 370 spostati, 12 tolti
+ritocchi lv_01_neon: 1731 fra oggetti e cartelloni, 0 nomi sconosciuti
+ingombri: 47 spostati (al massimo di 780), 0 tolti
+CARICAMENTO livello lv_01_neon 8.1 ms
+CARICAMENTO init lv_01_neon 19.2 ms
+screenshot P1: curva frame 2803 (scarto 208 px), sponsor frame 2469 (70808 px), personaggio+fumetto frame 368
+GATE SCREENSHOT P1 OK
+> developer-junior · mimo-v2.6-flash-free
+CORREGGI: gate_t1.sh (exit 14, "gara a tappe non completa": gara DD lv_01_neon -> lv_03_foglie -> lv_06_desktop non completa) -> @developer

@@ -170,11 +170,15 @@ void Game::restaInVista(Rivale& r, f32 dietroLocale, f32 dt) {
     r.passo = mio * (1.0f - BOTTA_CEDE_SUBITO - cede * t * t);
 }
 
-void Game::aggiornaBottaRivale(Rivale& r, f32 dt) {
-    // Una volta per frame, prima del passo del rivale.
+void Game::aggiornaBottaRivale(i32 i, f32 dt) {
+    // Una volta per frame, prima del passo del rivale. L'indice arriva dal
+    // chiamante (V53 D0): prima si ricavava con &r - &rivali_[0], sottrazione
+    // di puntatori fuori dall'array se il riferimento non e' di rivali_.
+    if (i < 0 || i >= RIVALI) return;
+    Rivale& r = rivali_[(size_t)i];
     if (r.spintaX != 0.0f) {
         const f32 passo = r.spintaX * std::min(1.0f, SCIVOLA_PER_S * dt);
-        if (urtiTraRivali_) spostaRivale((i32)(&r - &rivali_[0]), r.x + passo, dt, false); // non dentro un altro rivale
+        if (urtiTraRivali_) spostaRivale(i, r.x + passo, dt, false); // non dentro un altro rivale
         else r.x = std::clamp(r.x + passo, -BORDO_X, BORDO_X);
         r.spintaX = std::abs(r.spintaX) < 2.0f ? 0.0f : r.spintaX - passo;
     }

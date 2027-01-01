@@ -2478,7 +2478,7 @@ void Game::aggiornaRivali() {
         Rivale& r = rivali_[i];
         if (urtiTraRivali_ && r.bottaS > 0.0f) r.bottaS = std::max(0.0f, r.bottaS - dt);
         const f32 xPrimaFrame = r.x, obiettivoPrima = r.xObiettivo;
-        if (urtiRivali_ || urtiTraRivali_) aggiornaBottaRivale(r, dt);
+        if (urtiRivali_ || urtiTraRivali_) aggiornaBottaRivale(i, dt);
         limitaSaltoLatoRivale(r, xPrimaFrame);
         aggiornaDannoRivale(r, dt);
         if (r.tempoArrivoS >= 0.0f) {
@@ -2700,23 +2700,23 @@ void Game::aggiornaRivali() {
         if (fuoriGioco) {
         } else if (r.carattere == RIV_CAR_AGGRESSIVO) { // Andrea 19/12: distanze sulla tappa (dietroLocale), non sul totale
             // Chiude la traiettoria: se il giocatore arriva da dietro, si mette davanti.
-            if (dietroLocale > 0.0f && dietroLocale < 7000.0f && std::abs(dxGiocRel) < 700.0f)
+            if (!(rivaliAttenti_ && schiva) && dietroLocale > 0.0f && dietroLocale < 7000.0f && std::abs(dxGiocRel) < 700.0f)
                 r.xObiettivo = std::clamp(xGiocRel, -RIVALE_X_MAX, RIVALE_X_MAX);
         } else if (r.carattere == RIV_CAR_PRUDENTE) {
             // Tiene piu' distanza: se troppo vicino al giocatore lateralmente, si scosta.
-            if (std::abs(dietroLocale) < 5000.0f && std::abs(dxGiocRel) < 550.0f) {
+            if (!(rivaliAttenti_ && schiva) && std::abs(dietroLocale) < 5000.0f && std::abs(dxGiocRel) < 550.0f) {
                 const f32 via = dxGiocRel >= 0.0f ? 1.0f : -1.0f;
                 if (std::abs(r.xObiettivo + via * 120.0f) <= RIVALE_X_MAX)
                     r.xObiettivo = std::clamp(r.xObiettivo + via * 120.0f, -RIVALE_X_MAX, RIVALE_X_MAX);
             }
         } else if (r.carattere == RIV_CAR_VENDICATIVO) {
             // Dopo una sportellata del giocatore lo cerca per restituirla.
-            if (r.vendettaS > 0.0f && std::abs(dietroLocale) < 12000.0f &&
+            if (!(rivaliAttenti_ && schiva) && r.vendettaS > 0.0f && std::abs(dietroLocale) < 12000.0f &&
                 !(dietroLocale < Game::URTO_Z_MIN && dietroLocale > Game::URTO_Z_MIN - 4000.0f))
                 r.xObiettivo = std::clamp(xGiocRel, -RIVALE_X_MAX, RIVALE_X_MAX);
         } else if (r.carattere == RIV_CAR_SBAGLIA_CURVA) {
             // Ogni tanto sbaglia in curva (deterministico, da ritmoFase).
-            if (curvaQui > 0.00045f && std::sin(r.ritmoFase * 1.7f + (f32)i * 2.1f) > 0.72f) {
+            if (!(rivaliAttenti_ && schiva) && curvaQui > 0.00045f && std::sin(r.ritmoFase * 1.7f + (f32)i * 2.1f) > 0.72f) {
                 const f32 latoSbaglio = curvaForte > 0.0f ? -1.0f : 1.0f;
                 r.xObiettivo = std::clamp(r.xObiettivo + latoSbaglio * 220.0f, -RIVALE_X_MAX, RIVALE_X_MAX);
                 r.passo *= 0.97f;

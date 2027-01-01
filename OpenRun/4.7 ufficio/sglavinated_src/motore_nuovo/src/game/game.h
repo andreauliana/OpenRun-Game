@@ -808,7 +808,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     void restaInVista(Rivale& r, f32 dietroLocale, f32 dt); // dopo la botta
     bool rivaleInVolo(i32 fonte) const; // sta saltando sopra la strada: non si tocca
     void urtoRivale(i32 fonte, f32 lato, bool tamponamento, f32 scala);
-    void aggiornaBottaRivale(Rivale& r, f32 dt);
+    void aggiornaBottaRivale(i32 i, f32 dt); // indice esplicito: niente differenza di puntatori
     bool moltoDanneggiato(const Rivale& r) const { return urtiRivali_ && r.urti >= 3 && (!dannoATempo_ || r.dannoS > 0.0f); }
     f32 tettoIncidente(const Rivale& r) const;
     f32 tettoSbandata(const Rivale& r) const;

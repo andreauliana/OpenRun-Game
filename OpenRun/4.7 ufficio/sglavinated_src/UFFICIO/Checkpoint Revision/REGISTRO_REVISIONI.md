@@ -237,3 +237,5 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2026-12-31 | — | T4@capo V53: dev13:20 E chiuso(E1-E4 no-gain) A1 bloccato REGOLA BLOCCATA; vuoto=6 no err.veri fix => stop V53, FINITO. 0CP. | APERTO (V53 [~] stop) | STATI_PROPOSTI.md;STATO_CORRENTE.md;FINITO |
 | 2026-12-31 | — | T1@capo V53: gate_t1 22:21 exit14 FALLITO gara DD tempo 65726096s(num invalido). Stop revocato,D0->dev. 0CP. | BLOCCATO (V53 D0) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2026-12-31 | — | T1b@capo V53: dev22:45 riprodotto D0(exit14) frameGara_ corrotto(~3.29e9) causa non isolata,0 fix; D0 resta a dev. 0CP. | BLOCCATO (V53 D0) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2027-01-01 | — | T2@capo V53: dev23:22 diagnosi D0 frameGara_ corrotto in aggiornaRivali frame0(countdown) causa non isolata,no fix/gate. 0CP. | BLOCCATO (V53 D0) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2027-01-01 | — | T2b@capo V53 D0: dev02:25 gate_t1 exit0 (DD128.1s) causa non isolata,no fix; serve review jr. 0CP. | APERTO (V53 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |

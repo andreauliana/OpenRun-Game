@@ -20,3 +20,5 @@
 2026-12-31 T4c@capo: riepilogo mattina in STATI_PROPOSTI.md (root vietato). V53 fermo; decisioni aperte D21/D22 + A1 deroga REGOLA BLOCCATA.
 2026-12-31 T1@capo(ora0/168 riesame): gate auto 22:21 exit14 FALLITO gara DD 65726096s => D0 errore vero; stop V53 revocato, FINITO assente. Aggiornati STATI_PROPOSTI/STATO_CORRENTE/REGISTRO. Delega D0 a developer.
 2026-12-31 T1b@capo: dev22:45 D0 riprodotto (prova_gate exit14, frameGara_ corrotto ~3.29e9, 0 a init) causa non isolata, nessun fix. D0 resta a dev; jr fermo. 0CP.
+2027-01-01 T2(ora3/168)@capo: dev23:22 nuovo handoff D0 (corruzione frameGara_ in aggiornaRivali frame0 countdown, init ok) causa non isolata,no fix,no gate. Jr/gf invariati. 0CP.
+2027-01-01 T2b(ora3/168)@capo: dev02:25 nuovo ULTIMO_TURNO: DBG rimossi(diff vuoto), prova_gate gara exit0 x2, gate_t1 01/01 02:25 exit0 TUTTO OK (DD 128.1s 1/8 replay IDENTICO). D0 non riprodotto, causa non isolata, no fix. Serve review jr. 0CP.
