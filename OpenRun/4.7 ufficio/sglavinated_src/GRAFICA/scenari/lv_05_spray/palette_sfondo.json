@@ -56,6 +56,14 @@
     ]
   },
   {
+    "nome": "terra_tracciato",
+    "rgb": [
+      144,
+      116,
+      87
+    ]
+  },
+  {
     "nome": "cemento",
     "rgb": [
       168,
