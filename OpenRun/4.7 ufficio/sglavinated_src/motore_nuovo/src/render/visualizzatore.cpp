@@ -111,12 +111,11 @@ void Visualizzatore::disegna(Framebuffer& fb, i32 x0, i32 yBase) const {
         const i32 hp = std::min(ALTEZZA_MAX, (i32)(picco_[b] * (f32)ALTEZZA_MAX + 0.5f));
         if (picco_[b] > 0.03f) fb.fillRect(x, yBase - hp, x + LARGHEZZA - 1, yBase - hp, BIANCO);
     }
-    // Linea di base (riga sottile in fondo al gruppo): 2 px bianchi pieni, fissa e
-    // uguale in tutti i livelli (Andrea 1/1: il grigio a puntini si perdeva sullo
-    // sfondo), con l'ombra di 1 px di tutto l'HUD.
-    const i32 xFine = x0 + LARGHEZZA_TOT - 1;
-    fb.fillRect(x0 + 1, yBase + 4, xFine + 1, yBase + 5, 0xFF000000u);
-    fb.fillRect(x0, yBase + 3, xFine, yBase + 4, BIANCO);
+    // Linea di base (riga sottile in fondo al gruppo): 2 px a trama alternata,
+    // bianca, fissa e senza ombra; nei vuoti si vede lo sfondo (Andrea 1/1).
+    for (i32 y = yBase + 3; y <= yBase + 4; ++y)
+        for (i32 px = x0; px < x0 + LARGHEZZA_TOT; ++px)
+            if (((px + y) & 1) == 0) fb.put(px, y, BIANCO);
 }
 
 } // namespace sgl
