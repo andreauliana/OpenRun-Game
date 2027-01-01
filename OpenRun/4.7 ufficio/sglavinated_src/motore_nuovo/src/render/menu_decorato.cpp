@@ -4,6 +4,7 @@
 #include "render/renderer.h"
 #include <algorithm>
 #include <cmath>
+#include "render/sprite_raw.h"
 #include <cstdio>
 #include <cstring>
 
@@ -49,24 +50,15 @@ void SfondoMenu::carica(const std::vector<std::string>& percorsi) {
     voci_.clear();
     for (const std::string& p : percorsi) {
         Skyline s;
-        std::FILE* f = std::fopen(p.c_str(), "rb");
-        if (f) {
-            u8 testa[12];
-            if (std::fread(testa, 1, 12, f) == 12 && std::memcmp(testa, "SGLR", 4) == 0) {
-                const u32 w = leggiU32(testa + 4), h = leggiU32(testa + 8);
-                if (w > 0 && h > 0 && w <= 1024 && h <= 256) {
-                    std::vector<u8> rgba((size_t)w * h * 4);
-                    if (std::fread(rgba.data(), 1, rgba.size(), f) == rgba.size()) {
-                        s.w = (i32)w; s.h = (i32)h;
-                        s.px.resize((size_t)w * h);
-                        for (size_t i = 0; i < s.px.size(); ++i) {
-                            const u8* q = &rgba[i * 4];
-                            s.px[i] = q[3] >= 128 ? (0xFF000000u | (u32)q[0] << 16 | (u32)q[1] << 8 | q[2]) : 0u;
-                        }
-                    }
-                }
+        u32 w = 0, h = 0;
+        std::vector<u8> rgba;
+        if (leggiRawRGBA(p, w, h, rgba) && w <= 1024 && h <= 256) {
+            s.w = (i32)w; s.h = (i32)h;
+            s.px.resize((size_t)w * h);
+            for (size_t i = 0; i < s.px.size(); ++i) {
+                const u8* q = &rgba[i * 4];
+                s.px[i] = q[3] >= 128 ? (0xFF000000u | (u32)q[0] << 16 | (u32)q[1] << 8 | q[2]) : 0u;
             }
-            std::fclose(f);
         }
         if (s.w > 0) {
             // Cielo: media della prima riga opaca; accento: il colore piu'

@@ -1327,6 +1327,7 @@ void Game::init(const std::string& livelloId) {
         };
         leggiSiNo("bande_lunghe", bandeLunghe_);
         leggiSiNo("contagiri_pulito", contagiriPulito_);
+        leggiSiNo("colori_megadrive", coloriMegadrive_); // prova, Andrea 1/1
         leggiSiNo("pali_variabili", paliVariabili_);
         leggiSiNo("personaggi_fumetti", personaggiFumetti_);
         leggiSiNo("fumetti_italiano", fumettiItaliano_);
@@ -3889,7 +3890,32 @@ void Game::aggiornaMenu(f32 dt) {
     mixer_.mix(audioBuf_.data(), (i32)audioBuf_.size() / 2, 0.0f);
 }
 
+// Prova Mega Drive (Andrea 1/1): a fine disegno ogni canale va al piu' vicino degli
+// 8 livelli della console (512 colori in tutto). Spento = nessun costo, nessun cambio.
+static void coloriMegaDrive(Framebuffer& fb) {
+    static const std::array<u8, 256> gradino = [] {
+        static const i32 kLivelli[8] = {0, 52, 87, 116, 144, 172, 206, 255};
+        std::array<u8, 256> t{};
+        for (i32 v = 0; v < 256; ++v) {
+            i32 m = 0;
+            for (i32 l : kLivelli) if (std::abs(l - v) < std::abs(m - v)) m = l;
+            t[(size_t)v] = (u8)m;
+        }
+        return t;
+    }();
+    u32* p = fb.data();
+    for (i32 i = 0; i < Framebuffer::WIDTH * Framebuffer::HEIGHT; ++i) {
+        const u32 c = p[i];
+        p[i] = 0xFF000000u | (u32)gradino[(c >> 16) & 0xFF] << 16 | (u32)gradino[(c >> 8) & 0xFF] << 8 | gradino[c & 0xFF];
+    }
+}
+
 void Game::render() {
+    disegna();
+    if (coloriMegadrive_) coloriMegaDrive(fb_);
+}
+
+void Game::disegna() {
     if (!scenaStrada()) {
         // Schermate di menu/risultati: niente strada, disegna la fase corrente.
         fondoRetinato(fb_, 0, 0, Framebuffer::WIDTH - 1, Framebuffer::HEIGHT - 1);
