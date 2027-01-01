@@ -338,12 +338,12 @@ Un controllo per turno, sempre con **semi mai usati** (segna nel RIASSUNTO l'ult
 - Scrivi solo quando un passo cambia stato. A ogni giro controlla che i due developer abbiano un passo non fatto e indicalo per nome in `STATI_PROPOSTI.md`. Domande per Andrea nella sezione "Decisioni per Andrea" di quel file, sempre con un DEFAULT.
 - **Quando fermarsi.** Se `REVIEW_V53.md` dice `Controlli a vuoto di fila: 6` o piu', "Da correggere" e' vuoto e il @developer ha chiuso D1, D2, D3 ed E: scrivi in `STATI_PROPOSTI.md` cosa e' pronto da provare e crea il file `FINITO` (e' l'unico file permesso alla radice). Il ciclo si ferma da solo invece di girare a vuoto; riparte con `V3 Aggiorna e riavvia`.
 
-| Chi tocca adesso | (Claude 30/12) @developer D0 se c'e' qualcosa, poi **D3**, E1-E5, A1 · @developer-junior **C1**-C8, C9 appena c'e' un passo finito, poi C10 · @capo una riga solo quando cambia qualcosa |
+| Chi tocca adesso | (Claude 01/01) nessuno: V53 chiuso, lista completa. Si aspetta un blocco nuovo di Andrea. |
 |---|---|
-| Stato | [~] | (Claude 30/12, chiesto da Andrea) |
+| Stato | [x] | (Claude 01/01) C1-C7 senza anomalie, C8 misurato (resta il traffico attraversato dai rivali: 38 casi in 40 gare, 13 in vista, due tentativi peggiorativi annullati); D1-D2 fatti il 30/12; D3 fatto, `rivali_attenti` accesa; E1-E4 provati senza guadagno, motore chiuso; A1 non fatto: serve toccare le pose, che sono bloccate. **D0 RISOLTO, non cercarlo ancora:** il `gate_t1` exit 14 del 31/12 (tempo di 65 milioni di secondi) non era un errore del codice ma un pezzo compilato vecchio, `urti_tra_rivali.cpp.o` fatto col `game.h` di prima della PR 268. Compilando da zero: ctest 36/36. |
 
 ---
 
 ## RIEPILOGO CORRENTE — tenuto da Andrea/Claude, un solo blocco
-Stato (30/12, Claude con Andrea): un solo blocco aperto, **V53** [~] (la corsa regge in tutti i casi, circa una settimana). V52 e V52-G [x] chiusi il 30/12, V51, V49 e V48 [x], V47 [-]. **Legacy 4.7 del 30/12:** tutto quello che c'e' oggi nel gioco (`ANDREA_REVIEW.md`, sezione 2). ctest -j1 36/36.
-Tocca a (Claude 30/12): @developer D0, D3, E1-E5, A1 · @developer-junior C1-C10 · @capo una riga solo quando cambia qualcosa, e `FINITO` a lista chiusa · @grafico fermo: la grafica la fa Andrea. Lo storico dei vecchi "Tocca a" e' in `UFFICIO/archivio_per_claude/RICHIESTA_TOCCA_A_FINO_08NOV.md` (non leggerlo).
+Stato (01/01, Claude): **nessun blocco aperto**. V53 [x] chiuso il 01/01; V52 e V52-G [x] il 30/12, V51, V49 e V48 [x], V47 [-]. Legacy 4.7 del 30/12: `ANDREA_REVIEW.md`, sezione 2. ctest 36/36.
+Tocca a: nessuno, finche' Andrea non apre un blocco nuovo. @grafico fermo: la grafica la fa Andrea. Lo storico dei vecchi "Tocca a" e' in `UFFICIO/archivio_per_claude/RICHIESTA_TOCCA_A_FINO_08NOV.md` (non leggerlo).
