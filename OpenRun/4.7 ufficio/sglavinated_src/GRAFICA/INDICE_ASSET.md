@@ -1,12 +1,12 @@
 # Indice asset (generato da strumenti_py/indice_assets.py — non modificare a mano)
 
-Aggiornato: 2026-12-31 11:41 — 229 file in GRAFICA/.
+Aggiornato: 2027-01-01 18:44 — 233 file in GRAFICA/.
 
 ## Cosa serve al gioco
 
 | Serve | Trovati | Minimo | Stato |
 |---|---|---|---|
-| auto giocatore | 15 | 15 | OK |
+| auto giocatore | 17 | 15 | OK |
 | traffico / altri veicoli | 4 | 1 | OK |
 | cartelloni sponsor (uno per sponsor) | 7 | 7 | OK |
 | skyline per livello | 6 | 6 | OK |
@@ -24,9 +24,9 @@ Aggiornato: 2026-12-31 11:41 — 229 file in GRAFICA/.
 | (radice) | 4 | 0 | 83038 | 0 |
 | font | 2 | 0 | 56460 | 0 |
 | ricerca | 6 | 0 | 12258 | 0 |
-| scenari | 118 | 102 | 144652 | 0 |
+| scenari | 121 | 104 | 179111 | 0 |
 | sponsor | 18 | 8 | 18758 | 0 |
-| sprite | 70 | 68 | 95747 | 0 |
+| sprite | 71 | 69 | 87888 | 0 |
 | ui | 11 | 5 | 56289 | 0 |
 
 ## Avvisi (0)

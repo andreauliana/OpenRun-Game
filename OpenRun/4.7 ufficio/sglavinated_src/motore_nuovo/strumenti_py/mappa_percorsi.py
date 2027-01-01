@@ -235,7 +235,14 @@ def genera(gioco, cartella):
             else:
                 b = (DATI / "sprite_raw" / "scenari" / (nome + ".sglraw")).read_bytes()
                 w, h = struct.unpack("<II", b[4:12])
-                im = Image.frombytes("RGBA", (w, h), b[12:12 + w * h * 4])
+                if b[:4] == b"SGL4":  # 16 colori, mezzo byte per pixel (raw_a_16_colori.py)
+                    n = b[12]
+                    pal = [bytes(4)] + [b[13 + 3 * k:16 + 3 * k] + b"\xff" for k in range(n)]
+                    meta = b[13 + 3 * n:]
+                    px = b"".join(pal[meta[k // 2] & 15 if k & 1 else meta[k // 2] >> 4] for k in range(w * h))
+                else:
+                    px = b[12:12 + w * h * 4]
+                im = Image.frombytes("RGBA", (w, h), px)
             im = im.crop(im.getbbox())
             immagini[nome] = (ImageReader(im.resize((im.width * 4, im.height * 4), Image.NEAREST)), im.width, im.height)
         return immagini[nome]

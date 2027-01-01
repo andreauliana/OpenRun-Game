@@ -176,6 +176,7 @@ const char* const kChiaviMisurabili[] = {
     "pausa_menu", "curva_pulita", "guida_leggibile", "cielo_musica",
     "fondi_lastricato", "fondi_guado", "menu_radio", "jingle_radio",
     "carattere_rivali", "urti_leggibili", "urti_a_schermo", "urti_tra_rivali",
+    "colori_megadrive",
 };
 
 bool chiaveValida(const std::string& chiave) {
@@ -199,6 +200,7 @@ void applicaChiave(Game& game, const std::string& chiave) {
     else if (chiave == "urti_leggibili") game.impostaUrtiLeggibili(true);
     else if (chiave == "urti_a_schermo") game.impostaUrtiASchermo(true);
     else if (chiave == "urti_tra_rivali") game.impostaUrtiTraRivali(true);
+    else if (chiave == "colori_megadrive") game.impostaColoriMegadrive(true);
 }
 
 Risultato misura(const std::string& nome, const std::string& livello, int frames, std::FILE* csv,
@@ -249,6 +251,51 @@ Risultato misura(const std::string& nome, const std::string& livello, int frames
     return r;
 }
 
+// Caricamento di tutti i disegni nei due formati (Andrea 1/1, prova coi limiti del
+// Mega Drive): quello del repo e lo stesso contenuto a 4 byte per pixel, riscritto
+// in <out>/disegni_4_byte. Tempo migliore di 10 giri, coi file gia' in memoria.
+std::string misuraCaricamento(const std::string& outDir) {
+    namespace fs = std::filesystem;
+    const std::string vecchi = outDir + "/disegni_4_byte";
+    fs::remove_all(vecchi);
+    fs::create_directories(vecchi);
+    std::vector<std::string> a, b;
+    unsigned long long pesoA = 0, pesoB = 0;
+    for (const auto& e : fs::recursive_directory_iterator("motore_nuovo/dati/sprite_raw")) {
+        if (e.path().extension() != ".sglraw") continue;
+        u32 w = 0, h = 0;
+        std::vector<u8> px;
+        if (!leggiRawRGBA(e.path().string(), w, h, px)) continue;
+        const std::string p = vecchi + "/" + std::to_string(a.size()) + ".sglraw";
+        std::ofstream f(p, std::ios::binary);
+        u8 testa[12] = { 'S', 'G', 'L', 'R' };
+        for (int k = 0; k < 4; ++k) { testa[4 + k] = (u8)(w >> (8 * k)); testa[8 + k] = (u8)(h >> (8 * k)); }
+        f.write(reinterpret_cast<const char*>(testa), 12);
+        f.write(reinterpret_cast<const char*>(px.data()), (std::streamsize)px.size());
+        a.push_back(e.path().string());
+        b.push_back(p);
+        pesoA += (unsigned long long)fs::file_size(e.path());
+        pesoB += 12 + px.size();
+    }
+    auto tempo = [](const std::vector<std::string>& file) {
+        double migliore = 1e9;
+        for (int k = 0; k < 10; ++k) {
+            const auto t = Orologio::now();
+            for (const std::string& p : file)
+                if (caricaSpriteRaw(p).width == 0) return -1.0;
+            migliore = std::min(migliore, msDa(t, Orologio::now()));
+        }
+        return migliore;
+    };
+    const double ta = tempo(a), tb = tempo(b);
+    fs::remove_all(vecchi);
+    char buf[320];
+    std::snprintf(buf, sizeof buf,
+                  "caricamento dei %d disegni: formato del repo %.2f ms (%llu KB) | a 4 byte per pixel %.2f ms (%llu KB)\n",
+                  (int)a.size(), ta, pesoA / 1024, tb, pesoB / 1024);
+    return buf;
+}
+
 void riga(std::ostringstream& o, const Risultato& r, double budget) {
     char buf[320];
     const double pctSopra = r.totale.v.empty() ? 0.0
@@ -278,7 +325,7 @@ int main(int argc, char** argv) {
         std::printf("uso: misura_pi [cartella_out=out/misura_pi] [secondi_per_pista=60] [solo_livello] [chiave]\n"
                     "  chiave (V51 U6): pausa_menu, curva_pulita, guida_leggibile, cielo_musica,\n"
                     "                   fondi_lastricato, fondi_guado, menu_radio, jingle_radio, carattere_rivali,\n"
-                    "                   urti_leggibili, urti_a_schermo, urti_tra_rivali\n"
+                    "                   urti_leggibili, urti_a_schermo, urti_tra_rivali, colori_megadrive\n"
                     "Lanciare dalla cartella sglavinated_src.\n");
         return 0;
     }
@@ -329,6 +376,7 @@ int main(int argc, char** argv) {
     o << buf;
     if (!chiave.empty())
         o << "chiave accesa a mano: " << chiave << " (config.json del repo non toccato)\n";
+    if (solo.empty()) o << misuraCaricamento(outDir);
     o << "\n";
     o << "pista            update render    crt |  media    p95    p99     max | >budget | vel.  | temperatura / clock | impronta\n";
     o << "---------------- ------ ------ ------ | ------ ------ ------ ------- | ------- | ----- | ----------------\n";

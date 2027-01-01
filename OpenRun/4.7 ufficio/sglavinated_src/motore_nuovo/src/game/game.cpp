@@ -1327,6 +1327,7 @@ void Game::init(const std::string& livelloId) {
         };
         leggiSiNo("bande_lunghe", bandeLunghe_);
         leggiSiNo("contagiri_pulito", contagiriPulito_);
+        leggiSiNo("colori_megadrive", coloriMegadrive_); // prova, Andrea 1/1
         leggiSiNo("pali_variabili", paliVariabili_);
         leggiSiNo("personaggi_fumetti", personaggiFumetti_);
         leggiSiNo("fumetti_italiano", fumettiItaliano_);
@@ -2113,7 +2114,9 @@ Sprite ricoloraCarrozzeria(const Sprite& base, u32 nuovo) {
         if (!ok) continue;
         const f32 lo = std::min({r[0], r[1], r[2]}), hi = std::max({r[0], r[1], r[2]});
         const f32 k = (r[0] + r[1] + r[2]) / 3.0f;
-        if (hi - lo > 0.09f || k < 0.3f || k > 1.25f) continue;
+        // 0.105 e 0.33: con i toni della palette l'ombra non e' esattamente
+        // proporzionale e le gomme non devono passare per carrozzeria.
+        if (hi - lo > 0.105f || k < 0.33f || k > 1.25f) continue;
         u32 out = 0xFF000000u;
         for (i32 q = 0; q < 3; ++q)
             out |= (u32)std::clamp((i32)std::lround(ch(nuovo, q) * k), 0, 255) << (16 - 8 * q);
@@ -3887,7 +3890,32 @@ void Game::aggiornaMenu(f32 dt) {
     mixer_.mix(audioBuf_.data(), (i32)audioBuf_.size() / 2, 0.0f);
 }
 
+// Prova Mega Drive (Andrea 1/1): a fine disegno ogni canale va al piu' vicino degli
+// 8 livelli della console (512 colori in tutto). Spento = nessun costo, nessun cambio.
+static void coloriMegaDrive(Framebuffer& fb) {
+    static const std::array<u8, 256> gradino = [] {
+        static const i32 kLivelli[8] = {0, 52, 87, 116, 144, 172, 206, 255};
+        std::array<u8, 256> t{};
+        for (i32 v = 0; v < 256; ++v) {
+            i32 m = 0;
+            for (i32 l : kLivelli) if (std::abs(l - v) < std::abs(m - v)) m = l;
+            t[(size_t)v] = (u8)m;
+        }
+        return t;
+    }();
+    u32* p = fb.data();
+    for (i32 i = 0; i < Framebuffer::WIDTH * Framebuffer::HEIGHT; ++i) {
+        const u32 c = p[i];
+        p[i] = 0xFF000000u | (u32)gradino[(c >> 16) & 0xFF] << 16 | (u32)gradino[(c >> 8) & 0xFF] << 8 | gradino[c & 0xFF];
+    }
+}
+
 void Game::render() {
+    disegna();
+    if (coloriMegadrive_) coloriMegaDrive(fb_);
+}
+
+void Game::disegna() {
     if (!scenaStrada()) {
         // Schermate di menu/risultati: niente strada, disegna la fase corrente.
         fondoRetinato(fb_, 0, 0, Framebuffer::WIDTH - 1, Framebuffer::HEIGHT - 1);
@@ -4209,6 +4237,9 @@ void Game::render() {
         if (inPartenza()) h.giri = giriGriglia_;
         else if (pattinamento_ > 0.0f) h.giri = std::max(h.giri, 0.5f + 0.5f * pattinamento_);
         h.marciaAlta = player_.gear >= 2;
+        // Tacche rosse dal 96% della punta, tutte accese al 98,5%: nelle prove ci
+        // si arriva quasi solo sui rettilinei (Andrea 01/01: "pieno rettilineo").
+        h.pericolo = std::clamp((player_.speed / player_.maxSpeed() - 0.96f) / 0.025f, 0.0f, 1.0f);
         h.gara = gara_;
         h.tempoS = (i32)(tempoResiduoS_ + 0.5f);
         h.tappa = numeroTappa_;

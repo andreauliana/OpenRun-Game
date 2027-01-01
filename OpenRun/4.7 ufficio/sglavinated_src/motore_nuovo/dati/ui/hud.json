@@ -68,7 +68,7 @@
     {
       "id": "giri",
       "tipo": "barra",
-      "nota": "contagiri: 29 tacche da 2 px che crescono verso destra (barra_h -> barra_h+2, allineate in basso); colori neon dello spettro, punta bianca, ultime tacche gialle (limite) che lampeggiano al massimo; spente = filo scuro",
+      "nota": "contagiri: 29 tacche da 2 px che crescono verso destra (barra_h -> barra_h+2, allineate in basso); colori delle palette dei livelli, senza ombra: giallo chiaro, giallo, arancio, corallo; ultime 4 tacche rosse solo vicino alla velocita' massima, al massimo pulsano fra rosso e nero; spente = filo scuro",
       "barra_pos": [
         8,
         31
