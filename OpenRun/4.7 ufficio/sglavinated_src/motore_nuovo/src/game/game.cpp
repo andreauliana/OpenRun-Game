@@ -1343,6 +1343,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("urti_rivali", urtiRivali_); // Andrea 28/12
         leggiSiNo("botta_piena", bottaPiena_); // V53 D1
         leggiSiNo("rivali_attenti", rivaliAttenti_); // V53 D3
+        leggiSiNo("rivali_schivano", rivaliSchivano_); // V54 P3
         leggiSiNo("rivali_nervosi", rivaliNervosi_); // Andrea 31/12
         leggiSiNo("rivali_realistici", rivaliRealistici_); // Andrea 31/12
         leggiSiNo("scia_visibile", sciaVisibile_);
@@ -2694,6 +2695,7 @@ void Game::aggiornaRivali() {
                         obiettivo = v.x - (dx >= 0.0f ? 1.0f : -1.0f) * RIVALE_SCHIVA_MARGINE;
                     r.xObiettivo = std::clamp(obiettivo / f, -RIVALE_X_MAX, RIVALE_X_MAX);
                 }
+                if (rivaliSchivano_) frenaPerTraffico(r, v, dz, dx); // V54 P3
                 if (dz < 900.0f && std::abs(dx) < 250.0f) {
                     // Arriva addosso troppo forte (Andrea 18/11): botta, e a
                     // volte incidente; prima si accodava di colpo senza toccare.
@@ -4227,7 +4229,18 @@ void Game::render() {
     // V49 personaggi_fumetti: lo show di Gianni o Gesu' col fumetto; quando
     // c'e' prende il posto del segnale. Chiave spenta: showDisegnato = false.
     ufoDisegnato_ = false;
-    if (personaggiFumetti_ && !pausa_) fotoPrimaDelloShow(); // Andrea 19/12: auto mai coperte (game/auto_visibili.cpp)
+    // V54 P2: copia schermo solo quando UFO o show stanno per essere disegnati
+    // (stesse condizioni di disegnaUfo / disegnaShowPersonaggi), non a ogni frame.
+    const bool showBase = personaggiFumetti_ && !pausa_ && !demo_ && scenaStrada() && fasi_.attuale() == FaseId::Gara;
+    bool serveFotoShow = false;
+    if (showBase) {
+        const bool ufoAttivo = ufoVisivo_.dati().attivo && ufoFrame_[0].width > 0;
+        const gameplay::ScenaShow& scShow = disegnoShow_.scena();
+        const bool showAttivo = scShow.personaggioVisibile
+            && !(scShow.origine == gameplay::OrigineShow::Periodico && !periodicoDisegnabile_);
+        serveFotoShow = ufoAttivo || showAttivo;
+    }
+    if (serveFotoShow) fotoPrimaDelloShow(); // Andrea 19/12: auto mai coperte (game/auto_visibili.cpp)
     if (personaggiFumetti_ && !pausa_) disegnaUfo(); // sotto al personaggio e al fumetto
     const bool showDisegnato = personaggiFumetti_ && !pausa_ && disegnaShowPersonaggi();
     personaggioDisegnato_ = showDisegnato;

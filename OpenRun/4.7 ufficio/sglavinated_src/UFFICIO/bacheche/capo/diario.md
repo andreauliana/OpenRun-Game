@@ -24,3 +24,7 @@
 2027-01-01 T2b(ora3/168)@capo: dev02:25 nuovo ULTIMO_TURNO: DBG rimossi(diff vuoto), prova_gate gara exit0 x2, gate_t1 01/01 02:25 exit0 TUTTO OK (DD 128.1s 1/8 replay IDENTICO). D0 non riprodotto, causa non isolata, no fix. Serve review jr. 0CP.
 2027-01-01 T3(ora4/168)@capo: nuovo dev03:05 D3 C8 traffico (rivali_attenti,chiave off) build exit0,corsa4 pulita exit0 tempi ok; misura_urti ON traffico 40 non dimezzato(ma misura sospetta). D0 review jr ancora mancante. 0CP.
 2027-01-01 T4(ora0/168 sched)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev03:05,jr19:55,gf28/12,gate02:25). V53[~] D0 review jr + D3 attesa C8. 0CP. Mi fermo.
+2027-01-01 T1(ora0/168 V54)@capo: dev10:56 nuovo ULTIMO_TURNO ma su V53 D3(non V54). RICHIESTA_APERTA=V54 attivo. Delego C1 jr+P1 dev. 0CP.
+2027-01-01 T2(ora1/168 V54)@capo: dev P2/P3+jr C1/C2 nuovi. P1 NEG(-30% no,impronta=),P2 POS nota,P3 NEG chiuso 2tent(config false). C3 attende P1 chiuso/annullato. 0CP.
+2027-01-01 T1(turno1 V54)@capo: dev11:52 P1 micro-fix early-out+misura_pi 1run e0 impronte= ponte 0.541/0.518/0.523 (no -30%). P1 aperto; DEFAULT annullare. C3 dopo P1 chiuso. 0CP.
+2027-01-01 T1 V54 agg@capo: dev12:08 P1 micro-clean 1run e0 ponte 0.567/0.500/0.568 no -30% (impronte=). DEFAULT P1 annullato; delego jr C3 dopo chiusura P1. 0CP.

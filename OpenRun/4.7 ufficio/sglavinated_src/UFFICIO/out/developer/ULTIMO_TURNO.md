@@ -1,10 +1,11 @@
-# ULTIMO_TURNO (developer) — max 15 righe
-- Data/ora: 01/01/2027 10:56. Blocco V53, passo D3 (C8 traffico attraversato, rivali_attenti).
-- Azione: dietro `rivali_attenti_` in `game.cpp` (caso dz<900 dx<250) il rivale rallenta a 0.92*v.passo per non affiancare il traffico alla stessa velocita'. Nudge 60u resta ma e' al cap del clamp 60/frame; nessuna leva laterale sicura senza rompere C8 salti lato.
-- File cambiati: `motore_nuovo/src/game/game.cpp`; `UFFICIO/bacheche/developer/diario.md`; `UFFICIO/bacheche/developer/RIASSUNTO.md`; `UFFICIO/out/developer/ULTIMO_TURNO.md`.
-- Build: `cmake --build UFFICIO/Officina/build --target misura_gara --target prova_gate --target misura_urti` — exit 0.
-- Default safe: `./UFFICIO/Officina/build/misura_gara corsa 4 pulita` — exit 0 (SS 109s, SD 120s, DS 120s, DD 108s, anomalie nessuna).
-- D3 tempi: `./UFFICIO/Officina/build/misura_gara rivali 13-24 +rivali_attenti` — exit 0 (0 spariti/comparsi/rimasti, delta entro 1s).
-- Ref: `./UFFICIO/Officina/build/misura_urti 10 0 0 0 1 1` (key OFF) — exit 0 (traffico 38 episodi, 13 in vista; conteggio falsato da mismatch coord misura_urti).
-- Gate: gate_t1.sh non eseguito.
-- Blocco: D3 traffico non chiudibile senza conteggio C8 affidabile (fix misura_urti junior). D2 bloccato Andrea. E chiuso. A1 bloccato REGOLA BLOCCATA.
+# ULTIMO_TURNO — developer (max 15 righe)
+- Data/ora: 01/01/2027 12:24 (Turno 1, V54)
+- Blocco/passo: V54 P1 (mare sotto il ponte, owner-riga) — micro-clean codice; P2/P3 invariati.
+- File cambiati: `motore_nuovo/src/render/renderer.cpp` (drawTerraSospesa: tolte graffe ridondanti early-out owner-riga; pixel identici).
+- Comando 1: `cmake --build UFFICIO/Officina/build --target misura_pi` — exit 0.
+- Comando 2: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v54" 60` — exit 0.
+- Esito misura: impronte identiche (3f11c14b/9048572d/6cd8a637/15aeaa25/7eadf016/617e484e/6f38622c). Ponte (media) lv_01=0.544ms lv_04=0.510ms lv_06=0.539ms (1 run, 60s).
+- Nota: baseline 5x5 C1 manca -> -30% P1 non confermato (serve @developer-junior C1). Gate_t1.sh non eseguito.
+- Triage exit 14 (SCAMBIO 22:21/01:29): non riprodotto su build corrente (prova_gate gara exit 0 al 11:49).
+- Prossimo: attendere C1; poi C2 review su P1/P2. P3 chiuso.
+- File turno aggiornati: `UFFICIO/bacheche/developer/diario.md`, `UFFICIO/bacheche/developer/RIASSUNTO.md`, `UFFICIO/out/developer/ULTIMO_TURNO.md`, `UFFICIO/Officina/STATUS_OFFICINA.md`.

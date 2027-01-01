@@ -328,6 +328,22 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
     i32 idxLontanoPrec = (i32)projs_.back().index;
     size_t prossimoTerra = 0;
     const bool bandeLunghe = bandeLunghe_;
+    // V54 P1: ogni fetta di terra sospesa dipinge righe a tutta larghezza; le
+    // fette lontane cadono sulle stesse righe e l'ultima (la piu' vicina) le
+    // copre. Per ogni riga dello schermo si segna chi la dipinge per ultima:
+    // stesse condizioni entrambiSospesi e stessi limiti a0..a1 di drawTerraSospesa.
+    i32 ownerRigaTerra[Framebuffer::HEIGHT];
+    for (i32 oy = 0; oy < Framebuffer::HEIGHT; ++oy) ownerRigaTerra[oy] = -1;
+    for (size_t i = projs_.size() - 1; i > 0; --i) {
+        const auto& vicino = projs_[i - 1];
+        const auto& lontano = projs_[i];
+        if (!(vicino.sospeso && lontano.sospeso)) continue;
+        const i32 a0 = std::max((i32)lontano.acquaY, orizzonte_);
+        const i32 a1 = std::min((i32)vicino.acquaY, Framebuffer::HEIGHT - 1);
+        const i32 y0 = std::max(a0, 0);
+        const i32 y1 = std::min(a1, Framebuffer::HEIGHT - 1);
+        for (i32 oy = y0; oy <= y1; ++oy) ownerRigaTerra[oy] = (i32)i;
+    }
     for (size_t i = projs_.size() - 1; i > 0; --i) {
         const auto& vicino = projs_[i - 1];
         const auto& lontano = projs_[i];
@@ -340,7 +356,7 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
         // valutato due volte per segmento (terra sospesa + fianco). Hoist in
         // locale: stessi bool, stessa resa e replay IDENTICI.
         const bool entrambiSospesi = vicino.sospeso && lontano.sospeso;
-        if (entrambiSospesi) drawTerraSospesa(vicino, lontano, banda, playerZ);
+        if (entrambiSospesi) drawTerraSospesa(vicino, lontano, banda, playerZ, ownerRigaTerra, (i32)i);
         if (lontano.screenY < vicino.screenY) {
             // Bande alternate ancorate ai segmenti del mondo, non allo schermo.
             drawSegmentTrapezoid(vicino, lontano, banda, playerZ);
@@ -469,10 +485,16 @@ void Renderer::drawRoad(const Road& road, f32 playerX, f32 playerZ, i32 latoBivi
 // Il terreno e' piu' in basso della telecamera, quindi le sue fasce restano
 // in ordine sullo schermo anche dove la strada non si vede.
 void Renderer::drawTerraSospesa(const Road::ProjectedSeg& cur, const Road::ProjectedSeg& next,
-                                bool band, f32 playerZ) {
+                                bool band, f32 playerZ, const i32* ownerRiga, i32 idFetta) {
     const bool ponte = cur.acqua && next.acqua;
     const i32 a0 = std::max((i32)next.acquaY, orizzonte_);
     const i32 a1 = std::min((i32)cur.acquaY, Framebuffer::HEIGHT - 1);
+    const i32 yStart = std::max(a0, 0);
+    const i32 yEnd = std::min(a1, Framebuffer::HEIGHT - 1);
+    // V54 P1: fetta senza righe di sua competenza -> niente lavoro (pixel identici).
+    bool haRighe = false;
+    for (i32 oy = yStart; oy <= yEnd; ++oy) { if (ownerRiga[oy] == idFetta) { haRighe = true; break; } }
+    if (!haRighe) return;
     // Riva sotto le rampe (Andrea 07/11): avvicinandosi al ponte il prato
     // diventa spiaggia (trama Bayer dove sfuma), poi la schiuma e il mare;
     // si vola sopra la costa prima di arrivare sull'acqua.
@@ -505,7 +527,10 @@ void Renderer::drawTerraSospesa(const Road::ProjectedSeg& cur, const Road::Proje
     // per tutta la fetta; prima veniva moltiplicato a ogni riga di onde.
     // constexpr: stesso valore, stessa resa e replay IDENTICI.
     constexpr f32 kDepthMezzaLarg = Road::DEPTH * (Framebuffer::WIDTH / 2.0f);
-    for (i32 y = a0; y <= a1; ++y) {
+    for (i32 y = yStart; y <= yEnd; ++y) {
+        // V54 P1: dipinge solo le righe di cui questa fetta e' l'ultima (la piu'
+        // vicina): stessa resa, meno lavoro sulle righe coperte.
+        if (ownerRiga[y] != idFetta) continue;
         if (spiaggia && !schiuma) {
             if (sfuma <= 0.0f) fb_.hline(0, Framebuffer::WIDTH - 1, y, sabbia);
             else {

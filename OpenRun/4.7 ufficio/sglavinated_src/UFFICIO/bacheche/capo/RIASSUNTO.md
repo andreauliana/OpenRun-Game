@@ -1,7 +1,8 @@
 # RIASSUNTO CAPO
-- Turno 2027-01-01 T3 (ora 4/168): V53 [~]. Nuovo dev 01/01 03:05 D3 C8 traffico (`rivali_attenti` off, rivali_attenti.cpp+game.cpp/game.h). Build exit 0; `misura_gara corsa 4 pulita` exit 0 (SS109 SD120 DS120 DD108). `misura_urti` ON traffico 40 (14 vista) non dimezzato (base 38) ma conta sospetta (r.x vs worldX). `misura_gara rivali 13-24 +rivali_attenti` exit 0 delta ~1s. No gate.
-- D0: gate verde 01/01 02:25 resta valido ma NON chiuso (causa non isolata) — manca review indipendente @developer-junior.
-- Invariato: D1/D2 fatti (D2 non provato, C9 neg). D3 in corso/bloccato da misura C8. E chiuso. A1 bloccato REGOLA BLOCCATA. Jr vuoto=6 ma deve fare review D0. Gf no-op. Legacy 30/12 intatta.
-- Non funziona/limiti: misura_urti traffico sospetta (mismatch coord) => D3 non giudicabile; C8 info vecchie; D0 non deterministico; no prova Pi 400.
-- Decisioni Andrea (DEFAULT prosegue): D21 DEFAULT A | D22 DEFAULT A | D2 provare botta_piena | A1 no deroga REGOLA BLOCCATA | D0 accettare gate verde dopo review indipendente.
-- Prossimo: @junior priorità review indipendente D0 (gate/prova+misura_gara corsa 4 pulita) poi C8 fix misura_urti; @developer attende C8 affidabile per D3. CP 002/003/004 APERTI.
+- Turno 2027-01-01 T1 V54 (agg): nuovo handoff dev 12:08. V54 [~].
+- P1: dev 12:08 micro-clean + misura_pi 60s 1 run exit 0, impronte=, ponte 0.567/0.500/0.568 ms (no -30% vs C1 0.550/0.524/0.552). 2 tentativi dev, C2 NEG. DEFAULT: P1 ANNULLATO.
+- P2 POS nota; P3 CHIUSO 2 tent (config rivali_schivano false). C1/C2 fatti.
+- C3 pende: dopo P1 dichiarato chiuso/annullato, jr fa `misura_gara corsa 201-204` e `singola 201-204`.
+- Gate ultimo noto 01/01 02:25 exit 0. Nessun gate/run_tests nuovo. 0 CP V54.
+- Decisioni Andrea (DEFAULT prosegue): D21 A | D22 A | P1 ANNULLATO (default).
+- Prossimo: @developer dichiara P1 annullato; @junior review 12:08 + C3; @capo crea FINITO a criteri stop ok.

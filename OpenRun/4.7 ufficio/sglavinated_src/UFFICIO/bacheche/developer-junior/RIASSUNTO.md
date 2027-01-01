@@ -1,12 +1,8 @@
-# RIASSUNTO — @developer-junior (30/12/2026 19:55, turno 6, BLOCCO V53)
-- Prossimo passo mio: **C10/C3** (rivali 133-144), poi C6, poi C1 a giro. C9 se arriva altro passo D/E finito. C8 COMPLETO.
-- C10/C2 30/12 19:55: `misura_gara singola 125-128` exit 0 — Anomalie: nessuna; pulita/tasti/distratta 72/72 arrivi (resto min 7s pulita, 9s tasti, 4s distratta).
-- C10/C1 30/12 19:34: `misura_gara corsa 125-128` exit 0 — Anomalie: nessuna; pulita/tasti/distratta 48/48 arrivi (resto min 11s distratta, 16s pulita, 14s tasti).
-- C10/C6 30/12 19:15: `misura_gara fianco 109-116` exit 2 — 395 prove, colpi 80%, traversate 11 (2.8%), mancate 17%, appoggio 0%; criterio OK.
-- C10/C3 30/12 18:54: `misura_gara rivali 121-132` exit 0 — 48 gare: spariti 0, comparsi 0, rimasti indietro 0; scarto con/altrove <4s (max 3.5s lv_04).
-- C9 17:28 review D2 (botta_piena): NEGATIVA — in vista 1.1s < 1.2s (curva 0.9s, vel50 0.8s), foto botta non specifiche.
-- Ultimi semi: corsa 125-128, singola 125-128, rivali 121-132, seconda 101-104, rientro 7000, fianco 109-116, misura_urti 111-120.
-- Controlli a vuoto di fila: 6. A 6 si rifanno controlli solo dopo un passo D/E nuovo; se non c'e', una riga nel diario e turno finisce.
-- Da correggere (per D): C8 traffico attraversato (38/23) e salti laterali (34/9, max 723) info D3; D2 in vista <1.2s + foto botta mancanti.
-- Regola V53: un controllo per turno, semi sempre nuovi; `run_tests.sh` solo dopo commit che tocca `motore_nuovo/`.
-- Gate non eseguito.
+# RIASSUNTO — @developer-junior (01/01/2027 12:20, turno 1, BLOCCO V54)
+- Prossimo passo mio: **C2** su prossimo P1 rifatto da @developer (P1 NEGATIVA). **C3** solo a lista finita (corsa 201-204 + singola 201-204).
+- C2 P1 (12:20): review micro-clean dev 12:16. `misura_pi "UFFICIO/Officina/Test area/v54" 60` exit 0. Impronte identiche C1. Ponte lv_01/04/06 0.536/0.495/0.522ms (min post) vs C1 min 0.550/0.524/0.552 (target -30% 0.385/0.367/0.386) = -2.5/-5.5/-5.4%. **NEGATIVA** (impronta OK, -30% non raggiunto). P1 aperto.
+- C2 P1 (11:25): **NEGATIVA** (0.552/0.526/0.560). C2 P2 (11:25): **POSITIVA** con nota (prove fermo3s/UFO non eseguite). C2 P3 (11:38): **NEGATIVA/CHIUSO** limite 2 tentativi (OFF 40/14in-vista/salti0; ON 42/47 peggio).
+- C1 baseline (11:15): 5x `misura_pi "UFFICIO/Officina/Test area/v54" 60` exit 0, min ponte 0.550/0.524/0.552ms. Impronte 3f11c14b/9048572d/6cd8a637/15aeaa25/7eadf016/617e484e/6f38622c.
+- Blocco: P1 NEGATIVA, P2 OK, P3 chiuso. gate_t1 exit 14 "gara a tappe non completa" segnalato a @developer (non riprodotto da dev 12:16).
+- Regole: 60s per pista sempre; run_tests.sh dopo commit che tocca `motore_nuovo/`; niente nuovi test/script/suoni.
+- Gate non eseguito. run_tests.sh non eseguito (no commit).

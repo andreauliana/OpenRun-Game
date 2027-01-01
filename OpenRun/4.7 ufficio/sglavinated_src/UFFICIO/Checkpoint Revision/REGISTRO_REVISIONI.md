@@ -240,3 +240,7 @@ Registro append-only degli eventi checkpoint. Il dettaglio e le prove sono nei d
 | 2027-01-01 | — | T2@capo V53: dev23:22 diagnosi D0 frameGara_ corrotto in aggiornaRivali frame0(countdown) causa non isolata,no fix/gate. 0CP. | BLOCCATO (V53 D0) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2027-01-01 | — | T2b@capo V53 D0: dev02:25 gate_t1 exit0 (DD128.1s) causa non isolata,no fix; serve review jr. 0CP. | APERTO (V53 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
 | 2027-01-01 | — | T3@capo V53: dev03:05 D3 C8 traffico(rivali_attenti off) build e corsa4 pulita ok; conta C8 sospetta. Review D0 jr manca. 0CP. | APERTO (V53 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2027-01-01 | — | T1@capo V54: RICHIESTA_APERTA=V54 attivo,V53 chiuso; dev10:56 turno V53(fuori blocco). Deleghe C1 jr+P1 dev. 0CP. | APERTO (V54 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2027-01-01 | — | T2@capo V54: jr C1/C2 ok; P1 NEG(-30% no,impronta=),P2 POS nota,P3 NEG chiuso 2tent config false. C3 attende P1 chiuso. 0CP. | APERTO (V54 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md;REVIEW_V54.md |
+| 2027-01-01 | — | T1@capo V54: dev11:52 P1 early-out misura_pi 1run e0 impronte= ponte 0.541/0.518/0.523 (no -30% vs C1). P1 aperto; serve fix o annullo. 0CP. | APERTO (V54 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |
+| 2027-01-01 | — | T1@capo V54 agg: dev12:08 P1 micro-clean 1run e0 impronte= ponte 0.567/0.500/0.568 no -30%. DEFAULT P1 annullato; delega C3 dopo chiusura P1. 0CP. | APERTO (V54 [~]) | STATI_PROPOSTI.md;STATO_CORRENTE.md |

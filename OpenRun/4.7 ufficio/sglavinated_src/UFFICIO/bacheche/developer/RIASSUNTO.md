@@ -1,13 +1,11 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 01/01/2027 10:56 Turno 1.
-- D0: nessun errore vero fissabile in REVIEW_V53. D2 bloccato (C9 botta_piena) finche' Andrea non l'ha provata.
-- D3 (C8 traffico attraversato): misura_urti falsato (r.x lane-local vs t.worldX world) => conto inaffidabile; serve fix C8 junior.
-- D3 fix dietro `rivali_attenti_` (chiave off): schiva in coord mondo; nudge 60u al cap clamp 60/frame; oggi in `game.cpp` vicino a traffico rallenta a 0.92*v.passo.
-- Leva laterale oltre 60u/frame bloccata dal clamp anti-salto (C8 salti lato); D3 non chiudibile senza conteggio C8 affidabile.
-- Build: `cmake --build UFFICIO/Officina/build --target misura_gara --target prova_gate --target misura_urti` exit 0.
-- Default safe: `./UFFICIO/Officina/build/misura_gara corsa 4 pulita` exit 0 — SS 109s, SD 120s, DS 120s, DD 108s, anomalie nessuna.
-- D3 tempi: `./UFFICIO/Officina/build/misura_gara rivali 13-24 +rivali_attenti` exit 0 — 0 spariti/comparsi/rimasti, delta entro 1s.
-- Ref: `./UFFICIO/Officina/build/misura_urti 10 0 0 0 1 1` (key OFF) exit 0 — traffico 38 episodi (13 in vista), conteggio falsato.
-- Prossimo: attesa C8 fix junior; se conferma nessun caso reale D3 chiudibile. E chiuso (E1-E4 no -3%). A1 bloccato REGOLA BLOCCATA.
-- Gate: gate_t1.sh non eseguito.
-- Vincoli: no legacy/tracciati/grafica/audio/test junior; novita' dietro chiave spenta.
+- Data/ora: 01/01/2027 12:24 Turno 1 (V54).
+- V54 P1: codice owner-riga presente (renderer.cpp/.h). Micro-clean 12:24: tolte graffe ridondanti early-out in drawTerraSospesa (pixel identici).
+- Misura P1 (12:24, 1 run): `cmake --build UFFICIO/Officina/build --target misura_pi` exit 0; `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v54" 60` exit 0. Impronte identiche (3f11c14b/9048572d/6cd8a637/15aeaa25/7eadf016/617e484e/6f38622c). Ponte 0.544/0.510/0.539ms lv_01/04/06. Baseline 5x5 C1 manca: -30% non confermato.
+- V54 P2 fatto (11:20): fotoPrimaDelloShow solo con UFO/show attivi. Impronte identiche (1 run).
+- V54 P3 chiuso (11:29): `rivali_schivano` spenta, 2 tentativi peggiori (42/47 vs 40), salti lato 0. Non rifare.
+- Triage gate_t1.sh exit 14 (SCAMBIO 22:21/01:29): non riprodotto; `prova_gate ... lv_01_neon gara` exit 0, `misura_urti 10 0 0 0 1 1` exit 0 (11:49).
+- Gate_t1.sh non eseguito questo turno.
+- Prossimo: serve C1 (@developer-junior) baseline 5x5 alternati per confermare/smentire -30% P1; poi C2 review. P2 attende conferma C1. P3 chiuso.
+- Blocco se gate fallisce ancora: triage da `UFFICIO/Officina/Test area/gate_t1.log`.
+- Non toccato: galleria/strada/guida/urti/bivi/tempi/tracciati/grafica/HUD/menu/audio/paletti/sponsor/drawPlayerCar/pose.

@@ -5817,3 +5817,49 @@ screenshot P1: curva frame 2803 (scarto 208 px), sponsor frame 2469 (70808 px), 
 GATE SCREENSHOT P1 OK
 > developer-junior · mimo-v2.6-flash-free
 CORREGGI: gate_t1.sh (exit 14, "gara a tappe non completa": gara DD lv_01_neon -> lv_03_foglie -> lv_06_desktop non completa) -> @developer
+
+### CHECKPOINT 1 | REVIEWER | 2027-01-01 13:49 | [APERTA]
+OK      sintassi ciclo.sh
+OK      sintassi modelli.sh
+OK      sintassi modo_locale.sh
+OK      sintassi run.sh
+OK      sintassi set_model.sh
+OK      sintassi start_process_brains.sh
+OK      sintassi verifica.sh
+OK      sintassi vivo.sh
+OK      nessuna ROM Sega presente
+OK      opencode installato
+OK      comando claude presente (review automatica possibile)
+== TUTTO OK ==
+GATE SCREENSHOT P1 OK
+GATE T1: TUTTO OK
+catalogo: 11 righe, 2 cartelle
+  senza licenza aperta: GRAFICA/font/born2bsporty/Born2bSportyV2.ttf (CC0-1.0 (pubblico dominio))
+quota open: 99.5% (10380207 di 10435739 byte), soglia 50.0%
+bacheche controllate, limite 5.0 MB
+blocchi fatti [x]: 6 · in corso [~]: 1 · da fare [ ]: 0
+
+OK (controlli automatici verdi: review del modello saltata, zero crediti)
+
+### CHECKPOINT 2 | REVIEWER | 2027-01-01 18:52 | [APERTA]
+OK      sintassi ciclo.sh
+OK      sintassi modelli.sh
+OK      sintassi modo_locale.sh
+OK      sintassi run.sh
+OK      sintassi set_model.sh
+OK      sintassi start_process_brains.sh
+OK      sintassi verifica.sh
+OK      sintassi vivo.sh
+OK      nessuna ROM Sega presente
+OK      opencode installato
+OK      comando claude presente (review automatica possibile)
+== TUTTO OK ==
+GATE SCREENSHOT P1 OK
+GATE T1: TUTTO OK
+catalogo: 11 righe, 2 cartelle
+  senza licenza aperta: GRAFICA/font/born2bsporty/Born2bSportyV2.ttf (CC0-1.0 (pubblico dominio))
+quota open: 99.5% (10380207 di 10435739 byte), soglia 50.0%
+bacheche controllate, limite 5.0 MB
+blocchi fatti [x]: 6 · in corso [~]: 1 · da fare [ ]: 0
+
+OK (controlli automatici verdi: review del modello saltata, zero crediti)
