@@ -815,6 +815,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // V53 D3 rivali_attenti: difetti C8 (salti lato / traffico / fermi), uno per turno
     bool rivaliAttenti_ = false;
     void limitaSaltoLatoRivale(Rivale& r, f32 xPrima) const;
+    void spintaEvitaTraffico(Rivale& r) const; // V53 D3: nudge extra quando e' gia' addosso al traffico
     // rivali_nervosi (Andrea 31/12, game/rivali_nervosi.cpp): chi e' tallonato ondeggia
     bool rivaliNervosi_ = false;
     bool rivaliRealistici_ = false; // Andrea 31/12: nessun rivale oltre la punta del giocatore

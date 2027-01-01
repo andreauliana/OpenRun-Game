@@ -1,9 +1,10 @@
-# ULTIMO_TURNO developer — 01/01/2027 02:25
-- Blocco: V53 **D0** (errore "Da correggere": gate_t1 exit 14 "gara a tappe non completa").
-- Passo: pulizia del codice DBG D0 + verifica — la corruzione di `frameGara_` non si è ripresentata e il gate completo è riescito OK.
-- File cambiati: `motore_nuovo/src/game/game.cpp` (rimossi tutti i probe D0 d0chk/lato1/lato2 → identico a HEAD); `motore_nuovo/src/game/urti_tra_rivali.cpp` (DBG D0 rimossi, ripulito in sessione parallela). `git diff` sui due file: vuoto.
-- Comandi e exit: `cmake --build UFFICIO/Officina/build --target prova_gate` → 0; `./UFFICIO/Officina/build/prova_gate "UFFICIO/Officina/Test area/v53" lv_01_neon gara` → 0 (x2) e con out `"UFFICIO/Officina/Test area/gara"` → 0; `sh UFFICIO/Officina/TOOL/gate_t1.sh` 01/01/2027 02:25 → **0, GATE T1: TUTTO OK**.
-- Misure gate: 6/6 GATE PERCORSO OK; gara SS 129.1 s 1/8, SD 143.2 s 5/8, DS 143.9 s 5/8, DD 128.1 s 1/8, replay IDENTICO; frequenza 60/50 Hz OK; screenshot P1 OK; ms/frame medio 0.54-0.88 (limite 20).
-- Esito D0: anomalia **non riprodotta** in 6 run di gara; causa root **non isolata** (comportamento non deterministico: sorgenti ora identiche a HEAD ma il gate delle 01:29 falliva). Nessun fix applicato, nessuna costante di gameplay toccata.
-- Prossimo: D0 — catturare la scrittura con run ripetuti o watchpoint lldb sul binario pulito (senza DBG, che maschera), fix in poche righe; poi D3/E/A1.
-- Nessuna review richiesta dal blocco in questo turno; gate_t1.sh eseguito in questo turno.
+# ULTIMO_TURNO (developer) — max 15 righe
+- Data/ora: 01/01/2027 10:56. Blocco V53, passo D3 (C8 traffico attraversato, rivali_attenti).
+- Azione: dietro `rivali_attenti_` in `game.cpp` (caso dz<900 dx<250) il rivale rallenta a 0.92*v.passo per non affiancare il traffico alla stessa velocita'. Nudge 60u resta ma e' al cap del clamp 60/frame; nessuna leva laterale sicura senza rompere C8 salti lato.
+- File cambiati: `motore_nuovo/src/game/game.cpp`; `UFFICIO/bacheche/developer/diario.md`; `UFFICIO/bacheche/developer/RIASSUNTO.md`; `UFFICIO/out/developer/ULTIMO_TURNO.md`.
+- Build: `cmake --build UFFICIO/Officina/build --target misura_gara --target prova_gate --target misura_urti` — exit 0.
+- Default safe: `./UFFICIO/Officina/build/misura_gara corsa 4 pulita` — exit 0 (SS 109s, SD 120s, DS 120s, DD 108s, anomalie nessuna).
+- D3 tempi: `./UFFICIO/Officina/build/misura_gara rivali 13-24 +rivali_attenti` — exit 0 (0 spariti/comparsi/rimasti, delta entro 1s).
+- Ref: `./UFFICIO/Officina/build/misura_urti 10 0 0 0 1 1` (key OFF) — exit 0 (traffico 38 episodi, 13 in vista; conteggio falsato da mismatch coord misura_urti).
+- Gate: gate_t1.sh non eseguito.
+- Blocco: D3 traffico non chiudibile senza conteggio C8 affidabile (fix misura_urti junior). D2 bloccato Andrea. E chiuso. A1 bloccato REGOLA BLOCCATA.

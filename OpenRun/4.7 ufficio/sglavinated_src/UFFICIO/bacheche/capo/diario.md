@@ -22,3 +22,5 @@
 2026-12-31 T1b@capo: dev22:45 D0 riprodotto (prova_gate exit14, frameGara_ corrotto ~3.29e9, 0 a init) causa non isolata, nessun fix. D0 resta a dev; jr fermo. 0CP.
 2027-01-01 T2(ora3/168)@capo: dev23:22 nuovo handoff D0 (corruzione frameGara_ in aggiornaRivali frame0 countdown, init ok) causa non isolata,no fix,no gate. Jr/gf invariati. 0CP.
 2027-01-01 T2b(ora3/168)@capo: dev02:25 nuovo ULTIMO_TURNO: DBG rimossi(diff vuoto), prova_gate gara exit0 x2, gate_t1 01/01 02:25 exit0 TUTTO OK (DD 128.1s 1/8 replay IDENTICO). D0 non riprodotto, causa non isolata, no fix. Serve review jr. 0CP.
+2027-01-01 T3(ora4/168)@capo: nuovo dev03:05 D3 C8 traffico (rivali_attenti,chiave off) build exit0,corsa4 pulita exit0 tempi ok; misura_urti ON traffico 40 non dimezzato(ma misura sospetta). D0 review jr ancora mancante. 0CP.
+2027-01-01 T4(ora0/168 sched)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev03:05,jr19:55,gf28/12,gate02:25). V53[~] D0 review jr + D3 attesa C8. 0CP. Mi fermo.

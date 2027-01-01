@@ -1,7 +1,7 @@
 # RIASSUNTO CAPO
-- Turno 2027-01-01 T2b (ora 3/168): V53 [~]. Cambio: dev 01/01 02:25 pulizia DBG D0 (git diff vuoto), gate_t1 exit 0 TUTTO OK (DD 128.1s 1/8, 6/6 percorso, 60/50Hz OK, P1 OK, replay IDENTICO). D0 non riprodotto in 6 run; causa root non isolata, nessun fix.
-- Stato D0: blocco gate KO rimosso da prova verde, ma NON chiuso (causa/fix assenti). Serve review indipendente @developer-junior (rifare gate/prova, C9-style) prima di dichiarare risolto.
-- Invariato: D1/D2 fatti (D2 non provato, C9 neg). D3/E chiusi. A1 bloccato REGOLA BLOCCATA. Jr vuoto=6 fermo da C10. Gf no-op. Legacy 30/12 intatta.
-- Non funziona/limiti: causa D0 non isolata (non deterministico); C8 info; E senza gain; no prova Pi 400.
-- Decisioni Andrea (DEFAULT prosegue): D21 DEFAULT A | D22 DEFAULT A | D2 provare botta_piena | A1 deroga REGOLA BLOCCATA? (default no).
-- Prossimo: @junior review indipendente D0 (gate_t1 + prova_gate gara) e aggiorna REVIEW_V53/ULTIMO_TURNO; @developer disponibile se jr riproduce KO; @capo registra esito. CP 002/003/004 APERTI.
+- Turno 2027-01-01 T3 (ora 4/168): V53 [~]. Nuovo dev 01/01 03:05 D3 C8 traffico (`rivali_attenti` off, rivali_attenti.cpp+game.cpp/game.h). Build exit 0; `misura_gara corsa 4 pulita` exit 0 (SS109 SD120 DS120 DD108). `misura_urti` ON traffico 40 (14 vista) non dimezzato (base 38) ma conta sospetta (r.x vs worldX). `misura_gara rivali 13-24 +rivali_attenti` exit 0 delta ~1s. No gate.
+- D0: gate verde 01/01 02:25 resta valido ma NON chiuso (causa non isolata) — manca review indipendente @developer-junior.
+- Invariato: D1/D2 fatti (D2 non provato, C9 neg). D3 in corso/bloccato da misura C8. E chiuso. A1 bloccato REGOLA BLOCCATA. Jr vuoto=6 ma deve fare review D0. Gf no-op. Legacy 30/12 intatta.
+- Non funziona/limiti: misura_urti traffico sospetta (mismatch coord) => D3 non giudicabile; C8 info vecchie; D0 non deterministico; no prova Pi 400.
+- Decisioni Andrea (DEFAULT prosegue): D21 DEFAULT A | D22 DEFAULT A | D2 provare botta_piena | A1 no deroga REGOLA BLOCCATA | D0 accettare gate verde dopo review indipendente.
+- Prossimo: @junior priorità review indipendente D0 (gate/prova+misura_gara corsa 4 pulita) poi C8 fix misura_urti; @developer attende C8 affidabile per D3. CP 002/003/004 APERTI.

@@ -19,4 +19,15 @@ void Game::limitaSaltoLatoRivale(Rivale& r, f32 xPrima) const {
     }
 }
 
+void Game::spintaEvitaTraffico(Rivale& r) const {
+    // C8 traffico attraversato: se il rivale e' gia' addosso al veicolo,
+    // la schivata normale (25 u/frame) non basta prima di attraversarlo.
+    // Nudge immediato verso l'obiettivo gia' calcolato, dietro chiave.
+    if (!rivaliAttenti_) return;
+    constexpr f32 NUDGE = 60.0f;
+    const f32 dx = r.xObiettivo - r.x;
+    if (dx > 0.0f) r.x = std::min(r.xObiettivo, r.x + NUDGE);
+    else if (dx < 0.0f) r.x = std::max(r.xObiettivo, r.x - NUDGE);
+}
+
 } // namespace sgl

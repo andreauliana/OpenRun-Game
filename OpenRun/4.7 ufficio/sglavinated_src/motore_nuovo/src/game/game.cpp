@@ -2662,20 +2662,38 @@ void Game::aggiornaRivali() {
         // e' gia' attaccato, si accoda finche' non si e' spostato.
         bool schiva = false;
         if (zLocale > 0.0f && zLocale < giro) {
-            const f32 f = std::max(0.5f, road_.carreggiate(zLocale, latoBivio_).fattore);
+            const Road::Carreggiate cSchiva = road_.carreggiate(zLocale, latoBivio_);
+            const f32 f = std::max(0.5f, cSchiva.fattore);
             const f32 xMondo = r.x * f;
+            const i32 indiceR = latoBivio_ == 0 ? (r.ramo < 0 ? 0 : 1) : (r.ramo == latoBivio_ ? 0 : 1);
+            const f32 xMondoR = cSchiva.centro[indiceR] + r.x * cSchiva.fattore;
             for (const Veicolo& v : traffico_) {
                 if (!v.attivo) continue;
                 const f32 dz = v.z - zLocale;
                 if (dz <= 0.0f || dz > RIVALE_SCHIVA_DIST) continue;
                 if (bivioAttivoFrame && v.z >= bivioInizioFrame && v.ramo != r.ramo) continue; // V48 W2: getters hoistati
-                const f32 dx = xMondo - v.x;
+                f32 dx = xMondo - v.x;
+                f32 xMondoV = v.x;
+                f32 obiettivo = v.x + (dx >= 0.0f ? 1.0f : -1.0f) * RIVALE_SCHIVA_MARGINE;
+                if (rivaliAttenti_) {
+                    const i32 indiceV = latoBivio_ == 0 ? (v.ramo < 0 ? 0 : 1) : (v.ramo == latoBivio_ ? 0 : 1);
+                    xMondoV = cSchiva.centro[indiceV] + v.x * (cSchiva.doppia ? cSchiva.fattore : 1.0f);
+                    dx = xMondoR - xMondoV;
+                    obiettivo = xMondoV + (dx >= 0.0f ? 1.0f : -1.0f) * RIVALE_SCHIVA_MARGINE;
+                }
                 if (std::abs(dx) >= RIVALE_SCHIVA_LATERALE) continue;
                 schiva = true;
-                f32 obiettivo = v.x + (dx >= 0.0f ? 1.0f : -1.0f) * RIVALE_SCHIVA_MARGINE;
-                if (std::abs(obiettivo) > RIVALE_X_MAX * f) // non c'e' spazio: dall'altra parte
-                    obiettivo = v.x - (dx >= 0.0f ? 1.0f : -1.0f) * RIVALE_SCHIVA_MARGINE;
-                r.xObiettivo = std::clamp(obiettivo / f, -RIVALE_X_MAX, RIVALE_X_MAX);
+                if (rivaliAttenti_) {
+                    f32 obiettivoLane = (obiettivo - cSchiva.centro[indiceR]) / std::max(0.001f, cSchiva.fattore);
+                    if (std::abs(obiettivoLane) > RIVALE_X_MAX)
+                        obiettivo = xMondoV - (dx >= 0.0f ? 1.0f : -1.0f) * RIVALE_SCHIVA_MARGINE;
+                    obiettivoLane = (obiettivo - cSchiva.centro[indiceR]) / std::max(0.001f, cSchiva.fattore);
+                    r.xObiettivo = std::clamp(obiettivoLane, -RIVALE_X_MAX, RIVALE_X_MAX);
+                } else {
+                    if (std::abs(obiettivo) > RIVALE_X_MAX * f) // non c'e' spazio: dall'altra parte
+                        obiettivo = v.x - (dx >= 0.0f ? 1.0f : -1.0f) * RIVALE_SCHIVA_MARGINE;
+                    r.xObiettivo = std::clamp(obiettivo / f, -RIVALE_X_MAX, RIVALE_X_MAX);
+                }
                 if (dz < 900.0f && std::abs(dx) < 250.0f) {
                     // Arriva addosso troppo forte (Andrea 18/11): botta, e a
                     // volte incidente; prima si accodava di colpo senza toccare.
@@ -2686,6 +2704,8 @@ void Game::aggiornaRivali() {
                         r.passo = std::min(r.passo, v.passo * 0.8f);
                     }
                     r.passo = std::min(r.passo, v.passo);
+                    if (rivaliAttenti_) r.passo = std::min(r.passo, v.passo * 0.92f); // V53 D3: non affiancare il traffico alla stessa velocita'
+                    spintaEvitaTraffico(r);
                 }
             }
         }
