@@ -94,7 +94,7 @@ Cose per cui non risulta una richiesta di Andrea, cercata in tutte le PR, nei bl
 | Scelta, tempi e posizione dei rivali ai bivi | bivi | `bivi_realistici` | 247 |
 | Rivali mai piu' veloci di un giocatore pulito a tutto gas, anche quando rincorrono | in gara | `rivali_realistici` | 266 |
 | Tre rivali su sette ondeggiano se li tallini | in gara | `rivali_nervosi` | 266 |
-| Rivali senza salti di lato improvvisi | in gara | `rivali_attenti` | PRNUM |
+| Rivali senza salti di lato improvvisi | in gara | `rivali_attenti` | 272 |
 
 ### Strada e percorso
 | Cosa | Dove si vede | Chiave o file | PR |
