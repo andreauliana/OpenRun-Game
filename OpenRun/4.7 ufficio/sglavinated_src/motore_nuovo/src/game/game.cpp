@@ -1366,6 +1366,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("curva_pulita", curvaPulita_); // V49 V4
         leggiSiNo("guida_leggibile", guidaLeggibile_); // V49 V5
         leggiSiNo("urti_leggibili", urtiLeggibili_); // V51 U4a
+        leggiSiNo("paletti_graduali", palettiGraduali_); // Andrea 1/1, con urti_bordo
         leggiSiNo("urti_bordo", urtiBordo_); // Andrea 31/12 (game/bordo_strada.cpp)
         leggiSiNo("urti_a_schermo", urtiASchermo_);  // V51 U4b
         leggiSiNo("urti_tra_rivali", urtiTraRivali_); // V52 S1
@@ -5017,7 +5018,8 @@ void Game::toccaCiglio() {
     urtoDiFianco();
     const i32 lato = player_.x - player_.centroCorsia > 0.0f ? 1 : -1;
     segnaBotta(lato);
-    if (ciglioMemoriaS_ > 0.0f && player_.speed >= ciglioCrashVelocita_ * player_.maxSpeed()) {
+    const bool pali = bordoAperto(road_.playerZ + PALO_AUTO_Z); // urti_bordo: qui si tocca solo un paletto
+    if (pali && palettiGraduali_ ? terzoTocco() : ciglioMemoriaS_ > 0.0f && player_.speed >= ciglioCrashVelocita_ * player_.maxSpeed()) {
         // Secondo tocco mentre si ricorda il primo, e si va ancora forte: incidente.
         ciglioMemoriaS_ = 0.0f;
         ribalta();
@@ -5025,13 +5027,13 @@ void Game::toccaCiglio() {
     }
     // Primo tocco (o abbastanza piano): botta secca e si perde velocita';
     // nessuna scritta (Andrea 29/10): bastano sobbalzo, scintille e ammaccatura.
-    if (!bordoAperto(road_.playerZ + PALO_AUTO_Z)) player_.speed *= ciglioRallenta_; // urti_bordo: rallenta urtoPaletto
+    if (!pali) player_.speed *= ciglioRallenta_; // urti_bordo: rallenta urtoPaletto
     // Rimbalzo verso la strada (Andrea 18/11): la ruota sbatte sul cordolo e
     // l'auto torna dentro, con un sobbalzo; non resta a strisciare nell'erba.
     // curve_impegnative (Andrea 30/12): fuori da una curva senza sterzare l'auto
     // non torna dentro da sola, finisce nell'erba.
     const bool fuoriDaSciolto = curveImpegnative_ && sciolto_ > 0.5f && road_.curvaAt(player_.z) * (f32)lato < 0.0f;
-    if (!fuoriDaSciolto) {
+    if (!fuoriDaSciolto && !rimbalzoLeggero(lato)) { // urti_bordo: leggero, poi rientra piano
         player_.smorzaLaterale(0.0f);
         player_.vSpinta = -(f32)lato * CIGLIO_RIMBALZO * std::min(1.0f, player_.speed / (0.5f * player_.maxSpeed()));
         player_.vLat = player_.vSterzo + player_.vSpinta;

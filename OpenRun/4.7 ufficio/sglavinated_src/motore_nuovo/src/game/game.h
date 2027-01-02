@@ -298,6 +298,11 @@ private:
     // uscita leggera dalla strada, palazzi e decorazioni solidi.
     bool urtiBordo_ = false;
     f32 contattoPaliS_ = 0.0f, insisteS_ = 0.0f, frenoBordoS_ = 0.0f, uscitaExtra_ = 0.0f;
+    f32 vPali_ = 0.0f, rientraS_ = 0.0f; // velocita' lasciata dai paletti presi; rientro piano dopo il tocco
+    i32 tocchiPali_ = 0;
+    bool palettiGraduali_ = false; // config paletti_graduali (Andrea 1/1)
+    bool terzoTocco();
+    bool rimbalzoLeggero(i32 lato);
     bool ostacoloToccato_ = false;
     bool bordoAperto(f32 z) const;
     bool uscitaLibera() const;
@@ -308,7 +313,7 @@ private:
     void aggiornaBordo(f32 dt);
     f32 fermaSuOstacoli(f32 passo, f32 dt);
     void azzeraBordo() {
-        contattoPaliS_ = insisteS_ = frenoBordoS_ = uscitaExtra_ = player_.uscitaExtra = 0.0f;
+        contattoPaliS_ = insisteS_ = frenoBordoS_ = uscitaExtra_ = player_.uscitaExtra = vPali_ = rientraS_ = 0.0f;
         ostacoloToccato_ = false;
     }
     f32 colpiMemoria_ = 0.0f;     // memoria delle sportellate (incidente a COLPI_INCIDENTE)
