@@ -30,3 +30,4 @@
 2027-01-01 T1 V54 agg@capo: dev12:08 P1 micro-clean 1run e0 ponte 0.567/0.500/0.568 no -30% (impronte=). DEFAULT P1 annullato; delego jr C3 dopo chiusura P1. 0CP.
 2027-01-01 T1 V54 agg2@capo: nuovi dev12:24+jr12:20 C2 NEG P1(0.544/0.510/0.539,no -30%,impronte=). P1 DEFAULT annullato; dev dichiari, poi jr C3, poi FINITO. 0CP.
 2027-01-02 T1 V54 agg3@capo: dev09:55 P1 annullato(36/36); jr10:08 C3 corsa/singola 201-204 exit0 anomalie nessuna. V54 chiuso, FINITO creato. 0CP.
+2027-01-02 T1 V54 riepilogo@capo: scritto RIEPILOGO_MATTINA in UFFICIO/bacheche/capo/ (root vietato). V54 chiuso, D21/D22 aperte, nessun task aperto. 0CP.

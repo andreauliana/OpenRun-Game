@@ -1,8 +1,9 @@
 # RIASSUNTO CAPO
-- Turno 2027-01-01 T1 V54 agg2: nuovi handoff dev 12:24, jr 12:20. V54 [~].
-- P1: 3 tentativi (11:52/12:08/12:24), impronte=, ponte 0.544/0.510/0.539 ms (ultimo) vs target -30% 0.385/0.367/0.386. C2 jr 12:20 NEG. DEFAULT: P1 ANNULLATO.
-- P2 POS nota; P3 CHIUSO 2 tentativi (config rivali_schivano false). C1/C2 fatti.
-- C3 pende: dopo P1 dichiarato annullato, jr esegue `misura_gara corsa 201-204` e `singola 201-204`.
-- Gate ultimo noto 01/01 02:25 exit 0. Nessun gate/run_tests nuovo. 0 CP V54.
-- Decisioni Andrea (DEFAULT prosegue): D21 A | D22 A | P1 ANNULLATO.
-- Prossimo: @developer dichiara P1 annullato; @junior C3; @capo crea FINITO a criteri stop ok.
+- Turno 2027-01-02 T1 V54 agg3: V54 chiuso lato agenti. FINITO creato.
+- P1: 3 tentativi, impronte=, no -30% ponte (0.544/0.510/0.539 ms). Dev 09:55 dichiara ANNULLATO; run_tests 36/36 exit 0.
+- P2 POS nota; P3 CHIUSO 2 tentativi (config false). C1 baseline ok.
+- C3 jr 10:08: misura_gara corsa 201-204 exit 0 (48/48, 107-125s, resto min 13s, Anomalie nessuna); singola 201-204 exit 0 (72/72, resto min 4s, Anomalie nessuna).
+- Gate ultimo noto 01/01 02:25 exit 0. Nessun gate nuovo (no commit). 0 CP V54.
+- Decisioni Andrea aperte: D21 (chiavi spente) DEFAULT A; D22 (tempo_extra_fattore) DEFAULT A.
+- P1 riprendibile solo con misura Pi 400 reale di Andrea.
+- Prossimo: nessun task agente. Attendere decisioni Andrea / nuovo blocco RICHIESTA.md.
