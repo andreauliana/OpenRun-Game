@@ -57,6 +57,7 @@ add_library(sglavinated_core
     src/game/rivali_attenti.cpp
     src/game/rivali_schivano.cpp
     src/game/rivali_nervosi.cpp
+    src/game/fisica_rivali.cpp
     src/game/bivi_realistici.cpp
     src/game/danno_a_tempo.cpp
     src/game/scia_visibile.cpp
