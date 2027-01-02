@@ -1,11 +1,12 @@
 # RIASSUNTO developer (max 12 righe)
-- Data/ora: 01/01/2027 12:24 Turno 1 (V54).
-- V54 P1: codice owner-riga presente (renderer.cpp/.h). Micro-clean 12:24: tolte graffe ridondanti early-out in drawTerraSospesa (pixel identici).
-- Misura P1 (12:24, 1 run): `cmake --build UFFICIO/Officina/build --target misura_pi` exit 0; `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v54" 60` exit 0. Impronte identiche (3f11c14b/9048572d/6cd8a637/15aeaa25/7eadf016/617e484e/6f38622c). Ponte 0.544/0.510/0.539ms lv_01/04/06. Baseline 5x5 C1 manca: -30% non confermato.
-- V54 P2 fatto (11:20): fotoPrimaDelloShow solo con UFO/show attivi. Impronte identiche (1 run).
-- V54 P3 chiuso (11:29): `rivali_schivano` spenta, 2 tentativi peggiori (42/47 vs 40), salti lato 0. Non rifare.
-- Triage gate_t1.sh exit 14 (SCAMBIO 22:21/01:29): non riprodotto; `prova_gate ... lv_01_neon gara` exit 0, `misura_urti 10 0 0 0 1 1` exit 0 (11:49).
-- Gate_t1.sh non eseguito questo turno.
-- Prossimo: serve C1 (@developer-junior) baseline 5x5 alternati per confermare/smentire -30% P1; poi C2 review. P2 attende conferma C1. P3 chiuso.
-- Blocco se gate fallisce ancora: triage da `UFFICIO/Officina/Test area/gate_t1.log`.
+- Data/ora: 02/01/2027 09:55 Turno 1 (V54).
+- V54 P1 CHIUSO (annullato): Fine -30% non raggiungibile su `drawTerraSospesa`. C2 era NEGATIVA (-2.5/-5.5/-5.4% vs baseline C1).
+- Causa misurata: `acquaY` monotona in `z`, le fasce delle fette non si sovrappongono; owner-riga esteso anche ai trapezii con prato laterale e' pixel-identico (1cfd137b) ma 0% guadagno.
+- Limite teorico: azzerando del tutto `drawTerraSospesa` ponte lv_01 0.521->0.458 ms (-12%): anche cancellandola non si arriva a -30%. Sorgente ripristinata a HEAD.
+- Misura finale 02/01 09:55 (exit 0, 60 s/pista): impronte 1cfd137b/3c5126db/0cf90e1e/80b85105/ad632a01/34fbb2a9/3fdc210c; ponte 0.523/0.492/0.532 ms lv_01/04/06 (-4.9/-6.1/-3.6% vs C1).
+- `sh UFFICIO/Officina/TOOL/run_tests.sh` exit 0 (36/36). gate_t1.sh non eseguito questo turno.
+- V54 P2 chiuso (11:20 01/01): fotoPrimaDelloShow solo con UFO/show attivi, impronte identiche.
+- V54 P3 chiuso (11:29 01/01): `rivali_schivano` spenta, 2 tentativi peggiori (42/47 vs 40), salti lato 0. Non rifare.
+- Nota: le impronte del 01/01 12:26 (3f11c14b/...) sono precedenti ai commit serali su palette (f296b920, 13e9e049); baseline corrente e' quella del 02/01.
+- P1, P2, P3 tutti chiusi: @capo puo' chiudere il ciclo V54 (C2/C3 e STATI_PROPOSTI/FINITO di sua competenza).
 - Non toccato: galleria/strada/guida/urti/bivi/tempi/tracciati/grafica/HUD/menu/audio/paletti/sponsor/drawPlayerCar/pose.

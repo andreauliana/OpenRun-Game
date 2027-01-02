@@ -1,11 +1,13 @@
 # ULTIMO_TURNO — developer (max 15 righe)
-- Data/ora: 01/01/2027 12:24 (Turno 1, V54)
-- Blocco/passo: V54 P1 (mare sotto il ponte, owner-riga) — micro-clean codice; P2/P3 invariati.
-- File cambiati: `motore_nuovo/src/render/renderer.cpp` (drawTerraSospesa: tolte graffe ridondanti early-out owner-riga; pixel identici).
+- Data/ora: 02/01/2027 09:55 (Turno 1, V54)
+- Blocco/passo: V54 P1 (mare sotto il ponte) — chiuso/annullato: Fine -30% non raggiungibile.
+- File cambiati: nessuno in produzione a fine turno (`motore_nuovo/src/render/renderer.cpp` provato con owner-riga esteso ai trapezii e con `drawTerraSospesa` azzerata per diagnostico, poi ripristinato a HEAD; `git diff` su renderer.cpp vuoto). Dati aggiornati: `UFFICIO/Officina/Test area/v54/misura.txt`, `frame_ms.csv`, `scene_new/`.
 - Comando 1: `cmake --build UFFICIO/Officina/build --target misura_pi` — exit 0.
-- Comando 2: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v54" 60` — exit 0.
-- Esito misura: impronte identiche (3f11c14b/9048572d/6cd8a637/15aeaa25/7eadf016/617e484e/6f38622c). Ponte (media) lv_01=0.544ms lv_04=0.510ms lv_06=0.539ms (1 run, 60s).
-- Nota: baseline 5x5 C1 manca -> -30% P1 non confermato (serve @developer-junior C1). Gate_t1.sh non eseguito.
-- Triage exit 14 (SCAMBIO 22:21/01:29): non riprodotto su build corrente (prova_gate gara exit 0 al 11:49).
-- Prossimo: attendere C1; poi C2 review su P1/P2. P3 chiuso.
-- File turno aggiornati: `UFFICIO/bacheche/developer/diario.md`, `UFFICIO/bacheche/developer/RIASSUNTO.md`, `UFFICIO/out/developer/ULTIMO_TURNO.md`, `UFFICIO/Officina/STATUS_OFFICINA.md`.
+- Comando 2: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v54" 60 lv_01_neon` — exit 0 (HEAD e varianti diagnostiche).
+- Comando 3: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v54" 60` — exit 0 (misura finale).
+- Comando 4: `sh UFFICIO/Officina/TOOL/run_tests.sh` — exit 0 (36/36).
+- Misure: impronte HEAD 1cfd137b/3c5126db/0cf90e1e/80b85105/ad632a01/34fbb2a9/3fdc210c; ponte e rampe lv_01/04/06 = 0.523/0.492/0.532 ms (-4.9/-6.1/-3.6% vs baseline C1 0.550/0.524/0.552).
+- Diagnostico: owner-riga esteso ai trapezii = pixel identici (1cfd137b), ponte 0.521 ms invariato; `drawTerraSospesa` azzerata = 0.458 ms (-12% limite assoluto, impronta cambiata). `acquaY` monotona in z: le fasce non si sovrappongono.
+- Esito: C2 NEGATIVA confermata, P1 annullato; P2 e P3 gia' chiusi. Nessuna costante di gameplay toccata.
+- gate_t1.sh non eseguito questo turno.
+- File turno aggiornati: `UFFICIO/bacheche/developer/diario.md`, `UFFICIO/bacheche/developer/RIASSUNTO.md`, `UFFICIO/out/developer/ULTIMO_TURNO.md`.

@@ -1,5 +1,5 @@
 {
-  "nome": "CLHTBD",
+  "nome": "CMFSBD",
   "classifica": [
     {"nome": "ANDREA", "punti": 1028, "data": "0000-00-00"},
     {"nome": "ANDREA", "punti": 1027, "data": "0000-00-00"},
@@ -18,10 +18,10 @@
     {"nome": "ANDREA", "punti": 351, "data": "0000-00-00"},
     {"nome": "ANDREA", "punti": 346, "data": "0000-00-00"},
     {"nome": "ANDREA", "punti": 345, "data": "0000-00-00"},
+    {"nome": "CLHTBD", "punti": 342, "data": "0000-00-00"},
     {"nome": "DNDR  ", "punti": 338, "data": "0000-00-00"},
     {"nome": "CLHTBD", "punti": 337, "data": "0000-00-00"},
-    {"nome": "DNDR  ", "punti": 250, "data": "0000-00-00"},
-    {"nome": "ANDREA", "punti": 244, "data": "0000-00-00"},
-    {"nome": "ANDREA", "punti": 239, "data": "0000-00-00"}
+    {"nome": "CLHTBD", "punti": 252, "data": "0000-00-00"},
+    {"nome": "DNDR  ", "punti": 250, "data": "0000-00-00"}
   ]
 }

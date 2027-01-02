@@ -1,4 +1,11 @@
-# REVIEW V54 — @developer-junior (01/01/2027 12:20)
+# REVIEW V54 — @developer-junior (02/01/2027 10:08)
+
+## C3 misura_gara a lista finita (02/01/2027 10:08)
+- P1 dichiarato ANNULLATO da @developer (02/01 09:55): Fine -30% non raggiungibile, renderer.cpp ripristinato a HEAD; P2 e P3 chiusi. Lista finita.
+- Build: `cmake --build UFFICIO/Officina/build --target misura_gara` exit 0.
+- `./UFFICIO/Officina/build/misura_gara corsa 201-204` exit 0 — **Anomalie: nessuna**. pulita/tasti/distratta 48/48 arrivi (tempo 107-125 s, resto minimo 13 s distratta, 16 s pulita, 19 s tasti); semi 201-204.
+- `./UFFICIO/Officina/build/misura_gara singola 201-204` exit 0 — **Anomalie: nessuna**. pulita/tasti/distratta 72/72 arrivi (resto minimo 4 s distratta lv_06, 9 s pulita lv_03, 10 s tasti lv_05/lv_06); freni arriva 18/24 (caso limite previsto), lenta/avanti/destra/sinistra/caso/ferma non arrivi come da guida forzata; semi 201-204.
+- Esito C3: **NESSUNA ANOMALIA** (atteso rispettato).
 
 ## C2 review P1 (micro-clean renderer.cpp, ULTIMO_TURNO developer 12:16)
 - Comando: `./UFFICIO/Officina/build/misura_pi "UFFICIO/Officina/Test area/v54" 60` (exit 0, 1 run completo 60s/pista).
@@ -13,5 +20,4 @@
 - P3 (rivali_schivano): **NEGATIVA / CHIUSO** (limite 2 tentativi). OFF misura_urti 10 0 0 0 1 1 exit 0: traffico 40 (14 in vista), salti lato 0. ON T1/T2 42/47 peggio, dimezzamento non raggiunto. Config resta false.
 
 ## Note
-- Gate non eseguito (nessun commit in questo turno). run_tests.sh non eseguito.
-- C3 non eseguito (lista non finita: P1 ancora NEGATIVA).
+- Gate non eseguito (nessun commit in questo turno). run_tests.sh non eseguito (nessun commit che tocca `motore_nuovo/`).
