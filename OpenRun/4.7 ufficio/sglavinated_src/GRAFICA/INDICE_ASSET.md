@@ -1,6 +1,6 @@
 # Indice asset (generato da strumenti_py/indice_assets.py — non modificare a mano)
 
-Aggiornato: 2027-01-01 18:44 — 233 file in GRAFICA/.
+Aggiornato: 2027-01-02 11:33 — 233 file in GRAFICA/.
 
 ## Cosa serve al gioco
 
@@ -24,10 +24,10 @@ Aggiornato: 2027-01-01 18:44 — 233 file in GRAFICA/.
 | (radice) | 4 | 0 | 83038 | 0 |
 | font | 2 | 0 | 56460 | 0 |
 | ricerca | 6 | 0 | 12258 | 0 |
-| scenari | 121 | 104 | 179111 | 0 |
+| scenari | 121 | 104 | 179047 | 0 |
 | sponsor | 18 | 8 | 18758 | 0 |
 | sprite | 71 | 69 | 87888 | 0 |
-| ui | 11 | 5 | 56289 | 0 |
+| ui | 11 | 5 | 112285 | 0 |
 
 ## Avvisi (0)
 
