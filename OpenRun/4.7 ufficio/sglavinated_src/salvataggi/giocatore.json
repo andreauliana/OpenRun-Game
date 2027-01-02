@@ -3,14 +3,14 @@
   "classifica": [
     {"nome": "ANDREA", "punti": 1028, "data": "0000-00-00"},
     {"nome": "ANDREA", "punti": 1027, "data": "0000-00-00"},
+    {"nome": "CMFSBD", "punti": 1027, "data": "0000-00-00"},
     {"nome": "ANDREA", "punti": 927, "data": "0000-00-00"},
     {"nome": "DNDR  ", "punti": 921, "data": "0000-00-00"},
     {"nome": "ANDREA", "punti": 919, "data": "0000-00-00"},
     {"nome": "ANDREA", "punti": 912, "data": "0000-00-00"},
     {"nome": "CLHTBD", "punti": 907, "data": "0000-00-00"},
     {"nome": "ANDREA", "punti": 879, "data": "0000-00-00"},
-    {"nome": "ANDREA", "punti": 872, "data": "0000-00-00"},
-    {"nome": "PLAYER", "punti": 870, "data": "0000-00-00"}
+    {"nome": "ANDREA", "punti": 872, "data": "0000-00-00"}
   ],
   "classifica_singola": [
     {"nome": "ANDREA", "punti": 355, "data": "0000-00-00"},
