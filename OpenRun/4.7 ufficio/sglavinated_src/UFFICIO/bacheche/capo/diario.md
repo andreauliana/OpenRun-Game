@@ -31,3 +31,7 @@
 2027-01-01 T1 V54 agg2@capo: nuovi dev12:24+jr12:20 C2 NEG P1(0.544/0.510/0.539,no -30%,impronte=). P1 DEFAULT annullato; dev dichiari, poi jr C3, poi FINITO. 0CP.
 2027-01-02 T1 V54 agg3@capo: dev09:55 P1 annullato(36/36); jr10:08 C3 corsa/singola 201-204 exit0 anomalie nessuna. V54 chiuso, FINITO creato. 0CP.
 2027-01-02 T1 V54 riepilogo@capo: scritto RIEPILOGO_MATTINA in UFFICIO/bacheche/capo/ (root vietato). V54 chiuso, D21/D22 aperte, nessun task aperto. 0CP.
+2027-01-02 T1(ora0/168)@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev09:55,jr10:08,gf28/12,gate01/01). V54 chiuso FINITO presente. 0CP. Mi fermo.
+2027-01-02 T1(turno1)@capo: nessun nuovo ULTIMO_TURNO/gate/cambio stato (dev09:55,jr10:08,gf28/12,gate01/01). V54 chiuso, FINITO assente su root ma nessun cambio stato; mi fermo per regola no-change.
+2027-01-02 T1(ora0/168)c@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev09:55,jr10:08,gf28/12,gate01/01). V54 chiuso, 0CP. Mi fermo.
+2027-01-02 T1(ora0/168)d@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev09:55,jr10:08,gf28/12,gate01/01). V54 chiuso,FINITO root assente ma no-change. Mi fermo.
