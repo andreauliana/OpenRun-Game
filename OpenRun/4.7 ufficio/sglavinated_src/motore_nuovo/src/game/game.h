@@ -298,6 +298,11 @@ private:
     // uscita leggera dalla strada, palazzi e decorazioni solidi.
     bool urtiBordo_ = false;
     f32 contattoPaliS_ = 0.0f, insisteS_ = 0.0f, frenoBordoS_ = 0.0f, uscitaExtra_ = 0.0f;
+    f32 vPali_ = 0.0f, rientraS_ = 0.0f; // velocita' lasciata dai paletti presi; rientro piano dopo il tocco
+    i32 tocchiPali_ = 0;
+    bool palettiGraduali_ = false; // config paletti_graduali (Andrea 1/1)
+    bool terzoTocco();
+    bool rimbalzoLeggero(i32 lato);
     bool ostacoloToccato_ = false;
     bool bordoAperto(f32 z) const;
     bool uscitaLibera() const;
@@ -308,7 +313,7 @@ private:
     void aggiornaBordo(f32 dt);
     f32 fermaSuOstacoli(f32 passo, f32 dt);
     void azzeraBordo() {
-        contattoPaliS_ = insisteS_ = frenoBordoS_ = uscitaExtra_ = player_.uscitaExtra = 0.0f;
+        contattoPaliS_ = insisteS_ = frenoBordoS_ = uscitaExtra_ = player_.uscitaExtra = vPali_ = rientraS_ = 0.0f;
         ostacoloToccato_ = false;
     }
     f32 colpiMemoria_ = 0.0f;     // memoria delle sportellate (incidente a COLPI_INCIDENTE)
@@ -825,6 +830,19 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     // rivali_nervosi (Andrea 31/12, game/rivali_nervosi.cpp): chi e' tallonato ondeggia
     bool rivaliNervosi_ = false;
     bool rivaliRealistici_ = false; // Andrea 31/12: nessun rivale oltre la punta del giocatore
+    // fisica_rivali (Andrea 01/01/2027, game/fisica_rivali.cpp): motore, freni e sterzo del giocatore
+    bool fisicaRivali_ = false;
+    f32 velocitaDaPasso(f32 passo) const;
+    f32 frenataRivale(f32 passo) const;
+    void spingiRivale(Rivale& r, f32 vuole, f32 dt) const;
+    f32 passoPerFermarsi(f32 passoDavanti, f32 spazio) const;
+    void sorpassaPiano(Rivale& r, f32 davanti, f32 dt) const;
+    f32 sterzataRivale(const Rivale& r) const;
+    bool scegliCorsia(i32 i, f32 larga, f32 dxGiocatore, f32 velocitaGiocatore);
+    f32 passoInCurva(f32 curva) const;
+    void inseguiAlBivio();
+    f32 corriFinoAlTraguardo(i32 i) const;
+    void limitaFrenataRivale(Rivale& r, f32 passoPrima, f32 dt) const;
     i32 colpiDati_ = 0; // botte di fianco date dal giocatore in questa gara: conteggio interno
     void nervosismoRivale(Rivale& r, f32 davanti, f32 dxGiocatore, bool puo, f32 dt);
     // V49 scia_visibile (game/scia_visibile.cpp)
@@ -864,7 +882,7 @@ f32 transizioneTemaS_ = 1.0f; // durata transizione graduale tema tra tappe (sec
     void aggiornaDannoGiocatore(f32 dt);
     bool fumaGiocatore() const;
     void danneggiaRivale(Rivale& r);
-    void aggiornaDannoRivale(Rivale& r, f32 dt);
+    void aggiornaDannoRivale(Rivale& r, f32 dt) const;
     bool fumaRivale(const Rivale& r) const { return r.urti > 0 && (!dannoATempo_ || r.dannoS > 0.0f); }
     // V49 V6 cielo_musica (chiave config, spenta di serie): finestre e fascia
     // di cielo che seguono la musica. Solo disegno: la guida non cambia.

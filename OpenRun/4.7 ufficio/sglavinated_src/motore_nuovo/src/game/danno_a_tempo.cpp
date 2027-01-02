@@ -58,7 +58,7 @@ void Game::danneggiaRivale(Rivale& r) {
     r.dannoS = dannoRivaliS_;
 }
 
-void Game::aggiornaDannoRivale(Rivale& r, f32 dt) {
+void Game::aggiornaDannoRivale(Rivale& r, f32 dt) const {
     if (r.dannoS <= 0.0f) return;
     r.dannoS -= dt;
     if (r.dannoS > 0.0f) return;

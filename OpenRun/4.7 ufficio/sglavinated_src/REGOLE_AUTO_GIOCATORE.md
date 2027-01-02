@@ -279,6 +279,19 @@ invece quando "sbattono completamente di lato". Chiave `auto_pesanti`, accesa.
 - Il sollevamento di 3 px alla punta resta: toglierlo porta gli incidenti agli incroci da 80 a 104
   (120 corse simulate).
 
+## Aggiunto l'1/1 (fisica dei rivali)
+Andrea: "devono essere molto piu' simili a come reagisco io", tenendo il carattere di ogni macchina.
+Chiave `fisica_rivali`, codice in `game/fisica_rivali.cpp`; con `false` torna tutto com'era.
+- **Stessi limiti del giocatore**: spinta, freno, sterzo e velocita' massima in curva. I caratteri
+  cambiano solo quanto ognuno si avvicina a quei limiti. Resta la reazione alla botta di fianco.
+- **Sorpassi**: se il giocatore e' lento, chi passa va al massimo il 16% della punta piu' forte di
+  lui, mai sotto il 40% della punta, e sceglie una corsia libera.
+- **Niente elastico**: la velocita' non dipende piu' dalla distanza dal giocatore.
+- **Tempi**: chi non e' arrivato quando il giocatore taglia il traguardo corre davvero il resto
+  della gara. Resta approssimato il traffico sulle strade non viste: 3% in meno di passo.
+- **Bivi**: la scelta del giocatore puo' attirare solo chi gli sta dietro, mai chi e' davanti.
+- **Ingombro**: fra rivali vale la larghezza disegnata (`CARROZZERIA_X`), non piu' i due terzi.
+
 ## Riferimento di guida (studio del 18/11, Andrea 27/11: resta come metro)
 Riassunto dello studio "Esperienza di guida di riferimento" fatto in sola lettura sul gioco arcade
 del 1991. **E' un metro per la fisicita' della guida, non un modello da copiare**: niente codice,
@@ -325,8 +338,14 @@ le regole di sopra su ciglio, fuori strada e incidenti restano.
 - **Cordolo**: uscendo dall'asfalto dove ci sono i paletti l'auto perde circa 30 unita'/s in 0,15 s
   (prima -30% in un fotogramma, senza toccare niente).
 - **Paletto**: il tocco del ciglio arriva quando la carrozzeria, dove si vede, tocca la fila. L'auto
-  frena a 200 unita'/s^2 per 0,35 s a paletto, fino al 45% della punta, e rimbalza dentro come prima.
-  Il secondo tocco forte entro 6 s resta un incidente: si riparte dal centro.
+  (chiave `paletti_graduali`, 1/1; `false` = urto del 31/12: freno fisso, rimbalzo secco, due tocchi)
+  rimbalza appena verso la strada (130 unita'/s, prima 380) e poi rientra piano da sola (170 unita'/s)
+  finche' non si sterza in fuori. Fuori da una curva senza sterzare non rientra, come sempre.
+- **Ogni paletto preso toglie il 12% della velocita'** (Andrea 1/1: "piu' paletti prendo, piu' la macchina
+  dovrebbe rallentare"), fino al 20% della punta; finche' si strisciano il gas non la riprende.
+- **Tre tocchi ravvicinati** (meno di 6 s di strada pulita fra l'uno e l'altro) ribaltano l'auto: si
+  riparte dal centro. Prima ne bastavano due, ma solo sopra il 45% della punta.
+- Il rimbalzo leggero vale anche su ponte, gallerie e incroci, dove il resto non cambia. Al bivio no.
 - **Chi insiste** 0,45 s con lo sterzo verso fuori passa la fila.
 - **Fuori**: oltre la fila, o dove non ci sono paletti (5-13% del percorso), si esce fino a 550 unita'
   in piu'. Palazzi, alberi, lampioni, cartelli e sponsor sono solidi: velocita' x quanto si prende di

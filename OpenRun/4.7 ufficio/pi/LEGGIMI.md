@@ -65,18 +65,10 @@ Serve a sapere se il gioco regge i 60 fps sul Pi vero. Non installa nulla in **P
 - A mano: `./UFFICIO/Officina/build_pi/misura_pi out/misura 60` (dalla cartella `sglavinated_src`) e `./UFFICIO/Officina/build_pi/sglavinated_runner --subito --pilota-auto --misura-secondi 60`.
 - Come leggerlo: nel nucleo media e p99 sotto ~10 ms vanno bene; nel runner "tick logici al s" vicino a 60 e "giri lenti" vicino allo 0% vogliono dire niente scatti. `get_throttled` diverso da `0x0` = alimentatore debole o Pi troppo caldo, e la misura va ripetuta.
 
-## Versione di prova coi limiti del Mega Drive (1 gennaio 2027)
+## Disegni a 16 colori, come sul Mega Drive (1 gennaio 2027)
 
-Sta nel ramo `claude/prova-limiti-megadrive`, in una cartella separata dal gioco installato:
-
-```
-git clone --depth 1 -b claude/prova-limiti-megadrive https://github.com/andreauliana/OpenRun-Game ~/OpenRun-prova
-SDL_VIDEODRIVER=kmsdrm sh ~/OpenRun-prova/"OpenRun/4.7 ufficio"/pi/misura_pi400.sh 20
-```
-
-Il riepilogo riporta anche il tempo di caricamento dei disegni nei due formati: a 16 colori
-(mezzo byte per pixel) e a 4 byte per pixel. I colori a schermo sono gli stessi del gioco.
+I `.sglraw` del gioco sono a 16 colori, mezzo byte per pixel. `misura_pi400.sh` riporta nel
+riepilogo anche il tempo di caricamento dei disegni nei due formati: a 16 colori e a 4 byte
+per pixel. I colori a schermo sono gli stessi di prima.
 Per vedere le 512 tinte della console: `"colori_megadrive": true` in
 `sglavinated_src/motore_nuovo/dati/config.json`.
-Dopo aver riconvertito un disegno: `python3 motore_nuovo/strumenti_py/raw_a_16_colori.py`.
-Per togliere la prova: cancellare la cartella `~/OpenRun-prova`.

@@ -1346,6 +1346,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("rivali_attenti", rivaliAttenti_); // V53 D3
         leggiSiNo("rivali_schivano", rivaliSchivano_); // V54 P3
         leggiSiNo("rivali_nervosi", rivaliNervosi_); // Andrea 31/12
+        leggiSiNo("fisica_rivali", fisicaRivali_); // Andrea 01/01/2027
         leggiSiNo("rivali_realistici", rivaliRealistici_); // Andrea 31/12
         leggiSiNo("scia_visibile", sciaVisibile_);
         leggiSiNo("fondi_variabili", fondiVariabili_);
@@ -1365,6 +1366,7 @@ void Game::init(const std::string& livelloId) {
         leggiSiNo("curva_pulita", curvaPulita_); // V49 V4
         leggiSiNo("guida_leggibile", guidaLeggibile_); // V49 V5
         leggiSiNo("urti_leggibili", urtiLeggibili_); // V51 U4a
+        leggiSiNo("paletti_graduali", palettiGraduali_); // Andrea 1/1, con urti_bordo
         leggiSiNo("urti_bordo", urtiBordo_); // Andrea 31/12 (game/bordo_strada.cpp)
         leggiSiNo("urti_a_schermo", urtiASchermo_);  // V51 U4b
         leggiSiNo("urti_tra_rivali", urtiTraRivali_); // V52 S1
@@ -2419,7 +2421,8 @@ void Game::aggiornaRivali() {
         const f32 distacco = biviRealistici_ ? distaccoGara(r) : r.progresso - mio;
         const f32 distaccoS = distacco / puntaGiocatore;
         f32 elastico = 1.0f;
-        if (distaccoS > RIVALE_LIBERO_S)
+        if (fisicaRivali_) elastico = 1.0f; // ognuno corre la sua gara, ovunque sia il giocatore
+        else if (distaccoS > RIVALE_LIBERO_S)
             elastico = 1.0f - 0.15f * std::min(1.0f, (distaccoS - RIVALE_LIBERO_S) / RIVALE_ELASTICO_RAMPA_S);
         else if (distaccoS < -RIVALE_LIBERO_S)
             elastico = 1.0f + RIVALE_RINCORSA * std::min(1.0f, (-distaccoS - RIVALE_LIBERO_S) / RIVALE_ELASTICO_RAMPA_S);
@@ -2427,8 +2430,10 @@ void Game::aggiornaRivali() {
         r.ritmoFase += r.ritmoVel * dt;
         const f32 ritmo = 1.0f + RIVALE_RITMO * std::sin(r.ritmoFase);
         f32 vuole = r.passoMax * elastico * ritmo * lentaCurva;
+        if (fisicaRivali_) vuole = std::min(vuole, passoInCurva(curvaQui)); // nessuno tiene una curva meglio del giocatore
         if (rivaliRealistici_) vuole = std::min(vuole, puntaGiocatore * RIVALE_TETTO_VERO);
         if (lancioRivale) r.passo = std::min(vuole, passoLancio);
+        else if (fisicaRivali_ && !spunto) spingiRivale(r, vuole, dt);
         else r.passo += (vuole - r.passo) * avvicina;
         if (r.koS > 0.0f) {
             // KO (4a botta): quasi fermo a bordo strada, poi riparte piano.
@@ -2481,7 +2486,7 @@ void Game::aggiornaRivali() {
     for (i32 i = 0; i < RIVALI; ++i) {
         Rivale& r = rivali_[i];
         if (urtiTraRivali_ && r.bottaS > 0.0f) r.bottaS = std::max(0.0f, r.bottaS - dt);
-        const f32 xPrimaFrame = r.x, obiettivoPrima = r.xObiettivo;
+        const f32 xPrimaFrame = r.x, obiettivoPrima = r.xObiettivo, passoPrima = r.passo;
         if (urtiRivali_ || urtiTraRivali_) aggiornaBottaRivale(i, dt);
         limitaSaltoLatoRivale(r, xPrimaFrame);
         aggiornaDannoRivale(r, dt);
@@ -2601,6 +2606,7 @@ void Game::aggiornaRivali() {
             if (dietroLocale > Game::URTO_Z_MIN - 800.0f && std::abs(dxGiocatore) < URTO_LARGHEZZA)
                 r.passo = std::min(r.passo, velocitaGiocatore);
         }
+        if (fisicaRivali_) sorpassaPiano(r, dietroLocale - URTO_Z_MIN, dt);
         // Distanza minima tra rivali: chi raggiunge un altro rivale rallenta e,
         // se molto vicino, si sposta di lato per superarlo (corsia libera).
         for (i32 j = 0; j < RIVALI; ++j) {
@@ -2687,6 +2693,11 @@ void Game::aggiornaRivali() {
                 }
                 if (std::abs(dx) >= RIVALE_SCHIVA_LATERALE) continue;
                 schiva = true;
+                if (fisicaRivali_) { // se sterzando non si libera in tempo, frena prima di arrivarci
+                    const f32 arrivaS = (dz - 900.0f) / std::max(1.0f, r.passo - v.passo);
+                    if (r.passo > v.passo && (RIVALE_SCHIVA_LATERALE - std::abs(dx)) > arrivaS * sterzataRivale(r) * 0.8f)
+                        r.passo = std::min(r.passo, passoPerFermarsi(v.passo, dz - 900.0f));
+                }
                 if (rivaliAttenti_) {
                     f32 obiettivoLane = (obiettivo - cSchiva.centro[indiceR]) / std::max(0.001f, cSchiva.fattore);
                     if (std::abs(obiettivoLane) > RIVALE_X_MAX)
@@ -2714,6 +2725,8 @@ void Game::aggiornaRivali() {
                 }
             }
         }
+        // fisica_rivali: una corsia sola che evita tutti quelli lenti davanti, giocatore compreso.
+        if (fisicaRivali_ && !spunto && !(bivioAttivoFrame && zLocale >= bivioInizioFrame) && scegliCorsia(i, larga, dxGiocatore, velocitaGiocatore)) schiva = true;
         // MIG1 D3: carattere (deterministico, mai teletrasporti: solo obiettivi/passo).
         if (r.vendettaS > 0.0f) r.vendettaS = std::max(0.0f, r.vendettaS - dt);
         const f32 xGiocRel = player_.x - player_.centroCorsia;
@@ -2751,6 +2764,7 @@ void Game::aggiornaRivali() {
         nervosismoRivale(r, dietroLocale, dxGiocatore, !schiva && !fuoriGioco && !fermi && r.xObiettivo == obiettivoPrima && r.sbandataS <= 0.0f && r.erroreS <= 0.0f &&
                          !(bivioAttivoFrame && zLocale >= bivioInizioFrame), dt);
         erroriInCurva(r, i, zLocale, curvaForte);
+        if (fisicaRivali_ && !spunto) limitaFrenataRivale(r, passoPrima, dt);
         if (r.bottaVistaS > 0.0f) restaInVista(r, dietroLocale, dt); // botta_piena
         if (fermi) r.passo = 0.0f;
         r.progresso += r.passo * dt;
@@ -2790,7 +2804,7 @@ void Game::aggiornaRivali() {
         // 10% di velocita' e partiva da sola prima dello START.
         if (fermi) r.xObiettivo = r.x;
         const f32 xPrimaLato = r.x;
-        const f32 laterale = (schiva ? RIVALE_SCHIVA_PER_S : r.nervosoFase > 0.0f ? NERVOSO_PER_S : RIVALE_LATERALE_PER_S) * dt;
+        const f32 laterale = (schiva ? (fisicaRivali_ ? sterzataRivale(r) : RIVALE_SCHIVA_PER_S) : r.nervosoFase > 0.0f ? NERVOSO_PER_S : RIVALE_LATERALE_PER_S) * dt;
         if (urtiTraRivali_ && !fermi) spostaRivale(i, r.x + std::clamp(r.xObiettivo - r.x, -laterale, laterale), dt, true); // V52 S1
         else if (r.x < r.xObiettivo) r.x = std::min(r.xObiettivo, r.x + laterale);
         else if (r.x > r.xObiettivo) r.x = std::max(r.xObiettivo, r.x - laterale);
@@ -3373,6 +3387,7 @@ void Game::aggiornaGuida(f32 dt) {
         bool sceltaFattaOra = false;
         if (road_.bivioAttivo() && latoBivio_ == 0 && player_.z >= road_.bivioBloccoZ()) {
             latoBivio_ = player_.x < 0.0f ? -1 : 1;
+            if (fisicaRivali_) inseguiAlBivio();
             ramoProvvisorio_ = 0;
             player_.x -= (f32)latoBivio_ * Road::BIVIO_DIST;
             player_.centroCorsia = 0.0f;
@@ -5003,7 +5018,8 @@ void Game::toccaCiglio() {
     urtoDiFianco();
     const i32 lato = player_.x - player_.centroCorsia > 0.0f ? 1 : -1;
     segnaBotta(lato);
-    if (ciglioMemoriaS_ > 0.0f && player_.speed >= ciglioCrashVelocita_ * player_.maxSpeed()) {
+    const bool pali = bordoAperto(road_.playerZ + PALO_AUTO_Z); // urti_bordo: qui si tocca solo un paletto
+    if (pali && palettiGraduali_ ? terzoTocco() : ciglioMemoriaS_ > 0.0f && player_.speed >= ciglioCrashVelocita_ * player_.maxSpeed()) {
         // Secondo tocco mentre si ricorda il primo, e si va ancora forte: incidente.
         ciglioMemoriaS_ = 0.0f;
         ribalta();
@@ -5011,13 +5027,13 @@ void Game::toccaCiglio() {
     }
     // Primo tocco (o abbastanza piano): botta secca e si perde velocita';
     // nessuna scritta (Andrea 29/10): bastano sobbalzo, scintille e ammaccatura.
-    if (!bordoAperto(road_.playerZ + PALO_AUTO_Z)) player_.speed *= ciglioRallenta_; // urti_bordo: rallenta urtoPaletto
+    if (!pali) player_.speed *= ciglioRallenta_; // urti_bordo: rallenta urtoPaletto
     // Rimbalzo verso la strada (Andrea 18/11): la ruota sbatte sul cordolo e
     // l'auto torna dentro, con un sobbalzo; non resta a strisciare nell'erba.
     // curve_impegnative (Andrea 30/12): fuori da una curva senza sterzare l'auto
     // non torna dentro da sola, finisce nell'erba.
     const bool fuoriDaSciolto = curveImpegnative_ && sciolto_ > 0.5f && road_.curvaAt(player_.z) * (f32)lato < 0.0f;
-    if (!fuoriDaSciolto) {
+    if (!fuoriDaSciolto && !rimbalzoLeggero(lato)) { // urti_bordo: leggero, poi rientra piano
         player_.smorzaLaterale(0.0f);
         player_.vSpinta = -(f32)lato * CIGLIO_RIMBALZO * std::min(1.0f, player_.speed / (0.5f * player_.maxSpeed()));
         player_.vLat = player_.vSterzo + player_.vSpinta;
@@ -5102,7 +5118,7 @@ void Game::calcolaClassifica() {
             }
             const f32 media = tempo > 0.0f ? r.progresso / tempo : 0.0f;
             const f32 passo = media > 1.0f ? media : std::max(r.passoMax, 1.0f);
-            tempoR = tempo + std::max(manca, 0.0f) / passo;
+            tempoR = fisicaRivali_ ? corriFinoAlTraguardo(i) : tempo + std::max(manca, 0.0f) / passo;
         }
         classifica_.push_back({NOMI_RIVALI[i], tempoR, false});
     }

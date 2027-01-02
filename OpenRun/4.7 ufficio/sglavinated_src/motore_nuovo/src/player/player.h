@@ -95,6 +95,8 @@ public:
     static constexpr f32 OFFROAD_LIMIT = 700.0f; // |x| oltre cui si e' offroad
     static constexpr f32 X_LIMIT = 900.0f; // clamp laterale: |x| oltre questo valore l'auto esce dallo schermo
     f32 fuoriOltre = 0.0f; // quanto oltre il limite della corsia (unita'), 0 in strada
+    static constexpr f32 FRENO = 120.0f;       // freno a fondo, unita'/s^2: ~1.8 s da MAX_SPEED a 0 (anche i rivali, fisica_rivali)
+    static constexpr f32 STERZO_MAX = 840.0f;  // = STEER_MAX, per i rivali (fisica_rivali)
     static constexpr f32 MEZZA_STRADA = 1200.0f; // = Road::ROAD_HALF_WORLD: bordo che si sposta quando la strada si allarga
 
 private:
@@ -110,7 +112,7 @@ private:
     static constexpr f32 ACCEL_BOOST = 450.0f; // 450 unita'/secondo^2
     static constexpr f32 ACCEL_BOOST_SPEED = 100.0f; // 100 unita'/secondo
     // Freno: ~1.8 s da MAX_SPEED a 0.
-    static constexpr f32 BRAKE = 120.0f;       // 120 unita'/secondo^2
+    static constexpr f32 BRAKE = FRENO;        // 120 unita'/secondo^2
     // Gas rilasciato: decadimento al secondo. pow(0.995,50) ~ 0.778 = perde ~22% al secondo.
     static constexpr f32 COAST_PER_SEC = 0.7782f;
     // Quel calo in percentuale non arriva mai a zero: dopo un colpetto di gas
@@ -125,7 +127,7 @@ private:
     // la strada, 1400 unita', si attraversa in meno di 2 s). Tiene a gas pieno
     // le curve fino a 0.6 (spinta 720); quelle strette si tengono col
     // sovrasterzo controllato (Game, SOVRA_*, Andrea 11/11). Gate: >= +/-200 in 0.6 s da fermi.
-    static constexpr f32 STEER_MAX = 840.0f; // Andrea 06/11 sera 700 (era 600); 08/11 pomeriggio 780: "farei muovere di piu' il veicolo"; 11/11 840: "quando e' veloce deve girare di lato un po' di piu'"
+    static constexpr f32 STEER_MAX = STERZO_MAX; // Andrea 06/11 sera 700 (era 600); 08/11 pomeriggio 780: "farei muovere di piu' il veicolo"; 11/11 840: "quando e' veloce deve girare di lato un po' di piu'"
     static constexpr f32 STEER_V_PIENA = 0.25f;
     static constexpr f32 STEER_CALO_PUNTA = 0.05f; // 06/11 0.35, 08/11 mattina 0.25; 08/11 pomeriggio 0.05: "fa fatica a muoversi tra destra e sinistra ad alte velocita'"
     static constexpr f32 STEER_RAMPA_PER_S = 16.0f;  // 0 -> pieno in 0.06 s (18/11, documento sterzo: era 0.125 s)

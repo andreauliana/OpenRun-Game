@@ -24,6 +24,7 @@ constexpr f32 FILA_X = 250.0f;         // = RIVALE_LATERALE_MIN
 constexpr f32 FILA_CEDE = 2.0f;        // troppo vicino: tanto piu' piano quanto manca (al secondo)
 constexpr f32 FIANCO_Z = 500.0f;       // entro questa distanza le due auto sono di fianco
 constexpr f32 FIANCO_X = 245.0f;       // carrozzerie a contatto (unita' di strada)
+constexpr f32 CARROZZERIA_X = 365.0f;  // fisica_rivali: larghezza disegnata (44 px x 8,5); a 245 si vedevano una dentro l'altra per un terzo
 constexpr f32 STACCA_PER_S = 600.0f;   // se sono gia' sovrapposte si aprono piano
 constexpr f32 SPINTA_X = 40.0f;        // un terzo della spinta data dal giocatore
 constexpr f32 OBIETTIVO_X = 100.0f;    // dove si assesta dopo la botta
@@ -73,9 +74,10 @@ bool Game::vuoleToccare(const Rivale& r, const Rivale& q) const {
 
 void Game::tieniFila(i32 i) {
     Rivale& r = rivali_[(size_t)i];
+    const f32 filaX = fisicaRivali_ && tempoTotaleS() >= VIA_S ? CARROZZERIA_X : FILA_X;
     for (i32 j = 0; j < RIVALI; ++j) {
         const Rivale& q = rivali_[(size_t)j];
-        if (j == i || !stessaStrada(r, q) || std::abs(scartoX(r, q)) >= FILA_X) continue;
+        if (j == i || !stessaStrada(r, q) || std::abs(scartoX(r, q)) >= filaX) continue;
         const f32 dz = davantiDi(i, j, false);
         if (dz <= 0.0f || dz >= FILA_Z) continue;
         if (vuoleToccare(r, q)) {
@@ -92,12 +94,13 @@ void Game::spostaRivale(i32 i, f32 xNuovo, f32 dt, bool mosso) {
     Rivale& r = rivali_[(size_t)i];
     const f32 xPrima = r.x;
     const f32 fattore = std::max(0.3f, road_.carreggiate(r.progressoTappa, latoBivio_).fattore);
+    const f32 fianco = fisicaRivali_ && tempoTotaleS() >= VIA_S ? CARROZZERIA_X : FIANCO_X; // in griglia sono piu' stretti
     i32 toccato = -1;
     for (i32 j = 0; j < RIVALI; ++j) {
         const Rivale& q = rivali_[(size_t)j];
         if (j == i || !stessaStrada(r, q) || std::abs(davantiDi(i, j, mosso)) >= FIANCO_Z) continue;
         const f32 scarto = scartoX(r, q) / fattore, qx = r.x + scarto; // q nelle misure di r.x
-        const f32 larga = FIANCO_X / fattore;
+        const f32 larga = fianco / fattore;
         const f32 lato = scarto != 0.0f ? (scarto < 0.0f ? 1.0f : -1.0f) : (i > j ? 1.0f : -1.0f);
         if (std::abs(scarto) < larga) { // gia' sovrapposte: si aprono
             const f32 fuori = r.x + lato * STACCA_PER_S * dt;

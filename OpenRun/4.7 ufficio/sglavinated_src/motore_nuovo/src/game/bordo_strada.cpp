@@ -5,8 +5,11 @@
 // dal percorso [...] e poter urtare su edifici e elementi decorativi").
 //
 // - Il tocco del bordo (toccaCiglio) arriva quando la carrozzeria tocca il
-//   paletto, non prima: l'auto frena finche' dura l'urto e rimbalza dentro. Il
-//   secondo tocco forte resta un incidente, come sempre.
+//   paletto, non prima. Andrea 1/1: "piu' paletti prendo, piu' la macchina
+//   dovrebbe rallentare": ogni paletto toglie una parte della velocita'. Il
+//   rimbalzo e' leggero, poi l'auto rientra piano da sola finche' non si
+//   sterza in fuori. Il ribaltamento arriva quando si ritocca piu' volte.
+//   Chiave paletti_graduali: false = urto del 31/12 (rimbalzo secco, freno fisso).
 // - Chi insiste con lo sterzo verso fuori passa la fila dei paletti.
 // - Oltre i paletti, o dove non ce ne sono, si puo' uscire di USCITA_MAX: li'
 //   palazzi, alberi e cartelli sono solidi, i cespugli frenano e basta.
@@ -32,10 +35,17 @@ constexpr f32 PARTENZA_Z = 9000.0f, ARRIVO_Z = 14000.0f; // qui c'e' il pubblico
 constexpr f32 INSISTE_S = 0.45f;         // sterzo tenuto fuori contro i paletti: si passa
 constexpr f32 INSISTE_STERZO = 0.5f;
 constexpr f32 CONTATTO_S = 0.6f;         // paletti piu' ravvicinati di cosi' = lo stesso urto
-constexpr f32 PALO_FRENO_S = 0.35f;      // durata dell'urto col paletto
+constexpr f32 PALO_RESTA = 0.88f;        // velocita' che resta dopo ogni paletto
+constexpr f32 PALO_FRENO_S = 0.35f;      // senza paletti_graduali: durata del freno a paletto
+constexpr f32 PALO_V_MIN = 0.20f;        // sotto questa parte della punta i paletti non frenano piu'
+constexpr f32 PALO_FRENO = 300.0f;       // unita'/s^2: la perdita si vede scendere, non salta
+constexpr f32 RIMBALZO_LEGGERO = 130.0f; // unita'/s verso la strada al tocco
+constexpr f32 RIENTRO_PER_S = 170.0f;    // poi si rientra da soli a questo passo
+constexpr f32 RIENTRO_MAX_S = 2.5f;
+constexpr i32 TOCCHI_INCIDENTE = 3;      // tocchi ravvicinati (ciglio_memoria_s) = ribaltamento
 constexpr f32 CORDOLO_FRENO_S = 0.15f;   // ruote oltre il bordo, prima dei paletti
-constexpr f32 PALO_FRENO = 200.0f;       // unita'/s^2 perse mentre dura
-constexpr f32 PALO_V_MIN = 0.45f;        // sotto questa parte della punta il paletto non frena piu'
+constexpr f32 BORDO_FRENO = 200.0f;      // unita'/s^2 di cordolo e cespugli
+constexpr f32 BORDO_V_MIN = 0.45f;       // sotto questa parte della punta non frenano piu'
 constexpr f32 ALTO_ERBA = 350.0f;        // fin qui sono ciuffi: niente
 constexpr f32 ALTO_MORBIDO = 900.0f;     // fin qui cespugli, siepi e frecce: frenano
 constexpr f32 MORBIDO_FRENO_S = 0.2f;
@@ -89,9 +99,25 @@ void Game::urtoPaletto() {
     // Chiamata da abbattiPali a ogni paletto preso.
     const bool nuovo = contattoPaliS_ <= 0.0f;
     contattoPaliS_ = CONTATTO_S;
-    frenoBordoS_ = std::max(frenoBordoS_, PALO_FRENO_S);
+    if (!palettiGraduali_) frenoBordoS_ = std::max(frenoBordoS_, PALO_FRENO_S);
+    vPali_ = std::max(PALO_V_MIN * player_.maxSpeed(), (nuovo ? player_.speed : vPali_) * PALO_RESTA);
     // Rientrando dall'erba i paletti frenano e basta.
     if (nuovo && player_.offroad && uscitaExtra_ <= 0.0f && assistenzaBivio_ <= 0.0f) toccaCiglio();
+}
+
+bool Game::terzoTocco() {
+    // Con i paletti si ribalta chi insiste: il primo e il secondo tocco frenano.
+    if (ciglioMemoriaS_ <= 0.0f) tocchiPali_ = 0;
+    return ++tocchiPali_ >= TOCCHI_INCIDENTE;
+}
+
+bool Game::rimbalzoLeggero(i32 lato) {
+    // Al bivio resta il rimbalzo di sempre: i due rami hanno le loro regole.
+    if (!urtiBordo_ || !palettiGraduali_ || (road_.bivioAttivo() && road_.playerZ + AUTO_Z >= road_.bivioInizioZ())) return false;
+    player_.smorzaLaterale(0.0f);
+    player_.vSpinta = player_.vLat = -(f32)lato * RIMBALZO_LEGGERO;
+    rientraS_ = RIENTRO_MAX_S;
+    return true;
 }
 
 void Game::aggiornaBordo(f32 dt) {
@@ -100,8 +126,17 @@ void Game::aggiornaBordo(f32 dt) {
     contattoPaliS_ = std::max(0.0f, contattoPaliS_ - dt);
     if (frenoBordoS_ > 0.0f) {
         frenoBordoS_ = std::max(0.0f, frenoBordoS_ - dt);
-        const f32 minimo = PALO_V_MIN * player_.maxSpeed();
-        if (player_.speed > minimo) player_.speed = std::max(minimo, player_.speed - PALO_FRENO * dt);
+        const f32 minimo = BORDO_V_MIN * player_.maxSpeed();
+        if (player_.speed > minimo) player_.speed = std::max(minimo, player_.speed - BORDO_FRENO * dt);
+    }
+    // Finche' si strisciano i paletti il gas non riprende la velocita' persa.
+    if (palettiGraduali_ && contattoPaliS_ > 0.0f && player_.speed > vPali_) player_.speed = std::max(vPali_, player_.speed - PALO_FRENO * dt);
+    if (rientraS_ > 0.0f) {
+        rientraS_ -= dt;
+        const bool dentro = !player_.offroad && !player_.sulBordo;
+        // Chi sterza in fuori non viene riportato; chi ha passato la fila resta di la'.
+        if (dentro || uscitaExtra_ > 0.0f || assistenzaBivio_ > 0.0f) rientraS_ = 0.0f;
+        else if (player_.sterzo() * fuori < 0.1f) player_.x -= fuori * RIENTRO_PER_S * dt;
     }
     const bool libera = uscitaLibera();
     const bool spinge = player_.sterzo() * fuori > INSISTE_STERZO;
