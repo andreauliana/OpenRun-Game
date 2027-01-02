@@ -35,3 +35,6 @@
 2027-01-02 T1(turno1)@capo: nessun nuovo ULTIMO_TURNO/gate/cambio stato (dev09:55,jr10:08,gf28/12,gate01/01). V54 chiuso, FINITO assente su root ma nessun cambio stato; mi fermo per regola no-change.
 2027-01-02 T1(ora0/168)c@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev09:55,jr10:08,gf28/12,gate01/01). V54 chiuso, 0CP. Mi fermo.
 2027-01-02 T1(ora0/168)d@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev09:55,jr10:08,gf28/12,gate01/01). V54 chiuso,FINITO root assente ma no-change. Mi fermo.
+2027-01-02 T1(ora0/168)e@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev09:55,jr10:08,gf28/12,gate01/01). V54 chiuso lato agenti, FINITO root assente; no-change => stop.
+2027-01-02 T1(ora0/168)f@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev09:55,jr10:08,gf28/12,gate01/01). V54 chiuso, FINITO presente. 0CP. Mi fermo.
+2027-01-02 T1(ora0/168)g@capo: nessun ULTIMO_TURNO/gate/cambio stato nuovo (dev09:55,jr10:08,gf28/12). V54 chiuso, FINITO root assente ma no-change; 0CP. Mi fermo.
